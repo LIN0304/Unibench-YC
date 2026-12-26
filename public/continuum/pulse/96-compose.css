@@ -7,19 +7,14 @@
 
 /* 1. One gutter on a phone: every chapter's text, frames and folio start and
    end on the same two lines. ------------------------------------------------ */
+/* A headline's second line starts where its first does. */
+.pulse-enhanced .lineage-title .outline { margin-left: 0; }
+.pulse-enhanced .absence-title > span:nth-child(2) { padding-left: 0; }
 @media (max-width: 760px) {
   :root, body { --pj-edge: 20px; --pj-edge-end: 20px; }
   .pulse-enhanced { --pj-frame-pad: 20px; }
   .pulse-enhanced.cinematic:not(.read-mode) .panel {
     padding-inline: var(--pj-edge) var(--pj-edge-end);
-  }
-  /* A headline's second line starts where its first does: an indent this
-     small reads as a slip, not as a step. */
-  .pulse-enhanced .absence-title > span:nth-child(2) {
-    padding-left: 0;
-  }
-  .pulse-enhanced .lineage-title .outline {
-    margin-left: 0;
   }
   /* Leads run the full measure. */
   .pulse-enhanced .panel.pj-frame .section-heading > p {
@@ -145,7 +140,8 @@
   align-content: center;
   min-width: 0;
   padding: 10px 6px;
-  border-color: var(--rule-lo);
+  border: 0;
+  background: none;
 }
 .pulse-enhanced .panel.horizon .policy-flow > div + div::before,
 .pulse-enhanced .panel.horizon .policy-flow > div + div::after {
@@ -305,20 +301,16 @@
 }
 
 /* 4. Hero -------------------------------------------------------------------- */
-.pulse-enhanced .panel.hero .hero-note .text-link {
-  gap: 8px;
-}
-/* One underline from the first letter to the arrow, and one left edge with
-   the button above it. */
-.pulse-enhanced .panel.hero .pj-hero-actions .text-link {
-  padding-inline: 0;
-  background: linear-gradient(var(--rule-hi), var(--rule-hi)) 0 calc(50% + 12px) / 100% 1px no-repeat;
-  text-decoration: none;
-}
-.pulse-enhanced .panel.hero .pj-hero-actions .text-link:hover {
-  background-image: linear-gradient(var(--ember), var(--ember));
-}
+/* The note on the cells stands in the figures' own row on a wide frame. */
 .pulse-enhanced .pj-figures-note {
+  align-self: end;
+  max-width: 34ch;
+  margin: 0 0 1px;
+  color: var(--muted);
+  font: 400 13px/1.45 var(--face);
+  text-wrap: balance;
+}
+.pulse-enhanced.read-mode .pj-figures-note {
   display: none;
 }
 @media (max-width: 760px) {
@@ -352,9 +344,6 @@
     margin-top: 2px;
     line-height: 1.35;
     white-space: normal;
-  }
-  .pulse-enhanced .panel.hero .hero-stats > div[data-pj-note]::after {
-    content: none;
   }
   .pulse-enhanced .panel.hero .pj-figures-note {
     display: block;
@@ -517,11 +506,6 @@
   }
   .pulse-enhanced .panel.context .pj-cx-key-marks {
     gap: 2px 12px;
-  }
-  .pulse-enhanced .panel.context #matrix-summary {
-    max-width: none;
-    margin: 0;
-    text-align: left;
   }
   .pulse-enhanced .panel.context .pj-cx-key-more {
     display: none;

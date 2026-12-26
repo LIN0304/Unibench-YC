@@ -468,29 +468,10 @@ setTimeout(safe,4000);})();</script>""",
         "if(s.layers.lattice&&s.act===1){",
         "if(s.layers.lattice&&s.act===1&&!globalThis.__PULSE_ON_MARKS__?.(w*.06,h*.42-36,w*.92,h*.74+30)){",
     )
-    # H23 (law 2, Absence's frame and share line): the story frames its two
-    # act-2 fields with corner brackets at 52-81% of the height and draws a
-    # share line under them at 81.5%, in the desktop layout's places. Where
-    # the integration layer has fitted the fields into a band of their own
-    # (__PULSE_FIELD_BAND__: a story y to its drawn px, or null), the
-    # brackets follow the fields they frame, and the bracket of the field of
-    # cells without a number closes on that field's own foot (.missing, a
-    # story y; the same 2% margin as its top), where the claim stands under
-    # it (900 x 500), not on the numeric field's. On a phone held sideways,
-    # where the fields stand beside the title, and on a short screen at a
-    # desktop width, where they stand beside the claim Absence rests in its
-    # low region, the band maps x too (.x, a story x to its drawn px), and
-    # the brackets follow it there (the x map fits the brackets, not only
-    # the marks, to the room, so they end at the text edge). While
-    # Absence's scrolled region gives way over the fields, the brackets fade
-    # with them (.keep, 1 at rest). The share line is drawn only
-    # where the fields stand in the story's own place at a desktop width:
-    # in a fitted band it fell on the fields' own marks or on the claim
-    # beside them, and on phones (the story maps the fields lower there, so
-    # the line ran under the claim at 390 x 844 and across a count's words
-    # at 320 x 640). Both are where the DOM split, the same 82% and 18% in
-    # words and an exact bar, is drawn on desktops; on phones the split
-    # gives way and the two counts carry the shares.
+    # H23 (Absence): the story framed its two act-2 fields with corner
+    # brackets and drew a share line under them, in one desktop layout's
+    # places. The fields are honeycombs with their own names, and the page's
+    # split above them carries the shares, so neither is drawn.
     replace(
         "bracket(w*.045,h*.52,w*.57,h*.29,rgb,.25);bracket(w*.675,h*.52,w*.275,h*.29,amber,.4);\n"
         "   const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);\n"
@@ -498,13 +479,7 @@ setTimeout(safe,4000);})();</script>""",
         "   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);\n"
         "   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);\n"
         "   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');",
-        "const fieldY=globalThis.__PULSE_FIELD_BAND__?.(),fy=v=>fieldY?fieldY(v):h*v,fx=v=>fieldY?.x?fieldY.x(v):w*v,keep=fieldY?.keep??1,my=fieldY?.missing>.52?Math.min(.81,fieldY.missing+.02):.81;\n"
-        "   if(keep>.01){bracket(fx(.045),fy(.52),fieldY?.x?fx(.615)-fx(.045):w*.57,fy(.81)-fy(.52),rgb,.25*keep);bracket(fx(.675),fy(.52),fieldY?.x?fx(.95)-fx(.675):w*.275,fy(my)-fy(.52),amber,.4*keep);}\n"
-        "   if(!fieldY&&w>760){const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);\n"
-        "   const share=index.numeric.length/index.data.observations.length;\n"
-        "   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);\n"
-        "   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);\n"
-        "   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');}",
+        "",
     )
     # Layers says so in the lattice's own row, as a fact about this story,
     # so its switch is not taken for a broken one. Origins' columns and
@@ -586,6 +561,26 @@ setTimeout(safe,4000);})();</script>""",
         "for(let y=87;y<h-67;y+=step){ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-35,y);ctx.stroke();}\n",
         "  // Report-group contours, not additional data marks.\n",
     )
+    # H25: chapter 00 is one picture (pulse/galaxy.js) with nothing behind it:
+    # no contours, no spokes and no small words or diamonds from the background
+    # layers. The marks stay the story's own (it finds the one under the
+    # pointer, morphs them and hands them to the scenes); only their painting
+    # is the module's, and without the module the story paints them itself.
+    contours = re.search(r"  if\(act===0\|\|act===7\)\{ctx\.strokeStyle=.*\n", html).group(0)
+    replace(contours, "")
+    replace("  // Report-group contours, not additional data marks.\n", "")
+    replace(
+        "});globalThis.__PULSE_MARKS_DRAWN__?.(points,state);\n  if(gl&&!ascii){",
+        "});globalThis.__PULSE_MARKS_DRAWN__?.(points,state);\n"
+        "  if(!ascii&&globalThis.__PULSE_PAINT__?.(ctx,points,state))gpuHost.style.display='none';else if(gl&&!ascii){",
+    )
+    replace("if(s.layers.vocabulary&&s.act===0){", "if(s.layers.vocabulary&&s.act===0&&!globalThis.__PULSE_PAINT__){")
+    replace("if(s.layers.providers&&s.act===0){", "if(s.layers.providers&&s.act===0&&!globalThis.__PULSE_PAINT__){")
+    replace("for(const p of points)if((p.selected||p.hover)&&", "for(const p of points)if((p.selected&&(state.act||!globalThis.__PULSE_PAINT__||pulseInk?.cursor)||p.hover)&&")
+    replace("s.layers.frontier&&(s.act===0||s.act===7)", "s.layers.frontier&&(s.act===0&&!globalThis.__PULSE_PAINT__||s.act===7)")
+    replace("s.layers.contextHorizon&&(s.act===0||s.act===4)", "s.layers.contextHorizon&&(s.act===0&&!globalThis.__PULSE_PAINT__||s.act===4)")
+    replace("Repeated labels are not extra observations.", "Repeated labels are not extra observations. Not drawn in this story: the galaxy of chapter 00 fills the ground it needs.")
+    replace("Recorded provider identities and their cell counts. Position is schematic, not performance.", "Recorded provider identities and their cell counts. Position is schematic, not performance. Not drawn in this story: chapter 00 lights a provider\u2019s own cells instead.")
     replace(
         " function draw(layout,state){if(disposed)return;",
         " // One cell of the honeycomb, lying on a side; r is half its height.\n"
@@ -609,4 +604,10 @@ setTimeout(safe,4000);})();</script>""",
     )
     start, end = "<h2>Original source index</h2><ul>", "</ul></div></noscript>"
     replace(html[html.index(start):html.index(end) + len(end)], f"{start}{items}{end}")
+    # H26: the opening says what the picture is, counted from the snapshot.
+    replace(
+        "<p data-words>Benchmarks. Context. Decisions.<br>One connected intelligence field.</p>",
+        f"<p data-words>{len(snapshot['observations']):,} AI test results from {len(snapshot['sources'])} public reports.<br>"
+        "Follow one from its source to a decision.</p>",
+    )
     return html

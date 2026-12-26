@@ -660,14 +660,14 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
   text-align: center;
 }
 
-/* The key, in the baseline under the frame (on a phone, above the table:
+/* The key, in the baseline under the frame (on a phone, after the action:
    context-compare.js). */
 .pulse-enhanced .panel.context .section-baseline {
   align-items: center;
   gap: 10px 24px;
   border-top: 0;
 }
-.pulse-enhanced .panel.context :is(.section-baseline, .matrix-shell) > .pj-cx-key {
+.pulse-enhanced .panel.context .section-baseline > .pj-cx-key {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -677,7 +677,7 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
   letter-spacing: 0;
   text-transform: none;
 }
-.pulse-enhanced .panel.context :is(.section-baseline, .matrix-shell) > .pj-cx-key::before {
+.pulse-enhanced .panel.context .section-baseline > .pj-cx-key::before {
   content: none;
   display: none;
 }
@@ -2711,18 +2711,18 @@ body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-ent
     grid-row: auto;
   }
   /* The key stays: on a phone too the line under a value and the four
-     missing marks are explained in words, just above the table they read. */
+     missing marks are explained in words, after the table and its action. */
   .pulse-enhanced .panel.context .section-baseline {
     flex-wrap: wrap;
     align-items: flex-start;
   }
-  .pulse-enhanced .panel.context :is(.section-baseline, .matrix-shell) > .pj-cx-key {
+  .pulse-enhanced .panel.context .section-baseline > .pj-cx-key {
     flex: none;
     max-width: none;
     gap: 6px 14px;
   }
-  .pulse-enhanced .panel.context .matrix-shell > .pj-cx-key {
-    margin: 10px 0 12px;
+  .pulse-enhanced .panel.context #matrix-summary {
+    flex: 1 1 0;
   }
   /* Compare: name and value on the first line, the bar on the second in
      the head's column; each track keeps its own ticks. */

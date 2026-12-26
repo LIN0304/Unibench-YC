@@ -1,11 +1,11 @@
 /* Frontier Pulse · chapters 05-06, lineage and workflow. Owner: U6 lineage-workflow. Spec: .cache/pulse-design/PULSE-SPEC.md §6.5-§6.6.
 
-   Lineage keeps the reference's four trace buttons as the four planes of one
-   chain. This module adds what the reference does not print (the report's
-   number, date and capture hash on the publication; the unit, the rank in
-   its own cohort and the conditions on the claim), draws the joints between
-   the planes, keeps one outline on the plane in hand, and rewrites the trace
-   dialogs in words.
+   Lineage keeps the reference's four trace buttons: three steps, a cell each,
+   on one thread that ends in the number's plate. This module adds what the
+   reference does not print (the results recorded behind each step; the
+   report's number, date and capture hash; the unit, the rank in its own
+   cohort and the conditions of the number), draws the thread, keeps one
+   outline on the step in hand, and rewrites the trace dialogs in words.
 
    Workflow keeps the reference's stage buttons. The reference redraws every
    stage on each change, so each redraw is decorated again before it paints;
@@ -40,6 +40,15 @@
       if (parts?.length === 2) small.replaceChildren(make("span", "pj-lw-kn", parts[0]), make("span", "pj-lw-ksep", " · "), make("span", "pj-lw-kw", cap(parts[1])));
       $(":scope > i", plane)?.setAttribute("aria-hidden", "true");
     }
+    // The three steps before the number: a cell each, with the recorded
+    // results that stand behind it.
+    const steps = planes.slice(0, 3).map((plane) => {
+      const tally = own(make("span", "pj-lw-count"));
+      tally.append(make("b"), make("span", "", "results"), make("span", "sr-only"));
+      plane.append(tally);
+      return tally;
+    });
+    const OF = [["sourceId", "in this report"], ["modelId", "of this model"], ["benchmarkId", "in this test"]];
     for (const block of [$(".lineage-title", lineage), chain, $(".lineage-footer", lineage)]) block?.setAttribute("data-pj-quiet", "");
     // The chain and the footer are divs over the field: a click there must
     // not pick the nearest mark behind them.
@@ -95,7 +104,7 @@
     value?.after(glyph, rank, conditions);
     claim.setAttribute("aria-describedby", conditions.id);
 
-    // Three joints, one per seam. The reference's two paths are the first
+    // Three lengths of thread. The reference's two paths are the first
     // two; the third is this module's.
     const svg = $(":scope > svg", chain);
     const joints = svg ? $$(".trace-path", svg) : [];
@@ -166,6 +175,15 @@
       // Plane 3: the unit and direction in words.
       const evaluation = o && index.maps.benchmarks.get(o.benchmarkId);
       segments(evaluationMeta, evaluation ? [evaluation.unit, evaluation.direction === "lower" ? "lower is better" : "higher is better"] : []);
+      steps.forEach((tally, k) => {
+        const [field, where] = OF[k], id = k ? o?.[field] : source?.id;
+        const n = id ? index.data.observations.filter((row) => row[field] === id).length : 0;
+        tally.hidden = !n;
+        tally.children[0].textContent = n.toLocaleString("en-US");
+        tally.children[1].textContent = n === 1 ? "result" : "results";
+        tally.children[2].textContent = ` ${where}`;
+      });
+      claim.style.setProperty("--pj-lw-chars", (value?.textContent || "").trim().length || 4);
       // Plane 4. Only a finite value in a cohort of two or more has a rank;
       // a lone number says so in words, and a missing one says which kind.
       rank.replaceChildren();
@@ -243,29 +261,10 @@
       }
     }
 
-    // The glyph hangs in the seam left of the claim when it fits there, and
-    // otherwise leads the rank line, as the dashboard's UnitGlyph does.
-    function hangGlyph() {
-      if (glyph.hidden) return glyph.remove();
-      // Measure it where it would hang, then keep it there or lead with it.
-      glyph.removeAttribute("data-lead");
-      if (glyph.previousElementSibling !== value) value.after(glyph);
-      const row = lineage.dataset.pjChain === "row";
-      const seam = claim.offsetLeft - (stage.evaluation.offsetLeft + stage.evaluation.offsetWidth);
-      // 7px from the claim's frame, at least 7px clear of the plane before.
-      if (!row || glyph.getBoundingClientRect().width > seam - 14) {
-        glyph.setAttribute("data-lead", "");
-        rank.prepend(glyph);
-      }
-    }
-    // Hung, the glyph sits on the horizon where it crosses the seam: the
-    // unit labels the line the claim hangs on. A translate, so nothing moves
-    // in the layout.
-    function levelGlyph() {
-      const y = bandY();
-      if (glyph.hidden || glyph.hasAttribute("data-lead") || y === null) return glyph.style.removeProperty("--pj-lw-glyph-dy");
-      const at = claim.offsetTop + glyph.offsetTop + glyph.offsetHeight / 2;
-      glyph.style.setProperty("--pj-lw-glyph-dy", `${(y - at).toFixed(1)}px`);
+    // The unit leads the line under the value, as the dashboard's UnitGlyph does.
+    function leadGlyph() {
+      if (glyph.hidden) glyph.remove();
+      else rank.prepend(glyph);
     }
 
     // The chain is a row of four planes from 761px and a stack on phones.
@@ -375,7 +374,7 @@
             }
           }
         }
-      }
+      } else if (names.some(bareBreak)) soften(true);
       cutWords();
       hyphenate();
     }
@@ -475,13 +474,8 @@
       lineage.style.setProperty("--pj-lw-foot", `${Math.floor(edge)}px`);
     }
 
-    // Joints. Stacked (phones), each is the Model Card's own L: down the gap
-    // from one plane, then along the next one's corner. In a row the planes
-    // stand side by side, and an L laid along the next plane's edge would
-    // read as the frame of a plane hidden behind it; so the joint leaves one
-    // plane at its kicker, turns down the 12px step in the middle of the
-    // seam, and enters the next plane at its kicker. It touches no frame
-    // but the two it joins, and its drop is the depth itself.
+    // The thread. In a row it runs through the middle of the cells into the
+    // number's plate; stacked, on phones, it runs down them.
     // A plane's box in the chain's coordinates, to the sub-pixel: the row
     // puts planes at fractional x, and an outline or a joint built from
     // rounded offsets would miss a frame by a pixel. A plane still arriving
@@ -496,27 +490,21 @@
       const o = rings.getBoundingClientRect(), r = plane.getBoundingClientRect();
       return { l: Math.round(r.left) - o.left, t: Math.round(r.top) - o.top, r: Math.round(r.right) - o.left, b: Math.round(r.bottom) - o.top };
     };
-    // The centre of the first line of a plane's kicker ("01 · Source", which
-    // may wrap on a narrow plane), in the chain's coordinates; half-pixel, so
-    // a 1px hairline lands on one row of pixels.
-    const kickerY = (plane) => {
-      const small = $(":scope > small", plane);
-      const line = small ? px(getComputedStyle(small).lineHeight) || 16 : 16;
-      const y = plane.offsetTop + plane.clientTop + (small ? small.offsetTop : 16) + line / 2;
-      return Math.round(y) + 0.5;
+    // A step's cell in the chain's coordinates.
+    const cellBox = (k) => {
+      const b = box(planes[k]), c = steps[k], l = b.l + planes[k].clientLeft + c.offsetLeft, t = b.t + planes[k].clientTop + c.offsetTop;
+      return { l, t, r: l + c.offsetWidth, b: t + c.offsetHeight, x: l + c.offsetWidth / 2, y: t + c.offsetHeight / 2 };
     };
     function drawJoints() {
       if (!svg || !chain.clientWidth) return;
       svg.setAttribute("viewBox", `0 0 ${chain.clientWidth} ${chain.clientHeight}`);
       svg.setAttribute("preserveAspectRatio", "none");
-      const boxes = planes.map(box);
       const row = lineage.dataset.pjChain === "row";
+      const spots = [cellBox(0), cellBox(1), cellBox(2), box(claim)];
       joints.forEach((path, k) => {
-        const p = boxes[k], n = boxes[k + 1];
-        if (!n) return path.setAttribute("d", "");
-        if (!row) return path.setAttribute("d", `M${n.l - 5.5} ${p.b}V${n.t - 0.5}H${n.l + 6}`);
-        const mid = Math.round((p.r + n.l) / 2) + 0.5;
-        path.setAttribute("d", `M${p.r} ${kickerY(planes[k])}H${mid}V${kickerY(planes[k + 1])}H${n.l}`);
+        const p = spots[k], n = spots[k + 1];
+        if (!n || steps[k].hidden) return path.setAttribute("d", "");
+        path.setAttribute("d", row ? `M${p.r} ${p.y}H${n.l}` : `M${p.x} ${p.b}V${n.t}`);
       });
     }
 
@@ -533,13 +521,14 @@
     function placeRing() {
       const plane = stage[inHand()];
       const b = box(plane);
-      // The 2px line is centred on the square's edge, so the square sits
-      // 1px inside the plane: the line covers the plane's frame and one
-      // pixel within, as a 2px border would.
-      const x = b.l + 1;
-      const y = b.t + 1;
-      const sx = Math.max(0, b.r - b.l - 2);
-      const sy = Math.max(0, b.b - b.t - 2);
+      // On the number's plate the line covers the plate's own edge. A step has
+      // no edge: on a phone, where it has no room of its own, the line stands
+      // clear of its words.
+      const inset = plane === claim || lineage.dataset.pjChain === "row" ? 1 : -8;
+      const x = b.l + inset;
+      const y = b.t + inset;
+      const sx = Math.max(0, b.r - b.l - inset * 2);
+      const sy = Math.max(0, b.b - b.t - inset * 2);
       // The place read once the planes have landed differs from the one read
       // on their way by a pixel at most (an offset is rounded, a frame is
       // snapped): on the same plane, that is placed, not glided. It is no move a reader can follow, and a glide would end past
@@ -554,7 +543,7 @@
       ring.style.setProperty("--sy", `${sy}`);
       if (nudge)
         for (const run of ring.getAnimations())
-          if (run.transitionProperty === "translate" || run.transitionProperty === "scale") run.finish();
+          if (["translate", "width", "height"].includes(run.transitionProperty)) run.finish();
       ring.dataset.at = plane.dataset.trace;
       // The first placement never travels.
       if (!ringAt) requestAnimationFrame(() => ring.setAttribute("data-pj-placed", ""));
@@ -562,17 +551,9 @@
       for (const other of planes) other.toggleAttribute("data-pj-in-hand", other === plane);
     }
 
-    // The horizon runs along the centre line of the plane row (spec §3.6):
-    // the middle of the band all four planes share, so it passes through
-    // every plane and every seam, and never under the footer.
+    // The horizon is the thread, carried on to the edges of the page.
     let anchored = null;
-    // The band's centre in the chain's own coordinates.
-    const bandY = () => {
-      if (lineage.dataset.pjChain !== "row") return null;
-      const top = Math.max(...planes.map((p) => p.offsetTop));
-      const bottom = Math.min(...planes.map((p) => p.offsetTop + p.offsetHeight));
-      return (top + bottom) / 2;
-    };
+    const bandY = () => (lineage.dataset.pjChain === "row" ? steps[0].offsetHeight / 2 + steps[0].offsetTop + planes[0].clientTop + planes[0].offsetTop : null);
     const anchorY = () => {
       if (document.body.classList.contains("read-mode") || innerWidth <= 760) return null;
       const y = bandY();
@@ -597,8 +578,7 @@
       layoutChain();
       fitChain();
       stackWraps();
-      hangGlyph();
-      levelGlyph();
+      leadGlyph();
       drawJoints();
       placeRing();
       riseFooter();
@@ -925,11 +905,16 @@
       if (vertical) {
         graph.style.removeProperty("--pj-verifier-drop");
         graph.style.removeProperty("--pj-lane-y");
+        details?.removeAttribute("data-pj-beside");
       } else {
         const labels = Math.max(...nodes.filter((_, i) => i !== 4).map((node) => node.offsetTop + node.offsetHeight));
         const lane = Math.ceil(labels + (readVar(graph, "--pj-lane-gap") || 12));
         graph.style.setProperty("--pj-lane-y", `${lane}px`);
         graph.style.setProperty("--pj-verifier-drop", `${Math.ceil(lane + (readVar(graph, "--pj-lane-step") || 22) - nodes[0].offsetTop)}px`);
+        // Where the window has the room, the plane and the trace stand in the ground beside the verifier, under the lane.
+        const beside = Boolean(readVar(workflow, "--pj-wf-beside")) && !document.body.classList.contains("read-mode");
+        details?.toggleAttribute("data-pj-beside", beside);
+        if (beside) details.style.setProperty("--pj-void", `${graph.offsetHeight - lane - 20}px`);
         // The lane's label ends just before the verifier it names.
         graph.style.setProperty("--pj-lane-label-x", `${Math.max(0, nodes[4].offsetLeft - 12)}px`);
       }
@@ -986,7 +971,7 @@
       if (!details || !responsibility || !trace) return;
       details.removeAttribute("data-pj-pack");
       const vertical = getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y";
-      if (vertical || document.body.classList.contains("read-mode") || !kit.scrolls(workflow)) return;
+      if (vertical || details.hasAttribute("data-pj-beside") || document.body.classList.contains("read-mode") || !kit.scrolls(workflow)) return;
       const line = $("#run-events > li", trace) || trace;
       // The fold is where the chapter's own foot padding (the transport's
       // room) begins; a line of margin keeps the idle line off its edge.
@@ -1001,7 +986,7 @@
       if (!active) return;
       const vertical = getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y";
       // Packed beside the trace, the plane stands at the track's start.
-      if (vertical || details.hasAttribute("data-pj-pack")) {
+      if (vertical || details.hasAttribute("data-pj-pack") || details.hasAttribute("data-pj-beside")) {
         details.style.setProperty("--pj-plane-x", "0px");
         return;
       }

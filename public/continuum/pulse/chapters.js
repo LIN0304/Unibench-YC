@@ -39,38 +39,36 @@
   const lit = new Set();
   const light = (nodes) => { for (const n of lit) if (!nodes.includes(n)) { lit.delete(n); n.removeAttribute("data-sc-lit"); } for (const n of nodes) if (n && !lit.has(n)) { lit.add(n); n.setAttribute("data-sc-lit", ""); } };
 
-  /* ---- The field, chapters 00 to 02 --------------------------------------
+  /* ---- The field, chapters 01 and 02 (00 is pulse/galaxy.js) ---------------
      The marks themselves move or change their light. Their place in the
      chapter comes from the same scroll as everything else. ---------------- */
   const spot = () => { const p = globalThis.__PULSE_PLACE__?.(scrollY, app.getOffsets()); return p?.field ? { act: p.field.act, t: p.field.act === p.act ? p.read : 0 } : null; };
   let place = null;
   const lanes = globalThis.__PULSE_LANES__;
-  // 00: each lens turns in its own space and comes closer, until the reader is inside it.
-  const turned = (points, lens, t) => {
-    const a = t * 0.85, c = Math.cos(a), s = Math.sin(a), near = 1 + 0.55 * t * t, flat = lens !== "sphere" && lens !== "helix", [cx, cy] = flat ? [0.5, 0.59] : [0.5, lens === "sphere" ? 0.58 : 0.52], [rx, ry] = flat ? [1.55, 0.72] : lens === "sphere" ? [0.36, 0.4] : [0.3, 0.33];
-    return points.map((p) => {
-      const u = (p.x - cx) / rx, v = (flat ? p.y - cy : p.z) / ry, u2 = u * c - v * s, v2 = u * s + v * c;
-      return flat ? { ...p, x: cx + u2 * rx * near, y: cy + v2 * ry * near, z: p.z + (0.22 * (v2 - v)) / Math.max(0.05, Math.hypot(u, v)) } : { ...p, x: cx + u2 * rx * near, y: cy + (p.y - cy) * near, z: v2 * ry };
-    });
-  };
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
-    const next = lanes?.(layouts, landscape) || layouts; place = spot();
-    if (!place || place.act || !place.t) return next;
-    const all = [...next]; all[0] = turned(next[0], app.getState().lens, place.t); return all;
+    place = spot(); const next = [...(lanes?.(layouts, landscape) || layouts)]; if (!document.body.classList.contains("read-mode")) next[2] = fields(next[2]); return next;
   };
-  // 01 and 02: marks are as large as their grid lets them be, in the same ink as the cells of the scenes. Every other column stands half a cell higher: a honeycomb.
-  const big = sources.map((_, s) => s).sort((a, b) => totals[b] - totals[a])[0], pairs = { 1: [], 2: [] };
-  cells.forEach((_, i) => { if (slot[i] === big && [0, 1, 8].includes(nth[i])) pairs[1][nth[i]] = i; });
-  const numeric = cells.map((_, i) => i).filter((i) => !kind[i]), empties = cells.map((_, i) => i).filter((i) => kind[i]); pairs[2] = Object.assign([], { 0: numeric[0], 1: numeric[1], 8: numeric[50] });
+  // 02: the cells with a number and the cells without one, each a honeycomb of cells of one size, so an area is a count.
+  const numeric = cells.map((_, i) => i).filter((i) => !kind[i]), empties = cells.map((_, i) => i).filter((i) => kind[i]);
+  const comb = { from: null, key: "", out: null, r: 0 };
+  function fields(layout) {
+    const key = `${innerWidth}x${innerHeight}`; if (comb.from === layout && comb.key === key) return comb.out;
+    const sx = innerWidth, sy = innerHeight * (innerWidth < 760 ? 0.6 : 1), span = (ids, k) => { let a = Infinity, b = -Infinity; for (const i of ids) { a = Math.min(a, layout[i][k]); b = Math.max(b, layout[i][k]); } return [a, b]; };
+    const boxes = [numeric, empties].map((ids) => ({ ids, x: span(ids, "x"), y: span(ids, "y") })), [n] = boxes, wide = (n.x[1] - n.x[0]) * sx, high = (n.y[1] - n.y[0]) * sy;
+    const r = Math.sqrt((wide * high) / (numeric.length * 2.598)), dx = (1.5 * r) / sx, dy = (1.732 * r) / sy, out = layout.slice();
+    for (const { ids, x, y } of boxes) { const cols = Math.max(1, Math.floor((x[1] - x[0]) / dx)); ids.forEach((i, n) => { const c = n % cols; out[i] = { ...layout[i], x: x[0] + c * dx, y: y[0] + (Math.floor(n / cols) + (c & 1 ? 0.5 : 0)) * dy }; }); }
+    Object.assign(comb, { from: layout, key, out, r: r * 0.92 }); return out;
+  }
+  // 01: marks are as large as their grid lets them be, in the same ink as the cells of the scenes. Every other column stands half a cell higher: a honeycomb.
+  const big = sources.map((_, s) => s).sort((a, b) => totals[b] - totals[a])[0], pair = [];
+  cells.forEach((_, i) => { if (slot[i] === big && [0, 1, 8].includes(nth[i])) pair[nth[i]] = i; });
   const marksDrawn = globalThis.__PULSE_MARKS_DRAWN__;
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
-    const three = pairs[s.act], chart = s.act === 2 || (s.act === 1 && s.originView !== "landscape");
-    if (chart && three?.[8] !== undefined) {
-      const [a, b, c] = [points[three[0]], points[three[1]], points[three[8]]], r = Math.min(Math.abs(b.x - a.x), Math.abs(c.y - a.y)) * 0.4;
-      const dx = b.x - a.x, dy = c.y - a.y, home = s.act === 2 ? points[empties[0]] : null;
-      if (r > 0) for (const p of points) { p.r = Math.max(p.r, Math.min(5, r)); const n = s.act === 1 ? nth[p.index] % 8 : Math.round((p.x - (kind[p.index] ? home : a).x) / dx); p.y += (n & 1 ? -0.25 : 0.25) * dy; }
+    if (s.act === 2) for (const p of points) p.r = Math.max(p.r, comb.r);
+    if (s.act === 1 && s.originView !== "landscape" && pair[8] !== undefined) {
+      const [a, b, c] = [points[pair[0]], points[pair[1]], points[pair[8]]], dy = c.y - a.y, r = Math.min(Math.abs(b.x - a.x) / 1.5, Math.abs(dy) / 1.732) * 0.92;
+      if (r > 0) for (const p of points) { p.r = Math.max(p.r, Math.min(8, r)); p.y += (nth[p.index] & 1 ? -0.25 : 0.25) * dy; }
     }
-    if (!s.act) for (const p of points) p.r *= innerWidth < 760 ? 1.4 : 1.8;
     marksDrawn?.(points, s);
   };
   const INK = RAMP.map((v) => v.replace("rgb(", "").replace(")", "").split(" ").join(",")), was = globalThis.__PULSE_INK__?.() ?? {}, inkFor = was.markFor, emptyFor = was.missingFor;
@@ -166,7 +164,7 @@
   function lineage(t) {
     const m = boxes(5, () => {
       const cards = TRACE.map((n) => $(`[data-trace="${n}"]`, panels[5])), links = $$("#lineage-graph > svg:first-of-type path", panels[5]).map((path) => { const to = path.getScreenCTM(), long = path.getTotalLength(), n = Math.max(2, Math.ceil(long / 7)); return to && long > 0 && Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength((long * i) / n).matrixTransform(to); return [q.x, q.y]; }); }).filter(Boolean);
-      const spots = cards.map((n) => boxOf(n, true)), down = spots.every(Boolean) && spots[1].y - spots[0].y > spots[0].h * 0.8 && Math.abs(spots[1].x - spots[0].x) < spots[0].w / 2;
+      const spots = cards.map((n) => { const c = $(":scope > .pj-lw-count", n), b = boxOf(c ?? n, true); return b && { ...b, six: Boolean(c) }; }), down = spots.every(Boolean) && spots[1].y - spots[0].y > spots[0].h * 0.8 && Math.abs(spots[1].x - spots[0].x) < spots[0].w / 2;
       return { cards, spots, links, down, clip: pane(panels[5]) };
     });
     if (!m || t < 0.02) return light([]);
@@ -177,10 +175,11 @@
       const link = m.links[m.down ? hop : 2 - hop], k = clamp(head - hop); if (!link || k <= 0) continue; const n = link.length, reach = Math.ceil(n * clamp(k * 1.6));
       for (let i = 0; i < reach; i++) { const [x, y] = link[m.down ? i : n - 1 - i]; dot(x, y, 2.5, i > reach - 3 && k < 0.63 ? HOT : EMBER); }
     }
-    // It goes once around each card, so the walk is seen on a wide card too.
+    // It goes once around each cell and around the number's plate.
     const b = m.spots[m.down ? here : 3 - here], turn = clamp((head - here) * 1.5 - 0.1); if (!b || turn <= 0 || turn >= 1) return;
-    const edge = 2 * (b.w + b.h), n = Math.ceil((edge * 0.2) / 8), L = b.x - b.w / 2, T = b.y - b.h / 2;
-    for (let i = 0; i < n; i++) { let d = edge * turn - i * 8; if (d < 0) break; const [x, y] = d < b.w ? [L + b.w - d, T] : (d -= b.w) < b.h ? [L, T + d] : (d -= b.h) < b.w ? [L + d, T + b.h] : [L + b.w, T + b.h - (d - b.w)]; dot(x, y, 3 - (i * 2) / n, HOT, 1 - i / n); }
+    const w = b.w / 2 + 4, h = b.h / 2 + 4, rim = b.six ? [[w, 0], [w / 2, -h], [-w / 2, -h], [-w, 0], [-w / 2, h], [w / 2, h]] : [[w, -h], [-w, -h], [-w, h], [w, h]];
+    const sides = rim.map(([x, y], i) => { const [u, v] = rim[(i + 1) % rim.length]; return { x, y, u, v, long: Math.hypot(u - x, v - y) }; }), edge = sides.reduce((sum, s) => sum + s.long, 0), n = Math.ceil((edge * 0.2) / 8);
+    for (let i = 0; i < n; i++) { let d = edge * turn - i * 8; if (d < 0) break; const s = sides.find((s) => d < s.long || (d -= s.long, false)) ?? sides.at(-1), k = d / s.long; dot(b.x + mix(s.x, s.u, k), b.y + mix(s.y, s.v, k), 3 - (i * 2) / n, HOT, 1 - i / n); }
     });
   }
 
@@ -200,14 +199,17 @@
     const m = boxes(6, () => {
       const s = steps(true), lane = boxOf($(".workflow-node[data-step='4']", flow), true); if (!lane || s.some((b) => !b)) return null; const tall = Math.abs(s[1].x - s[0].x) < 4, up = lane.x + lane.w / 2, spots = s.map((b) => [b.x, b.y]);
       // On a wide page Verify has its own lane: the work goes down into it, and back up to Commit.
-      const roof = boxOf($(".workflow-controls", panels[6]));
-      return { tall, clip: pane(flow), size: tall ? 5 : clamp((s[0].y - (roof ? roof.y + roof.h / 2 : 0) - 16) / 4, 5, 12), legs: tall ? spots.slice(1).map((b, n) => [spots[n], [spots[n][0], b[1]], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
+      return { tall, clip: pane(flow), size: s[0].w, spots, legs: tall ? spots.slice(1).map((b, n) => [spots[n], [spots[n][0], b[1]], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
     });
     if (!m) return;
-    const seen = part(t, 0.02, 0.06); inside(m.clip, () => { for (let n = 0; n <= i; n++) { const long = length(m.legs[n]) * (n < i ? 1 : k); for (let d = 0; d < long; d += 8) { const [x, y] = along(m.legs[n], d); dot(x, y, 2, EMBER, seen); } }
-    // On a phone the steps stack, and the work goes down the free edge beside them.
-    const [x, y] = along(m.legs[i], length(m.legs[i]) * k), size = m.size, built = Math.min(19, 1 + (i + k) * 3.6), cx = m.tall ? innerWidth - 46 : x + size * 1.5, cy = m.tall ? y + 18 : y - size * 2 - 7;
-    hive(cx, cy, size * 0.8, (x, y, s, q) => cell(x, y, s, q < built ? (i + k > 4.5 ? HOT : RAMP[8 + (q % 4)]) : null, seen * (q < built ? clamp(built - q) : 0.35), 1)); });
+    // The way behind the work is lit, and so is every step it has been through; the work itself grows inside the step it is at.
+    const seen = part(t, 0.02, 0.06), r = m.size / 2, small = r < 12, [x, y] = along(m.legs[i], length(m.legs[i]) * k), built = Math.min(19, 1 + (i + k) * 3.6), done = i + k > 4.5;
+    inside(m.clip, () => {
+      const near = ([px, py], q) => Math.abs(px - q[0]) < r * 0.9 && Math.abs(py - q[1]) < r * 0.9;
+      for (let n = 0; n <= i; n++) { const long = length(m.legs[n]) * (n < i ? 1 : k); for (let d = 0; d < long; d += 8) { const at = along(m.legs[n], d); if (!near(at, m.spots[n]) && !near(at, m.spots[n + 1]) && !near(at, [x, y])) dot(at[0], at[1], 2, EMBER, seen); } }
+      m.spots.forEach(([px, py], n) => { const lit = n <= i ? 1 : n === i + 1 ? k : 0; if (lit) { hexed(px, py, m.size, m.size * 0.866); ctx.globalAlpha = seen * lit * 0.2; ctx.fillStyle = EMBER; ctx.fill(); ctx.globalAlpha = seen * lit; ctx.strokeStyle = EMBER; ctx.lineWidth = 2; ctx.stroke(); } });
+      const s = small ? 6 : r * 0.29; hive(x, y, s, (cx, cy, w, q) => cell(cx, cy, w, q < built ? (done ? HOT : RAMP[8 + (q % 4)]) : null, seen * (q < built ? clamp(built - q) : 0.35), 1));
+    });
   }
 
   /* ---- 07: the plan, one cell a call ---------------------------------------

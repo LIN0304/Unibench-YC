@@ -338,7 +338,7 @@ test("without motion, and in the article, there are no scenes", async ({
   // Motion comes back: the scenes come in and the reader keeps the chapter.
   await frame.evaluate(() => (window as any).__CONTINUUM__.go(3));
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(heights).toEqual({ scenes: 7, act: 125 });
+  await expect.poll(heights).toEqual({ scenes: 7, act: 160 });
   await expect(frame.locator("body")).toHaveAttribute("data-act", "3");
 
   // The article is the page without them; back in the story they return.

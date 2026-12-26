@@ -254,7 +254,7 @@
   // the pointer still finds the cell and a chosen one keeps its crosshair.
   // When the chapter's words change, the marks rise and sink over HANDOVER ms.
   const WORDS = {
-    0: ".eyebrow > *, .type-line, .hero-note p, .pj-hero-actions > *, .lens-switch, .pj-lens-caption, .hero-stats > *, .provider-orbit, .pj-legend-pager, .frontier-rail, .reactor-node.selected span",
+    0: ".eyebrow > *, .type-line, .hero-note p, .pj-hero-actions > *, .lens-switch, .pj-lens-caption, .hero-stats > *, .provider-orbit, .frontier-rail, .reactor-node.selected span",
     rest: ".eyebrow > *, h2, p, button, a, select, label, .pj-cmp-frame, .matrix-shell, .workflow-node, .pj-lw-lane > span, .trace-node, .workflow-details, .event-console, .scenario-output, .policy-panel",
   };
   const SINK = 0.015, SHORE = 14, HANDOVER = 240;
@@ -814,33 +814,6 @@
     const field = bandMap(2, layouts[2]);
     out[2] = fit(layouts[2], a, field?.none ? null : field);
     return out;
-  };
-  // Act 2's band for the story's frame around its two fields (hook H23):
-  // a story y (a fraction of the height) to where it is drawn, in px, so
-  // the frame follows the fields it frames; null where the fields stand in
-  // the story's own place (the frame is then the story's own).
-  // Its .missing is the foot of the field of cells without a number (a
-  // story y): the story's frame around that field ran down to the numeric
-  // field's foot, the height both fields once shared, and in a fitted band
-  // that is where Absence sets its claim, under the shorter field (900 x
-  // 500: the frame's corner crossed "Unknown"). There the frame closes on
-  // the field's own last row instead.
-  // Beside the title on a phone held sideways, .x maps a story x (a
-  // fraction of the width) to where it is drawn, in px, as the fields' x
-  // map does (null elsewhere: x is the story's own). .keep is how much of
-  // the fields is drawn while Absence's scrolled region gives way over
-  // them (1 at rest; 0 where they give way for want of ground, bandMap's
-  // none), so the frame goes with its fields.
-  globalThis.__PULSE_FIELD_BAND__ = () => {
-    const map = fieldLayout && bandMap(2, fieldLayout);
-    if (!map) return null;
-    const H = innerHeight, W = innerWidth;
-    const fy = bands[2]?.drawn ? (v) => 0.6 * (map.a + map.b * v) * H + 0.19 * H : (v) => (map.a + map.b * v) * H;
-    const m1 = extents.get(fieldLayout)?.m1;
-    fy.missing = Number.isFinite(m1) ? m1 : null;
-    fy.x = map.bx !== undefined ? (v) => (map.ax + map.bx * v) * W : null;
-    fy.keep = fieldKeep;
-    return fy;
   };
   on("modules", () => queueMicrotask(() => { measureLane(); measureBands(); }));
   on("motion", () => { measureLane(); measureBands(); }); // reading mode can take the rail away
@@ -1890,18 +1863,20 @@
     eyebrow.append(a);
     deepLinks.push([a, spec]);
   });
-  // The field's own call to action, beside the scroll cue.
+  // The way in, then the door to the dashboard beside it.
   const scrollCue = $(".hero-note .text-link");
   if (scrollCue) {
+    scrollCue.classList.add("pj-cta");
+    scrollCue.replaceChildren("Start the story ", Object.assign(document.createElement("span"), { textContent: "↓" }));
     const cta = document.createElement("a");
-    cta.className = "pj-cta";
+    cta.className = "pj-door";
     cta.href = route("dashboard");
     cta.target = "_top";
     cta.innerHTML = `<span>Explore the dashboard</span>${icon(ICON.arrowRight, 16)}`;
     const row = document.createElement("div");
     row.className = "pj-hero-actions";
     scrollCue.before(row);
-    row.append(cta, scrollCue);
+    row.append(scrollCue, cta);
   }
   // The story ends in the dashboard: one card per workspace it drew from.
   const DOCK = [
@@ -2736,7 +2711,7 @@
     // H17); its own re-measure waits 80 ms after a resize.
     window.__CONTINUUM__?.measureType?.();
   }, { once: true });
-  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes", "chapters"];
+  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes", "chapters", "galaxy"];
   // When the last of them has run (or failed to load), the time is noted for
   // the early script's fail-safe: from then on only load itself is awaited,
   // and a load held up by something else does not keep the page hidden.

@@ -14,7 +14,6 @@
 /* What the scroll has reached is lit where it stands. */
 [data-sc-lit] { transition: color 200ms, border-color 200ms, background-color 200ms; }
 .pulse-enhanced .absence .pj-kind[data-sc-lit] { color: var(--hot); background: var(--lock-plate); border-radius: 8px; box-shadow: 0 0 0 4px var(--lock-plate); }
-.pulse-enhanced .panel.lineage .trace-node[data-sc-lit]:not(.selected) { border-color: var(--rule-hi); background: var(--surface-raised); }
 
 /* 04: a value is a large dot at the end of a line of small ones, as the scene
    before it drew them. The middle of the dot stands at the value. */
@@ -60,9 +59,9 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
 /* What is drawn as a dot is round. */
 .pulse-enhanced #comparison-chart .spectrum-dot::before,
 .pulse-enhanced #comparison-chart .spectrum-dot::after,
-.pulse-enhanced #scenario-studio .pj-sc-dot,
-.pulse-enhanced .workflow #workflow-graph > .workflow-node::before,
-.pulse-enhanced .workflow #workflow-graph > .workflow-node::after { border-radius: 50% !important; }
+.pulse-enhanced #scenario-studio .pj-sc-dot { border-radius: 50% !important; }
+/* One measure, one ink: a result that passes the cutoff is lit, whoever made the model. */
+.pulse-enhanced #scenario-studio .pj-sc-dot:not([data-pj-ghost]) { background: var(--ember); box-shadow: 0 0 14px rgb(255 122 26 / 0.55); }
 
 /* A slider holds a value too: a line of dots that ends in the thumb. The top
    layer is the ground with holes in it, because a mask would cut the thumb. */
@@ -125,13 +124,27 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
 @media (min-width: 1100px) and (min-height: 760px) {
   .pulse-enhanced .panel.context #matrix td > button { font-size: clamp(1.25rem, 1.5vw, 1.75rem); }
   .pulse-enhanced .panel.compare #comparison-chart .bar-value { font-size: clamp(1.5rem, 1.9vw, 2.25rem); }
-  .pulse-enhanced .workflow .workflow-node > b { font-size: clamp(1.125rem, 1.35vw, 1.625rem); }
+}
+/* 06: six cells large enough to hold the work that is built in them. */
+@media (min-width: 1100px) and (min-height: 760px) {
+  .pulse-enhanced .workflow { --pj-wf-glyph: 64px; }
+  .pulse-enhanced .workflow #workflow-graph { --pj-lane-step: 44px; padding-top: 32px; }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node { --pj-glyph-x: 32px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: baseline; gap: 2px 10px; min-height: 0; padding: calc(var(--pj-wf-glyph) * 0.433 + 10px) 8px 0 4px; }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node > b { grid-column: 1 / -1; font-size: clamp(1.125rem, 1.35vw, 1.625rem); }
 }
 @media (min-width: 1280px) and (min-height: 860px) {
-  .pulse-enhanced .lineage .lineage-graph { --pj-lineage-name: clamp(22px, calc(1.6vw - 1px), 30px); --pj-type-figure: clamp(3.5rem, 5vw, 6rem); }
-  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-graph > .trace-node { min-height: clamp(0px, calc(58svh - 310px), 400px); }
+  .pulse-enhanced .workflow { --pj-wf-glyph: 88px; --pj-wf-beside: 1; }
+  .pulse-enhanced .workflow #workflow-graph { --pj-lane-step: 54px; padding-top: 44px; }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node { --pj-glyph-x: 44px; }
+}
+@media (min-width: 1800px) and (min-height: 980px) {
+  .pulse-enhanced .workflow { --pj-wf-glyph: 144px; }
+  .pulse-enhanced .workflow #workflow-graph { --pj-lane-step: 82px; margin-top: 56px; padding-top: 70px; }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node { --pj-glyph-x: 72px; }
+}
+@media (min-width: 1280px) and (min-height: 860px) {
+  .pulse-enhanced .lineage .lineage-graph { --pj-lineage-name: clamp(22px, calc(1.6vw - 1px), 30px); }
   .pulse-enhanced .lineage .trace-node .pj-lw-cond { font-size: clamp(14px, .85vw, 17px); }
-  .pulse-enhanced .workflow .pj-lw-plane { width: min(100%, 36rem); padding: 20px 24px 24px; }
   .pulse-enhanced .workflow #workflow-title { font-size: clamp(1.625rem, 2.1vw, 2.5rem); }
   .pulse-enhanced .workflow #workflow-description { font-size: clamp(1rem, 1.05vw, 1.25rem); }
 }

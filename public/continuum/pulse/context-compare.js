@@ -256,17 +256,18 @@
       `<span>${evidenceMark("not-applicable")}not applicable</span>` +
       `<span><b aria-hidden="true">—</b>not captured</span></span>`;
   }
-  // On a phone the key reads first, inside the frame just above the table.
-  // At the chapter's foot it would stand between the table's last row and
-  // the last action, and a short phone cannot show those two together
-  // (pulse-experience). Wider, it keeps the foot beside "Save selected
-  // evidence". It holds words only, so moving it moves no focus stop.
+  // On a phone the table is what the chapter opens on, so everything that can
+  // wait stands after it or beside something else: the key follows the last
+  // action (between the last row and that action it would part the two on a
+  // short phone), and the ledger joins the row of views, which leaves the
+  // pager and its count one line. Wider, the key keeps the foot beside "Save
+  // selected evidence".
   const PHONE_KEY = matchMedia("(max-width: 760px)");
+  const pager = $("#matrix-next", context)?.parentElement, ledger = $(":scope > [data-open]", pager || document.createElement("i"));
   const placeKey = () => {
-    if (!key || !baseline || !matrix.parentElement) return;
-    if (PHONE_KEY.matches) {
-      if (key.nextElementSibling !== matrix) matrix.before(key);
-    } else if (key.parentElement !== baseline) baseline.prepend(key);
+    const phone = PHONE_KEY.matches;
+    if (key && baseline) baseline[phone ? "append" : "prepend"](key);
+    if (ledger && tools) (phone ? tools : pager).append(ledger);
   };
   placeKey();
   PHONE_KEY.addEventListener?.("change", placeKey);

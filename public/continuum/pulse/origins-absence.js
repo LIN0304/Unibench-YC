@@ -1201,7 +1201,9 @@
       // the stack.
       const floor = geo.drawnBase - 12;
       for (let y = top; y <= top + 24 && y + h <= floor; y += 4) {
-        for (let x = edge; x + w <= end + 0.5; x += 4) {
+        // On the text's right edge first: it lines up with something there,
+        // and stands furthest from the tallest columns.
+        for (let x = end - w; x >= edge - 0.5; x -= 4) {
           const r = { left: x, top: y, right: x + w, bottom: y + h };
           if (!avoid.some((o) => hits(r, o))) return rest(x, y);
         }

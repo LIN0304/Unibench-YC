@@ -213,7 +213,7 @@
           const on = part(p, bar ? 0.05 : 0, bar ? 0.09 : 0.04) * (1 - part(p, 0.96, 0.99)) * mix(0.12, 1, soft(near)); stop.style.transform = `translate(${(x - 14 + (1 - near) * 40 * Math.sign(i - hold)).toFixed(1)}px, ${(y + 44).toFixed(1)}px)`; stop.style.opacity = on.toFixed(3); });
         for (let i = 0; i < 14; i++) { const k = hold - i * 0.012; if (k > 0) dot(x0 + k * gap - shift, y, 6 - i * 0.35, HOT, (1 - i / 14) * (hold % 1 ? 1 : 0.0)); }
         // The thread is laid out: the report's cell opens into the four cards, the number last.
-        if (after && hand?.cards) hand.cards.forEach((c, i) => { if (!c) return; const k = soft(clamp(after * 1.5 - i * 0.16)); plate(mix(x0, c.x, k), mix(y, c.y, k), mix(34 * SIDE, c.w, k), mix(34, c.h, k), LOCK, i === 3 ? LOCK : "#a35a22", (1 - k) ** 2, 1, soft(part(k, 0.35, 0.95)), hand.round); });
+        if (after && hand?.cards) hand.cards.forEach((c, i) => { if (!c) return; const k = soft(clamp(after * 1.5 - i * 0.16)); plate(mix(x0, c.x, k), mix(y, c.y, k), mix(34 * SIDE, c.w, k), mix(34, c.h, k), i === 3 ? LOCK : EMBER, i === 3 ? LOCK : EMBER, i === 3 ? (1 - k) ** 2 : 1, 1, i === 3 ? soft(part(k, 0.35, 0.95)) : 0, hand.round); });
       },
     },
     { // 05 to 06: a piece of work goes through six steps, and the gate sends it back once.
@@ -230,7 +230,7 @@
         ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) { const a = x0 + i * gap + box * SIDE / 2, b = x0 + (i + 1) * gap - box * SIDE / 2; for (let x = a + 6; x < b - 3; x += 8) { const k = (x - x0) / gap; if (k / 5 > show) continue; dot(x, y, 1.7, k <= done ? EMBER : DIM, still * ready); } }
         STEPS.forEach(([word], i) => {
           const c = i < 4 && hand?.cards?.[i], f = c ? soft(part(p, i * 0.01, 0.07 + i * 0.01)) : 1, to = after && hand?.steps?.[i], pop = (c ? 1 : out(part(p, i * 0.012, 0.05 + i * 0.012))) * (after && !to ? (1 - after) ** 2 : 1), x = x0 + i * gap,  here = 1 - clamp(Math.abs(at - i) * 2), gate = i === 4, s = box * pop * (1 + here * 0.08); ctx.globalAlpha = pop; ctx.lineWidth = here > 0.5 ? 2.5 : 1.5; ctx.strokeStyle = gate && failed ? HOT : here > 0.5 ? LOCK : i <= done ? EMBER : "#7a5232"; if (gate) ctx.setLineDash(p > 0.78 ? [] : [6, 4]);
-          const bw = to ? mix(s * SIDE, to.w, after) : mix(c ? c.w : s * SIDE, s * SIDE, f), bh = to ? mix(s, to.h, after) : mix(c ? c.h : s, s, f), bx = to ? mix(x, to.x, after) : mix(c ? c.x : x, x, f), by = to ? mix(y, to.y, after) : mix(c ? c.y : y, y, f); shaped(bx, by, bw, bh, 1 - f, hand?.round); ctx.stroke(); ctx.setLineDash([]);
+          const bw = to ? mix(s * SIDE, to.w, after) : mix(c ? c.w : s * SIDE, s * SIDE, f), bh = to ? mix(s, to.h, after) : mix(c ? c.h : s, s, f), bx = to ? mix(x, to.x, after) : mix(c ? c.x : x, x, f), by = to ? mix(y, to.y, after) : mix(c ? c.y : y, y, f); shaped(bx, by, bw, bh, i === 3 ? 1 - f : 0, hand?.round); if (c && i < 3 && f < 1) { ctx.save(); ctx.globalAlpha = 1 - f; ctx.fillStyle = EMBER; ctx.fill(); ctx.restore(); } ctx.stroke(); ctx.setLineDash([]);
           if (!tall || here > 0.5) label(word, x, y + box / 2 + 24, { size: tall ? 13 : 15 * ui, align: "center", color: here > 0.5 ? LOCK : "#a8a09a", alpha: pop * part(f, 0.8, 1) * ready * still ** 3 });
         });
         // The work itself: one cell at first, a few more after each step.
@@ -348,8 +348,8 @@
   const boxesOf = (k, selector, inner) => { const found = new Map(); for (const node of $$(selector, panels[k])) { const b = boxOf(inner ? $(inner, node) ?? node : node); if (b && !found.has(node.dataset.ob)) found.set(node.dataset.ob, b); } return found; };
   const table = () => { const found = boxesOf(3, "#matrix [data-ob]"); for (const b of found.values()) b.ty = b.y - 1; return found; };
   const round = () => parseFloat(getComputedStyle($("[data-trace]", panels[5])).borderTopLeftRadius) || 0;
-  const cards = () => ["source", "model", "evaluation", "observation"].map((t) => boxOf($(`[data-trace="${t}"]`, panels[5])));
-  const steps = (all) => $$(".workflow-node", panels[6]).map((node) => { const b = boxOf(node, all), dot = getComputedStyle(node, "::before"), s = parseFloat(dot.width) || 12; return b && { x: b.x - b.w / 2 + node.clientLeft + (parseFloat(dot.left) || 0) + s / 2, y: b.y - b.h / 2 + node.clientTop + (parseFloat(dot.top) || 0) + s / 2, w: s, h: s }; });
+  const cards = () => ["source", "model", "evaluation", "observation"].map((t) => boxOf($(`[data-trace="${t}"] > .pj-lw-count`, panels[5]) ?? $(`[data-trace="${t}"]`, panels[5])));
+  const steps = (all) => $$(".workflow-node", panels[6]).map((node) => { const b = boxOf(node, all), dot = getComputedStyle(node, "::before"), s = parseFloat(dot.width) || 12, tall = parseFloat(dot.height) || s; return b && { x: b.x - b.w / 2 + node.clientLeft + (parseFloat(dot.left) || 0) + s / 2, y: b.y - b.h / 2 + node.clientTop + (parseFloat(dot.top) || 0) + tall / 2, w: s, h: s }; });
   const HANDS = [null, null, () => ({ cells: table() }), () => ({ cells: table(), bars: boxesOf(4, "#comparison-chart [data-ob]", ".bar-fill") }), (o) => ({ bar: boxesOf(4, "#comparison-chart .bar-row[data-ob]", ".bar-fill").get(o.id), cards: cards(), round: round() }), () => ({ cards: cards(), round: round(), steps: steps() }), () => ({ steps: steps(), rule: boxOf($(".pj-sc-rule", panels[7])) })];
 
   /* ---- Three arrangements of the same cells ----------------------------- */
@@ -434,7 +434,7 @@
   function fit() {
     if (reading()) { stale = true; return; } // the article has its own heights
     stale = false;
-    H = acts[0].offsetHeight / 1.25; // the sheet's unit: a phone's address bar comes and goes without moving it
+    H = acts[1].offsetHeight / 1.25; // the sheet's unit: a phone's address bar comes and goes without moving it
     one = live && thumb.matches; panels.forEach((_, k) => survey(k)); deepen();
     knots = acts.map((a, k) => { const act = a.offsetHeight, full = act + (sections[k]?.offsetHeight ?? 0); return k < acts.length - 1 ? [0, act - FADE * H, act, full - TAIL * H, full] : [0, act]; });
   }
@@ -445,19 +445,21 @@
      chapter holds the close as well, so there the page is as long as it needs. */
   const thumb = matchMedia("(pointer: coarse)"), RISE = [0.1, 0.85], LIFT = 0.35;
   const holds = panels.map((panel, k) => (k === 1 || k === 2 ? $$(".pj-o-stack, .pj-a-stack", panel) : [panel])), own = panels.map(() => []), below = (node) => Math.max(0, node.scrollHeight - node.clientHeight);
+  // Chapter 00 opens on one picture and keeps the rest below it, so there the page carries it for a mouse as well.
   let one = false, risen = 0;
+  const carries = (k) => live && (one || !k);
   // Only what would scroll by itself is carried; other chapters clip on purpose.
-  function survey(k) { own[k] = holds[k].filter((node) => { node.removeAttribute("data-one-scroll"); const yes = one && /auto|scroll/.test(getComputedStyle(node).overflowY); node.toggleAttribute("data-one-scroll", yes); return yes; }); }
+  function survey(k) { own[k] = holds[k].filter((node) => { node.removeAttribute("data-one-scroll"); const yes = carries(k) && /auto|scroll/.test(getComputedStyle(node).overflowY); node.toggleAttribute("data-one-scroll", yes); return yes; }); }
   // A chapter turns a region into a scrolling one when it has measured itself, a moment after it arrives.
-  panels.forEach((panel, k) => new MutationObserver(() => { if (one) { survey(k); kick(); } }).observe(panel, { attributes: true, attributeFilter: ["data-pj-o-scroll", "data-pj-a-scroll", "data-pj-a-filter", "data-pj-fields", "data-pj-fit", "data-pj-scan"] }));
+  panels.forEach((panel, k) => new MutationObserver(() => { if (carries(k)) { survey(k); kick(); } }).observe(panel, { attributes: true, attributeFilter: ["data-pj-o-scroll", "data-pj-a-scroll", "data-pj-a-filter", "data-pj-fields", "data-pj-fit", "data-pj-scan"] }));
   function deepen() { const last = acts.at(-1), most = one && app.getState().act === 7 ? below(panels[7]) : 0; if (!one) last.style.height = ""; else if (most) last.style.height = `${Math.ceil(H * (1 + LIFT) + most)}px`; }
   // `at`: how far through the chapter's hold the page is, or for the last chapter how many pixels past its start.
   const rise = (k, at, most) => Math.round(k < 7 ? part(at, ...RISE) * most : clamp(at - LIFT * H, 0, most));
-  function ride(k, at) { if (!one || !panels[k]) return; risen = 0; for (const node of own[k]) { const top = rise(k, at, below(node)); if (Math.abs(node.scrollTop - top) >= 1) node.scrollTop = top; risen += top; } }
+  function ride(k, at) { if (!carries(k) || !panels[k]) return; risen = 0; for (const node of own[k]) { const top = rise(k, at, below(node)); if (Math.abs(node.scrollTop - top) >= 1) node.scrollTop = top; risen += top; } }
   // The page goes to where the chapter's own content has been brought (a focused control, a button's jump), so both stay one.
-  const pageFor = (k, top) => { const most = Math.max(0, ...own[k].map(below)), o = app.getOffsets()[k]; return !one || !most ? undefined : Math.round(k < 7 ? o + knots[k][1] * mix(...RISE, clamp(top / most)) : o + LIFT * H + top); };
+  const pageFor = (k, top) => { const most = Math.max(0, ...own[k].map(below)), o = app.getOffsets()[k]; return !carries(k) || !most ? undefined : Math.round(k < 7 ? o + knots[k][1] * mix(...RISE, clamp(top / most)) : o + LIFT * H + top); };
   document.addEventListener("focusin", (e) => {
-    const k = one ? panels.findIndex((panel) => panel.contains(e.target)) : -1; if (k < 0 || k !== app.getState().act || !e.target.matches(":focus-visible")) return;
+    const k = panels.findIndex((panel) => panel.contains(e.target)); if (k < 0 || !carries(k) || k !== app.getState().act || !e.target.matches(":focus-visible")) return;
     requestAnimationFrame(() => { const top = Math.max(0, ...own[k].map((node) => node.scrollTop)); if (Math.abs(top - risen) > 1) scrollTo({ top: pageFor(k, top), behavior: "instant" }); });
   });
   new ResizeObserver(() => { if (one && app.getState().act === 7) fit(); }).observe($(".scenario-layout", panels[7]) ?? panels[7]);
@@ -493,7 +495,7 @@
   const landing = (tail) => 1 - soft(part(tail, 0.12, 0.25)); // the chapter's own cells are back before the scene's let go, so nothing dims between them
   function frame(now) {
     raf = 0; const at = globalThis.__PULSE_PLACE__(scrollY, app.getOffsets()); goal = at ? at.p : 0;
-    if (at && one) { const k = at.act, still = at.scene < 0 && !at.tail; if (still) ride(k, k < 7 ? at.read : scrollY - app.getOffsets()[7]); else { ride(k, 1); ride(k + 1, 0); } }
+    if (at) { const k = at.act, still = at.scene < 0 && !at.tail; if (still) ride(k, k < 7 ? at.read : scrollY - app.getOffsets()[7]); else { ride(k, 1); ride(k + 1, 0); } }
     if (!at || at.scene < 0) {
       if (open >= 0) close(); away(at?.tail ? landing(at.tail) : 0);
       const k = at && !at.tail && at.read > 0.004 ? at.act : -1, chapter = chapters[k]; if (within >= 0 && within !== k) hush(); if (!chapter) return;
@@ -518,7 +520,7 @@
   addEventListener("resize", () => { fit(); kick(); });
   document.addEventListener("visibilitychange", kick);
   thumb.addEventListener("change", () => { fit(); kick(); });
-  for (const name of ["arrive", "anchors"]) on(name, ({ act }) => { if (!one || !panels[act]) return; survey(act); if (act === 7) fit(); kick(); });
+  for (const name of ["arrive", "anchors"]) on(name, ({ act }) => { if (!carries(act) || !panels[act]) return; survey(act); if (act === 7) fit(); kick(); });
   roomy.addEventListener("change", set); on("motion", set); on("sync", () => { set(); if (open >= 0) kick(); });
   set();
   document.fonts?.load('560 20px "Inter Variable"').then(kick, () => {});

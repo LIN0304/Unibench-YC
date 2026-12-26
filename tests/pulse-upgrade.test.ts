@@ -195,6 +195,7 @@ describe("Pulse module loader", () => {
       "scenario-closing",
       "scenes",
       "chapters",
+      "galaxy",
     ]);
     const modules = pulseFiles
       .filter((name) => name.endsWith(".js"))

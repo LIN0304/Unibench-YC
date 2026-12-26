@@ -91,7 +91,7 @@ setTimeout(safe,4000);})();</script><a class="skip" href="#opening">Skip to the 
 <section class="act" id="opening" data-act="0"><div class="panel hero">
  <div class="eyebrow reveal"><span class="status-dot"></span> <span>UNIBENCH RESEARCH JOURNAL</span> <span class="eyebrow-right">001 — THE FIELD</span></div>
  <h1 class="hero-title" aria-label="Not a score. A system."><span class="type-line" data-kinetic="Not a score.">Not a score.</span><span class="type-line outline" data-kinetic="A system.">A system.</span></h1>
- <div class="hero-note"><span class="cross">+</span><p data-words>Benchmarks. Context. Decisions.<br>One connected intelligence field.</p><button data-go="1" class="text-link">Scroll into the evidence <span>↓</span></button></div>
+ <div class="hero-note"><span class="cross">+</span><p data-words>2,022 AI test results from 18 public reports.<br>Follow one from its source to a decision.</p><button data-go="1" class="text-link">Scroll into the evidence <span>↓</span></button></div>
  <div class="hero-coordinate"><span>ONE MARK / ONE ORIGINAL CELL</span><div class="lens-switch" role="group" aria-label="Spatial arrangement"><button data-lens="orbit" aria-pressed="true">Orbit</button><button data-lens="sphere" aria-pressed="false">Sphere</button><button data-lens="helix" aria-pressed="false">Helix</button></div><small>Schematic arrangement. Not measured capability.</small></div>
  <div class="hero-stats reveal"><div><b>18</b><span>SOURCE REPORTS</span></div><div><b>75</b><span>CONFIGURATIONS</span></div><div><b>2,022</b><span>ORIGINAL OBSERVATIONS</span></div><button data-open="ledger" class="round-action" aria-label="Open evidence ledger">↗</button></div>
  <div id="provider-orbit" class="provider-orbit" aria-label="Recorded providers; select to focus original evidence"></div><div id="frontier-reactor" class="frontier-reactor" aria-label="Verified current frontier model registry"><div class="reactor-ring ring-a"></div><div class="reactor-ring ring-b"></div><div id="frontier-reactor-nodes"></div><button id="frontier-reactor-core" data-open="frontier"><span>FRONTIER</span><b>26</b><small>VERIFIED RELEASES</small></button></div><aside id="frontier-rail" class="frontier-rail" aria-label="Latest verified model releases"></aside><div class="huge-outline" aria-hidden="true">01</div>
@@ -4463,8 +4463,8 @@ const L=(()=>{
 const POLICY_DEFAULTS=Object.freeze({gate:35,items:12,fanout:2,checks:1,retries:1,seconds:8,usd:0.02,conditions:false});
 const POLICY_PRESETS=Object.freeze({lean:{...POLICY_DEFAULTS,fanout:1,checks:0,retries:0},verified:{...POLICY_DEFAULTS},redundant:{...POLICY_DEFAULTS,fanout:3,checks:2,retries:2}});
 const LAYERS=Object.freeze([
- {id:'vocabulary',name:'Benchmark signal',glyph:'[ ]',meaning:'Labels from the selected report’s recorded evaluations. Repeated labels are not extra observations.'},
- {id:'providers',name:'Provider satellites',glyph:'<>',meaning:'Recorded provider identities and their cell counts. Position is schematic, not performance.'},
+ {id:'vocabulary',name:'Benchmark signal',glyph:'[ ]',meaning:'Labels from the selected report’s recorded evaluations. Repeated labels are not extra observations. Not drawn in this story: the galaxy of chapter 00 fills the ground it needs.'},
+ {id:'providers',name:'Provider satellites',glyph:'<>',meaning:'Recorded provider identities and their cell counts. Position is schematic, not performance. Not drawn in this story: chapter 00 lights a provider’s own cells instead.'},
  {id:'lattice',name:'Coverage lattice',glyph:'::',meaning:'One intersection per report × recorded provider. Size encodes captured-cell count; gaps mean uncaptured. Not drawn in this story: Origins’ report columns and coverage landscape fill the band it needs.'},
  {id:'absence',name:'Missingness field',glyph:'?',meaning:'One glyph per original observation: + numeric, ? explicitly nonnumeric. Uncaptured pairs are separate.'},
  {id:'protocol',name:'Protocol scanner',glyph:'!=',meaning:'Recorded-field equality, difference, and unknowns. Equality does not certify equivalent experiments.'},
@@ -4593,7 +4593,7 @@ function makeSemanticWorld(canvas,index,frontier){
   ctx.save();ctx.globalAlpha=gain;
   // Metadata layers deliberately avoid opaque numerical reading surfaces.
   const left= w<760?24:w*.05,right=w-(w<760?24:w*.05);
-  if(s.layers.vocabulary&&s.act===0){
+  if(s.layers.vocabulary&&s.act===0&&!globalThis.__PULSE_PAINT__){
    const n=Math.min(w<760?8:22,cachedVocab.length*2),span=h*.56;
    for(let i=0;i<n;i++){
     const item=cachedVocab[i%cachedVocab.length];if(!item)break;
@@ -4605,7 +4605,7 @@ function makeSemanticWorld(canvas,index,frontier){
     line([x,y+10],[x+(col===6?-1:1)*48,y+10],rgb,.15);}
    }
   }
-  if(s.layers.providers&&s.act===0){
+  if(s.layers.providers&&s.act===0&&!globalThis.__PULSE_PAINT__){
    const active=cachedProviders.filter(p=>p.total>0),cy=h*.65,cx=w*.53,rx=w*.43,ry=h*.235;
    for(let i=0;i<active.length;i++){
     const a=(i/active.length)*Math.PI*2+move*.28,xx=cx+Math.cos(a)*rx,yy=cy+Math.sin(a)*ry;
@@ -4634,13 +4634,7 @@ function makeSemanticWorld(canvas,index,frontier){
    text('GLYPH AREA ∝ CAPTURED CELLS / UNCOVERED ≠ ZERO',gx,gy+hh+23,rgb,.45,w<760?6:9);
   }
   if(s.layers.absence&&s.act===2){
-   const fieldY=globalThis.__PULSE_FIELD_BAND__?.(),fy=v=>fieldY?fieldY(v):h*v,fx=v=>fieldY?.x?fieldY.x(v):w*v,keep=fieldY?.keep??1,my=fieldY?.missing>.52?Math.min(.81,fieldY.missing+.02):.81;
-   if(keep>.01){bracket(fx(.045),fy(.52),fieldY?.x?fx(.615)-fx(.045):w*.57,fy(.81)-fy(.52),rgb,.25*keep);bracket(fx(.675),fy(.52),fieldY?.x?fx(.95)-fx(.675):w*.275,fy(my)-fy(.52),amber,.4*keep);}
-   if(!fieldY&&w>760){const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);
-   const share=index.numeric.length/index.data.observations.length;
-   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);
-   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);
-   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');}
+   
   }
   if(s.layers.protocol&&s.act===3){
    const y=h*.48+move*h*.24,scanner=s.scan;
@@ -4683,7 +4677,7 @@ function makeSemanticWorld(canvas,index,frontier){
    }
    text(s.act===6?'LOCAL SIMULATION / NOT NETWORK TRAFFIC':'WHAT-IF TOPOLOGY / NOT EXECUTION',w*.5,cy+dy*(fan+1.6),rgb,.34,8,'center');
   }
-  if(frontier?.models?.length&&s.layers.frontier&&(s.act===0||s.act===7)){
+  if(frontier?.models?.length&&s.layers.frontier&&(s.act===0&&!globalThis.__PULSE_PAINT__||s.act===7)){
    const cx=w*(s.act===0?.63:.52),cy=h*(s.act===0?.48:.57),rx=Math.min(w*.32,420),ry=Math.min(h*.27,220),n=frontier.models.length;
    for(let i=0;i<n;i++){const m=frontier.models[i],a=(i/n)*Math.PI*2+move*.55+(s.act===7?progress*.6:0),depth=(Math.sin(a)+1)/2,xx=cx+Math.cos(a)*rx,yy=cy+Math.sin(a)*ry*.62;
     ctx.save();ctx.globalAlpha=.16+depth*.42;const rr=3+Math.sqrt(Math.max(0,m.observationCount))*0.42+(m.id===s.frontierSelected?4:0);diamond(xx,yy,rr,m.id===s.frontierSelected?amber:rgb,m.id===s.frontierSelected?.92:.46);ctx.restore();
@@ -4691,7 +4685,7 @@ function makeSemanticWorld(canvas,index,frontier){
    }
    text('CURRENT RELEASE REGISTRY / '+frontier.asOf,cx,cy-ry*.82,white,.36,8,'center');
   }
-  if(frontier?.models?.length&&s.layers.contextHorizon&&(s.act===0||s.act===4)){
+  if(frontier?.models?.length&&s.layers.contextHorizon&&(s.act===0&&!globalThis.__PULSE_PAINT__||s.act===4)){
    const m=F.modelById(frontier,s.frontierSelected),cx=w*(s.act===0?.63:.5),cy=h*(s.act===0?.48:.56),ratio=m?F.contextPosition(frontier,m):0;
    for(let i=1;i<=4;i++){const rr=(40+i*Math.min(w,h)*.065)*(0.72+ratio*.28);ctx.strokeStyle=color(rgb,.035+i*.018);ctx.lineWidth=.7;ctx.beginPath();ctx.ellipse(cx,cy,rr,rr*.36,-.14,0,Math.PI*2);ctx.stroke();}
    if(m){text((m.contextTokens?Math.round(m.contextTokens/1000)+'K':'?')+' CONTEXT',cx+Math.min(w,h)*.22,cy+Math.min(h,w)*.09,rgb,.35,7,'center');}
@@ -4840,9 +4834,7 @@ function makeWorld(canvas,gpuHost,index,T){
  // One cell of the honeycomb, lying on a side; r is half its height.
  function honeycell(x,y,r){const a=r*1.1547,b=a/2;ctx.beginPath();ctx.moveTo(x+a,y);ctx.lineTo(x+b,y+r);ctx.lineTo(x-b,y+r);ctx.lineTo(x-a,y);ctx.lineTo(x-b,y-r);ctx.lineTo(x+b,y-r);ctx.closePath();}
  function draw(layout,state){if(disposed)return;draws++;frame=layout;ascii=state.ascii;const paper=state.tone==='paper',pulseInk=globalThis.__PULSE_INK__?.(paper),rgb=pulseInk?.mark||(paper?'45,70,48':'181,208,153'),fg=pulseInk?.fg||(paper?'39,59,43':'227,235,214'),missing=pulseInk?.missing||(paper?'155,82,53':'216,148,111');ctx.clearRect(0,0,w,h);ctx.lineWidth=.55;
-  // Report-group contours, not additional data marks.
   const act=state.act;let sourceMask=act===0||act===7||act===1;
-  if(act===0||act===7){ctx.strokeStyle=`rgba(${rgb},.12)`;for(let k=0;k<5;k++){ctx.beginPath();const cx=w*.5,cy=h*.6;ctx.ellipse(cx,cy,w*(.24+k*.065),h*(.11+k*.026),-.13+state.phase*.025,0,Math.PI*2);ctx.stroke();}ctx.strokeStyle=`rgba(${rgb},.085)`;for(let k=0;k<index.data.sources.length;k++){let a=k*Math.PI*2/index.data.sources.length;ctx.beginPath();ctx.moveTo(w*.5+Math.cos(a)*w*.09,h*.6+Math.sin(a)*h*.075);ctx.lineTo(w*.5+Math.cos(a)*w*.49,h*.6+Math.sin(a)*h*.22);ctx.stroke();}}
   const pointer=state.pointer||{x:0,y:0},move=state.reduced?0:state.intensity;
   points=layout.map((p,i)=>{const o=index.data.observations[i];let x=p.x*w,y=p.y*h;
    if(w<760){if(act===0||act===7){x=(p.x-.5)*w*.95+w*.56;y=(p.y-.6)*h*.55+h*.57;}if(act===1&&state.originView!=='landscape'){const top=globalThis.__PULSE_ORIGINS_TOP__||396,fit=Math.min(.6,Math.max(.05,(h*.702-top)/(h*.368)));y=h*.702+(y-h*.73)*fit;}if(act===2){x=p.x*w;y=(p.y-.5)*h*.6+h*.49;}}
@@ -4851,8 +4843,8 @@ function makeWorld(canvas,gpuHost,index,T){
    const selected=o.id===state.cell,hover=o.id===state.hover,depth=X.clamp(.65+p.z,.25,1),r=(w<760?1:1.35)*(1+p.z*.8);
    return {x,y,a:a*depth,r,index:i,id:o.id,selected,hover,missing:o.value===null,z:p.z};
   });globalThis.__PULSE_MARKS_DRAWN__?.(points,state);
-  if(gl&&!ascii){gpuHost.style.display='';const sorted=points;for(let i=0;i<sorted.length;i++){const p=sorted[i];dummy.position.set(p.x/w*2-1,1-p.y/h*2,p.z*.05);const rr=p.selected||p.hover?5:p.r;dummy.scale.set(rr*4/w,rr*4/h,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);color.setRGB(...(p.missing?(paper?[.60,.29,.16]:[.82,.53,.32]):(paper?[.23,.38,.19]:[.66,.8,.49])).map(v=>v*p.a));mesh.setColorAt(i,color);}mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;gl.render(scene,camera);}else{gpuHost.style.display='none';ctx.font=`${w<760?7:9}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';for(const p of points){if(p.a<.015)continue;const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;if(p.r<1.5)ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));else{honeycell(p.x,p.y,p.r-.5);ctx.stroke();}}else if(p.r>=1.5){honeycell(p.x,p.y,p.r);ctx.fill();}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);if(p.z>.2){ctx.fillStyle=`rgba(${fg},${p.a*.35})`;ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,.6);}}}}
-  for(const p of points)if((p.selected||p.hover)&&(p.lit??p.a)>.04){if(p.selected&&!p.hover&&!pulseInk?.cursor&&pulseInk?.quiet&&[-13,0,13].some(dx=>[-13,0,13].some(dy=>pulseInk.quiet(p.x+dx,p.y+dy))))continue;ctx.strokeStyle=`rgba(${p.selected&&pulseInk?.cursor||fg},.9)`;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x-13,p.y);ctx.lineTo(p.x-5,p.y);ctx.moveTo(p.x+5,p.y);ctx.lineTo(p.x+13,p.y);ctx.moveTo(p.x,p.y-13);ctx.lineTo(p.x,p.y-5);ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x,p.y+13);ctx.stroke();}
+  if(!ascii&&globalThis.__PULSE_PAINT__?.(ctx,points,state))gpuHost.style.display='none';else if(gl&&!ascii){gpuHost.style.display='';const sorted=points;for(let i=0;i<sorted.length;i++){const p=sorted[i];dummy.position.set(p.x/w*2-1,1-p.y/h*2,p.z*.05);const rr=p.selected||p.hover?5:p.r;dummy.scale.set(rr*4/w,rr*4/h,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);color.setRGB(...(p.missing?(paper?[.60,.29,.16]:[.82,.53,.32]):(paper?[.23,.38,.19]:[.66,.8,.49])).map(v=>v*p.a));mesh.setColorAt(i,color);}mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;gl.render(scene,camera);}else{gpuHost.style.display='none';ctx.font=`${w<760?7:9}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';for(const p of points){if(p.a<.015)continue;const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;if(p.r<1.5)ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));else{honeycell(p.x,p.y,p.r-.5);ctx.stroke();}}else if(p.r>=1.5){honeycell(p.x,p.y,p.r);ctx.fill();}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);if(p.z>.2){ctx.fillStyle=`rgba(${fg},${p.a*.35})`;ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,.6);}}}}
+  for(const p of points)if((p.selected&&(state.act||!globalThis.__PULSE_PAINT__||pulseInk?.cursor)||p.hover)&&(p.lit??p.a)>.04){if(p.selected&&!p.hover&&!pulseInk?.cursor&&pulseInk?.quiet&&[-13,0,13].some(dx=>[-13,0,13].some(dy=>pulseInk.quiet(p.x+dx,p.y+dy))))continue;ctx.strokeStyle=`rgba(${p.selected&&pulseInk?.cursor||fg},.9)`;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x-13,p.y);ctx.lineTo(p.x-5,p.y);ctx.moveTo(p.x+5,p.y);ctx.lineTo(p.x+13,p.y);ctx.moveTo(p.x,p.y-13);ctx.lineTo(p.x,p.y-5);ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x,p.y+13);ctx.stroke();}
  }
  function pick(x,y){let best=null,min=12;for(const p of points){if((p.lit??p.a)<.1)continue;const d=Math.hypot(x-p.x,y-p.y);if(d<min){min=d;best=p.id;}}return best;}
  function project(id){return points.find(p=>p.id===id)||null;}

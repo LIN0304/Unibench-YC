@@ -91,13 +91,13 @@ for (const stored of ["dark", "light"] as const) {
         const title = box(".hero-title"),
           rail = box(".frontier-rail");
         return {
-          titleRight: title.right,
-          railLeft: rail.left,
+          titleBottom: title.bottom,
+          railTop: rail.top,
           scroll: document.documentElement.scrollWidth,
           width: innerWidth,
         };
       });
-      expect(layout.titleRight).toBeLessThan(layout.railLeft);
+      expect(layout.titleBottom).toBeLessThan(layout.railTop);
       expect(layout.scroll).toBeLessThanOrEqual(layout.width);
     });
   }

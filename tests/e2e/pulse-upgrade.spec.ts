@@ -172,6 +172,20 @@ async function go(frame: Frame, act: number, local = 0) {
 
 const sleep = (frame: Frame, ms: number) => frame.waitForTimeout(ms);
 
+// Reads the opening down. While the scroll plays the story, the page carries
+// the chapter; with motion off the chapter scrolls inside itself.
+async function readDown(frame: Frame, share: number) {
+  await go(frame, 0, share);
+  await frame.evaluate((share) => {
+    const panel = document.querySelector<HTMLElement>(".panel.hero")!;
+    if (getComputedStyle(panel).overflowY !== "auto") return;
+    // The page has brought up the chapter's foot by three quarters of its act.
+    panel.scrollTop =
+      Math.min(1, share / 0.75) * (panel.scrollHeight - panel.clientHeight);
+  }, share);
+  await settle(frame);
+}
+
 /* ---- Appendix A self-test --------------------------------------------- */
 
 test.describe("Appendix A audits", { tag: "@upgrade-tests-docs" }, () => {
@@ -822,6 +836,12 @@ test.describe("T1 boot", { tag: ["@setup", "@core-motion"] }, () => {
             label,
           );
           await sleep(frame, motion === "on" ? 2200 : 900);
+          // The figures stand under the first screen: the opening is read
+          // down to them, and what they show on the way is on the record.
+          for (const share of [0.25, 0.5, 0.75]) {
+            await readDown(frame, share);
+            await sleep(frame, 400);
+          }
           const r = await frame.evaluate(bootReport);
           expect(
             r.enhMissing,
@@ -2183,7 +2203,8 @@ function geometry() {
   };
   const panel = document.querySelector(".panel.active")!;
   return {
-    horizon: r(document.querySelector(".pj-horizon")),
+    // Hidden, it keeps the last place it had: only a line that shows counts.
+    horizon: r(document.querySelector(".pj-horizon:not([data-pj-off])")),
     bars: [...panel.querySelectorAll("#comparison-chart .bar-fill")]
       .slice(0, 8)
       .map(r),
@@ -4030,14 +4051,10 @@ test.describe("T20 noscript", { tag: "@core-motion" }, () => {
 
 /* ---- T21 the field's layout and keyboard path ---------------------------------------- */
 
-function fieldLayout() {
+// `lower`: read down to the figures, the companies, the releases and the dial.
+function fieldLayout(lower: boolean) {
   const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-  const t = box(".transport"),
-    stats = box(".hero-stats"),
-    orbit = box("#provider-orbit"),
-    rail = box("#frontier-rail"),
-    coord = box(".hero-coordinate"),
-    radar = box("#frontier-reactor");
+  const t = box(".transport");
   const selected = document
     .querySelector("#frontier-rail > button.selected")
     ?.getBoundingClientRect();
@@ -4049,20 +4066,28 @@ function fieldLayout() {
       a.top >= b.bottom
     );
   const bad: string[] = [];
-  if (t.top - stats.bottom < 8)
-    bad.push(
-      `.hero-stats ends ${(t.top - stats.bottom).toFixed(1)}px above the transport`,
-    );
-  if (orbit.height && t.top - orbit.bottom < 8)
-    bad.push(
-      `#provider-orbit ends ${(t.top - orbit.bottom).toFixed(1)}px above the transport`,
-    );
-  if (rail.bottom > coord.top + 0.5)
-    bad.push(
-      `the rail ends ${(rail.bottom - coord.top).toFixed(1)}px below .hero-coordinate's top`,
-    );
-  if (radar.width && meets(radar, rail)) bad.push("the radar meets the rail");
-  if (radar.width && (radar.width < 140 - 0.5 || radar.width > 220 + 0.5))
+  const parts = lower
+    ? [".hero-stats", "#provider-orbit", "#frontier-rail", "#frontier-reactor"]
+    : [".hero-title", ".hero-note p", ".pj-cta", ".pj-door", ".lens-switch"];
+  const top = document.querySelector(".masthead")!.getBoundingClientRect();
+  parts.forEach((part, i) => {
+    const b = box(part);
+    if (!b.height) return void bad.push(`${part} does not show`);
+    // Read down to the releases, the figures may already be leaving.
+    if (t.top - b.bottom < 8)
+      bad.push(
+        `${part} ends ${(t.top - b.bottom).toFixed(1)}px above the transport`,
+      );
+    if (!lower && top.bottom && b.top < top.bottom)
+      bad.push(`${part} starts under the masthead`);
+    if (b.left < 0 || b.right > innerWidth) bad.push(`${part} is cut`);
+    for (const other of parts.slice(0, i))
+      if (meets(b, box(other))) bad.push(`${part} meets ${other}`);
+  });
+  if (!lower) return bad;
+  const rail = box("#frontier-rail"),
+    radar = box("#frontier-reactor");
+  if (radar.width < 260 - 0.5 || radar.width > 320 + 0.5)
     bad.push(`the radar is ${radar.width.toFixed(1)}px`);
   if (
     !selected ||
@@ -4075,7 +4100,7 @@ function fieldLayout() {
 
 test.describe("T21 field layout", { tag: "@field" }, () => {
   for (const where of ["home", "studio"] as const)
-    test(`T21 ${where}: the flow column and the lane fit five laptop and desktop sizes`, async ({
+    test(`T21 ${where}: the first screen and the releases fit five laptop and desktop sizes`, async ({
       page,
     }) => {
       const found: string[] = [];
@@ -4092,9 +4117,11 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
           width,
           height,
         });
-        await go(frame, 0);
-        for (const x of await frame.evaluate(fieldLayout))
-          found.push(`${width}x${height}: ${x}`);
+        for (const share of [0, 0.85]) {
+          await readDown(frame, share);
+          for (const x of await frame.evaluate(fieldLayout, share > 0))
+            found.push(`${width}x${height} at ${share}: ${x}`);
+        }
       }
       expect(found, found.join("\n")).toEqual([]);
     });
@@ -4177,9 +4204,10 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
             .slice(0, 40),
           cls: String(a.className),
           x: r.left,
-          y: r.top,
+          // On the page: the opening scrolls to what has the focus.
+          y: r.top + a.closest(".panel.hero")!.scrollTop,
           right: r.right,
-          bottom: r.bottom,
+          bottom: r.bottom + a.closest(".panel.hero")!.scrollTop,
           lane: Boolean(a.closest("#frontier-rail")),
           radar: Boolean(a.closest("#frontier-reactor")),
           group,
@@ -4289,7 +4317,7 @@ test.describe(
 const QUOTED: Record<number, (string | RegExp)[]> = {
   0: [
     "Explore the dashboard",
-    "Scroll into the evidence",
+    "Start the story",
     "Open registry",
     "registry only",
     /\b\d[\d,]* evidence cells\b/,
@@ -4316,107 +4344,114 @@ test.describe("§1.3 quoted labels", { tag: "@all-units" }, () => {
     });
     const missing: string[] = [];
     for (const [act, labels] of Object.entries(QUOTED)) {
-      await go(frame, Number(act));
-      const absent = await frame.evaluate(
-        (labels) => {
-          // Painted and in the viewport: a box, visibility visible, an
-          // effective opacity (its own times every ancestor's) of at least
-          // 0.05, and not the page's screen-reader-only copy.
-          const shown = (el: Element) => {
-            const r = el.getBoundingClientRect();
-            if (
-              !(
-                r.width > 0 &&
-                r.height > 0 &&
-                r.bottom > 0 &&
-                r.top < innerHeight &&
-                r.right > 0 &&
-                r.left < innerWidth
+      // The field is read downwards: a label counts where the reader meets it.
+      let absent = labels.map((l) => (typeof l === "string" ? l : l.source));
+      for (const share of act === "0" ? [0, 0.4, 0.85] : [0]) {
+        if (act === "0") await readDown(frame, share);
+        else await go(frame, Number(act));
+        const unseen = await frame.evaluate(
+          (labels) => {
+            // Painted and in the viewport: a box, visibility visible, an
+            // effective opacity (its own times every ancestor's) of at least
+            // 0.05, and not the page's screen-reader-only copy.
+            const shown = (el: Element) => {
+              const r = el.getBoundingClientRect();
+              if (
+                !(
+                  r.width > 0 &&
+                  r.height > 0 &&
+                  r.bottom > 0 &&
+                  r.top < innerHeight &&
+                  r.right > 0 &&
+                  r.left < innerWidth
+                )
               )
-            )
+                return false;
+              if (
+                getComputedStyle(el).visibility !== "visible" ||
+                el.closest(".sr-only, dialog:not([open])")
+              )
+                return false;
+              let opacity = 1;
+              for (let e: Element | null = el; e; e = e.parentElement)
+                opacity *= Number(getComputedStyle(e).opacity);
+              return opacity >= 0.05 && inked(el);
+            };
+            // Some of its words are drawn in ink a reader can see: the text's
+            // fill colour (its colour unless -webkit-text-fill-color says
+            // otherwise) has an alpha of at least 0.05.
+            const alpha = (c: string) => {
+              if (c === "transparent") return 0;
+              const m = /(?:rgba?|color)\(([^)]+)\)/.exec(c);
+              if (!m) return 1;
+              const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+              const n = c.startsWith("color(") ? 5 : 4;
+              return parts.length >= n ? Number(parts[n - 1]) : 1;
+            };
+            const inked = (el: Element) => {
+              const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+              for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+                if (!n.textContent!.trim() || !n.parentElement) continue;
+                const s = getComputedStyle(n.parentElement);
+                if (alpha(s.webkitTextFillColor || s.color) >= 0.05)
+                  return true;
+              }
               return false;
-            if (
-              getComputedStyle(el).visibility !== "visible" ||
-              el.closest(".sr-only, dialog:not([open])")
-            )
-              return false;
-            let opacity = 1;
-            for (let e: Element | null = el; e; e = e.parentElement)
-              opacity *= Number(getComputedStyle(e).opacity);
-            return opacity >= 0.05 && inked(el);
-          };
-          // Some of its words are drawn in ink a reader can see: the text's
-          // fill colour (its colour unless -webkit-text-fill-color says
-          // otherwise) has an alpha of at least 0.05.
-          const alpha = (c: string) => {
-            if (c === "transparent") return 0;
-            const m = /(?:rgba?|color)\(([^)]+)\)/.exec(c);
-            if (!m) return 1;
-            const parts = m[1].split(/[\s,/]+/).filter(Boolean);
-            const n = c.startsWith("color(") ? 5 : 4;
-            return parts.length >= n ? Number(parts[n - 1]) : 1;
-          };
-          const inked = (el: Element) => {
-            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-            for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-              if (!n.textContent!.trim() || !n.parentElement) continue;
-              const s = getComputedStyle(n.parentElement);
-              if (alpha(s.webkitTextFillColor || s.color) >= 0.05) return true;
-            }
-            return false;
-          };
-          const all = [
-            ...document.querySelectorAll<HTMLElement>(".panel.active *"),
-          ];
-          return labels
-            .filter(({ source, text }) => {
-              // Chrome is set in capitals by CSS alone (docs/COSMIC.md): there
-              // the label is judged in capitals on screen, and its own text
-              // must still say it as written.
-              const drawn = (el: Element) => {
-                const t = (el as HTMLElement).innerText || "";
-                return !t.includes(text) && el.textContent!.includes(text)
-                  ? text.toUpperCase()
-                  : text;
-              };
-              const has = (el: Element) => {
-                const t = (el as HTMLElement).innerText || "";
-                return source
-                  ? new RegExp(source).test(t)
-                  : t.includes(drawn(el));
-              };
-              // The holder's own words once its permitted decorations are
-              // taken off: a leading kind glyph ("[::]", "[!=]") and a
-              // trailing arrow, with whitespace closed up.
-              const bare = (el: Element) =>
-                ((el as HTMLElement).innerText || "")
-                  .replace(/\s+/g, " ")
-                  .trim()
-                  .replace(/^\[[^\]\s]{1,3}\]\s*/, "")
-                  .replace(/\s*[↗→↓]$/, "")
-                  .trim();
-              const exact = (el: Element) =>
-                source
-                  ? new RegExp(`^(?:${source})$`).test(bare(el))
-                  : bare(el) === drawn(el);
-              // Judged where the words are drawn: the deepest element that
-              // holds the whole label (no child holds it too). An ancestor's
-              // innerText still carries the words of a child at opacity 0,
-              // so a label could pass on its container while unseen. That
-              // element must say the label and nothing more.
-              const holders = all.filter(
-                (el) => has(el) && ![...el.children].some(has) && exact(el),
-              );
-              return !holders.some(shown);
-            })
-            .map(({ source, text }) => source || text);
-        },
-        labels.map((l) =>
-          typeof l === "string"
-            ? { source: "", text: l }
-            : { source: l.source, text: "" },
-        ),
-      );
+            };
+            const all = [
+              ...document.querySelectorAll<HTMLElement>(".panel.active *"),
+            ];
+            return labels
+              .filter(({ source, text }) => {
+                // Chrome is set in capitals by CSS alone (docs/COSMIC.md): there
+                // the label is judged in capitals on screen, and its own text
+                // must still say it as written.
+                const drawn = (el: Element) => {
+                  const t = (el as HTMLElement).innerText || "";
+                  return !t.includes(text) && el.textContent!.includes(text)
+                    ? text.toUpperCase()
+                    : text;
+                };
+                const has = (el: Element) => {
+                  const t = (el as HTMLElement).innerText || "";
+                  return source
+                    ? new RegExp(source).test(t)
+                    : t.includes(drawn(el));
+                };
+                // The holder's own words once its permitted decorations are
+                // taken off: a leading kind glyph ("[::]", "[!=]") and a
+                // trailing arrow, with whitespace closed up.
+                const bare = (el: Element) =>
+                  ((el as HTMLElement).innerText || "")
+                    .replace(/\s+/g, " ")
+                    .trim()
+                    .replace(/^\[[^\]\s]{1,3}\]\s*/, "")
+                    .replace(/\s*[↗→↓]$/, "")
+                    .trim();
+                const exact = (el: Element) =>
+                  source
+                    ? new RegExp(`^(?:${source})$`).test(bare(el))
+                    : bare(el) === drawn(el);
+                // Judged where the words are drawn: the deepest element that
+                // holds the whole label (no child holds it too). An ancestor's
+                // innerText still carries the words of a child at opacity 0,
+                // so a label could pass on its container while unseen. That
+                // element must say the label and nothing more.
+                const holders = all.filter(
+                  (el) => has(el) && ![...el.children].some(has) && exact(el),
+                );
+                return !holders.some(shown);
+              })
+              .map(({ source, text }) => source || text);
+          },
+          labels.map((l) =>
+            typeof l === "string"
+              ? { source: "", text: l }
+              : { source: l.source, text: "" },
+          ),
+        );
+        absent = absent.filter((label) => unseen.includes(label));
+      }
       for (const label of absent) missing.push(`chapter ${act}: "${label}"`);
     }
     expect(missing, "quoted labels not on screen as written").toEqual([]);

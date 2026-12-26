@@ -8,6 +8,8 @@
   .has-scenes:not(.read-mode) .scene[data-scene="0"] { height: 300vh; }
   .has-scenes:not(.read-mode) .scene[data-scene="5"] { height: 380vh; }
   .has-scenes.cinematic .act:not([data-act="7"]) { height: 125vh; }
+  /* The first chapter has more to bring up than its one picture. */
+  .has-scenes.cinematic .act[data-act="0"] { height: 160vh; }
 }
 @media print { .scene-canvas { display: none; } }
 .scene-canvas { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }

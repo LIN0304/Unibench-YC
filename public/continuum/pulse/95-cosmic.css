@@ -121,6 +121,8 @@ html {
   background: var(--glass);
   backdrop-filter: blur(22px) saturate(1.3);
 }
+/* On a phone the chapters scroll right under it: their words must not show through. */
+@media (max-width: 760px) { .pulse-enhanced .masthead { background: rgb(8 7 6 / 0.96); } }
 /* The company mark, as the dashboard draws it: result tiles spelling a U,
    the picked one in the lock's cream. */
 .pulse-enhanced .pj-glyph rect {
