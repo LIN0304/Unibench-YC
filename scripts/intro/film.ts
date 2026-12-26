@@ -696,14 +696,15 @@ function build(t: number) {
       );
     }
   }
-  const sold = during(t, CUT.price + 0.35, CUT.source - 0.1, 0.5);
+  // The axis of prices leaves with its two words, "cheap" and "expensive".
+  const priced = during(t, CUT.price + 0.35, CUT.pair + 0.25, 0.3);
   const shelf = shop.room;
   line(
     "walls",
     [-shelf.w / 2, -shelf.h / 2, shelf.d / 2],
     [-shelf.w / 2, -shelf.h / 2, -shelf.d / 2],
     RULE,
-    sold * 0.8,
+    priced * 0.8,
     1.4,
   );
   // The two that score the same, joined.
