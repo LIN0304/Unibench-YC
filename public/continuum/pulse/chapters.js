@@ -113,8 +113,8 @@
     }
     if (!m.best || m.best.room < 96) return;
     const size = Math.min(76, m.best.room * 0.42), y = m.roof + size * 0.62, x = m.best.x, name = sources[s].name;
-    label(count.format(read), x, y, { size, weight: 700, alpha: seen }); label(`of ${count.format(N)} cells read`, x, y + size * 0.5 + 16, { size: 14, color: "#b8a690", alpha: seen });
-    label(`[${String(s + 1).padStart(2, "0")}] ${name.length > 34 ? `${name.slice(0, 33)}…` : name}`, x, y + size * 0.5 + 38, { size: 14, weight: 700, color: "#ff8f3a", alpha: seen });
+    label(count.format(read), x, y, { size, weight: 700, alpha: seen }); label(`of ${count.format(N)} cells read`, x, y + size * 0.5 + 16, { size: 14, color: "#a8a09a", alpha: seen });
+    label(`[${String(s + 1).padStart(2, "0")}] ${name.length > 34 ? `${name.slice(0, 33)}…` : name}`, x, y + size * 0.5 + 38, { size: 14, weight: 700, color: "#a8a09a", alpha: seen });
   }
 
   /* ---- 02: each kind is named by the page's own line while it is lit ------ */
@@ -152,7 +152,7 @@
     m.forEach((r, n) => {
       const k = out(clamp(head - n)), x = end(r), gap = bx - x, d = r.o.value - best.o.value; if (k <= 0 || r === best || !d) return;
       const far = Math.abs(gap) - 14, dir = Math.sign(gap); // from the edge of its dot to the line of the best one
-      for (let d = 4; d < far * k; d += 6) dot(x + dir * (10 + d), r.bar.y, 1.5, low ? "#0e0804" : "#c46a25", seen);
+      for (let d = 4; d < far * k; d += 6) dot(x + dir * (10 + d), r.bar.y, 1.5, low ? "#050403" : "#c46a25", seen);
       const text = `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(Math.max(places(r.o), places(best.o)))}${test.unit === "%" ? " pts" : ""}`, size = innerWidth < 760 ? 13 : 15 * ui(), wide = text.length * size * 0.6;
       label(text, clamp(bx + 8, r.rail.x - r.rail.w / 2, r.rail.x + r.rail.w / 2 - wide), r.bar.y, { size, weight: 700, color: HOT, alpha: seen * part(k, 0.4, 0.9) });
     });
@@ -234,7 +234,7 @@
       hexed(x + side / 2, y + side / 2, side - (q ? 1 : 0), (side - (q ? 1 : 0)) * 0.866, 1, pen);
       if (q) { pen.strokeStyle = "#7a3c16"; pen.stroke(); } else { pen.fillStyle = n >= now ? RAMP[2] : check ? HOT : EMBER; pen.fill(); }
     }
-    pen.textBaseline = "alphabetic"; pen.font = '500 12px "IBM Plex Mono", monospace'; pen.fillStyle = "#b8a690";
+    pen.textBaseline = "alphabetic"; pen.font = '500 12px "Inter Variable", Inter, system-ui, sans-serif'; pen.fillStyle = "#a8a09a";
     pen.fillText(t < 0 || !now ? (W > 560 ? `One cell = one call. Orange: a model. White: a check.${retries ? " Outline: only on a retry." : ""}` : `One cell = one call.${retries ? " Outline: a retry." : ""}`) : `Call ${count.format(now)} of ${count.format(r.baseCalls)} · ${count.format(Math.round(now * seconds * 10) / 10)} s · ${money(now * usd)}`, 0, foot);
   }
   const place7 = ({ note } = {}) => { if (note?.isConnected && note.nextElementSibling !== calls) note.after(calls); plan(); };

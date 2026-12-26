@@ -40,11 +40,11 @@
   const ranges = new Map();
   for (const o of cells) if (isNumber(o)) { const r = ranges.get(o.benchmarkId) ?? [Infinity, -Infinity]; ranges.set(o.benchmarkId, [Math.min(r[0], o.value), Math.max(r[1], o.value)]); }
   const RAMP = Array.from({ length: 16 }, (_, i) => {
-    const k = i / 15, a = [92, 44, 18], b = [255, 122, 26], c = [255, 214, 160], [x, y, t] = k < 0.7 ? [a, b, k / 0.7] : [b, c, (k - 0.7) / 0.3];
+    const k = i / 15, a = [98, 42, 14], b = [255, 122, 26], c = [255, 226, 200], [x, y, t] = k < 0.7 ? [a, b, k / 0.7] : [b, c, (k - 0.7) / 0.3];
     return `rgb(${x.map((v, n) => Math.round(mix(v, y[n], t))).join(" ")})`;
   });
   const tint = cells.map((o) => { if (!isNumber(o)) return -1; const [lo, hi] = ranges.get(o.benchmarkId), k = hi > lo ? (o.value - lo) / (hi - lo) : 0.6; return Math.round(15 * (maps.benchmarks.get(o.benchmarkId).direction === "lower" ? 1 - k : k)); });
-  const EMBER = "#ff7a1a", HOT = "#fff6e8", LOCK = "#ffd08a", MISSING = "#a8998a", DIM = "#4a2811";
+  const EMBER = "#ff7a1a", HOT = "#fff6e8", LOCK = "#ffe0c4", MISSING = "#8f867f", DIM = "#3a2114";
   // The one evaluation the last scene cuts: the most results from one report, then the most different ones.
   const cohorts = new Map();
   for (const o of cells) if (isNumber(o)) { const k = `${o.sourceId}|${o.benchmarkId}`; cohorts.set(k, [...(cohorts.get(k) ?? []), o]); }
@@ -104,7 +104,7 @@
           cell(x, y, s, kind[i] ? null : lit && on ? RAMP[15] : RAMP[Math.max(tint[i], k < 1 ? 6 : 3)], alpha);
         }
         const names = part(p, 0.6, 0.68) * (1 - after) ** 4;
-        if (names) for (let s = 0; s < sources.length; s++) { const [x, y] = col.top(s); if (w >= 760 || (s === focus && lit)) label(count.format(totals[s]), x, y - 12, { size: 13 * ui, align: "center", color: s === focus && lit ? LOCK : "#b8a690", alpha: names * mix(1, s === focus ? 1 : 0.35, lit) }); }
+        if (names) for (let s = 0; s < sources.length; s++) { const [x, y] = col.top(s); if (w >= 760 || (s === focus && lit)) label(count.format(totals[s]), x, y - 12, { size: 13 * ui, align: "center", color: s === focus && lit ? LOCK : "#a8a09a", alpha: names * mix(1, s === focus ? 1 : 0.35, lit) }); }
         const s = sources[focus]; say(4, s.name); say(5, `${count.format(totals[focus])} cells, ${count.format(numbers[focus])} with a number. ${s.publishedAt ? `Published ${dated(s)}.` : "No publication date recorded."}`);
       },
     },
@@ -134,7 +134,7 @@
         if (scan > 0 && scan < 1) { const g = ctx.createLinearGradient(edge - w * 0.09, 0, edge, 0); g.addColorStop(0, "rgb(255 138 34 / 0)"); g.addColorStop(1, "rgb(255 138 34 / .22)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(edge - w * 0.09, 0, w * 0.09, h); ctx.fillStyle = HOT; ctx.fillRect(edge, 0, 2, h); }
         veil(w / 2, h * 0.47, w * 0.5, h * 0.32, part(p, 0.05, 0.1) * (1 - part(p, 0.48, 0.52)) * 0.92);
         say(1, `Read so far: ${count.format(numeric)} with a number, ${count.format(empty)} without`);
-        const tag = part(p, 0.7, 0.76) * clamp(1 - after * 4); if (tag) [["not reported", 1], ["plotted without a number", 2], ["not applicable", 3]].forEach(([text, n]) => { const [x, y] = pile.foot(n); label(count.format(kinds[n]), x, y + 30, { size: w < 760 ? 22 : 34 * ui, weight: 700, align: "center", alpha: tag, color: HOT }); text.split(" ").reduce((rows, word) => { if ((rows.at(-1) + " " + word).length > (w < 760 ? 12 : 26)) rows.push(word); else rows[rows.length - 1] += (rows.at(-1) ? " " : "") + word; return rows; }, [""]).forEach((row, r) => label(row, x, y + (w < 760 ? 52 : 60) * ui + r * 16, { size: w < 760 ? 12 : 14 * ui, align: "center", alpha: tag, color: "#b8a690" })); });
+        const tag = part(p, 0.7, 0.76) * clamp(1 - after * 4); if (tag) [["not reported", 1], ["plotted without a number", 2], ["not applicable", 3]].forEach(([text, n]) => { const [x, y] = pile.foot(n); label(count.format(kinds[n]), x, y + 30, { size: w < 760 ? 22 : 34 * ui, weight: 700, align: "center", alpha: tag, color: HOT }); text.split(" ").reduce((rows, word) => { if ((rows.at(-1) + " " + word).length > (w < 760 ? 12 : 26)) rows.push(word); else rows[rows.length - 1] += (rows.at(-1) ? " " : "") + word; return rows; }, [""]).forEach((row, r) => label(row, x, y + (w < 760 ? 52 : 60) * ui + r * 16, { size: w < 760 ? 12 : 14 * ui, align: "center", alpha: tag, color: "#a8a09a" })); });
       },
     },
     { // 02 to 03: into one cell, then the cell comes apart.
@@ -154,7 +154,7 @@
           const s = wall.size * 0.84 * zoom, sx = wall.sx * zoom, sy = wall.sy * zoom, a = (1 - gone) * mix(1, 0.5, e), here = place[me], mineUp = lift(Math.floor(here / wall.rows));
           for (let c = Math.floor((-s - ox) / sx); c <= (w + s - ox) / sx; c++) for (let r = Math.floor((-s - oy) / sy) - 1; r <= (h + s - oy) / sy + 1; r++) {
             if (!c && !r) continue; const i = order[(((here + c * wall.rows + r) % N) + N) % N], m = p < 0.12 && mark(2, i), k = m ? rise(i) : 1, x = mix(m ? m[0] : 0, ox + c * sx, k), y = mix(m ? m[1] : 0, oy + (r + (c & 1 ? -2 * mineUp : 0)) * sy, k); cell(x, y, mix(m ? m[2] : 0, s, k), kind[i] ? null : RAMP[Math.max(2, tint[i])], a, kind[i]);
-            if (s > 34 && !kind[i]) label(shown(cells[i]), x, y, { size: fits(s, shown(cells[i])), weight: 700, align: "center", color: tint[i] > 9 ? "#140b06" : HOT, alpha: a * part(s, 34, 60) });
+            if (s > 34 && !kind[i]) label(shown(cells[i]), x, y, { size: fits(s, shown(cells[i])), weight: 700, align: "center", color: tint[i] > 9 ? "#140a04" : HOT, alpha: a * part(s, 34, 60) });
           }
         }
         const flat = 1 - split, side = mix(big, thin, split), gap = (deep - high) / last * split;
@@ -162,13 +162,13 @@
           if (n && split <= 0) continue; const on = n === 0 ? 1 : part(p, 0.43 + n * 0.075, 0.47 + n * 0.075), y = oy + (n - last / 2) * gap, bright = on * (part(p, 0.43 + (n + 1) * 0.075, 0.47 + (n + 1) * 0.075) < 1 || n === last ? 1 : n ? 0.45 : mix(0.45, 1, closing));
           if (after && hand?.cells?.get(cells[me].id)) continue; // it goes back into its table, below
           slab(ox + at0 * (mine ? mine[0] - ox : 0), y + at0 * (mine ? mine[1] - oy : 0), n || e >= 1 ? side : wall.size * 0.84 * zoom, flat, n ? (n === 4 ? "#7a3c14" : ["", "#ff7a1a", "#d9661a", "#a84e17"][n]) : LOCK, n ? on * split : 1, bright);
-          if (!n) label(shown(cells[me]), ox, y, { size: fits(e >= 1 ? side : wall.size * 0.84 * zoom, shown(cells[me])), weight: 700, align: "center", color: "#140b06", alpha: part(p, 0.12, 0.2), squash: flat });
+          if (!n) label(shown(cells[me]), ox, y, { size: fits(e >= 1 ? side : wall.size * 0.84 * zoom, shown(cells[me])), weight: 700, align: "center", color: "#140a04", alpha: part(p, 0.12, 0.2), squash: flat });
         }
         // Every number of the table comes out of the cell it was, and goes to its own place in the next chapter.
         const home = after && hand?.cells?.get(cells[me].id);
         if (home) for (const [id, b] of [...hand.cells].filter(([id]) => id !== cells[me].id).concat([[cells[me].id, home]])) {
           const o = maps.observations.get(id), own = b === home, k = after, pw = mix(big * (own ? 1 : 0.3), b.w, k), ph = mix(big * (own ? 1 : 0.3), b.h, k), x = mix(ox, b.x, k), y = mix(oy, b.y, k);
-          plate(x, y, pw * mix(SIDE, 1, k), ph, own ? LOCK : "#d9661a", own ? LOCK : "#7a3c14", (1 - k) ** 1.5, own ? 1 : part(k, 0, 0.3), 1 - k); label(shown(o), x, mix(y, b.ty, k), { size: mix(own ? fits(big, shown(o)) : 8, 20, k), weight: 700, align: "center", color: k < 0.5 && own ? "#140b06" : HOT, alpha: own ? 1 : part(k, 0.35, 0.8) });
+          plate(x, y, pw * mix(SIDE, 1, k), ph, own ? LOCK : "#d9661a", own ? LOCK : "#7a3c14", (1 - k) ** 1.5, own ? 1 : part(k, 0, 0.3), 1 - k); label(shown(o), x, mix(y, b.ty, k), { size: mix(own ? fits(big, shown(o)) : 8, 20, k), weight: 700, align: "center", color: k < 0.5 && own ? "#140a04" : HOT, alpha: own ? 1 : part(k, 0.35, 0.8) });
         }
         veil(w / 2, h * 0.47, w * 0.46, h * 0.2, part(p, 0.03, 0.07) * (1 - part(p, 0.26, 0.31)) * 0.9);
         const at = tall ? w * 0.52 : w * 0.53; tags.forEach((tag, n) => { const y = oy + (n - last / 2) * gap, on = out(part(p, 0.44 + n * 0.075, 0.49 + n * 0.075)) * (1 - part(p, 0.86, 0.9)); tag.style.transform = `translate(${at.toFixed(1)}px, ${(y - 12).toFixed(1)}px)`; ctx.globalAlpha = on * 0.8; ctx.fillStyle = "#ff8f3a"; const x0 = ox + side * 0.72; ctx.fillRect(x0, y, Math.max(0, at - 14 - x0) * on, 1.5); });
@@ -184,19 +184,19 @@
         const o = chosen(), { rows, gap } = beside(o), scale = scaleOf(o), tall = w < 760, x0 = tall ? w * 0.07 : w * 0.3, wide = Math.min(tall ? w * 0.68 : w * 0.52, w * 0.97 - x0 - Math.max(...rows.map((r) => whole(r).length)) * (tall ? 11 : 14.6) * ui - 16);
         const top = Math.max(h * 0.42, area.top + (tall ? 28 : 16)), step = Math.min((area.foot - 34 - top) / (rows.length + (gap ? 0.6 : 0)), tall ? 74 : 86 * ui), s = Math.min(step * (tall ? 0.36 : 0.46), 34);
         const X = (v) => clamp((v - scale.min) / (scale.max - scale.min)) * wide, zero = scale.bar ? X(0) : 0, foot = top + (rows.length + (gap ? 0.6 : 0)) * step + 8, seen = part(p, 0.44, 0.5) * (1 - after) ** 3;
-        if (!scale.bare) { ctx.globalAlpha = seen * 0.6; ctx.fillStyle = "#7a5232"; for (const v of [scale.min, scale.max]) ctx.fillRect(x0 + X(v), top, 1, foot - top); const end = (v) => count.format(v) + (test(o).unit === "%" ? "%" : ""), ink = { size: tall ? 12 : 13 * ui, color: "#b8a690", alpha: seen }; label(end(scale.min), x0 + X(scale.min), foot + 12, { ...ink, align: tall ? "left" : "center" }); label(end(scale.max), x0 + wide, foot + 12, { ...ink, align: "center" }); if (!scale.bar) label("not from zero", x0 + wide / 2, foot + 12, { ...ink, align: "center" }); }
-        if (gap) for (let i = 0; i < 3; i++) dot(x0 + s / 2, top + 7 * step + (0.12 + i * 0.18) * step, 1.8, "#b8a690", part(p, 0.36, 0.4) * (1 - after));
+        if (!scale.bare) { ctx.globalAlpha = seen * 0.6; ctx.fillStyle = "#7a5232"; for (const v of [scale.min, scale.max]) ctx.fillRect(x0 + X(v), top, 1, foot - top); const end = (v) => count.format(v) + (test(o).unit === "%" ? "%" : ""), ink = { size: tall ? 12 : 13 * ui, color: "#a8a09a", alpha: seen }; label(end(scale.min), x0 + X(scale.min), foot + 12, { ...ink, align: tall ? "left" : "center" }); label(end(scale.max), x0 + wide, foot + 12, { ...ink, align: "center" }); if (!scale.bar) label("not from zero", x0 + wide / 2, foot + 12, { ...ink, align: "center" }); }
+        if (gap) for (let i = 0; i < 3; i++) dot(x0 + s / 2, top + 7 * step + (0.12 + i * 0.18) * step, 1.8, "#a8a09a", part(p, 0.36, 0.4) * (1 - after));
         rows.forEach((r, n) => {
           const mine = r === o, none = !isNumber(r), b0 = hand?.cells?.get(r.id), b1 = hand?.bars?.get(r.id), still = 1 - after, come = mine ? soft(part(p, 0.02, 0.16)) : soft(part(p, 0.12 + n * 0.025, 0.27 + n * 0.025)), y = top + (n + 0.5 + (gap && n === rows.length - 1 ? 0.6 : 0)) * step, start = b0 ? [b0.x, b0.y] : mine ? [w / 2, h / 2] : [w * (0.2 + hash(n, 8) * 0.7), h + 80 + n * 30], grow = none ? 0 : out(part(p, 0.42 + n * 0.02, 0.6 + n * 0.02));
           if (come <= 0 && !b0) return; const cy = mix(start[1], y, come), size = mix(mine ? Math.min(w * 0.42, h * 0.3) : s, s, come);
           if (b0 && come < 1) { const x = mix(b0.x, x0 + s / 2, come), ink = mine ? LOCK : none ? MISSING : EMBER; plate(x, cy, mix(b0.w, s * SIDE, come), mix(b0.h, s, come), ink, ink, none ? 0 : part(come, 0.1, 0.7), part(p, 0, 0.03), come); const px = mix(20, 9, come), inside = clamp((Math.min(x, w - x) - whole(r).length * px * 0.3) / 10); // a cell the table had scrolled out of the window says its value once it is in it
             label(whole(r), x, mix(b0.ty, cy, come), { size: px, weight: 700, align: "center", alpha: inside * part(p, 0, 0.03) * (1 - part(come, 0.2, 0.6)) }); }
-          else if (grow <= 0 || come < 1) { const x = mix(start[0], x0 + s / 2, come); cell(x, cy, size, none ? null : mine ? LOCK : EMBER, 1, none ? kindOf(r) : 0); if (mine) label(shown(r), x, cy, { size: size * Math.min(0.27, 1.36 / shown(r).length), weight: 700, align: "center", color: "#140b06", alpha: 1 - part(come, 0.3, 0.8) }); }
+          else if (grow <= 0 || come < 1) { const x = mix(start[0], x0 + s / 2, come); cell(x, cy, size, none ? null : mine ? LOCK : EMBER, 1, none ? kindOf(r) : 0); if (mine) label(shown(r), x, cy, { size: size * Math.min(0.27, 1.36 / shown(r).length), weight: 700, align: "center", color: "#140a04", alpha: 1 - part(come, 0.3, 0.8) }); }
           else if (!scale.bar) { ctx.globalAlpha = 0.5 * still; ctx.fillStyle = "#7a5232"; if (!scale.bare) ctx.fillRect(x0, y, wide, 1); const x = scale.bare ? x0 + s / 2 : mix(x0 + s / 2, x0 + X(r.value), grow); dot(mix(x, b1?.x ?? x, after), mix(y, b1?.y ?? y, after), mix(s, b1 ? Math.min(b1.w, b1.h) : 0, after) / 2, mine ? LOCK : EMBER); }
           else { const from = x0 + zero, to = mix(x0 + s / 2, x0 + X(r.value), grow), [f1, t1] = b1 ? ends(b1, r.value) : [from, to]; track(mix(from, f1, after), mix(to, t1, after), mix(y, b1?.y ?? y, after), mix(s * mix(1, 0.8, grow), HEAD, after), mine, b1 ? 1 : still); }
-          label(name(r), tall ? x0 : x0 - 22, tall ? y - s / 2 - 11 : y, { size: tall ? 13 : Math.min(17 * ui, step * 0.7), align: tall ? "left" : "right", alpha: part(p, 0.28 + n * 0.015, 0.34 + n * 0.015) * still ** 3, color: mine ? LOCK : "#f3e9dc" });
+          label(name(r), tall ? x0 : x0 - 22, tall ? y - s / 2 - 11 : y, { size: tall ? 13 : Math.min(17 * ui, step * 0.7), align: tall ? "left" : "right", alpha: part(p, 0.28 + n * 0.015, 0.34 + n * 0.015) * still ** 3, color: mine ? LOCK : "#e6e0da" });
           // The value is the printed one from the moment it shows: only the bar grows.
-          const said = none ? part(p, 0.42, 0.46) : part(grow, 0.02, 0.3); label(whole(r), x0 + (none || scale.bare ? s : Math.max(zero, mix(s / 2, X(r.value), grow)) + s / 2) + 14, y, { size: none ? (tall ? 13 : Math.min(17 * ui, step * 0.7)) : tall ? 18 : Math.min(24 * ui, step * 0.8), weight: none ? 400 : 700, alpha: said * still ** 3, color: none ? "#b8a690" : HOT });
+          const said = none ? part(p, 0.42, 0.46) : part(grow, 0.02, 0.3); label(whole(r), x0 + (none || scale.bare ? s : Math.max(zero, mix(s / 2, X(r.value), grow)) + s / 2) + 14, y, { size: none ? (tall ? 13 : Math.min(17 * ui, step * 0.7)) : tall ? 18 : Math.min(24 * ui, step * 0.8), weight: none ? 400 : 700, alpha: said * still ** 3, color: none ? "#a8a09a" : HOT });
         });
       },
     },
@@ -230,7 +230,7 @@
         STEPS.forEach(([word], i) => {
           const c = i < 4 && hand?.cards?.[i], f = c ? soft(part(p, i * 0.01, 0.07 + i * 0.01)) : 1, pop = c ? 1 : out(part(p, i * 0.012, 0.05 + i * 0.012)), x = x0 + i * gap, to = after && hand?.steps?.[i], here = 1 - clamp(Math.abs(at - i) * 2), gate = i === 4, s = box * pop * (1 + here * 0.08); ctx.globalAlpha = pop; ctx.lineWidth = here > 0.5 ? 2.5 : 1.5; ctx.strokeStyle = gate && failed ? HOT : here > 0.5 ? LOCK : i <= done ? EMBER : "#7a5232"; if (gate) ctx.setLineDash(p > 0.78 ? [] : [6, 4]);
           const bw = to ? mix(s * SIDE, to.w, after) : mix(c ? c.w : s * SIDE, s * SIDE, f), bh = to ? mix(s, to.h, after) : mix(c ? c.h : s, s, f), bx = to ? mix(x, to.x, after) : mix(c ? c.x : x, x, f), by = to ? mix(y, to.y, after) : mix(c ? c.y : y, y, f); hexed(bx, by, bw, bh, f); ctx.stroke(); ctx.setLineDash([]);
-          if (!tall || here > 0.5) label(word, x, y + box / 2 + 24, { size: tall ? 13 : 15 * ui, align: "center", color: here > 0.5 ? LOCK : "#b8a690", alpha: pop * part(f, 0.8, 1) * ready * still ** 3 });
+          if (!tall || here > 0.5) label(word, x, y + box / 2 + 24, { size: tall ? 13 : 15 * ui, align: "center", color: here > 0.5 ? LOCK : "#a8a09a", alpha: pop * part(f, 0.8, 1) * ready * still ** 3 });
         });
         // The work itself: one cell at first, a few more after each step.
         const size = box * 0.66 / 5, shake = failed ? Math.sin(p * 900) * 3 * (1 - part(p, 0.6, 0.63)) : 0, built = Math.min(19, 1 + at * 3.6), hop = Math.sin(Math.PI * (at % 1)) * box * 0.55, end = after && hand?.steps?.[5], cx = mix(x0 + at * gap + shake, end ? end.x : x0 + 5 * gap, after), cy = mix(y - hop, end ? end.y : y, after), near = mix(1, 0.2, after);
@@ -245,9 +245,9 @@
         const tall = w < 760, rows = cutRows, lo = Math.floor(rows.at(-1).value - 5), hi = Math.ceil(rows[0].value + 1), x0 = tall ? w * 0.08 : w * 0.3, x1 = tall ? w * 0.92 : w * 0.72, X = (v) => mix(x0, x1, (v - lo) / (hi - lo)), top = Math.max(h * 0.42, area.top + 56), step = Math.min((area.foot - (tall ? 82 : 38) - top) / rows.length, 46 * ui), s = tall ? clamp(step - 17, 5, 18) : Math.min(22 * ui, step * 0.52);
         // The line says one decimal, and one decimal is what it decides by.
         const mid = (rows[4].value + rows[5].value) / 2, line0 = p < 0.62 ? mix(lo, hi - 0.4, soft(part(p, 0.2, 0.62))) : mix(hi - 0.4, mid, soft(part(p, 0.64, 0.84))), rule = Math.round(line0 * 10) / 10, pass = rows.filter((r) => r.value >= rule).length, foot = top + rows.length * step + 14, still = 1 - after, show = part(p, 0.09, 0.15) * still ** 2, names = [], node = hand?.steps?.[5], gate = after && hand?.rule;
-        for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) { ctx.globalAlpha = show * 0.5; ctx.fillStyle = "#7a5232"; ctx.fillRect(X(v), top - 6, 1, foot - top + 8); label(`${v}%`, X(v), foot + 14, { size: 12 * ui, align: "center", color: "#b8a690", alpha: show }); }
+        for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) { ctx.globalAlpha = show * 0.5; ctx.fillStyle = "#7a5232"; ctx.fillRect(X(v), top - 6, 1, foot - top + 8); label(`${v}%`, X(v), foot + 14, { size: 12 * ui, align: "center", color: "#a8a09a", alpha: show }); }
         rows.forEach((r, n) => {
-          const k = out(part(p, n * 0.008, 0.11 + n * 0.01)), y = top + (n + 0.5) * step + (tall ? 6 : 0), on = r.value >= rule, x = mix(node ? node.x : w * hash(n, 11), X(r.value), k), late = clamp(1 - Math.abs(r.value - line0) / 0.9) * (p > 0.2 && p < 0.84), alpha = clamp(k * 12 - 11) * show, ink = on ? "#f3e9dc" : "#8d7a66";
+          const k = out(part(p, n * 0.008, 0.11 + n * 0.01)), y = top + (n + 0.5) * step + (tall ? 6 : 0), on = r.value >= rule, x = mix(node ? node.x : w * hash(n, 11), X(r.value), k), late = clamp(1 - Math.abs(r.value - line0) / 0.9) * (p > 0.2 && p < 0.84), alpha = clamp(k * 12 - 11) * show, ink = on ? "#e6e0da" : "#8d7a66";
           ctx.globalAlpha = k * 0.4 * still ** 2; ctx.fillStyle = on ? "#a35a22" : "#3a2414"; if (k >= 1) for (let q = x0 + 2; q < X(r.value) - s; q += 8) dot(q, y, 1.2, on ? "#a35a22" : "#3a2414", ctx.globalAlpha);
           dot(x, mix(node ? node.y : h * 1.03, y, k), s * (0.5 + late * 0.3), on ? (late > 0.3 ? HOT : EMBER) : null, still ** 2);
           if (tall) { const text = `${name(r)}  ${shown(r)}`; label(text, x0, y - s / 2 - 8, { size: 12, color: ink, alpha }); names.push([y - s / 2 - 15, x0 + text.length * 7.2 + 5]); } // a phone has one line for both
@@ -265,6 +265,14 @@
 
   /* ---- The canvas ------------------------------------------------------- */
   const canvas = make("canvas", "scene-canvas"), ctx = canvas.getContext("2d");
+  // The light round what is lit: the picture itself, shrunk twice and laid over it. No filter, so it is cheap and every browser has it.
+  const near = make("canvas"), far = make("canvas"), [soft1, soft2] = [near, far].map((c) => c.getContext("2d"));
+  function bloom() {
+    const layer = (pen, from, n) => { const c = pen.canvas, bw = Math.max(1, Math.round(canvas.width / n)), bh = Math.max(1, Math.round(canvas.height / n)); if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; } else pen.clearRect(0, 0, bw, bh); pen.imageSmoothingQuality = "medium"; pen.drawImage(from, 0, 0, bw, bh); };
+    layer(soft1, canvas, 8); soft1.globalCompositeOperation = "source-atop"; soft1.fillStyle = "rgb(210 34 0 / .72)"; soft1.fillRect(0, 0, near.width, near.height); soft1.globalCompositeOperation = "source-over"; layer(soft2, near, 28); // the glow is ember, whatever glows
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.globalAlpha = 0.34; ctx.drawImage(near, 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 0.5; ctx.drawImage(far, 0, 0, canvas.width, canvas.height); ctx.restore();
+  }
   let ui = 1; // labels grow with a window larger than a laptop's
   canvas.setAttribute("aria-hidden", "true");
   // The path of a box `pw` by `ph`; `cut` takes its corners off until, at 1, it is a cell of the honeycomb.
@@ -286,7 +294,7 @@
   // A value on its scale: a line of small dots from the zero, and one large dot at the value itself. The page draws its bars the same way (98-chapters.css).
   const STEP = 9, HEAD = 20;
   const track = (from, to, y, head, mine, alpha = 1) => { // the selected one is cream once the reader has chosen it, as on the page
-    if (alpha <= 0.004) return; const pick = kit.chosen("cell") ? LOCK : "#fbf5ee", long = Math.abs(to - from), dir = Math.sign(to - from) || 1;
+    if (alpha <= 0.004) return; const pick = kit.chosen("cell") ? LOCK : "#faf7f4", long = Math.abs(to - from), dir = Math.sign(to - from) || 1;
     for (let d = STEP / 2; d < long - head / 2; d += STEP) dot(from + d * dir, y, 2, mine ? pick : RAMP[Math.round(mix(4, 11, d / long))], alpha);
     dot(to, y, head / 2, mine ? pick : EMBER, alpha);
   };
@@ -296,16 +304,16 @@
   // A box on its way from one thing to another: its filling goes, its edge stays.
   const plate = (x, y, pw, ph, fill, edge, full, alpha = 1, cut = 0) => { if (alpha <= 0.004) return; hexed(x, y, pw, ph, cut); if (full > 0) { ctx.globalAlpha = alpha * full; ctx.fillStyle = fill; ctx.fill(); } ctx.globalAlpha = alpha; ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.stroke(); };
   const label = (text, x, y, { size = 14, weight = 400, align = "left", color = HOT, alpha = 1, squash = 1 } = {}) => {
-    if (alpha <= 0.01) return; ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.font = `${weight} ${size.toFixed(1)}px "IBM Plex Mono", monospace`; ctx.textAlign = align; ctx.textBaseline = "middle";
+    if (alpha <= 0.01) return; ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.font = `${weight === 700 ? 560 : weight} ${size.toFixed(1)}px "Inter Variable", Inter, system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
     if (squash < 1) { const k = 1 - squash; ctx.save(); ctx.translate(x, y); ctx.transform(mix(1, 0.866, k), 0.5 * k, -0.866 * k, mix(1, 0.5, k), 0, 0); ctx.fillText(text, 0, 0); ctx.restore(); } else ctx.fillText(text, x, y);
   };
   // A dark pool behind words that stand on a full wall.
-  const veil = (x, y, rx, ry, alpha) => { if (alpha <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgb(14 8 4 / ${alpha})`); g.addColorStop(0.55, `rgb(14 8 4 / ${alpha * 0.86})`); g.addColorStop(1, "rgb(14 8 4 / 0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); };
+  const veil = (x, y, rx, ry, alpha) => { if (alpha <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgb(5 4 3 / ${alpha})`); g.addColorStop(0.55, `rgb(5 4 3 / ${alpha * 0.86})`); g.addColorStop(1, "rgb(5 4 3 / 0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); };
   // A cell seen from the front (flat = 1) or lying down, with an edge (flat = 0).
   const slab = (x, y, s, flat, color, alpha, bright) => {
     if (alpha <= 0) return; const k = 1 - flat, m = [mix(1, 0.866, k), 0.5 * k, -0.866 * k, mix(1, 0.5, k)], t = s * 0.07 * k, h = SIDE / 2;
     const c = [[SIDE, 0], [h, 1], [-h, 1], [-SIDE, 0], [-h, -1], [h, -1]].map(([a, b]) => [x + (m[0] * a + m[2] * b) * s / 2, y + (m[1] * a + m[3] * b) * s / 2]);
-    const face = (points, shade) => { ctx.beginPath(); points.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill(); if (shade) { ctx.globalAlpha = alpha * shade; ctx.fillStyle = "#0e0804"; ctx.fill(); } };
+    const face = (points, shade) => { ctx.beginPath(); points.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill(); if (shade) { ctx.globalAlpha = alpha * shade; ctx.fillStyle = "#050403"; ctx.fill(); } };
     // The sides that face the reader: those whose middle lies below the middle of the cell.
     if (t > 0.5) c.forEach((p, i) => { const q = c[(i + 1) % 6], low = ([a, b]) => [a, b + t]; if (q[0] < p[0]) face([p, q, low(q), low(p)], mix(0.62, 0.34, clamp(((x - (p[0] + q[0]) / 2) / s) + 0.5))); });
     face(c, (1 - bright) * 0.62);
@@ -481,13 +489,13 @@
     if (!at || at.scene < 0) {
       if (open >= 0) close(); away(at?.tail ? landing(at.tail) : 0);
       const k = at && !at.tail && at.read > 0.004 ? at.act : -1, chapter = chapters[k]; if (within >= 0 && within !== k) hush(); if (!chapter) return;
-      if (w !== innerWidth || h !== innerHeight) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); return;
+      if (w !== innerWidth || h !== innerHeight) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); bloom(); return;
     }
     if (within >= 0) hush();
     if (at.scene !== open) { if (open >= 0) close(); open = at.scene; p = goal; written = ""; sections[open].classList.add("on"); sections[open].setAttribute("aria-label", SCENES[open].label); sections[open].stage.inert = false; }
     const dt = Math.min(64, now - was || 16); was = now; p = Math.abs(goal - p) > 0.45 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 70)); if (Math.abs(goal - p) < 0.0004) p = goal;
     if (w !== innerWidth || h !== innerHeight) { size(); written = ""; kept.length = 0; }
-    const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); speak(scene, p);
+    const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); bloom(); speak(scene, p);
     canvas.style.opacity = (soft(part(p, 0, 0.035)) * left).toFixed(3); sections[open].stage.style.opacity = leaving ? (1 - clamp(at.tail / 0.12)).toFixed(3) : ""; sections[open].stage.inert = leaving;
     body.classList.toggle("in-scene", p > 0.03 && !leaving); away(leaving ? landing(at.tail) : soft(part(p, 0, 0.08)));
     if (p !== goal || !look.again || (landed(open) && look.down < 2)) kick();
@@ -505,7 +513,7 @@
   for (const name of ["arrive", "anchors"]) on(name, ({ act }) => { if (!one || !panels[act]) return; survey(act); if (act === 7) fit(); kick(); });
   roomy.addEventListener("change", set); on("motion", set); on("sync", () => { set(); if (open >= 0) kick(); });
   set();
-  document.fonts?.load('700 20px "IBM Plex Mono"').then(kick, () => {});
+  document.fonts?.load('560 20px "Inter Variable"').then(kick, () => {});
   globalThis.__PULSE_SCENES__ = {
     paint: { cell, dot, hive, hexed, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui: () => ui },
     marks: (k) => kept[k], risen: () => risen, pageFor, chapters: (list) => { chapters = list; kick(); }, kick,

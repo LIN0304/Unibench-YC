@@ -22,7 +22,7 @@
 /* ---- 1. Area tokens and the text edge ------------------------------------ */
 .pulse-enhanced .panel:is(.context, .compare) {
   --pj-cursor: var(--text-strong);
-  --pj-cursor-tint: transparent;
+  --pj-cursor-tint: var(--fill-hot);
   --pj-cc-frame: var(--line-strong);
   --pj-cc-rule: var(--ev-spine-strong);
   --pj-cc-pad: 20px;
@@ -36,7 +36,7 @@
 /* The reader chose a cell: from now on the selection is the cursor. */
 body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
   --pj-cursor: var(--accent);
-  --pj-cursor-tint: color-mix(in srgb, var(--accent) 6%, transparent);
+  --pj-cursor-tint: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 @media (min-width: 761px) {
   body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare) {
@@ -461,7 +461,7 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
   min-height: clamp(34px, 4.4vh, 44px);
   padding: 6px 8px 9px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 10px;
   background: transparent;
   box-shadow: none;
   color: var(--text-strong);
@@ -589,7 +589,7 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
 /* The selected cell: a 1.5 px inset outline, strong and untinted for the
    story's own starting cell, amber with a 6% tint once the reader chose. */
 .pulse-enhanced .panel.context #matrix td > button.selected {
-  outline: 1.5px solid var(--pj-cursor);
+  outline: 1px solid color-mix(in srgb, var(--pj-cursor) 42%, transparent);
   outline-offset: -1.5px;
   background: var(--pj-cursor-tint);
   /* The lock ring (pj-lock) closes onto this resting shadow: zero spread,
@@ -1498,8 +1498,8 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
    reader chose; its name and value in the strong text colour. */
 .pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected {
   z-index: 1;
-  border-radius: 4px;
-  outline: 1.5px solid var(--pj-cursor);
+  border-radius: 14px;
+  outline: 1px solid color-mix(in srgb, var(--pj-cursor) 42%, transparent);
   outline-offset: -1.5px;
   background: var(--pj-cursor-tint);
   box-shadow: none;

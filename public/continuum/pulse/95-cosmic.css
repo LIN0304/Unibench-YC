@@ -1,37 +1,37 @@
 /* Frontier Pulse · the dashboard's look (docs/COSMIC.md, unit U18). The last
    sheet, so the story wears the dashboard's design system over the layout the
-   sheets above keep: warm black ground, monospace headings and controls,
-   plain panels, dots and honeycomb, cream only on what the reader chose. Values mirror src/cosmic/tokens.css. No motion lives here. */
+   sheets above keep: near-black ground, one face, round controls, glowing
+   dots and honeycomb, light only on what the reader chose. Values mirror src/cosmic/tokens.css. No motion lives here. */
 
 /* 1. Tokens --------------------------------------------------------------- */
 :root, body, body[data-tone] {
   color-scheme: dark;
-  --bg: #0e0804;
-  --surface: #140b06;
-  --surface-raised: #1c1008;
-  --surface-sunken: #0a0502;
-  --plate: #21130a;
-  --fg: #f3e9dc;
-  --muted: #b8a690;
-  --missing: #a8998a;
+  --bg: #050403;
+  --surface: #0d0b0a;
+  --surface-raised: #151210;
+  --surface-sunken: #030202;
+  --plate: #1a1613;
+  --fg: #e6e0da;
+  --muted: #a8a09a;
+  --missing: #8f867f;
   --ember-text: #ff8f3a;
   --ember: #ff7a1a;
   --flare: #ff8a22;
   --hot: #fff6e8;
-  --lock: #ffd08a;
-  --lock-ink: #140b06;
-  --lock-plate: #35261a;
-  --rule-hi: rgba(255, 236, 214, 0.2);
-  --rule-lo: rgba(255, 236, 214, 0.11);
+  --lock: #ffe0c4;
+  --lock-ink: #140a04;
+  --lock-plate: #241b14;
+  --rule-hi: rgba(255, 246, 238, 0.17);
+  --rule-lo: rgba(255, 246, 238, 0.085);
   --line-mark: #a35a22;
   /* The ground's middle tone, for the few strokes that must hide a line. */
-  --ground: #1d1006;
+  --ground: #0a0807;
   --line: var(--rule-lo);
   --accent: var(--lock);
   --lab-amber: var(--lock);
-  --warning: #fbf5ee;
-  --mp-strong: #fbf5ee;
-  --mp-subtle: #a08f7b;
+  --warning: var(--mp-strong);
+  --mp-strong: #faf7f4;
+  --mp-subtle: #968e87;
   --mp-line-strong: var(--rule-hi);
   --mp-surface-strong: var(--surface-raised);
   --mp-surface-muted: var(--surface-sunken);
@@ -39,26 +39,30 @@
   --mp-accent-soft: var(--lock-plate);
   --mp-on-accent: var(--lock-ink);
   --mp-positive: var(--hot);
-  --mp-negative: #fbf5ee;
+  --mp-negative: var(--mp-strong);
   --mp-negative-soft: var(--plate);
-  --mp-radius: 0px;
-  --mp-radius-sm: 0px;
+  --mp-radius: 18px;
+  --mp-radius-sm: 12px;
+  --round: 99px;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fill: rgba(255, 246, 238, 0.07);
+  --fill-hot: rgba(255, 246, 238, 0.13);
+  --glass: rgba(12, 10, 8, 0.72);
+  /* The second line of a headline steps back, as on the home page. */
+  --quiet-title: #90867e;
   --mp-shadow: none;
   --mp-glow: var(--ember);
-  --pj-radius-sheet: 0px;
-  --pj-radius-control: 0px;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --mp-code: var(--font-mono);
-  --ink-hot: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
-  --ink-ember: linear-gradient(168deg, #ffb057, #ff8a22 48%, #ff7a1a);
+  --pj-radius-sheet: 18px;
+  --pj-radius-control: 12px;
+  --face: "Inter Variable", "Inter", system-ui, sans-serif;
+  --mp-code: var(--face);
   /* The honeycomb's stencils, as src/cosmic/combMask.ts draws them. */
   --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10.39' height='12' viewBox='0 0 10.39 12'%3E%3Cpath d='M5.2 0.6l4.68 2.7v5.4l-4.68 2.7l-4.68 -2.7v-5.4z'/%3E%3C/svg%3E");
   --cell-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M0.35 6l3.29 -5.7h6.58l3.29 5.7l-3.29 5.7h-6.58z'/%3E%3C/svg%3E");
   --cell-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
   --cell-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
-  /* Plex Mono is a seventh wider than Inter: the display steps give it back. */
-  --pj-type-poster: clamp(2.75rem, min(7.7vw, 13.4svh), 8rem);
-  --pj-type-kicker: clamp(2rem, min(4.5vw, 6.6svh), 4.75rem);
+  --pj-type-poster: clamp(3.1rem, min(8.6vw, 15svh), 9.5rem);
+  --pj-type-kicker: clamp(2.1rem, min(4.9vw, 7.4svh), 5.25rem);
   --pj-type-figure: clamp(1.875rem, min(3.3vw, 5.6svh), 3.25rem);
   --pj-type-eval: clamp(1.5rem, 1rem + 1.1vw, 2.125rem);
 }
@@ -71,105 +75,51 @@ body.pulse-enhanced:not(.read-mode)::before {
   z-index: 0;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 84% 110px, rgba(255, 138, 34, 0.2), transparent 28rem) no-repeat,
-    radial-gradient(circle at 12% 80vh, rgba(255, 122, 26, 0.14), transparent 30rem) no-repeat,
-    linear-gradient(180deg, #140b06, #0e0804) no-repeat;
+  background: var(--bg);
 }
 html {
-  scrollbar-color: rgba(255, 138, 34, 0.75) #140b06;
+  scrollbar-color: rgba(255, 246, 238, 0.22) transparent;
 }
 ::selection {
   background: rgba(255, 122, 26, 0.92);
-  color: #140b06;
-  -webkit-text-fill-color: #140b06;
+  color: #140700;
+  -webkit-text-fill-color: #140700;
 }
 
-/* 3. Shape: every box is square; the radar stays round. ---------------------- */
-.pulse-enhanced *:not(.reactor-node, .reactor-ring, .reactor-ring *, #frontier-reactor-core, .pj-radar-beam, .pj-radar-sweep),
-.pulse-enhanced *:not(.reactor-node, .reactor-ring, .pj-radar)::before,
-.pulse-enhanced *:not(.reactor-node, .reactor-ring, .pj-radar)::after {
-  border-radius: 0 !important;
+/* 3. Shape: a control is a pill, a panel has soft corners. ------------------- */
+.pulse-enhanced :is(button, select, .pj-cta, .pj-open, .toggle-label, .masthead a):not(.trace-node, .workflow-node, .reactor-node, .side-index button, #matrix button, .bar-row, #frontier-rail > button, #provider-orbit > button, .text-link, .search-result) {
+  border-radius: var(--round);
 }
 
-/* 4. Type ----------------------------------------------------------------- */
-.pulse-enhanced :is(button, select, input, kbd, summary, th, dt, .masthead, .transport, .side-index, .eyebrow, .control-label, .pj-cta, .pj-open, .text-link, .hero-stats, .provider-orbit, .frontier-rail, .pj-frame-chip, .bars, .chart-toolbar, .toggle-label, .pj-seg, #toast, .policy-panel, .scenario-output, .ev-chip, .matrix-shell .pj-cx-key, .pj-split, .pj-split-kinds, .pj-field-label, .pj-ev-head, .workflow-node, .event-console, .workflow-details .micro, .pj-o-plane) {
-  --sans: var(--font-mono);
+/* 4. Type: one face. Headlines are large, light and tight; their second line
+   steps back. ---------------------------------------------------------------- */
+.pulse-enhanced {
+  --sans: var(--face);
+  --pj-mono: var(--face);
+}
+.pulse-enhanced :is(button, select, input, kbd, summary, th, dt, .eyebrow, .control-label, .hero-stats) {
+  letter-spacing: -0.006em;
 }
 .pulse-enhanced :is(h1, h2, h3, .pj-eval-text, .hero-stats b, .coverage-big strong, [id="lineage-value"]) {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--face);
+  font-weight: 540;
+  letter-spacing: -0.045em;
 }
-/* Running prose keeps Inter, also inside a button (Lineage's conditions). */
-.pulse-enhanced :is(.pj-lw-cond, .workflow-details p, .hero-note p, .pj-lens-caption, .section-heading p, .compact-heading p, .gap-footer p, .lineage-footer p) {
-  --sans: "Inter Variable", "Inter", system-ui, sans-serif;
-}
-/* Display ink: warm type, painted per letter (each kinetic letter is its own
-   box, so a parent's clip would miss it). A chapter's second line runs in
-   ember, and one honeycomb cell ends it. */
 .pulse-enhanced :is(.hero-title, .pj-kicker) .kinetic-letter,
-.pulse-enhanced :is(.hero-stats b, .coverage-big strong, [id="lineage-value"], .policy-stat > b, .pj-kicker-first, .pj-kicker > em) {
-  background-image: var(--ink-hot);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.pulse-enhanced :is(.hero-stats b, .coverage-big strong, [id="lineage-value"], .policy-stat > b, .pj-kicker-first) {
+  color: var(--mp-strong);
   text-shadow: none;
-}
-/* Printed without backgrounds, or in the reader's own colours, the letters
-   take the plain text ink. */
-@media print, (forced-colors: active) {
-  .pulse-enhanced :is(.hero-title, .pj-kicker) .kinetic-letter,
-  .pulse-enhanced :is(.hero-stats b, .coverage-big strong, [id="lineage-value"], .policy-stat > b, .pj-kicker-first, .pj-kicker > em) {
-    background: none;
-    -webkit-text-fill-color: currentColor;
-  }
-}
-/* The ink is clipped to each letter's box, which tight tracking and leading
-   make smaller than the letter: the box grows past its right edge and its
-   descender, and gives the same back, so nothing moves. */
-.pulse-enhanced :is(.hero-title, .pj-kicker) .kinetic-letter {
-  padding: 0 0.1em 0.24em 0;
-  margin: 0 -0.1em -0.24em 0;
-}
-.pulse-enhanced :is(.hero-stats b, .coverage-big strong, [id="lineage-value"], .policy-stat > b, .pj-kicker-first, .pj-kicker > em) {
-  padding-inline-end: 0.06em;
-  margin-inline-end: -0.06em;
-}
-.pulse-enhanced :is(.pj-kicker-first, .pj-kicker > em) {
-  padding-block-end: 0.24em;
-  margin-block-end: -0.24em;
 }
 .pulse-enhanced :is(.hero-title .type-line + .type-line, .pj-kicker > span[data-kinetic]:nth-of-type(2)) .kinetic-letter,
 .pulse-enhanced .pj-kicker > em {
-  background-image: var(--ink-ember);
-}
-.pulse-enhanced .hero-title .type-line:last-of-type::after,
-.pulse-enhanced .pj-kicker > span[data-kinetic]:nth-of-type(2)::after,
-.pulse-enhanced .pj-kicker > em::after {
-  content: "";
-  display: inline-block;
-  width: 0.32em;
-  height: 0.28em;
-  /* In the full stop's place, and no width in the line, so it never wraps
-     away from the last letter. */
-  margin-inline: -0.46em 0.14em;
-  background: var(--ember);
-  -webkit-mask: var(--cell-full) center / contain no-repeat;
-  mask: var(--cell-full) center / contain no-repeat;
-  vertical-align: 0;
-}
-.pulse-enhanced .hero-title .type-line:last-of-type > .kinetic-letter:last-child,
-.pulse-enhanced .pj-kicker > span[data-kinetic]:nth-of-type(2) > .kinetic-letter:last-child,
-.pulse-enhanced .pj-kicker > em > .pj-stop {
-  opacity: 0;
+  color: var(--quiet-title);
 }
 
 /* 5. Masthead -------------------------------------------------------------- */
 .pulse-enhanced .masthead {
-  border-bottom: 1px solid var(--rule-hi);
-  background: var(--surface);
-  backdrop-filter: none;
+  border-bottom: 1px solid var(--rule-lo);
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.3);
 }
 /* The company mark, as the dashboard draws it: result tiles spelling a U,
    the picked one in the lock's cream. */
@@ -187,76 +137,85 @@ body.pulse-enhanced[data-pj-chrome="home"] .masthead .pj-crumb .edition::before 
   color: var(--muted);
 }
 .pulse-enhanced .masthead nav > :is(button, a) {
-  border-color: var(--rule-hi);
+  border-color: transparent;
 }
 /* One primary action a view, and it is the chapter's: the way out of the
    story stays an outline beside the story's own controls. */
 body.pulse-enhanced[data-pj-chrome="home"] .masthead nav > #legacy-link {
-  border-color: var(--rule-hi);
-  background: transparent;
+  border-color: transparent;
+  background: var(--fill);
   color: var(--mp-strong);
-  font-weight: 400;
+  font-weight: 500;
 }
 body.pulse-enhanced[data-pj-chrome="home"] .masthead nav > #legacy-link:hover {
-  border-color: var(--flare);
-  background: var(--surface-raised);
+  border-color: transparent;
+  background: var(--fill-hot);
   color: var(--mp-strong);
   filter: none;
 }
 body.pulse-enhanced .masthead kbd,
 body.pulse-enhanced .masthead :is(#pin-count, #frontier-count) {
-  border-color: var(--rule-lo);
-  background: var(--surface-sunken);
-  color: var(--ember-text);
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--muted);
 }
 body.pulse-enhanced.cinematic[data-pj-chrome="home"] .masthead::after {
   background: linear-gradient(90deg, var(--ember), var(--flare));
 }
 
-/* 6. Primary, tabs, selection: cream with a shape -------------------------- */
-.pulse-enhanced :is(.pj-cta, button.primary):not(:disabled) {
-  border-color: var(--lock);
-  background: var(--lock);
-  box-shadow: none;
-  color: var(--lock-ink);
-  font-weight: 700;
+/* 6. Primary: an ember pill. Tabs: a light thumb that slides. --------------- */
+.pulse-enhanced :is(.pj-cta, button.primary, .workflow .workflow-controls > #run-play):not(:disabled) {
+  border-color: transparent;
+  background: var(--ember);
+  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
+  color: #140700;
+  font-weight: 560;
 }
-.pulse-enhanced :is(.pj-cta, button.primary):not(:disabled):hover {
-  background: var(--hot);
-  color: var(--lock-ink);
+.pulse-enhanced :is(.pj-cta, button.primary, .workflow .workflow-controls > #run-play):not(:disabled):hover {
+  background: #ff8f3a;
+  color: #140700;
   filter: none;
+}
+.pulse-enhanced :is(.pj-cta, button.primary):not(:disabled):active {
+  scale: 0.97;
 }
 .pulse-enhanced .pj-cta svg {
   color: inherit;
 }
 .pulse-enhanced .pj-seg.pj-seg {
-  border-color: var(--rule-lo);
-  background: var(--surface-sunken);
+  border-color: transparent;
+  border-radius: var(--round);
+  background: var(--fill);
 }
-/* The pressed tab: the dashboard's cream underline. */
 .pulse-enhanced .pj-seg.pj-seg.pj-seg.pj-seg::before {
-  background: linear-gradient(var(--lock), var(--lock)) 8px calc(100% - 3px) / calc(100% - 16px) 2px no-repeat, var(--surface-raised);
+  border-radius: var(--round);
+  background: var(--mp-strong);
   box-shadow: none;
 }
-.pulse-enhanced .pj-seg.pj-seg > button[aria-pressed="true"] {
-  color: var(--mp-strong);
+/* Each chapter's sheet inks its own tabs; on the thumb the word is dark. */
+.pulse-enhanced .pj-seg > button[aria-pressed="true"] {
+  color: var(--lock-ink) !important;
+  font-weight: 560;
 }
 
 /* 7. Chapter rail ---------------------------------------------------------- */
 body.pulse-enhanced .side-index::before {
-  background: linear-gradient(var(--lock), var(--lock)) 0 100% / 100% 2px no-repeat, var(--surface-raised);
+  border-radius: 10px;
+  background: var(--fill-hot);
   box-shadow: none;
 }
 
 /* 8. Transport ------------------------------------------------------------- */
 .pulse-enhanced .transport {
-  border: 1px solid var(--rule-hi);
-  background: var(--surface);
-  box-shadow: none;
-  backdrop-filter: none;
+  border: 1px solid var(--rule-lo);
+  border-radius: var(--round);
+  background: var(--glass);
+  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(22px) saturate(1.3);
 }
 .pulse-enhanced .transport :is(button, .pulse-tools) {
-  border-color: var(--rule-lo);
+  border-color: transparent;
 }
 .pulse-enhanced .transport #story-scrub::-webkit-slider-runnable-track {
   height: 10px;
@@ -278,14 +237,14 @@ body.pulse-enhanced .side-index::before {
   height: 20px;
   margin-top: -5px;
   border: 0;
-  background: var(--lock);
+  background: var(--mp-strong);
   box-shadow: 0 0 0 2px var(--surface);
 }
 .pulse-enhanced .transport #story-scrub::-moz-range-thumb {
   width: 10px;
   height: 20px;
   border: 0;
-  background: var(--lock);
+  background: var(--mp-strong);
 }
 
 /* 9. Chapter head: its number and name at one end, its way out at the other. -- */
@@ -320,8 +279,8 @@ body.pulse-enhanced[data-pj-chrome="studio"] { --pj-line-top: -22px; }
 }
 .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child {
   order: -2;
-  color: var(--ember-text);
-  font-weight: 400;
+  color: var(--muted);
+  font-weight: 500;
 }
 @media (max-width: 760px) {
   .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child {
@@ -349,11 +308,18 @@ body.pulse-enhanced[data-pj-chrome="studio"] { --pj-line-top: -22px; }
   white-space: nowrap;
 }
 
-/* 10. Panels: an opaque plate in one thin line. ----------------------------- */
+.pulse-enhanced :is(.pj-report-plane, .pj-lw-plane) {
+  border-radius: 14px;
+}
+.pulse-enhanced .policy-flow > div {
+  border-radius: 10px;
+}
+
+/* 10. Panels: an opaque plate with soft corners. ----------------------------- */
 .pulse-enhanced .panel :is(.matrix-shell, .pj-cmp-frame, .policy-panel, .trace-node),
-.pulse-enhanced .transport,
 .pulse-enhanced :is(#tool-dialog, #inspector) {
   border: 1px solid var(--rule-lo);
+  border-radius: var(--mp-radius);
   background: var(--surface);
 }
 /* The cell the reader chose stands on the lock's plate, inside its outline
@@ -363,8 +329,9 @@ body[data-pj-chosen~="cell"] .panel .trace-node.selected {
 }
 @media (min-width: 761px) {
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail {
+    border-radius: 11px;
     background: var(--surface);
-    outline: 1px solid var(--rule-hi);
+    outline: 1px solid var(--rule-lo);
     outline-offset: 7px;
     box-shadow: 0 0 0 7px var(--surface);
   }
@@ -428,36 +395,23 @@ body[data-pj-chosen~="cell"] .panel .trace-node.selected {
   height: 20px;
   margin-top: -5px;
   border: 0;
-  background: var(--lock);
+  background: var(--mp-strong);
   box-shadow: 0 0 0 2px var(--surface);
 }
 .pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-thumb {
   width: 10px;
   height: 20px;
   border: 0;
-  background: var(--lock);
+  background: var(--mp-strong);
 }
-/* (The square-corner rule cannot reach a slider's own parts.) */
-.pulse-enhanced input[type="range"]::-webkit-slider-thumb { border-radius: 0 !important; }
-.pulse-enhanced input[type="range"]::-webkit-slider-runnable-track { border-radius: 0 !important; }
-.pulse-enhanced input[type="range"]::-moz-range-thumb { border-radius: 0 !important; }
-.pulse-enhanced input[type="range"]::-moz-range-track { border-radius: 0 !important; }
-
 /* 13. Tools: the dialog is one panel under a dim, never a blur, and its
    title takes the chapters' two inks. --------------------------------------- */
 .pulse-enhanced #tool-dialog :is([id="dialog-kind"], .micro) {
-  --sans: var(--font-mono);
-  color: var(--ember-text);
+  color: var(--muted);
   letter-spacing: 0;
 }
 .pulse-enhanced #tool-dialog h2 > em {
-  color: var(--ember);
-}
-.pulse-enhanced #tool-content :is(.frontier-kpis, .inspector-value, .lab-title > span, .search-result, .pulse-jump) {
-  --sans: var(--font-mono);
-}
-.pulse-enhanced #tool-content .frontier-kpis b {
-  font-family: var(--font-mono);
+  color: var(--quiet-title);
 }
 .pulse-enhanced #tool-content input[type="range"]::-webkit-slider-runnable-track {
   height: 10px;
@@ -469,14 +423,6 @@ body[data-pj-chosen~="cell"] .panel .trace-node.selected {
   height: 20px;
   margin-top: -5px;
   border: 0;
-  background: var(--lock);
+  background: var(--mp-strong);
   box-shadow: 0 0 0 2px var(--surface);
-}
-
-/* 14. Switches: a cell that slides. ------------------------------------------ */
-.pulse-enhanced .workflow .toggle-label input::before,
-.pulse-enhanced .panel.horizon .policy-check input::before,
-.pulse-enhanced .pj-switch-track::after,
-.pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"])::after {
-  clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%);
 }

@@ -44,7 +44,7 @@ export const acts: Act[] = [
   {
     id: "all",
     title: `${models.length} AI models, in one space.`,
-    line: "Each cell stands on the month its model came out, in its maker’s row. The bright ones are from the last three months.",
+    line: "Each light stands on the month its model came out, in its maker’s row. The bright ones are from the last three months.",
     shape: "city",
     axes: { x: "date", y: "stack", z: "maker" },
     pose: { yaw: 24, pitch: 21, fov: 34 },

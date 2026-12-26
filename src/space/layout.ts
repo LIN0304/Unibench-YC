@@ -6,10 +6,10 @@
  */
 import { FIRST, LAST, makers, models, valueOn, within } from "./data";
 import type { AxisId, Range, SpaceModel, TestId } from "./data";
-import { COLUMN_FORM, DOT_FORM } from "./gl";
+import { DOT_FORM } from "./gl";
 
 /** How thick a model is in the first act, for its width. */
-export const CITY_THICK = 1.05;
+export const CITY_THICK = 1;
 
 export interface Room {
   /** Half-lengths would hide the units: whole sides, in px. */
@@ -237,7 +237,7 @@ export function layoutOf(
   if (shape === "city") {
     const { wide } = cityCell(room);
     const lane = room.d / makers.length;
-    const side = Math.min(wide * 0.92, lane * 0.8);
+    const side = Math.min(wide * 0.86, lane * 0.76);
     const start = new Date(FIRST * 86_400_000);
     const stacks = new Map<string, number>();
     for (const model of models) {
@@ -252,12 +252,12 @@ export function layoutOf(
       stacks.set(key, below + 1);
       const i = model.index * 3;
       at[i] = -room.w / 2 + 10 + (month + 0.5) * wide;
-      // Stacked like coins, each as high as `CITY_THICK` of its width.
-      at[i + 1] = -room.h / 2 + (below + 0.5) * (side * CITY_THICK + 1);
+      // One light over the other, the lowest just above the floor.
+      at[i + 1] = -room.h / 2 + (below + 0.62) * side * (CITY_THICK + 0.12);
       at[i + 2] = along("z", "maker", room, (row + 0.5) / makers.length);
       size[model.index] = side;
     }
-    return { at, size, form: COLUMN_FORM };
+    return { at, size, form: DOT_FORM };
   }
   if (shape === "loom") {
     const time = timeScale(range, true);

@@ -16,7 +16,7 @@ def transform(html: str) -> str:
     # integration layer owns every colour after that.
     replace(
         '<meta name="theme-color" content="#111612">',
-        '<meta name="theme-color" content="#0e0804">'
+        '<meta name="theme-color" content="#050403">'
         "<script>document.documentElement.dataset.theme='dark'</script>",
     )
     # Compare opens ranked by value, so its rank column reads 1, 2, 3. The

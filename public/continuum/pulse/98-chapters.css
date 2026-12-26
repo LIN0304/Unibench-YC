@@ -1,7 +1,7 @@
 /* Frontier Pulse · the chapters beside the scenes (pulse/chapters.js). The
    tools are drawn with the scenes' own marks: cells and dots in one ember ink,
    figures large enough to follow a picture that filled the window. The
-   selected cell is light, and cream once the reader has chosen it. */
+   selected cell is light, and warm once the reader has chosen it. */
 .pulse-enhanced {
   --pick: var(--text-strong);
   /* A line of small dots, one every 9px (or 6px in a table cell). */
@@ -13,8 +13,8 @@
 
 /* What the scroll has reached is lit where it stands. */
 [data-sc-lit] { transition: color 200ms, border-color 200ms, background-color 200ms; }
-.pulse-enhanced .absence .pj-kind[data-sc-lit] { color: var(--hot); background: var(--lock-plate); box-shadow: 0 0 0 4px var(--lock-plate); }
-.pulse-enhanced .panel.lineage .trace-node[data-sc-lit]:not(.selected) { border-color: var(--ember); }
+.pulse-enhanced .absence .pj-kind[data-sc-lit] { color: var(--hot); background: var(--lock-plate); border-radius: 8px; box-shadow: 0 0 0 4px var(--lock-plate); }
+.pulse-enhanced .panel.lineage .trace-node[data-sc-lit]:not(.selected) { border-color: var(--rule-hi); background: var(--surface-raised); }
 
 /* 04: a value is a large dot at the end of a line of small ones, as the scene
    before it drew them. The middle of the dot stands at the value. */
@@ -40,6 +40,7 @@
   height: 20px;
   border-radius: 50% !important;
   background: var(--head);
+  box-shadow: 0 0 22px 2px color-mix(in srgb, var(--head) 55%, transparent);
   content: "";
 }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .bar-fill { --head: var(--pick); }
@@ -56,7 +57,7 @@
 }
 body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .bar-row:not([data-pj-kind="range"], [data-pj-sign="negative"]) .bar-fill { animation-name: pj-cc-run; }
 
-/* What is drawn as a dot stays round among the square boxes. */
+/* What is drawn as a dot is round. */
 .pulse-enhanced #comparison-chart .spectrum-dot::before,
 .pulse-enhanced #comparison-chart .spectrum-dot::after,
 .pulse-enhanced #scenario-studio .pj-sc-dot,
@@ -97,7 +98,7 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
   height: 18px;
   border-radius: 50% !important;
 }
-/* So does the place in the story. (`:not(#_)` outweighs the square rule.) */
+/* So is the place in the story. */
 .pulse-enhanced[data-pj-chrome="home"] .side-index:not(#_) button::before,
 /* And the small marks beside a name: a maker, a release, a model. */
 .pulse-enhanced .hero:not(#_) .pj-snapshot > i,
@@ -137,7 +138,7 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
 
 /* One progress device from the first chapter to the last: the rail stays
    through a scene, on its own ground, and the tools slide under the edge. */
-@media (min-width: 1100px) { body.pulse-enhanced.in-scene .side-index { background: rgb(14 8 4 / 0.88); box-shadow: 0 0 0 8px rgb(14 8 4 / 0.88); } }
+@media (min-width: 1100px) { body.pulse-enhanced.in-scene .side-index { background: rgb(5 4 3 / 0.88); box-shadow: 0 0 0 8px rgb(5 4 3 / 0.88); } }
 body.pulse-enhanced .transport { transition: opacity 240ms var(--ease-standard, ease), translate 340ms var(--ease-standard, ease), visibility 340ms; }
 body.pulse-enhanced.in-scene .transport:not(:active, :has(:focus-visible)) { translate: 0 100%; }
 

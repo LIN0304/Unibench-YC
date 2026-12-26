@@ -158,8 +158,8 @@
   padding: var(--pj-lineage-pad);
   overflow: visible;
   border: 1px solid var(--pj-lineage-rule);
-  border-radius: 0;
-  background: var(--bg);
+  border-radius: 16px;
+  background: var(--surface);
   box-shadow: none;
   color: var(--text);
   text-align: left;
@@ -444,14 +444,14 @@
 }
 .pulse-enhanced .lineage .pj-lw-ring {
   fill: none;
-  stroke: var(--text-strong);
-  stroke-width: 2px;
-  vector-effect: non-scaling-stroke;
-  shape-rendering: crispEdges;
+  stroke: color-mix(in srgb, var(--text-strong) 70%, transparent);
+  stroke-width: 1.5px;
   transform-box: view-box;
   transform-origin: 0 0;
   translate: var(--x, 0px) var(--y, 0px);
-  scale: var(--sx, 0) var(--sy, 0);
+  width: calc(var(--sx, 0) * 1px);
+  height: calc(var(--sy, 0) * 1px);
+  rx: 16px;
 }
 body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   stroke: var(--accent);
@@ -459,7 +459,8 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
 .pulse-enhanced[data-pj-motion="on"] .lineage .pj-lw-ring[data-pj-placed] {
   transition:
     translate var(--motion-continuity) var(--ease-standard),
-    scale var(--motion-continuity) var(--ease-standard),
+    width var(--motion-continuity) var(--ease-standard),
+    height var(--motion-continuity) var(--ease-standard),
     stroke var(--motion-disclose) var(--ease-standard);
 }
 

@@ -30,7 +30,6 @@ import type { Cell } from "./comb";
 import {
   BLOCK,
   CELL,
-  COLUMN_FORM,
   DOT_FORM,
   GLOW,
   LINE,
@@ -219,6 +218,8 @@ export function createWorld(
   let combed = "";
   /** How far the tallest stack of the first act reaches. */
   let cityHigh = 0;
+  /** For each test: who did best on it among the chosen dates. */
+  let winners: number[][] = [];
   let target = 0;
   let place = -1;
   let act = -1;
@@ -267,6 +268,13 @@ export function createWorld(
       sides[0].half === floor &&
       sides[1].half === wall &&
       combed === long.join();
+    winners = LOOM.map((test) => {
+      const taking = models.filter((m) => within(m, range) && m.scores[test]);
+      const best = Math.max(...taking.map((m) => m.scores[test]![0]));
+      return taking
+        .filter((m) => m.scores[test]![0] === best)
+        .map((m) => m.index);
+    });
     layouts = acts.map((a) => layoutOf(a.shape, axesOf(a), range, room));
     const city = layouts[acts.findIndex((a) => a.shape === "city")];
     for (let i = 0; i < n; i += 1)
@@ -852,7 +860,7 @@ export function createWorld(
         : [{ x: 0, z: 0, age: Math.max(0, age - BUILD_MS * 0.4) / 1000 }],
     };
     camera.seconds = still ? 0 : time / 1000;
-    camera.focus = { at: camera.far, reach: reach * 2.2, blur: city };
+    camera.focus = { at: camera.far, reach: reach * 2.2, blur: city * 0.4 };
     camera.window = {
       x: area.x - 30,
       y: area.y - 10,
@@ -884,10 +892,12 @@ export function createWorld(
         part.old[c] = toward(part.old[c], lerp(ha.old[c], hb.old[c], t), share);
         let below = 0;
         if (part.facing === 1 && buys.length)
-          // Under the steps: beaten on price and on score.
+          // Under the steps: beaten on price and on score. It glows close to
+          // the line and sinks into the dark below it.
           for (let k = 1; k < buys.length && !below; k += 2) {
             const [[y, z], [, until]] = [buys[k - 1], buys[k]];
-            if (cell.u < y && cell.v <= z && cell.v > until) below = 1;
+            if (cell.u < y && cell.v <= z && cell.v > until)
+              below = 0.12 + 0.88 * (1 - clamp((y - cell.u) / room.h)) ** 2;
           }
         part.under[c] = toward(part.under[c], below * bought, share);
         if (plain < 0.02) continue;
@@ -912,17 +922,20 @@ export function createWorld(
           warm = clamp(1 - Math.hypot(p.x - mouse.x, p.y - mouse.y) / 110) ** 2;
         }
         const [hot, cold] = [part.lit[c], part.old[c]];
+        // Seen straight on, the dots say it all: a wall lights up only where
+        // the reader sees it at a slant, as a chart of its own.
+        const own = level;
         const fill =
-          (hot * 0.5 + cold * 0.22) * shade +
-          part.under[c] * 0.12 +
-          warm * 0.12 +
+          (hot * 0.5 + cold * 0.22) * shade * own +
+          part.under[c] * 0.035 +
+          warm * 0.08 +
           front * 0.2;
         const rim =
           // The floor has a honeycomb of its own.
-          (part.facing ? 0.1 * thin : 0) +
-          hot * 0.4 +
-          cold * 0.2 +
-          warm * 0.4 +
+          (part.facing ? lerp(0.05, 0.1, own) * thin : 0) +
+          (hot * 0.4 + cold * 0.2) * own +
+          part.under[c] * 0.05 +
+          warm * 0.3 +
           front * 0.4;
         const seenRim = Math.min(1, rim) * plain * came;
         const k = scene.cells!.count * CELL;
@@ -930,7 +943,13 @@ export function createWorld(
         const ink = mixInk(
           RULE,
           EMBER,
-          Math.max(clamp(hot * 1.6), cold * 0.5, part.under[c], warm, front),
+          Math.max(
+            clamp(hot * 1.6) * own,
+            cold * 0.5 * own,
+            part.under[c],
+            warm,
+            front,
+          ),
         );
         data.set(
           [...at, part.half, ...ink, fill * plain * came, seenRim, part.facing],
@@ -1090,8 +1109,7 @@ export function createWorld(
       }
     }
 
-    // The models and their glow. They are cells in the city, dots elsewhere,
-    // and always dots on the way.
+    // The models and their glow. Every one is a point of light.
     const open = loom;
     for (let i = 0; i < n; i += 1) {
       const s = now.size[i];
@@ -1101,14 +1119,7 @@ export function createWorld(
       const [bright, pick] = [now.lit[i], now.pick[i]];
       const ink = mixInk(mixInk(OLD, EMBER, bright), CREAM, pick);
       const filled = models[i].open ? 0 : 1;
-      const form =
-        t <= 0 || t >= 1
-          ? (t >= 1 ? lb : la).form
-          : t < 0.5
-            ? lerp(la.form, DOT_FORM, smooth(clamp(t / 0.3)))
-            : lerp(DOT_FORM, lb.form, smooth(clamp((t - 0.7) / 0.3)));
-      const thick = lerp(CITY_THICK, 1, form - COLUMN_FORM);
-      block(x, y, z, s, s * thick, s, ink, filled, form);
+      block(x, y, z, s, s, s, ink, filled);
       for (let d = 0; d < 3; d += 1)
         now.tail[k + d] = lerp(now.tail[k + d], now.at[k + d], ease(7));
       const [tx, ty, tz] = [now.tail[k], now.tail[k + 1], now.tail[k + 2]];
@@ -1128,14 +1139,27 @@ export function createWorld(
     // The threads: one model's results, test by test.
     if (open > 0.01) {
       const chosen = follow.model >= 0 || hover >= 0 || !!follow.maker;
-      const knotSize = room.phone ? 5 : 7;
+      const knotSize = room.phone ? 4.5 : 6;
+      // Only who wins a test alone keeps a bright thread; the page lists them.
+      const champions = new Set(
+        winners.flatMap((best) => (best.length === 1 ? best : [])),
+      );
       for (let i = 0; i < n; i += 1) {
         const chain = chains[i];
         const [bright, pick] = [now.lit[i], now.pick[i]];
         const base = i * 3;
         const ink = mixInk(mixInk(OLD, EMBER, bright), CREAM, pick);
         const alpha =
-          open * lerp(lerp(0.13, chosen ? 0.26 : 0.55, bright), 1, pick);
+          open *
+          lerp(
+            lerp(
+              0.02,
+              chosen ? 0.06 : champions.has(i) ? 0.62 : 0.06,
+              bright,
+            ),
+            1,
+            pick,
+          );
         chain.forEach(({ k, column }, c) => {
           const out = smooth(
             clamp(open * 1.7 - (Math.abs(column - homes[i]) / 9) * 0.7),
@@ -1160,13 +1184,32 @@ export function createWorld(
               threads.subarray(k * 3, k * 3 + 3) as unknown as number[],
               ink,
               skips ? alpha * 0.5 : alpha,
-              pick > 0.5 ? 2.4 : bright > 0.5 ? 1.5 : 1,
+              pick > 0.5 || (!chosen && champions.has(i)) ? 2 : 1,
               skips ? 3 : 0,
             );
           }
+          // The best on each test shines; every other result is a small dot.
+          const won = chosen ? 0 : Number(winners[column][0] === i);
+          if (won && out > 0.5 && glows.count < n) {
+            glows.data.set(
+              [
+                threads[k * 3],
+                threads[k * 3 + 1],
+                threads[k * 3 + 2],
+                knotSize * 5,
+                ...EMBER,
+                0.7 * (out * 2 - 1) * open,
+              ],
+              glows.count * GLOW,
+            );
+            glows.count += 1;
+          }
           if (column !== homes[i] && (bright > 0.05 || pick > 0.05)) {
             const s =
-              knotSize * out * Math.max(bright, pick) * (1 + pick * 0.5);
+              knotSize *
+              out *
+              Math.max(bright, pick) *
+              (1 + pick * 0.5 + won * 0.6);
             block(
               threads[k * 3],
               threads[k * 3 + 1],

@@ -47,6 +47,7 @@
   --pj-sc-reach: 0px;
   padding: 18px 20px 20px;
   border: 1px solid var(--rule-lo);
+  border-radius: var(--mp-radius);
   background: var(--surface);
 }
 /* The cutoff is stated once, over its scale: its value strong, then what it
@@ -216,15 +217,15 @@
   display: none;
 }
 
-/* The preset in use wears the pressed tab's line, in cream once the reader
-   has picked one, and says its mix. */
+/* The preset in use is lit, and brightly once the reader has picked one. */
 .pulse-enhanced .panel.horizon .policy-presets button[aria-pressed="true"] {
-  background: linear-gradient(var(--cp-pressed, var(--ember)), var(--cp-pressed, var(--ember))) 8px calc(100% - 3px) / calc(100% - 16px) 2px no-repeat, var(--surface-raised);
-  color: var(--mp-strong);
+  background: var(--cp-pressed, var(--fill-hot));
+  color: var(--cp-ink, var(--mp-strong));
 }
 .pulse-enhanced .panel.horizon [data-pj-picked] .policy-presets button[aria-pressed="true"],
 .pulse-enhanced .panel.horizon[data-pj-picked] .policy-presets button[aria-pressed="true"] {
-  --cp-pressed: var(--lock);
+  --cp-pressed: var(--mp-strong);
+  --cp-ink: var(--lock-ink);
 }
 .pulse-enhanced .panel.horizon .policy-presets {
   margin-bottom: 8px;
@@ -232,7 +233,7 @@
 .pulse-enhanced .panel.horizon .pj-sc-mix {
   margin: 0 0 4px;
   color: var(--muted);
-  font: 400 12px/1.5 var(--font-mono);
+  font: 400 12px/1.5 var(--face);
 }
 .pulse-enhanced .panel.horizon .pj-sc-live {
   display: none;
@@ -277,7 +278,7 @@
     border-bottom: 1px solid var(--rule-hi);
     background: var(--plate);
     color: var(--muted);
-    font: 400 12px/1.35 var(--font-mono);
+    font: 400 12px/1.35 var(--face);
   }
   .pulse-enhanced .panel.horizon .pj-sc-live > span {
     display: grid;
@@ -364,7 +365,7 @@
     margin: 0;
     white-space: normal;
     color: var(--muted);
-    font: 400 13px/1.45 var(--font-mono);
+    font: 400 13px/1.45 var(--face);
   }
   .pulse-enhanced .panel.hero .hero-stats .round-action {
     padding-inline: 0;
@@ -414,7 +415,7 @@
     background: none;
     box-shadow: none;
     color: inherit;
-    font: 400 13px/1 var(--font-mono);
+    font: 400 13px/1 var(--face);
     letter-spacing: 0;
     opacity: 1;
     transform: none;
@@ -430,7 +431,8 @@
     height: calc(61px + env(safe-area-inset-bottom));
     padding: 0 var(--pj-edge-end) env(safe-area-inset-bottom) var(--pj-edge);
     border-width: 1px 0 0;
-    background: var(--surface);
+    border-radius: 0;
+    background: var(--glass);
   }
   .pulse-enhanced .transport.transport :is(#previous-act, #next-act, #semantic-legend, #inspect-button) {
     display: inline-flex;
@@ -472,7 +474,7 @@
 }
 .pulse-enhanced .transport .pulse-scrub-ticks i {
   height: 18px;
-  background: var(--line-mark, var(--subtle));
+  background: var(--rule-hi);
 }
 .pulse-enhanced .transport #story-scrub {
   position: relative;
@@ -537,17 +539,6 @@
 }
 
 /* 7. Motion: marks light in place, on an event, once ------------------------- */
-/* A chapter's title ends in one cell, which grows in after the last word. */
-@keyframes cp-cell {
-  from {
-    opacity: 0;
-    scale: 0;
-  }
-}
-body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > span[data-kinetic]:nth-of-type(2)::after,
-body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > em::after {
-  animation: cp-cell var(--motion-disclose) var(--ease-out) 420ms backwards;
-}
 body[data-pj-motion="on"] :is(.pj-cta, button.primary):not(:disabled) {
-  transition: background-color var(--motion-ack) var(--ease-standard);
+  transition: background-color var(--motion-ack) var(--ease-standard), scale var(--motion-disclose) var(--ease-out);
 }

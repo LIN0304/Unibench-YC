@@ -1,6 +1,6 @@
 /*
- * The model space (docs/DESIGN.md): a room of dots that stays while the
- * reader walks. Ember marks data, cream marks the reader's own choice.
+ * The model space (docs/DESIGN.md): a room of light that stays while the
+ * reader walks. Ember marks data, white marks the reader's own choice.
  */
 .space {
   color: var(--text);
@@ -45,13 +45,16 @@
     [role="region"]
   ):focus-visible {
   outline: 2px solid var(--lock);
-  outline-offset: 2px;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 .design-v2 .space select {
   min-height: 40px;
-  padding: 0 6px 0 12px;
+  padding: 0 34px 0 18px;
   border: 0;
-  background-color: var(--fill);
+  border-radius: var(--round);
+  appearance: none;
+  background: var(--fill) var(--chevron) right 16px center no-repeat;
   color: var(--text-strong);
   font: 400 14px/1.2 var(--font-prose);
   text-overflow: ellipsis;
@@ -127,8 +130,8 @@
     0 0 6px var(--bg);
 }
 .space-names [data-tone="pick"] {
-  color: var(--lock);
-  font-weight: 700;
+  color: var(--text-strong);
+  font-weight: 600;
   text-shadow:
     0 0 3px var(--bg),
     0 0 6px var(--bg),
@@ -151,8 +154,8 @@
 }
 .space-words :is(h1, h2) {
   color: var(--text-strong);
-  font: 560 clamp(28px, 3vw, 46px) / 1.08 var(--font-prose);
-  letter-spacing: -0.045em;
+  font: 540 clamp(30px, 3.3vw, 52px) / 1.04 var(--font-prose);
+  letter-spacing: -0.047em;
   text-wrap: balance;
 }
 /* The first words stand above the picture, so they may be wide. */
@@ -161,7 +164,8 @@
     width: min(52vw, 860px);
   }
   .space-words h1 {
-    font-size: clamp(40px, min(4.7vw, 8.4svh), 68px);
+    font-size: clamp(44px, min(5.6vw, 10svh), 88px);
+    line-height: 0.98;
   }
 }
 .space-words h1:focus {
@@ -179,17 +183,25 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  color: var(--ember-text);
+  color: var(--text-strong);
 }
 .space-words .space-link {
   margin-top: 10px;
 }
 .space .space-link.primary {
   min-height: 48px;
-  padding: 0 18px;
-  background: var(--lock);
-  color: var(--lock-ink);
-  font-weight: 650;
+  padding: 0 24px;
+  border-radius: var(--round);
+  background: var(--ember);
+  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
+  color: var(--on-accent);
+  font-weight: 560;
+  transition:
+    background-color 160ms ease-out,
+    transform 160ms var(--out);
+}
+.space .space-link.primary:active {
+  transform: scale(0.97);
 }
 .space-axes {
   display: grid;
@@ -205,12 +217,15 @@
 }
 .design-v2 .space .space-axes select {
   width: 100%;
-  padding: 0 4px 0 10px;
+  padding: 0 26px 0 14px;
+  background-position: right 11px center;
   font-size: 14px;
 }
 .space [role="group"] {
   display: flex;
   gap: 2px;
+  padding: 4px;
+  border-radius: var(--round);
   background: var(--fill);
 }
 .space-axes [role="group"] {
@@ -218,19 +233,20 @@
 }
 .space [role="group"] button {
   flex: 1;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 34px;
+  padding: 0 15px;
+  border-radius: var(--round);
   color: var(--muted);
   font: 400 14px/1 var(--font-prose);
   white-space: nowrap;
   transition:
-    background-color 0.16s ease-out,
-    color 0.16s ease-out;
+    background-color 220ms var(--out),
+    color 220ms var(--out);
 }
 .space [role="group"] button[aria-pressed="true"] {
-  background: var(--lock);
+  background: var(--text-strong);
   color: var(--lock-ink);
-  font-weight: 700;
+  font-weight: 560;
 }
 
 .space-leaders {
@@ -282,8 +298,12 @@
   flex-direction: column;
   max-height: calc(100% - 150px);
   padding: 16px 0 0;
-  /* Not quite solid: Chromium cuts a canvas short under a solid plate. */
-  background: color-mix(in srgb, var(--plate) 98%, transparent);
+  border-radius: var(--panel-radius);
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--rule-lo),
+    0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(22px) saturate(1.3);
   font-size: 14px;
 }
 /* The text scrolls; the name and the way out stay. */
@@ -299,9 +319,9 @@
   gap: 12px;
 }
 .space-card h3 {
-  color: var(--lock);
-  font: 560 18px/1.3 var(--font-prose);
-  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  font: 540 20px/1.25 var(--font-prose);
+  letter-spacing: -0.035em;
 }
 .space .space-card header button {
   display: grid;
@@ -364,21 +384,24 @@
 }
 .space-dots button::before {
   content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--subtle);
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-strong);
+  opacity: 0.3;
+  transform: scaleX(0.5);
+  transform-origin: 100% 50%;
+  transition:
+    transform 320ms var(--out),
+    opacity 200ms ease-out;
 }
 .space-dots button:hover::before {
-  background: var(--text-strong);
+  opacity: 0.8;
 }
-/* Where the reader stands: a lit cell of the honeycomb. */
 .space-dots button[aria-current]::before {
-  width: 14px;
-  height: 12px;
-  border-radius: 0;
-  background: var(--lock);
-  clip-path: var(--cell);
+  background: var(--ember);
+  opacity: 1;
+  transform: none;
 }
 
 /* ---- The time control ----------------------------------------------------- */
@@ -434,9 +457,10 @@
 .space-track > i {
   position: absolute;
   bottom: 0;
-  background: #57493d;
-  mask: var(--cell-full) 50% 100% / 100% auto repeat-y;
+  border-radius: 3px 3px 0 0;
+  background: rgba(255, 246, 238, 0.2);
   pointer-events: none;
+  transition: background-color 220ms var(--out);
 }
 .space-track > i[data-in] {
   background: var(--ember);
@@ -444,6 +468,7 @@
 .space-window {
   position: absolute;
   inset-block: 0;
+  border-radius: 8px 8px 0 0;
   background: var(--fill);
   pointer-events: none;
 }
@@ -464,17 +489,18 @@
   content: "";
   position: absolute;
   inset-block: 0;
-  width: 2px;
-  background: var(--lock);
+  width: 1px;
+  background: var(--text-strong);
 }
 .space-edge::after {
   content: "";
   position: absolute;
   top: 50%;
-  width: 8px;
-  height: 22px;
-  margin-top: -11px;
-  background: var(--lock);
+  width: 5px;
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 5px;
+  background: var(--text-strong);
 }
 
 .space-edge[data-part="from"]::before,
@@ -590,7 +616,7 @@
     column-gap: 12px;
   }
   .design-v2 .space .space-axes select {
-    padding: 0 0 0 8px;
+    padding: 0 22px 0 10px;
   }
 }
 /* Taller than wide: the words stand over the picture (STACKED). */
@@ -600,7 +626,7 @@
     padding: 16px 20px 0;
   }
   .space-words :is(h1, h2) {
-    font-size: clamp(23px, 6.6vw, 30px);
+    font-size: clamp(26px, 7.8vw, 36px);
   }
   .space-words > p {
     margin-top: 8px;
@@ -616,13 +642,14 @@
   }
   .design-v2 .space .space-axes select {
     min-height: 44px;
-    padding: 0 2px 0 8px;
+    padding: 0 24px 0 12px;
     font-size: 16px;
   }
   .space[data-picked] .space-words {
     visibility: hidden;
   }
   .space-card {
+    border-radius: 0 0 var(--panel-radius) var(--panel-radius);
     inset: 0 0 auto;
     width: auto;
     max-height: min(236px, 31svh);
@@ -662,13 +689,13 @@
     height: 34px;
   }
   .space [role="group"] button {
-    min-height: 44px;
+    min-height: 40px;
     padding: 0 6px;
     font-size: 13px;
   }
   .design-v2 .space .space-follow select {
-    min-height: 44px;
-    padding: 0 4px 0 10px;
+    min-height: 48px;
+    padding: 0 30px 0 16px;
     font-size: 16px;
   }
   .space-dots {

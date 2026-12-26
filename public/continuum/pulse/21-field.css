@@ -952,14 +952,14 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   width: var(--pj-mark-w, 0);
   height: var(--pj-mark-h, 0);
   translate: var(--pj-mark-x, 0) var(--pj-mark-y, 0);
-  border-radius: 8px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px var(--text-strong);
+  border-radius: 10px;
+  background: var(--fill-hot);
+  box-shadow: none;
   opacity: 1;
   pointer-events: none;
 }
 body[data-pj-chosen~="release"] .hero .frontier-rail.pj-marked::before {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 /* Under forced colours a box-shadow is not drawn: the sliding outline keeps
    its place in the theme's system colours (the reader's own pick in the
