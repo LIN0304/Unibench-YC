@@ -168,7 +168,7 @@
         const home = after && hand?.cells?.get(cells[me].id);
         if (home) for (const [id, b] of [...hand.cells].filter(([id]) => id !== cells[me].id).concat([[cells[me].id, home]])) {
           const o = maps.observations.get(id), own = b === home, k = after, pw = mix(big * (own ? 1 : 0.3), b.w, k), ph = mix(big * (own ? 1 : 0.3), b.h, k), x = mix(ox, b.x, k), y = mix(oy, b.y, k);
-          plate(x, y, pw * mix(SIDE, 1, k), ph, own ? LOCK : "#d9661a", own ? LOCK : "#7a3c14", (1 - k) ** 1.5, own ? 1 : part(k, 0, 0.3), 1 - k); label(shown(o), x, mix(y, b.ty, k), { size: mix(own ? fits(big, shown(o)) : 8, 20, k), weight: 700, align: "center", color: k < 0.5 && own ? "#140a04" : HOT, alpha: own ? 1 : part(k, 0.35, 0.8) });
+          plate(x, y, pw * mix(SIDE, 1, k), ph, own ? LOCK : "#d9661a", own ? LOCK : "#7a3c14", (1 - k) ** 1.5, own ? 1 : part(k, 0, 0.3)); label(shown(o), x, mix(y, b.ty, k), { size: mix(own ? fits(big, shown(o)) : 8, 20, k), weight: 700, align: "center", color: k < 0.5 && own ? "#140a04" : HOT, alpha: own ? 1 : part(k, 0.35, 0.8) });
         }
         veil(w / 2, h * 0.47, w * 0.46, h * 0.2, part(p, 0.03, 0.07) * (1 - part(p, 0.26, 0.31)) * 0.9);
         const at = tall ? w * 0.52 : w * 0.53; tags.forEach((tag, n) => { const y = oy + (n - last / 2) * gap, on = out(part(p, 0.44 + n * 0.075, 0.49 + n * 0.075)) * (1 - part(p, 0.86, 0.9)); tag.style.transform = `translate(${at.toFixed(1)}px, ${(y - 12).toFixed(1)}px)`; ctx.globalAlpha = on * 0.8; ctx.fillStyle = "#ff8f3a"; const x0 = ox + side * 0.72; ctx.fillRect(x0, y, Math.max(0, at - 14 - x0) * on, 1.5); });
@@ -187,10 +187,11 @@
         if (!scale.bare) { ctx.globalAlpha = seen * 0.6; ctx.fillStyle = "#7a5232"; for (const v of [scale.min, scale.max]) ctx.fillRect(x0 + X(v), top, 1, foot - top); const end = (v) => count.format(v) + (test(o).unit === "%" ? "%" : ""), ink = { size: tall ? 12 : 13 * ui, color: "#a8a09a", alpha: seen }; label(end(scale.min), x0 + X(scale.min), foot + 12, { ...ink, align: tall ? "left" : "center" }); label(end(scale.max), x0 + wide, foot + 12, { ...ink, align: "center" }); if (!scale.bar) label("not from zero", x0 + wide / 2, foot + 12, { ...ink, align: "center" }); }
         if (gap) for (let i = 0; i < 3; i++) dot(x0 + s / 2, top + 7 * step + (0.12 + i * 0.18) * step, 1.8, "#a8a09a", part(p, 0.36, 0.4) * (1 - after));
         rows.forEach((r, n) => {
-          const mine = r === o, none = !isNumber(r), b0 = hand?.cells?.get(r.id), b1 = hand?.bars?.get(r.id), still = 1 - after, come = mine ? soft(part(p, 0.02, 0.16)) : soft(part(p, 0.12 + n * 0.025, 0.27 + n * 0.025)), y = top + (n + 0.5 + (gap && n === rows.length - 1 ? 0.6 : 0)) * step, start = b0 ? [b0.x, b0.y] : mine ? [w / 2, h / 2] : [w * (0.2 + hash(n, 8) * 0.7), h + 80 + n * 30], grow = none ? 0 : out(part(p, 0.42 + n * 0.02, 0.6 + n * 0.02));
-          if (come <= 0 && !b0) return; const cy = mix(start[1], y, come), size = mix(mine ? Math.min(w * 0.42, h * 0.3) : s, s, come);
-          if (b0 && come < 1) { const x = mix(b0.x, x0 + s / 2, come), ink = mine ? LOCK : none ? MISSING : EMBER; plate(x, cy, mix(b0.w, s * SIDE, come), mix(b0.h, s, come), ink, ink, none ? 0 : part(come, 0.1, 0.7), part(p, 0, 0.03), come); const px = mix(20, 9, come), inside = clamp((Math.min(x, w - x) - whole(r).length * px * 0.3) / 10); // a cell the table had scrolled out of the window says its value once it is in it
-            label(whole(r), x, mix(b0.ty, cy, come), { size: px, weight: 700, align: "center", alpha: inside * part(p, 0, 0.03) * (1 - part(come, 0.2, 0.6)) }); }
+          const mine = r === o, none = !isNumber(r), b0 = hand?.cells?.get(r.id), b1 = hand?.bars?.get(r.id), still = 1 - after, went = mine ? part(p, 0.02, 0.16) : b0 ? part(p, 0.03 + n * 0.015, 0.2 + n * 0.015) : part(p, 0.12 + n * 0.025, 0.27 + n * 0.025), come = soft(went), y = top + (n + 0.5 + (gap && n === rows.length - 1 ? 0.6 : 0)) * step, start = b0 ? [b0.x, b0.y] : mine ? [w / 2, h / 2] : [w * (0.2 + hash(n, 8) * 0.7), h + 80 + n * 30], grow = none ? 0 : out(part(p, 0.42 + n * 0.02, 0.6 + n * 0.02));
+          if (come <= 0 && !b0) return; const fall = b0 ? soft(clamp(went / 0.55)) : come, cy = mix(start[1], y, fall), size = mix(mine ? Math.min(w * 0.42, h * 0.3) : s, s, come);
+          if (b0 && come < 1) { // out of the table it drops to its own row first, then goes along it: no two cross, and none lies over the words
+            const x = mix(b0.x, x0 + s / 2, soft(clamp((went - 0.3) / 0.7))), ink = mine ? LOCK : none ? MISSING : EMBER; plate(x, cy, mix(b0.w, s * SIDE, come), mix(b0.h, s, come), ink, ink, none ? 0 : part(come, 0.1, 0.7), part(p, 0, 0.03)); const px = mix(20, 9, come), inside = clamp((Math.min(x, w - x) - whole(r).length * px * 0.3) / 10); // a cell the table had scrolled out of the window says its value once it is in it
+            label(whole(r), x, mix(b0.ty, y, fall), { size: px, weight: 700, align: "center", alpha: inside * part(p, 0, 0.03) * (1 - part(come, 0.2, 0.6)) }); }
           else if (grow <= 0 || come < 1) { const x = mix(start[0], x0 + s / 2, come); cell(x, cy, size, none ? null : mine ? LOCK : EMBER, 1, none ? kindOf(r) : 0); if (mine) label(shown(r), x, cy, { size: size * Math.min(0.27, 1.36 / shown(r).length), weight: 700, align: "center", color: "#140a04", alpha: 1 - part(come, 0.3, 0.8) }); }
           else if (!scale.bar) { ctx.globalAlpha = 0.5 * still; ctx.fillStyle = "#7a5232"; if (!scale.bare) ctx.fillRect(x0, y, wide, 1); const x = scale.bare ? x0 + s / 2 : mix(x0 + s / 2, x0 + X(r.value), grow); dot(mix(x, b1?.x ?? x, after), mix(y, b1?.y ?? y, after), mix(s, b1 ? Math.min(b1.w, b1.h) : 0, after) / 2, mine ? LOCK : EMBER); }
           else { const from = x0 + zero, to = mix(x0 + s / 2, x0 + X(r.value), grow), [f1, t1] = b1 ? ends(b1, r.value) : [from, to]; track(mix(from, f1, after), mix(to, t1, after), mix(y, b1?.y ?? y, after), mix(s * mix(1, 0.8, grow), HEAD, after), mine, b1 ? 1 : still); }
@@ -212,7 +213,7 @@
           const on = part(p, bar ? 0.05 : 0, bar ? 0.09 : 0.04) * (1 - part(p, 0.96, 0.99)) * mix(0.12, 1, soft(near)); stop.style.transform = `translate(${(x - 14 + (1 - near) * 40 * Math.sign(i - hold)).toFixed(1)}px, ${(y + 44).toFixed(1)}px)`; stop.style.opacity = on.toFixed(3); });
         for (let i = 0; i < 14; i++) { const k = hold - i * 0.012; if (k > 0) dot(x0 + k * gap - shift, y, 6 - i * 0.35, HOT, (1 - i / 14) * (hold % 1 ? 1 : 0.0)); }
         // The thread is laid out: the report's cell opens into the four cards, the number last.
-        if (after && hand?.cards) hand.cards.forEach((c, i) => { if (!c) return; const k = soft(clamp(after * 1.5 - i * 0.16)); plate(mix(x0, c.x, k), mix(y, c.y, k), mix(34 * SIDE, c.w, k), mix(34, c.h, k), LOCK, i === 3 ? LOCK : "#a35a22", (1 - k) ** 2, 1, 1 - k); });
+        if (after && hand?.cards) hand.cards.forEach((c, i) => { if (!c) return; const k = soft(clamp(after * 1.5 - i * 0.16)); plate(mix(x0, c.x, k), mix(y, c.y, k), mix(34 * SIDE, c.w, k), mix(34, c.h, k), LOCK, i === 3 ? LOCK : "#a35a22", (1 - k) ** 2, 1, soft(part(k, 0.35, 0.95)), hand.round); });
       },
     },
     { // 05 to 06: a piece of work goes through six steps, and the gate sends it back once.
@@ -228,8 +229,8 @@
         const failed = p > 0.59 && p < 0.7, done = p < 0.62 ? at : p < 0.81 ? 4 - 0.01 : at, show = out(part(p, 0, 0.07)), still = 1 - after, ready = hand?.cards ? part(p, 0.06, 0.1) : 1; // the cards are in place before anything is written between them
         ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) { const a = x0 + i * gap + box * SIDE / 2, b = x0 + (i + 1) * gap - box * SIDE / 2; for (let x = a + 6; x < b - 3; x += 8) { const k = (x - x0) / gap; if (k / 5 > show) continue; dot(x, y, 1.7, k <= done ? EMBER : DIM, still * ready); } }
         STEPS.forEach(([word], i) => {
-          const c = i < 4 && hand?.cards?.[i], f = c ? soft(part(p, i * 0.01, 0.07 + i * 0.01)) : 1, pop = c ? 1 : out(part(p, i * 0.012, 0.05 + i * 0.012)), x = x0 + i * gap, to = after && hand?.steps?.[i], here = 1 - clamp(Math.abs(at - i) * 2), gate = i === 4, s = box * pop * (1 + here * 0.08); ctx.globalAlpha = pop; ctx.lineWidth = here > 0.5 ? 2.5 : 1.5; ctx.strokeStyle = gate && failed ? HOT : here > 0.5 ? LOCK : i <= done ? EMBER : "#7a5232"; if (gate) ctx.setLineDash(p > 0.78 ? [] : [6, 4]);
-          const bw = to ? mix(s * SIDE, to.w, after) : mix(c ? c.w : s * SIDE, s * SIDE, f), bh = to ? mix(s, to.h, after) : mix(c ? c.h : s, s, f), bx = to ? mix(x, to.x, after) : mix(c ? c.x : x, x, f), by = to ? mix(y, to.y, after) : mix(c ? c.y : y, y, f); hexed(bx, by, bw, bh, f); ctx.stroke(); ctx.setLineDash([]);
+          const c = i < 4 && hand?.cards?.[i], f = c ? soft(part(p, i * 0.01, 0.07 + i * 0.01)) : 1, to = after && hand?.steps?.[i], pop = (c ? 1 : out(part(p, i * 0.012, 0.05 + i * 0.012))) * (after && !to ? (1 - after) ** 2 : 1), x = x0 + i * gap,  here = 1 - clamp(Math.abs(at - i) * 2), gate = i === 4, s = box * pop * (1 + here * 0.08); ctx.globalAlpha = pop; ctx.lineWidth = here > 0.5 ? 2.5 : 1.5; ctx.strokeStyle = gate && failed ? HOT : here > 0.5 ? LOCK : i <= done ? EMBER : "#7a5232"; if (gate) ctx.setLineDash(p > 0.78 ? [] : [6, 4]);
+          const bw = to ? mix(s * SIDE, to.w, after) : mix(c ? c.w : s * SIDE, s * SIDE, f), bh = to ? mix(s, to.h, after) : mix(c ? c.h : s, s, f), bx = to ? mix(x, to.x, after) : mix(c ? c.x : x, x, f), by = to ? mix(y, to.y, after) : mix(c ? c.y : y, y, f); shaped(bx, by, bw, bh, 1 - f, hand?.round); ctx.stroke(); ctx.setLineDash([]);
           if (!tall || here > 0.5) label(word, x, y + box / 2 + 24, { size: tall ? 13 : 15 * ui, align: "center", color: here > 0.5 ? LOCK : "#a8a09a", alpha: pop * part(f, 0.8, 1) * ready * still ** 3 });
         });
         // The work itself: one cell at first, a few more after each step.
@@ -301,8 +302,14 @@
   // The work of the six steps: a hive that grows from one cell to nineteen.
   const HIVE = [-2, -1, 0, 1, 2].flatMap((q) => [-2, -1, 0, 1, 2].filter((n) => Math.abs(q + n) <= 2).map((n) => [q * 0.866, n + q / 2])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || Math.atan2(...a) - Math.atan2(...b));
   const hive = (cx, cy, size, paint) => HIVE.forEach(([x, y], q) => paint(cx + x * size, cy + y * size, size * 0.86, q));
-  // A box on its way from one thing to another: its filling goes, its edge stays.
-  const plate = (x, y, pw, ph, fill, edge, full, alpha = 1, cut = 0) => { if (alpha <= 0.004) return; hexed(x, y, pw, ph, cut); if (full > 0) { ctx.globalAlpha = alpha * full; ctx.fillStyle = fill; ctx.fill(); } ctx.globalAlpha = alpha; ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.stroke(); };
+  // The path of a cell on its way from one thing to another. However wide it is drawn, its ends keep the honeycomb's angle.
+  // `card`: how far it has turned into one of the page's own cards, with their round corners (`radius`).
+  const shaped = (x, y, pw, ph, card = 0, radius = 0) => {
+    const a = pw / 2, b = ph / 2, c = a * (1 - (Math.min(1, (SIDE * ph) / pw) * (1 - card)) / 2), at = [[a, 0], [c, b], [-c, b], [-a, 0], [-c, -b], [c, -b]];
+    ctx.beginPath(); ctx.moveTo(x, y - b); for (const n of [5, 0, 1, 2, 3, 4]) { const [px, py] = at[n], [qx, qy] = at[(n + 1) % 6]; ctx.arcTo(x + px, y + py, x + qx, y + qy, radius * card); } ctx.closePath();
+  };
+  // Its filling goes, its edge stays.
+  const plate = (x, y, pw, ph, fill, edge, full, alpha = 1, card = 0, radius = 0) => { if (alpha <= 0.004) return; shaped(x, y, pw, ph, card, radius); if (full > 0) { ctx.globalAlpha = alpha * full; ctx.fillStyle = fill; ctx.fill(); } ctx.globalAlpha = alpha; ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.stroke(); };
   const label = (text, x, y, { size = 14, weight = 400, align = "left", color = HOT, alpha = 1, squash = 1 } = {}) => {
     if (alpha <= 0.01) return; ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.font = `${weight === 700 ? 560 : weight} ${size.toFixed(1)}px "Inter Variable", Inter, system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
     if (squash < 1) { const k = 1 - squash; ctx.save(); ctx.translate(x, y); ctx.transform(mix(1, 0.866, k), 0.5 * k, -0.866 * k, mix(1, 0.5, k), 0, 0); ctx.fillText(text, 0, 0); ctx.restore(); } else ctx.fillText(text, x, y);
@@ -340,9 +347,10 @@
   const ends = (b, value) => (value < 0 ? [b.x + b.w / 2, b.x - b.w / 2] : [b.x - b.w / 2, b.x + b.w / 2]); // a bar from its zero to its value
   const boxesOf = (k, selector, inner) => { const found = new Map(); for (const node of $$(selector, panels[k])) { const b = boxOf(inner ? $(inner, node) ?? node : node); if (b && !found.has(node.dataset.ob)) found.set(node.dataset.ob, b); } return found; };
   const table = () => { const found = boxesOf(3, "#matrix [data-ob]"); for (const b of found.values()) b.ty = b.y - 1; return found; };
+  const round = () => parseFloat(getComputedStyle($("[data-trace]", panels[5])).borderTopLeftRadius) || 0;
   const cards = () => ["source", "model", "evaluation", "observation"].map((t) => boxOf($(`[data-trace="${t}"]`, panels[5])));
   const steps = (all) => $$(".workflow-node", panels[6]).map((node) => { const b = boxOf(node, all), dot = getComputedStyle(node, "::before"), s = parseFloat(dot.width) || 12; return b && { x: b.x - b.w / 2 + node.clientLeft + (parseFloat(dot.left) || 0) + s / 2, y: b.y - b.h / 2 + node.clientTop + (parseFloat(dot.top) || 0) + s / 2, w: s, h: s }; });
-  const HANDS = [null, null, () => ({ cells: table() }), () => ({ cells: table(), bars: boxesOf(4, "#comparison-chart [data-ob]", ".bar-fill") }), (o) => ({ bar: boxesOf(4, "#comparison-chart .bar-row[data-ob]", ".bar-fill").get(o.id), cards: cards() }), () => ({ cards: cards(), steps: steps() }), () => ({ steps: steps(), rule: boxOf($(".pj-sc-rule", panels[7])) })];
+  const HANDS = [null, null, () => ({ cells: table() }), () => ({ cells: table(), bars: boxesOf(4, "#comparison-chart [data-ob]", ".bar-fill") }), (o) => ({ bar: boxesOf(4, "#comparison-chart .bar-row[data-ob]", ".bar-fill").get(o.id), cards: cards(), round: round() }), () => ({ cards: cards(), round: round(), steps: steps() }), () => ({ steps: steps(), rule: boxOf($(".pj-sc-rule", panels[7])) })];
 
   /* ---- Three arrangements of the same cells ----------------------------- */
   const memo = {};

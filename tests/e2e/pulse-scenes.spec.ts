@@ -551,6 +551,36 @@ test("the scrubber stays under the hand, by mouse and by keyboard", async ({
   await expect.poll(state).toEqual({ scene: true, shown: "visible", skip: 0 });
 });
 
+test("“Skip to …” reads over the brightest cell", async ({ page }) => {
+  const frame = await open(page);
+  await scene(frame, 1, 0.5);
+  // The button stands on whatever passes behind it: its own glass has to
+  // carry the words, even over the lightest cell in the field.
+  const ratio = await frame.locator(".scene.on .scene-skip").evaluate((el) => {
+    const cx = document.createElement("canvas").getContext("2d")!;
+    const over = (ground: string, paint: string) => {
+      cx.fillStyle = ground;
+      cx.fillRect(0, 0, 1, 1);
+      cx.fillStyle = paint;
+      cx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = cx.getImageData(0, 0, 1, 1).data;
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    const light = (rgb: string) => {
+      const [r, g, b] = rgb.match(/\d+/g)!.map((v) => {
+        const c = Number(v) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const style = getComputedStyle(el);
+    const ground = over("#ffe0c4", style.backgroundColor);
+    const [a, b] = [light(over(ground, style.color)), light(ground)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThan(4.5);
+});
+
 test("“Skip to …” by keyboard takes the reader to the next headline", async ({
   page,
 }) => {
