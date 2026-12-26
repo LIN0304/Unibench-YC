@@ -16,7 +16,7 @@
   const hero = $(".panel.hero"), note = $(".hero-note", hero);
   if (!note) return;
   const stage = kit.make("div", "pj-galaxy"); stage.setAttribute("aria-hidden", "true"); note.after(stage);
-  const N = cells.length, TAU = Math.PI * 2, narrow = () => innerWidth < 760;
+  const N = cells.length, TAU = Math.PI * 2, { view } = scenes, narrow = () => view.w < 760;
 
   /* ---- Three shapes, each around its own middle, one unit from it ---------
      x to the right, y up, z towards the reader; s: how large a cell is. --- */
@@ -92,12 +92,13 @@
     return flat;
   }
   // The story keeps places as shares of the window and moves them on a phone; both are undone here.
-  const X = (x) => (narrow() ? (x - innerWidth * 0.56) / (innerWidth * 0.95) + 0.5 : x / innerWidth), Y = (y) => (narrow() ? (y - innerHeight * 0.57) / (innerHeight * 0.55) + 0.6 : y / innerHeight);
-  const through = () => { const at = globalThis.__PULSE_PLACE__?.(scrollY, app.getOffsets()); return at?.field && at.field.act === 0 && at.act === 0 ? at.read : 0; };
+  const shares = () => { const { w, h } = view; return w < 760 ? { x: (x) => (x - w * 0.56) / (w * 0.95) + 0.5, y: (y) => (y - h * 0.57) / (h * 0.55) + 0.6 } : { x: (x) => x / w, y: (y) => y / h }; };
   const lanes = globalThis.__PULSE_LANES__;
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
     const next = [...(lanes?.(layouts, landscape) || layouts)]; if (document.body.classList.contains("read-mode")) return next;
-    next[0] = project(app.getState().lens, through()).map((p, i) => ({ x: X(p.x), y: Y(p.y), z: p.z * 0.3, alpha: shown[i] })); return next;
+    // Past the first chapter nothing shows the galaxy, so nothing works it out.
+    const at = scenes.placed(); if ((at?.field ?? at)?.act > 0) return next;
+    const { x, y } = shares(); next[0] = project(app.getState().lens, at?.field && at.act === 0 ? at.read : 0).map((p, i) => ({ x: x(p.x), y: y(p.y), z: p.z * 0.3, alpha: shown[i] })); return next;
   };
   // The words own their side: a cell fades before it reaches the end of the line it would run into, and
   // under the picture's own ground, where the figures and the lists begin.

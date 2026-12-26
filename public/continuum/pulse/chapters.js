@@ -12,7 +12,7 @@
   "use strict";
   const kit = globalThis.__PULSE_KIT__, scenes = globalThis.__PULSE_SCENES__;
   if (!kit || !scenes?.paint) return;
-  const { app, $, $$, on, make } = kit;
+  const { app, $, $$, on, make } = kit, { view } = scenes;
   const { cell, dot, hive, hexed, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui } = scenes.paint;
   const N = cells.length;
   const at = new Map(cells.map((o, i) => [o.id, i]));
@@ -20,7 +20,7 @@
   /* ---- Boxes: where the tool's own parts stand, read once until they move -- */
   let stamp = 0, held = { key: "" };
   const stale = () => { stamp++; };
-  const boxes = (k, read) => { const key = `${k}|${stamp}|${scenes.risen()}|${innerWidth}|${innerHeight}`; if (held.key !== key) held = { key, v: read() }; return held.v; };
+  const boxes = (k, read) => { const key = `${k}|${stamp}|${scenes.risen()}|${view.w}|${view.h}`; if (held.key !== key) held = { key, v: read() }; return held.v; };
   for (const id of ["#matrix", "#comparison-chart", "#lineage-graph", "#workflow-graph"]) { const node = $(id); if (node) new MutationObserver(stale).observe(node, { childList: true, subtree: true }); }
   // A chapter that has just opened is still settling into its place: read again until it has.
   for (const name of ["anchors", "arrive", "motion"]) on(name, () => { stale(); for (const ms of [150, 400, 950]) setTimeout(() => { stale(); scenes.kick(); }, ms); });
@@ -42,7 +42,7 @@
   /* ---- The field, chapters 01 and 02 (00 is pulse/galaxy.js) ---------------
      The marks themselves move or change their light. Their place in the
      chapter comes from the same scroll as everything else. ---------------- */
-  const spot = () => { const p = globalThis.__PULSE_PLACE__?.(scrollY, app.getOffsets()); return p?.field ? { act: p.field.act, t: p.field.act === p.act ? p.read : 0 } : null; };
+  const spot = () => { const p = scenes.placed(); return p?.field ? { act: p.field.act, t: p.field.act === p.act ? p.read : 0 } : null; };
   let place = null;
   const lanes = globalThis.__PULSE_LANES__;
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
@@ -52,8 +52,8 @@
   const numeric = cells.map((_, i) => i).filter((i) => !kind[i]), empties = cells.map((_, i) => i).filter((i) => kind[i]);
   const comb = { from: null, key: "", out: null, r: 0 };
   function fields(layout) {
-    const key = `${innerWidth}x${innerHeight}`; if (comb.from === layout && comb.key === key) return comb.out;
-    const sx = innerWidth, sy = innerHeight * (innerWidth < 760 ? 0.6 : 1), span = (ids, k) => { let a = Infinity, b = -Infinity; for (const i of ids) { a = Math.min(a, layout[i][k]); b = Math.max(b, layout[i][k]); } return [a, b]; };
+    const key = `${view.w}x${view.h}`; if (comb.from === layout && comb.key === key) return comb.out;
+    const sx = view.w, sy = view.h * (view.w < 760 ? 0.6 : 1), span = (ids, k) => { let a = Infinity, b = -Infinity; for (const i of ids) { a = Math.min(a, layout[i][k]); b = Math.max(b, layout[i][k]); } return [a, b]; };
     const boxes = [numeric, empties].map((ids) => ({ ids, x: span(ids, "x"), y: span(ids, "y") })), [n] = boxes, wide = (n.x[1] - n.x[0]) * sx, high = (n.y[1] - n.y[0]) * sy;
     const r = Math.sqrt((wide * high) / (numeric.length * 2.598)), dx = (1.5 * r) / sx, dy = (1.732 * r) / sy, out = layout.slice();
     for (const { ids, x, y } of boxes) { const cols = Math.max(1, Math.floor((x[1] - x[0]) / dx)); ids.forEach((i, n) => { const c = n % cols; out[i] = { ...layout[i], x: x[0] + c * dx, y: y[0] + (Math.floor(n / cols) + (c & 1 ? 0.5 : 0)) * dy }; }); }
@@ -66,9 +66,9 @@
   // stand closest, so it is the same tight honeycomb. Its foot, its middle and the tallest one's head stay where they were.
   const tight = { from: null, key: "", out: null, r: 0 };
   function columns(layout) {
-    if (innerWidth >= 760 || pair[8] === undefined) { tight.r = 0; return layout; }
+    if (view.w >= 760 || pair[8] === undefined) { tight.r = 0; return layout; }
     // (The story draws a phone's columns lower and flatter by `flat`.)
-    const flat = Math.min(0.6, Math.max(0.05, (innerHeight * 0.702 - (globalThis.__PULSE_ORIGINS_TOP__ || 396)) / (innerHeight * 0.368))), sx = innerWidth, sy = innerHeight * flat, key = `${innerWidth}x${innerHeight}x${flat}`;
+    const flat = Math.min(0.6, Math.max(0.05, (view.h * 0.702 - (globalThis.__PULSE_ORIGINS_TOP__ || 396)) / (view.h * 0.368))), sx = view.w, sy = view.h * flat, key = `${view.w}x${view.h}x${flat}`;
     if (tight.from === layout && tight.key === key) return tight.out;
     const [a, b, c] = [layout[pair[0]], layout[pair[1]], layout[pair[8]]], dx = b.x - a.x, dy = a.y - c.y, middle = (i) => layout[i].x - ((nth[i] % 8) - 3.5) * dx, most = totals[big], high = (Math.ceil(most / 8) - 1) * dy * sy;
     const spots = sources.map((_, n) => cells.findIndex((_, i) => slot[i] === n)).filter((i) => i >= 0).map(middle).sort((p, q) => p - q), room = Math.min(...spots.slice(1).map((x, n) => x - spots[n])) * sx * 0.82;

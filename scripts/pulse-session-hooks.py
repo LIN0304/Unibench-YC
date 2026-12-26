@@ -503,7 +503,7 @@ setTimeout(safe,4000);})();</script>""",
     )
     replace(
         "function draw(now){const drawAt=performance.now();",
-        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();\n"
+        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();let half=innerWidth>>1;addEventListener('resize',()=>{half=innerWidth>>1;});\n"
         "function draw(now){const drawAt=performance.now();",
     )
     replace(
@@ -512,7 +512,7 @@ setTimeout(safe,4000);})();</script>""",
     )
     replace(
         "$('#progress-label').textContent=Math.round(progress*100)+'%';document.documentElement.style.setProperty('--progress',progress);",
-        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:innerWidth>>1,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}",
+        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:half,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}",
     )
     replace(
         "panel.style.opacity=a;panel.classList.toggle('active',i===active);panel.inert=i!==active;panel.setAttribute('aria-hidden',String(i!==active));",

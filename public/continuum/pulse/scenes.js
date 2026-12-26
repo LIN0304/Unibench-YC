@@ -470,7 +470,12 @@
   });
   new ResizeObserver(() => { if (one && app.getState().act === 7) fit(); }).observe($(".scenario-layout", panels[7]) ?? panels[7]);
   // The story asks this first on every frame: a scene that is over lets the chapter show before the chapter measures itself.
-  globalThis.__PULSE_PLACE__ = (y, offsets) => { const at = placeAt(y, offsets); if (at && open >= 0 && (at.scene < 0 || at.tail) && y === scrollY) body.classList.remove("in-scene"); return at; };
+  // What draws in that frame reads the answer (`placed`) and the window's size (`view`) from here: once the frame has begun to
+  // change the page, asking the browser for either makes it style and lay the page out again, a few times a frame.
+  let placed = null;
+  const view = { w: innerWidth, h: innerHeight };
+  addEventListener("resize", () => { view.w = innerWidth; view.h = innerHeight; }, true);
+  globalThis.__PULSE_PLACE__ = (y, offsets) => { const at = placed = placeAt(y, offsets); if (at && open >= 0 && (at.scene < 0 || at.tail) && y === scrollY) body.classList.remove("in-scene"); return at; };
   const placeAt = (y, offsets) => {
     if (!playing()) return null;
     let k = 0; while (k < offsets.length - 1 && y >= offsets[k + 1]) k++;
@@ -490,7 +495,7 @@
 
   /* ---- The clock: the picture follows the scroll with a little weight. ---- */
   let raf = 0, was = 0, open = -1, p = 0, goal = 0, w = 0, h = 0;
-  function size() { w = innerWidth; h = innerHeight; ui = w < 760 ? 1 : clamp(Math.min(w / 1440, h / 900), 1, 1.5); const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function size() { w = view.w; h = view.h; ui = w < 760 ? 1 : clamp(Math.min(w / 1440, h / 900), 1, 1.5); const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
   function close() { sections[open].stage.inert = true; sections[open].removeAttribute("aria-label"); sections[open].classList.remove("on"); open = -1; ctx.clearRect(0, 0, w, h); body.classList.remove("in-scene"); }
   // Inside a chapter the same canvas plays the chapter's own data (pulse/chapters.js).
   let chapters = [], within = -1;
@@ -505,12 +510,12 @@
     if (!at || at.scene < 0) {
       if (open >= 0) close(); away(at?.tail ? landing(at.tail) : 0);
       const k = at && !at.tail && at.read > 0.004 ? at.act : -1, chapter = chapters[k]; if (within >= 0 && within !== k) hush(); if (!chapter) return;
-      if (w !== innerWidth || h !== innerHeight) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); bloom(); return;
+      if (w !== view.w || h !== view.h) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); bloom(); return;
     }
     if (within >= 0) hush();
     if (at.scene !== open) { if (open >= 0) close(); open = at.scene; p = goal; written = ""; sections[open].classList.add("on"); sections[open].setAttribute("aria-label", SCENES[open].label); sections[open].stage.inert = false; }
     const dt = Math.min(64, now - was || 16); was = now; p = Math.abs(goal - p) > 0.45 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 70)); if (Math.abs(goal - p) < 0.0004) p = goal;
-    if (w !== innerWidth || h !== innerHeight) { size(); written = ""; kept.length = 0; }
+    if (w !== view.w || h !== view.h) { size(); written = ""; kept.length = 0; }
     const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); bloom(); speak(scene, p);
     canvas.style.opacity = (soft(part(p, 0, 0.035)) * left).toFixed(3); sections[open].stage.style.opacity = leaving ? (1 - clamp(at.tail / 0.12)).toFixed(3) : ""; sections[open].stage.inert = leaving;
     body.classList.toggle("in-scene", p > 0.03 && !leaving); away(leaving ? landing(at.tail) : soft(part(p, 0, 0.08)));
@@ -532,6 +537,6 @@
   document.fonts?.load('560 20px "Inter Variable"').then(kick, () => {});
   globalThis.__PULSE_SCENES__ = {
     paint: { cell, dot, hive, hexed, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui: () => ui },
-    marks: (k) => kept[k], risen: () => risen, pageFor, chapters: (list) => { chapters = list; kick(); }, kick,
+    view, placed: () => placed, marks: (k) => kept[k], risen: () => risen, pageFor, chapters: (list) => { chapters = list; kick(); }, kick,
     state: () => ({ live, scene: open, p, goal }), cost: (k, at) => { if (!w) size(); write(k); const t = performance.now(); for (let i = 0; i < 20; i++) { ctx.clearRect(0, 0, w, h); SCENES[k].draw(at, w, h, say(SCENES[k]), SCENES[k].area, SCENES[k].tags, SCENES[k].stops, hand); speak(SCENES[k], at + i * 1e-4); } return (performance.now() - t) / 20; }, at: (k, part) => { const o = app.getOffsets(); const from = knots[k][1] + LEAD * H; return o[k] + from + part * (knots[k][3] - from); } };
 })();
