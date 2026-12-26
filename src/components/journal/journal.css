@@ -57,17 +57,13 @@
 /* Display leading (.88) is tighter than the face's own ascent and descent,
    so each line's glyph box overhangs its line by about a fifth of an em:
    the padding keeps the first and last lines' glyphs inside the title's
-   own box, clear of the kicker above and the deck below. The decode
-   overlay takes the same padding, so its frames sit on the real glyphs. */
+   own box, clear of the kicker above and the deck below. */
 .design-v2 .jr .jr-title-ink {
   position: relative;
   display: block;
   font-size: min(var(--title-size), 100cqi / (var(--title-glyphs, 8) * 0.62));
   line-height: var(--lh-display);
   padding-block: 0.22em;
-}
-.design-v2 .jr .jr-title-ink[data-decode-frame]::after {
-  padding: inherit;
 }
 .design-v2 .jr .page-title.jr-title:focus-visible {
   outline: 2px solid var(--lock);

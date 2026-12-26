@@ -25,7 +25,7 @@ import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
 import { useReducedMotion, useSlidingIndicator } from "../lib/motion";
-import { LcdStrip, useScramble } from "../cosmic";
+import { LcdStrip } from "../cosmic";
 import "./command-palette.css";
 
 export type PaletteAction =
@@ -246,8 +246,6 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
   const typed = useRef(false);
   const items = useMemo(() => buildItems(views), [views]);
   const box = useRef<HTMLDivElement>(null);
-  // Group heads scramble on hover; their text never changes (an overlay).
-  useScramble(box);
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   const results = useMemo(() => {
@@ -539,7 +537,7 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                 data-row={`${item.group}:${item.id}`}
               >
                 {heading && (
-                  <span className="palette-group" data-scramble="">
+                  <span className="palette-group">
                     {heading}
                   </span>
                 )}

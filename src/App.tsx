@@ -129,9 +129,7 @@ import {
   SectionRail,
   TargetLock,
   kickScroll,
-  useDecode,
   useLongWordGuard,
-  useScramble,
   useScrollEngine,
 } from "./cosmic";
 
@@ -504,8 +502,6 @@ function ProductApp() {
   const storyTitleRef = useRef<HTMLHeadingElement>(null);
   const railNavigationRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
-  // Rail group heads scramble on hover (an overlay; their text never changes).
-  useScramble(railRef);
   // The place most recently asked for, which also sets the direction of
   // travel (back/forward included). The page on screen changes only when
   // a navigation's update runs, a frame or more after the request inside a
@@ -882,10 +878,7 @@ function ProductApp() {
   // re-reads its targets on the next frame.
   useEffect(() => kickScroll(), [placeKey]);
   const pageTitle = viewTitles[view][0];
-  // The page title decodes on the first visit to each view in a session
-  // (D-24: an overlay; the heading's text and name never change), and its
-  // longest word sets the guard that keeps it inside its column.
-  useDecode(pageTitleRef, pageTitle, view);
+  // The title's longest word sets the guard that keeps it inside its column.
   useLongWordGuard(pageTitleRef, pageTitle);
   // Main still flips data-enter and carries view-enter on each new place,
   // but no stylesheet rule matches either any more: the section cascade and
@@ -1153,7 +1146,7 @@ function ProductApp() {
                   {group.label}
                 </button>
               ) : (
-                <span className="rail-section-label" data-scramble="">
+                <span className="rail-section-label">
                   {group.label}
                 </span>
               )}

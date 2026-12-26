@@ -7,12 +7,6 @@ export { SectionRail } from "./SectionRail";
 export { TargetLock } from "./TargetLock";
 export { CoverageStrip } from "./CoverageStrip";
 export { EmptyPanel, LoadingPanel } from "./EmptyPanel";
-export {
-  useDecode,
-  useScramble,
-  DECODE_MS,
-  DECODE_TICK_MS,
-} from "./useDecode";
 export { useLongWordGuard, longestWord } from "./useLongWordGuard";
 export { useDitherArrive } from "./useDitherArrive";
 export {

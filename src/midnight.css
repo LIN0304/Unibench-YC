@@ -802,7 +802,7 @@ samp {
 .design-v2 .page-header > div:first-child {
   container-type: inline-size;
 }
-/* The title, decoded on first arrival, guarded so its longest word always
+/* The title, guarded so its longest word always
    fits its column (mono advance about 0.6em). */
 /* Data views cap the title at 56px rather than the display scale's 72px:
    at 72 the header pushed first-screen instruments (the mission map and
@@ -826,18 +826,6 @@ samp {
 .design-v2 .page-title.cs-display:focus-visible {
   outline: 2px solid var(--lock);
   outline-offset: 4px;
-}
-/* The decode overlay (D-24): the real glyphs go transparent and the frame
-   plays in pseudo-content over them, in the same ink and metrics. */
-.cs-display[data-decode-frame] {
-  -webkit-text-fill-color: transparent;
-}
-.cs-display[data-decode-frame]::after {
-  content: attr(data-decode-frame) / "";
-  position: absolute;
-  inset: 0;
-  -webkit-text-fill-color: var(--text-strong);
-  pointer-events: none;
 }
 .design-v2 .page-header .page-description {
   margin-top: 10px;

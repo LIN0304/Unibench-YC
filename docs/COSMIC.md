@@ -16,7 +16,7 @@ The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in
 | Light | `src/space/lens.ts` | The one lens every picture is seen through: bloom, depth of field and film. The home page, the Model space, the film (`src/space/gl.ts`) and the simple pages (`src/story/solid.ts`) all end in it |
 | Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
 | Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `CHOSEN`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
-| Pure helpers | `src/cosmic/{pixelGrammar,scramble,hash01}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
+| Pure helpers | `src/cosmic/{pixelGrammar,hash01}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
 
 Import order in `src/main.tsx`:
 
@@ -223,7 +223,7 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 
 ## Motion
 
-Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: honeycomb arrival 480 ms, decode 640 ms, scramble 360 ms, lock flash 420 ms, power-on 200 ms.
+Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: honeycomb arrival 480 ms, lock flash 420 ms, power-on 200 ms.
 
 Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels out of a slight blur; it never grows from nothing. A press gives (`scale(.97)`).
 
@@ -261,8 +261,8 @@ Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[
 - **T-1.** Every trace, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
 - **T-2.** No `LIVE`. The lamp is static and the word is `SNAPSHOT`.
 - **T-3.** Meters and bars show only counts or ratios of counts, always with words.
-- **T-4.** Count-ups apply only to counts and start from 10. Measured values never count, roll or decode.
-- **T-5.** Decode and scramble never change DOM text. They never run on values, on names in data cells, or on labels quoted in the Journal or `pulseGuide`.
+- **T-4.** Count-ups apply only to counts and start from 10. Measured values never count or roll.
+- **T-5.** Words are readable from the first frame. No title, label or value ever passes through random letters.
 - **T-6.** The computed `content` of `.cs-trace, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.
 - **T-7.** Every date drawn solid is confirmed. Every hollow date has the word "Unverified" in its accessible name.
 

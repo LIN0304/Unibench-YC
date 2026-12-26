@@ -190,8 +190,6 @@
 
   /* 2.4.2 Motion. The shared --motion-* durations are polish §1's. */
   --cs-dither: 480ms;
-  --cs-decode: 640ms;
-  --cs-scramble: 360ms;
   --cs-type-on: 600ms;
   --cs-lock-flash: 420ms;
   --cs-power: 200ms;

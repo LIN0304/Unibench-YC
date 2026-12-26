@@ -25,7 +25,6 @@ import {
 import {
   LcdMeter,
   SectionRail,
-  useDecode,
   useLongWordGuard,
 } from "../../cosmic";
 import {
@@ -73,29 +72,21 @@ const FRONT_TITLE = "Notes from the evidence desk";
 /**
  * A Journal page's h1 (D-24). The heading itself stays App's focus and
  * view-transition target (titleRef); its words sit in one display-ink span,
- * and that span is what decodes and what the long-word guard sizes. App
- * decodes and guards the shell's own title ("Journal") on the h1, which
- * carries no display ink here, so only the span's frames are ever painted.
- * The text node never changes and the name is the title throughout. The
- * front page is a story hero and decodes on every arrival; an article is a
- * data page and decodes on its first visit in a session.
+ * and that span is what the long-word guard sizes. App guards the shell's
+ * own title ("Journal") on the h1, which carries no display ink here.
  */
 function JournalTitle({
   title,
   titleRef,
-  arrival,
   story = false,
   id,
 }: {
   title: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
-  /** Names the arrival: a new key replays the decode and the cursor. */
-  arrival: string;
   story?: boolean;
   id?: string;
 }) {
   const ink = useRef<HTMLSpanElement>(null);
-  useDecode(ink, title, arrival, { once: story ? "always" : "session" });
   useLongWordGuard(ink, title);
   return (
     <h1
@@ -364,7 +355,6 @@ function JournalIndex({ titleRef, onOpenPost, onNavigate }: Props) {
           <JournalTitle
             title={FRONT_TITLE}
             titleRef={titleRef}
-            arrival="journal"
             story
           />
         </div>
@@ -950,7 +940,6 @@ function JournalArticle({
             id="jr-title"
             title={post.title}
             titleRef={titleRef}
-            arrival={`journal:${post.slug}`}
           />
           <p className="jr-dek">{post.dek}</p>
           <div className="jr-byline">

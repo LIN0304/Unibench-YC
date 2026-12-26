@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { amberScan, cursorShape, weightAudit } from "./helpers/audit";
 
 // The cosmic shell (docs/COSMIC.md; SPEC §8 U1, acceptance 1-8): the page
-// title's decode never touches its text, the ambient chrome is finite and
+// title can be read from the first frame, the ambient chrome is finite and
 // the page is still at rest, a header is a title and a sentence with nothing
 // drawn around them, the command palette's gauge counts what it shows, and
 // the cursor (cream) is only ever the current place, with a shape.
@@ -11,123 +11,60 @@ import { amberScan, cursorShape, weightAudit } from "./helpers/audit";
 const rail = (page: Page) =>
   page.getByRole("navigation", { name: "Workspace navigation", exact: true });
 
-/**
- * Samples the page title every 16ms from the click on `act` until the new
- * title has shown for `ms` (a view can take a while to mount on a busy
- * machine, and no timer fires while it does).
- */
-async function sampleTitle(page: Page, act: string, ms: number) {
-  return page.evaluate(
-    async ({ act, ms }) => {
-      const samples: {
-        text: string;
-        inner: string;
-        label: string | null;
-        frame: string | null;
-        after: string;
-      }[] = [];
-      const read = () => {
-        const h1 = document.querySelector<HTMLElement>("h1.page-title")!;
-        samples.push({
-          text: h1.textContent ?? "",
-          inner: h1.innerText,
-          label: h1.getAttribute("aria-label"),
-          frame: h1.getAttribute("data-decode-frame"),
-          after: getComputedStyle(h1, "::after").content,
-        });
-      };
-      const timer = setInterval(read, 16);
-      if (act)
-        document
-          .querySelector<HTMLElement>(`.rail-button[aria-label="${act}"]`)!
-          .click();
-      read();
-      const before = samples[0].text;
-      const begun = performance.now();
-      let shown = act ? 0 : begun;
-      await new Promise<void>((resolve) => {
-        const wait = () => {
-          const now = performance.now();
-          const text =
-            document.querySelector("h1.page-title")?.textContent ?? "";
-          if (!shown && text !== before) shown = now;
-          // Past `ms`, keep sampling while a decode is still on screen
-          // (it starts with the view's effects, which a busy thread runs
-          // late), and stop 200ms after it ends.
-          const decoding = document
-            .querySelector("h1.page-title")
-            ?.hasAttribute("data-decode-frame");
-          if (decoding) shown = Math.max(shown, now - ms + 200);
-          if ((shown && now - shown >= ms) || now - begun > 8000) resolve();
-          else setTimeout(wait, 16);
-        };
-        wait();
-      });
-      clearInterval(timer);
-      read();
-      return samples;
-    },
-    { act, ms },
-  );
-}
-
-test("the page title decodes on a view's first visit only, and its text and name never change", async ({
+test("a page's title can be read from the first frame, whatever brought it", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Every frame from the document's first paint on: the title is its own
+  // words in its own ink, with nothing painted over them.
+  await page.addInitScript(() => {
+    const seen = ((window as any).__titles = [] as string[]);
+    const read = () => {
+      const h1 = document.querySelector<HTMLElement>("h1.page-title");
+      if (h1) {
+        const ink = getComputedStyle(h1);
+        const over = ["::before", "::after"].map(
+          (pseudo) => getComputedStyle(h1, pseudo).content,
+        );
+        const state = JSON.stringify([
+          h1.innerText,
+          h1.getAttribute("aria-label"),
+          ink.webkitTextFillColor,
+          over,
+        ]);
+        if (seen.at(-1) !== state) seen.push(state);
+      }
+      requestAnimationFrame(read);
+    };
+    requestAnimationFrame(read);
+  });
   await page.goto("/dashboard?view=dashboard");
   await expect(page.locator("h1.page-title")).toHaveText("Overview");
-  // Let the arrival decode of Overview finish.
-  await expect(page.locator("h1.page-title")).not.toHaveAttribute(
-    "data-decode-frame",
-    /./,
-  );
-
-  // First visit to the catalog: the overlay plays, the text holds.
-  const first = await sampleTitle(page, "Benchmark catalog", 900);
   const title = "Frontier intelligence, mapped.";
-  // Sampling slows while the new view mounts; a dozen readings span it.
-  const after = first.filter((s) => s.text === title);
-  expect(after.length).toBeGreaterThan(8);
-  for (const s of after) {
-    expect(s.text).toBe(title);
-    expect(s.inner).toBe(title);
-    expect(s.label).toBe(title);
-    // ::after shows a frame only while one is set.
-    if (s.frame) expect(s.after).toContain(s.frame.slice(0, 4));
-    else expect(s.after).toBe("none");
-  }
-  // At most 14 distinct frames (640ms at a 48ms tick).
-  const framed = after.filter((s) => s.frame);
-  const frames = new Set(framed.map((s) => s.frame));
-  expect(frames.size).toBeGreaterThan(1);
-  expect(frames.size).toBeLessThanOrEqual(14);
-  // A frame is the title's length, with its spaces and punctuation kept.
-  for (const s of framed) {
-    expect(s.frame!.length).toBe(title.length);
-    expect(s.frame!.replace(/[A-Za-z0-9#*=<>_]/g, "a")).toBe(
-      title.replace(/[A-Za-z0-9]/g, "a"),
-    );
-  }
-  expect(after.at(-1)!.frame).toBeNull();
-  expect(after.at(-1)!.after).toBe("none");
-
-  // Back to Overview, already seen this session: no decode at all.
-  const second = await sampleTitle(page, "Overview", 900);
-  expect(second.filter((s) => s.text === "Overview").length).toBeGreaterThan(8);
-  expect(second.every((s) => s.frame === null && s.after === "none")).toBe(
-    true,
+  await page
+    .locator('.rail-button[aria-label="Benchmark catalog"]')
+    .evaluate((el: HTMLElement) => el.click());
+  await expect(page.locator("h1.page-title")).toHaveText(title);
+  await page.waitForTimeout(900);
+  const seen = await page.evaluate(() =>
+    ((window as any).__titles as string[]).map((s) => JSON.parse(s)),
   );
+  const words = new Set(["Overview", title]);
+  for (const [text, label, ink, over] of seen) {
+    expect(words).toContain(text);
+    expect(label ?? text).toBe(text);
+    expect(ink).toBe("rgb(250, 247, 244)");
+    expect(over).toEqual(["none", "none"]);
+  }
+  expect(seen.at(-1)[0]).toBe(title);
 });
 
-test("under reduced motion the title never decodes and the shell's ambient chrome stands still", async ({
+test("under reduced motion the shell's ambient chrome stands still", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/dashboard?view=explore");
   await expect(page.locator(".app-shell")).toBeVisible();
-  const samples = await sampleTitle(page, "", 700);
-  expect(samples.every((s) => s.frame === null)).toBe(true);
   const running = await page.evaluate(
     () =>
       document

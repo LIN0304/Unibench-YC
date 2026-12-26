@@ -1,28 +1,9 @@
 /*
- * What the shell adds to the dashboard: the title's overlay, the kit's own
- * pieces and the evidence kit's overrides. Loads after every global layer,
+ * What the shell adds to the dashboard: the kit's own pieces and the
+ * evidence kit's overrides. Loads after every global layer,
  * so a rule here wins at equal specificity; no !important. The rail, top
  * bar, page header, tabs, footer, dialogs and toast are in midnight.css.
  */
-
-/* ---- Glyph overlays ----------------------------------------------------- */
-/* Scramble overlay: the label's own glyphs go transparent while the
-   frames play over them; its text never changes. */
-[data-scramble-frame] {
-  position: relative;
-  color: transparent;
-}
-[data-scramble-frame]::after {
-  content: attr(data-scramble-frame) / "";
-  position: absolute;
-  inset: 0 auto auto 0;
-  padding: inherit;
-  color: var(--ember-text);
-  white-space: nowrap;
-}
-[data-scramble-frame]::before {
-  color: var(--ember-text);
-}
 
 /* ---- Kit: count meter, numeral, lock, rails, strips ---------------------- */
 .cs-lcd-meter {
