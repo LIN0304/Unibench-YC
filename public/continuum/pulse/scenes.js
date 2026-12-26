@@ -143,7 +143,7 @@
     { // 02 to 03: into one cell, then the cell comes apart.
       label: "Inside one cell",
       lines: (o) => [
-        line("title", 0.04, 0.3, "Go into one cell.", "mid"),
+        line("title", 0.04, 0.21, "Go into one cell.", "mid"),
         ...[["The number", whole(o)], ["The test", test(o).name], ["The model", name(o)], ["The report", report(o).name], ["The conditions", o.conditions || "None recorded."]].map(([k, v], i) => ({ ...line("tag", 0.45 + i * 0.075, 0.88, v), key: k })),
         line("title", 0.33, 0.88, isNumber(o) ? "A number, taken apart." : "An empty cell, taken apart.", "top"), line("title", 0.895, 0.99, "Every cell opens like this.", "top"), ...standIn(),
       ],
@@ -166,7 +166,7 @@
           if (n && split <= 0) continue; const on = n === 0 ? 1 : part(p, 0.43 + n * 0.075, 0.47 + n * 0.075), y = oy + (n - last / 2) * gap, bright = on * (part(p, 0.43 + (n + 1) * 0.075, 0.47 + (n + 1) * 0.075) < 1 || n === last ? 1 : n ? 0.45 : mix(0.45, 1, closing));
           if (after && hand?.cells?.get(cells[me].id)) continue; // it goes back into its table, below
           slab(ox + at0 * (mine ? mine[0] - ox : 0), y + at0 * (mine ? mine[1] - oy : 0), n || e >= 1 ? side : wall.size * 0.84 * zoom, flat, n ? (n === 4 ? "#7a3c14" : ["", "#ff7a1a", "#d9661a", "#a84e17"][n]) : LOCK, n ? on * split : 1, bright);
-          if (!n) label(shown(cells[me]), ox, y, { size: fits(e >= 1 ? side : wall.size * 0.84 * zoom, shown(cells[me])), weight: 700, align: "center", color: "#140a04", alpha: part(p, 0.12, 0.2), squash: flat });
+          if (!n) label(shown(cells[me]), ox, y, { size: fits(e >= 1 ? side : wall.size * 0.84 * zoom, shown(cells[me])), weight: 700, align: "center", color: "#140a04", alpha: part(p, 0.2, 0.26), squash: flat });
         }
         // Every number of the table comes out of the cell it was, and goes to its own place in the next chapter.
         const home = after && hand?.cells?.get(cells[me].id);
@@ -174,7 +174,7 @@
           const o = maps.observations.get(id), own = b === home, k = after, pw = mix(big * (own ? 1 : 0.3), b.w, k), ph = mix(big * (own ? 1 : 0.3), b.h, k), x = mix(ox, b.x, k), y = mix(oy, b.y, k);
           plate(x, y, pw * mix(SIDE, 1, k), ph, own ? LOCK : "#d9661a", own ? LOCK : "#7a3c14", (1 - k) ** 1.5, own ? 1 : part(k, 0, 0.3)); label(shown(o), x, mix(y, b.ty, k), { size: mix(own ? fits(big, shown(o)) : 8, 20, k), weight: 700, align: "center", color: k < 0.5 && own ? "#140a04" : HOT, alpha: own ? 1 : part(k, 0.35, 0.8) });
         }
-        veil(w / 2, h * 0.47, w * (w < 760 ? 0.85 : 0.46), h * 0.2, part(p, 0.03, 0.07) * (1 - part(p, 0.26, 0.31)) * 0.9);
+        veil(w / 2, h * 0.47, w * (w < 760 ? 0.85 : 0.46), h * 0.2, part(p, 0.03, 0.07) * (1 - part(p, 0.18, 0.23)) * 0.94);
         const at = tall ? w * 0.52 : w * 0.53; tags.forEach((tag, n) => { const y = oy + (n - last / 2) * gap, on = out(part(p, 0.44 + n * 0.075, 0.49 + n * 0.075)) * (1 - part(p, 0.86, 0.9)); tag.style.transform = `translate(${at.toFixed(1)}px, ${(y - 12).toFixed(1)}px)`; ctx.globalAlpha = on * 0.8; ctx.fillStyle = "#ff8f3a"; const x0 = ox + side * 0.72; ctx.fillRect(x0, y, Math.max(0, at - 14 - x0) * on, 1.5); });
       },
     },

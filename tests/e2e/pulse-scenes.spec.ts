@@ -385,7 +385,7 @@ for (const size of [DESK, PHONE, { width: 320, height: 640 }])
     for (const [k, shares] of [
       [0, [0.25, 0.38, 0.56, 0.62, 0.8]],
       [1, [0.25, 0.38, 0.56, 0.62, 0.8, 0.92]],
-      [2, [0.25, 0.38, 0.56, 0.92]],
+      [2, [0.14, 0.18, 0.38, 0.56, 0.92]],
     ] as const)
       for (const share of shares) {
         await scene(frame, k, share);
