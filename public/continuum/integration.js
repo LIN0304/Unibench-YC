@@ -2254,12 +2254,13 @@
   // arrival, a hover, a selection) run from then on. This comes first in
   // each sync, before any module hears of the frame, and a panel that goes
   // back to skipping its rendering goes back to sleep.
+  let readying = -1;
   function wakePanels(read, at, local) {
     let woken = null;
     panels.forEach((panel, i) => {
       const active = panel.classList.contains("active");
       const live = !read && !active &&
-        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78));
+        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78) || i === readying);
       if (live !== panel.hasAttribute("data-pj-live")) panel.toggleAttribute("data-pj-live", live);
       const shown = read || active || live;
       if (shown === panel.hasAttribute("data-pj-awake")) return;
@@ -2345,6 +2346,27 @@
   };
   for (const type of ["scroll", "popstate", "hashchange", "resize"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
+  // The two chapters after the first have the most to lay out, and did it in
+  // the frame they came into view: a visible catch in the scroll. Each is
+  // drawn once ahead of time instead, unseen (it has no opacity) and still
+  // inert, while the reader rests on the first chapter and nothing scrolls;
+  // its own modules lay it out then, and find it ready later.
+  const ahead = [1, 2];
+  let scrolledAt = 0;
+  addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
+  function readyNext() {
+    if (!ahead.length || app.getState().act !== 0) return;
+    const busy = document.hidden || document.body.classList.contains("read-mode") || performance.now() - scrolledAt < 400;
+    if (busy) return void setTimeout(readyNext, 500);
+    readying = ahead.shift();
+    schedule();
+    setTimeout(() => {
+      readying = -1;
+      schedule();
+      setTimeout(readyNext, 200);
+    }, 120);
+  }
+  kit?.on("lift", () => setTimeout(readyNext, 900));
   // Every chapter the story draws is synced, whatever moved it. A Home or
   // End key on the scrub asks for this layer's frame first; the story draws
   // the new chapter after it, and the scroll that move causes arrives while

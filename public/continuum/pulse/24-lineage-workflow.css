@@ -343,7 +343,7 @@
 .pulse-enhanced .lineage .trace-node[data-trace="observation"] > small {
   grid-area: 1 / 1 / auto / -1;
 }
-.pulse-enhanced .lineage .trace-node[data-trace="observation"] > span:not([id]):not([class]) {
+.pulse-enhanced .lineage .trace-node[data-trace="observation"] > span:not([id]):not([data-pj-own]) {
   display: none;
 }
 .pulse-enhanced .lineage .lineage-graph #lineage-value {
@@ -974,7 +974,7 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   text-underline-offset: 5px;
 }
 /* Status words in sentence case, inside their stage at every width. */
-.pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not([class]) {
+.pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not(.pj-lw-role) {
   display: block;
   max-width: 100%;
   margin-top: 1px;
@@ -984,13 +984,13 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   text-transform: lowercase;
   white-space: nowrap;
 }
-.pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not([class])::first-letter {
+.pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not(.pj-lw-role)::first-letter {
   text-transform: uppercase;
 }
-.pulse-enhanced .workflow #workflow-graph > .workflow-node.done > span:not([class]) {
+.pulse-enhanced .workflow #workflow-graph > .workflow-node.done > span:not(.pj-lw-role) {
   color: var(--text);
 }
-.pulse-enhanced .workflow #workflow-graph > .workflow-node.failed > span:not([class]) {
+.pulse-enhanced .workflow #workflow-graph > .workflow-node.failed > span:not(.pj-lw-role) {
   color: var(--negative);
 }
 
@@ -1563,7 +1563,7 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
     grid-column: 1;
     white-space: normal;
   }
-  .pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not([class]) {
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not(.pj-lw-role) {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
