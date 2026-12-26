@@ -294,8 +294,10 @@ describe("pixel trail", () => {
     const { ctx, calls } = recorder();
     trail.draw(ctx, 1.1, () => 1);
     expect(calls.length).toBeGreaterThan(0);
-    const inks = new Set(calls.map((c) => c.split(" ")[1]));
-    for (const ink of inks) expect([...BACKDROP_GLYPH, "#0e0804"]).toContain(ink);
+    // Every cell is one filled path: "fill <mode> <ink> <alpha>".
+    expect(calls.every((c) => c.startsWith("fill source-over "))).toBe(true);
+    const inks = new Set(calls.map((c) => c.split(" ")[2]));
+    for (const ink of inks) expect(BACKDROP_GLYPH).toContain(ink);
     expect(inks.has(LOCK)).toBe(false);
     expect(trail.live(1.1)).toBe(true);
     // It ends: nothing is alive a second later, and nothing is drawn.
@@ -326,7 +328,8 @@ describe("pixel trail", () => {
     trail.pointer(100, 100, 1);
     const { ctx, calls } = recorder();
     trail.draw(ctx, 1.01, (_x, _y, inside) => inside);
-    const alphas = calls.map((c) => Number(c.split(" ")[2]));
+    expect(calls.length).toBeGreaterThan(0);
+    const alphas = calls.map((c) => Number(c.split(" ")[3]));
     expect(Math.max(...alphas)).toBeLessThanOrEqual(0.1);
   });
 });

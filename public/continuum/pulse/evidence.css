@@ -152,6 +152,7 @@
   transform-origin: left center;
 }
 .ev-bar[data-sign="negative"] {
+  --ev-grow-from: 0 0 0 100%;
   border-radius: 0;
   transform-origin: right center;
 }
@@ -196,10 +197,10 @@
 }
 @keyframes ev-grow {
   from {
-    transform: scaleX(0);
+    clip-path: inset(var(--ev-grow-from, 0 100% 0 0));
   }
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0);
   }
 }
 

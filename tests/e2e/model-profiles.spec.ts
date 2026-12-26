@@ -111,14 +111,12 @@ async function renderedProfileContrast(page: Page) {
       });
     const matrix = [...document.querySelectorAll(".source-map-cell > i")].map(
       (node) => {
-        const style = getComputedStyle(node);
-        const cell = node.parentElement!;
-        const color = cell.classList.contains("numeric")
-          ? style.boxShadow.match(/(?:rgba?|color)\([^)]*\)/)![0]
-          : cell.classList.contains("nonnumeric")
-            ? style.borderTopColor
-            : style.backgroundColor;
-        return { kind: cell.className, contrast: measure(node, color) };
+        // Each is a honeycomb cell cut from one colour, whole or as its outline.
+        const color = getComputedStyle(node).backgroundColor;
+        return {
+          kind: node.parentElement!.className,
+          contrast: measure(node, color),
+        };
       },
     );
     return { marks, matrix };

@@ -10,11 +10,12 @@ The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in
 |---|---|---|
 | Tokens | `src/cosmic/tokens.css` | Colour, type, space, line and motion tokens; the legacy aliases; the metric-matched mono fallback face |
 | Base | `src/cosmic/base.css` | The ground (one flat colour), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
-| Primitives | `src/cosmic/primitives.css` | Panel skins, ASCII meters, LCD cells, pixel numerals, dither levels, the `cs-` control, table, tooltip, panel and empty-state skins, square corners, and the plain-case regions (last rule) |
-| Motion | `src/cosmic/motion.css` | Keyframes (dither arrival, type-on, lock flash, power-on, flicker, title cursor, nav scan, spinner) and the reduced-motion net |
+| Primitives | `src/cosmic/primitives.css` | Panel skins, meters, numerals, the `cs-` control, table, tooltip, panel and empty-state skins, square corners, and the plain-case regions (last rule) |
+| Motion | `src/cosmic/motion.css` | Keyframes (honeycomb arrival, lock flash, power-on, title cell, loading cell) and the reduced-motion net |
+| Honeycomb | `src/cosmic/comb.css`, `src/cosmic/combMask.ts` | Every bar, meter, legend mark and arrival in honeycomb. `combMask.ts` works out the stencils; the sheets carry them as data URIs (`--comb`, `--cell-full`, `--cell-line`, `--cell-dash`), and `tests/comb-mask.test.ts` holds the two together, in Frontier Pulse too |
 | Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
 | Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
-| Pure helpers | `src/cosmic/{pixelGrammar,pixelDither,scramble,hash01,asciiMeter}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
+| Pure helpers | `src/cosmic/{pixelGrammar,scramble,hash01}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
 
 Import order in `src/main.tsx`:
 
@@ -65,10 +66,10 @@ Light rules left in component sheets are dead code. Their page units delete them
 
 | Token | Hex | ΔE to LOCK | Role |
 |---|---|---|---|
-| `--ember` | `#ff7a1a` | 19.2 | Strokes, LCD body, rules (as alpha), single-series count meters |
-| `--flare` | `#ff8a22` | 16.1 | Prompt `>`, hot strokes, scrollbar, nav scan, bracket hover, count-ups while running |
+| `--ember` | `#ff7a1a` | 19.2 | Strokes, rules (as alpha), every bar or cell of one measure |
+| `--flare` | `#ff8a22` | 16.1 | Hot strokes, scrollbar, count-ups while running |
 | `--gold` | `#ffb057` | **7.9** | **Restricted.** Only a stop in `background-clip:text` ink and in backdrop canvas glyphs |
-| `--hot` | `#fff6e8` | (grey) | LCD head cell, lock-flash peak, `--positive` |
+| `--hot` | `#fff6e8` | (grey) | Lock-flash peak, `--positive` |
 | `--lock` | `#ffd08a` | 0 | **The cursor (LOCK)** |
 
 **The LOCK rule.** Cream (`--lock`) together with a shape marks the cursor, and nothing else:
@@ -81,7 +82,7 @@ Light rules left in component sheets are dead code. Their page units delete them
 The shape can be any of these:
 - bracket arms (2 px × 10 px, `.cs-lock`);
 - a 2 px left edge (rows);
-- a dashed 2 px underline (tabs, rail);
+- a solid 2 px underline (tabs, rail);
 - a solid cream fill with dark ink (primary, pressed segment, checked box);
 - a 2 px focus ring;
 - the reticle.
@@ -104,9 +105,9 @@ States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ un
 
 **How the rule is enforced.** Separation is by colour, not by a weaker scan. The cursor scan keeps its old window: ΔE ≤ 12 (OKLab × 100), hue < 30°, chroma ≥ .05. The palette keeps everything but LOCK outside that window:
 - kicker ink is `#ff8f3a`, not the reference's `#ffa14f` (ΔE 11.0);
-- gold never paints a box;
-- bracket hover uses flare;
-- the LCD ramp is hot → flare → ember.
+- gold never paints a box.
+
+**One measure, one ink.** Bars and cells that show one count or one test are ember (`data-single-series`), however many rows there are: the row's name says which is which. Only a chart that sets several reports side by side, and a category's own legend or scatter, uses other inks.
 
 ### Lines
 
@@ -160,9 +161,9 @@ The story wears the same system in two sheets, loaded after the older ones. `pub
 
 - Its colours equal `src/cosmic/tokens.css` (`tests/pulse-upgrade.test.ts` lists them), except `--missing`, which is one step lighter because the field draws it as a 1px outline, and `tests/e2e/pulse-parity.spec.ts` holds the drawn page to the dashboard's own computed values.
 - `--accent` is the LOCK: cream marks the reader's place, choice, focus and the primary action. The canvas draws neutral marks in ember through `__PULSE_INK__`.
-- A chapter opens with a frame line (`+--[ 04 / THE COMPARISON ]---`), a two-ink title and a cursor. The line draws dash by dash, the cursor lands after the last word, blinks once and stays; all of it ends inside the chapter's 800 ms.
+- A chapter opens with its number and name, a two-ink title and one honeycomb cell in the place of the title's last full stop. The cell grows in once; all of it ends inside the chapter's 800 ms. No brackets, dashes or capitals.
 - **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does. The chapter strip names every chapter and scrolls, with the current one in the middle; the tools stand on the screen's foot from edge to edge; and the first chapter prints no name on its canvas, where the arcs would strike it through.
-- **Raster in headlines only.** The scan gaps show in headlines from 761 px up. Figures, and everything on a phone, are whole ink.
+- **Whole ink.** No headline, figure or bar is cut by lines. Counts and shares are honeycomb.
 - **One statement per fact.** Scenario states its cutoff once, over the scale it is drawn on. Its labels are everyday words (score cutoff, models per item, checks per item, retries per item), and the arithmetic is written out under the plan. On a phone the results that pass and the most calls and cost a plan can take stay in view, in a strip under the bars, while the sheet is used. No number is ever cut short: `tests/e2e/pulse-compose.spec.ts` holds the largest amounts to their places at 320, 360 and 393 px.
 - **The company mark** (`docs/brand/README.md`) is ember with one white-hot tile (`--hot`), never cream: cream in the chrome is the reader's place.
 - A result that starts to pass the cutoff lights once in cream and settles to its own ink. A primary button is a key with a shadow under it, and it goes down when pressed.
@@ -214,31 +215,30 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 
 - **Radius 0 for everything the reader operates.** Panels, buttons, fields, chips, dialogs, tooltips and the compare tray are square. Data is not: a mark is a dot or a honeycomb cell, by the rule in [the design system](DESIGN.md#dots-cells-and-tiles). The 7 px rail end cap and `CompanyMark` keep their own shapes.
 - **Panels** are a hairline (`--line`) and space. A title rests clear of its line and is never crossed by it.
-- **ASCII meters** (`asciiMeter(count, total)`) show only a real ratio of two counts. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
+- **Meters** (`<LcdStrip>`, a strip of honeycomb) show only a real ratio of two counts, lit to its exact share. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
 
 ## Motion
 
-Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: dither 480 ms, decode 640 ms, scramble 360 ms, type-on 600 ms, lock flash 420 ms, power-on 200 ms.
+Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: honeycomb arrival 480 ms, decode 640 ms, scramble 360 ms, lock flash 420 ms, power-on 200 ms.
 
-**Steps law:**
-- Instrument state changes (meters, numerals, frame type-on, flashes) move in `steps()`.
+**Laws:**
+- Counts and numerals change in whole numbers; everything else eases.
 - Flashing stays under 3 per second.
 - Values never overshoot.
 
-**The dither arrival.** A block opts in with `.cs-dither`. `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it arrives through the 16 ordered-dither levels. `tests/pixel-dither.test.ts` checks the masks against `levelMask()` byte for byte.
+**The honeycomb arrival.** A block opts in with `.cs-dither` (its old name). `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it opens as a honeycomb whose cells grow until they meet. `tests/comb-mask.test.ts` checks the masks against `openMask()` byte for byte.
 
 ### The ambient whitelist (no infinite animation in chrome)
 
 Finite effects are marked `[data-ambient]`:
-- the nav scan makes 2 passes per arrival;
-- the docked title cursor blinks 3 times, then holds lit (on story heroes it blinks while on screen, for at most 30 s).
+- the cell that ends a page's title grows in once per arrival.
 
 Story backdrops settle to a still frame 8 s after the last input.
 
 **The only infinite loops** are:
 - the Observatory rotation;
 - the Pulse radar;
-- progress during a real load, fetch or replay (the ASCII spinner, for example);
+- progress during a real load, fetch or replay (one breathing cell, for example);
 - the Agent monitor lamp while a simulation the reader started is playing.
 
 The Overview's simple page opens on its own number, written with every result in view (`numeral` in `src/story/numerals.ts`): one cell per result, in the order of their reports, and one real result named beside it. The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. No square grid stands behind a chart anywhere: where a picture needs depth or a sense of place, it is a honeycomb.
@@ -257,7 +257,7 @@ Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[
 
 - **T-1.** Every trace, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
 - **T-2.** No `LIVE`. The lamp is static and the word is `SNAPSHOT`.
-- **T-3.** ASCII meters and LCD bars show only counts or ratios of counts, always with words.
+- **T-3.** Meters and bars show only counts or ratios of counts, always with words.
 - **T-4.** Count-ups apply only to counts and start from 10. Measured values never count, roll or decode.
 - **T-5.** Decode and scramble never change DOM text. They never run on values, on names in data cells, or on labels quoted in the Journal or `pulseGuide`.
 - **T-6.** The computed `content` of `.cs-trace, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.

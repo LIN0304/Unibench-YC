@@ -38,5 +38,7 @@ import "./cosmic/pages/monitor.css";
 import "./cosmic/pages/journal.css";
 import "./cosmic/pages/lineage.css";
 import "./cosmic/pages/launches.css";
+// Last of all: the honeycomb every bar and mark is cut from.
+import "./cosmic/comb.css";
 
 export default App;

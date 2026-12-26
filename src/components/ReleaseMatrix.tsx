@@ -1022,9 +1022,9 @@ export function ReleaseMatrix({
                               data-zero={count === 0 || undefined}
                               style={
                                 count > 0
-                                  ? {
-                                      background: `color-mix(in srgb, ${seriesInk(slot)} ${tint.toFixed(1)}%, transparent)`,
-                                    }
+                                  ? ({
+                                      "--tint": `color-mix(in srgb, ${seriesInk(slot)} ${tint.toFixed(1)}%, transparent)`,
+                                    } as CSSProperties)
                                   : undefined
                               }
                             >

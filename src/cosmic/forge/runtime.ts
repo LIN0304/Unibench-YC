@@ -1,4 +1,4 @@
-// The ASCII forge (SPEC §2.5, D-30): the Overview hero's matter. Lazy chunk
+// The forge (SPEC §2.5, D-30): the Overview hero's matter. Lazy chunk
 // `cosmic-forge`; CosmicBackdrop is its only importer.
 //
 // The forge has two halves. The world (a particle nebula and the evidence
@@ -7,57 +7,39 @@
 // forge's one WebGL context, so no GL step can be a main-thread long task
 // (SPEC §8 U2, acceptance 7). This half, on the main thread, asks the
 // worker for a world at each flow step and paints what comes back as
-// glyphs on the band's one visible 2D canvas:
+// honeycomb on the band's one visible 2D canvas:
 //
-// THE ASCII PASS. The worker renders one texel per 8×14 CSS-px character
-// cell and posts the cells back. Each cell's brightness picks a glyph off
-// the ramp " .':-~=+*#%@" and its own hue picks the ink (ember, flare, gold
-// or hot); the ink's strength follows the cell's brightness (the reference
-// pass: src × (mask × 1.9 + 0.1) × gain), and the matter fades out toward
-// every edge of its slot and round the atom, over a warm bloom, as the
-// reference's hero does. While the reader scrolls fast, cells flip to inset
-// LCD blocks in Bayer order (the reference's pixel storm).
+// THE HONEYCOMB PASS. The worker renders one texel per cell of the comb
+// (field/cells.ts) and posts them back. A cell's brightness sets how full it
+// is drawn and its own hue picks the ink (ember, flare, gold or hot); the
+// ink's strength follows the brightness too, and the matter fades out toward
+// every edge of its slot and round the atom, over a warm bloom. While the
+// reader scrolls fast, cells fill up whole, in Bayer order.
 //
 // Clocks: everything moves on the host's flow clock and the scroll position;
 // under reduced motion both are 0, so the forge draws one still frame. No
-// Math.random (hash01); the glyph pass reuses its buffers and canvases.
+// Math.random (hash01); the cell pass reuses its buffers and canvases.
 
-import { BACKDROP_GLYPH } from "../../lib/inks";
 import { bayerAt, hash01 } from "../pixelGrammar";
 import { RECT_PAD } from "../field/exclusion";
-import {
-  CACHE_CONTEXT,
-  EMBER,
-  FLARE,
-  GOLD,
-  HOT,
-  blitGlyph,
-  glyphIndex,
-  settleCache,
-} from "../field/glyphAtlas";
+import { EMBER, FLARE, GOLD, HOT, cellX, cellY, initCells, stampCell } from "../field/cells";
+import { CACHE_CONTEXT, settleCache } from "../field/glyphAtlas";
 import type { AtomCounts, CompositeLayer, Feather, FrameState, Rect } from "../field/types";
-import { CELL_H, CELL_W, RAMP, WORLD_STEPS, drawnAtom } from "./shared";
+import { CELL_H, CELL_W, WORLD_STEPS, drawnAtom } from "./shared";
 import type { ForgeView, FromWorker, ToWorker } from "./shared";
 
-export { CELL_H, CELL_W, ELECTRONS_MAX, RAMP, RINGS_MAX, WORLD_STEPS, drawnAtom } from "./shared";
+export { CELL_H, CELL_W, ELECTRONS_MAX, RINGS_MAX, WORLD_STEPS, drawnAtom } from "./shared";
 
 const COMPACT_WIDTH = 860;
 const INSIDE = 0.1;
-/** Brightness below this draws no glyph (the ramp's space). */
+/** Brightness below this draws no cell. */
 const FLOOR = 0.06;
-/**
- * As the reference's ASCII pass colours a cell (src × (mask × STROKE +
- * BASE) × gain): a glyph's ink strength follows its cell's own brightness,
- * so dim haze stays dim and the bright matter burns, and a cell also gets
- * a faint fill of warm ink (the base glow), which is what makes the matter
- * read as lit volume rather than loose type.
- */
+/** A cell's ink is as strong as the cell is bright, so dim haze stays dim
+ *  and the bright matter burns. */
 const STROKE = 2.3;
-const BASE = 0.16;
-/** Brightness to ramp step: above 1 more cells reach the dense end of the
- *  ramp (# % @), the reference hero's packed gold-cream mass. */
+/** Brightness to how full a cell is: above 1 more cells are drawn whole. */
 const LEVEL_GAIN = 1.42;
-/** Main-thread ms a frame may spend on the next glyph pass. */
+/** Main-thread ms a frame may spend on the next pass of cells. */
 export const SLICE_MS = 2;
 /** The storm's strength is quantised to this many levels (a cache key). */
 const STORM_LEVELS = 8;
@@ -198,7 +180,7 @@ export async function createForge(
     return null;
   }
 
-  const ramp = Int16Array.from(RAMP, (ch) => glyphIndex(ch.charCodeAt(0)));
+  initCells();
   const rect: Rect = { x: 0, y: 0, width: 0, height: 0 };
   let cols = 1;
   let rows = 1;
@@ -480,10 +462,10 @@ export async function createForge(
     c.restore();
   }
 
-  // One cell row of the glyph pass, from `cells` (a world), in slot-relative
-  // CSS px; GL rows run bottom-up, canvas rows top-down. Glyphs first; while
-  // the reader scrolls fast, the storm's cells draw as inset LCD blocks
-  // instead, one ink at a time.
+  // One row of cells from `cells` (a world), in slot-relative CSS px; GL rows
+  // run bottom-up, canvas rows top-down. A column that sits half a cell lower
+  // takes what lies between its two rows of the world. While the reader
+  // scrolls fast, the storm's cells are drawn whole.
   function paintRow(
     c2d: CanvasRenderingContext2D,
     r: number,
@@ -495,49 +477,31 @@ export async function createForge(
     const gain = compact ? 0.82 : 1;
     const shimmerStep = Math.floor(step / 2);
     const canvasRow = rows - 1 - r;
-    const y = canvasRow * CELL_H;
-    for (let pass = 0; pass < (storm > 0 ? 5 : 1); pass += 1) {
-      if (pass > 0) c2d.fillStyle = BACKDROP_GLYPH[pass - 1];
-      for (let c = 0; c < cols; c += 1) {
-        const o = (r * cols + c) * 4;
-        const red = GAMMA[cells[o]];
-        const green = GAMMA[cells[o + 1]];
-        const blue = GAMMA[cells[o + 2]];
-        let level = (0.2126 * red + 0.7152 * green + 0.0722 * blue - FLOOR) * LEVEL_GAIN;
-        if (level <= 0) continue;
-        const shimmer = hash01(c * 12.9898 + r * 78.233 + shimmerStep * 1.7);
-        level = Math.min(1, level * (1 + (shimmer - 0.5) * 0.12));
-        const stormy = storm > 0 && level > 0.1 && storm > bayerAt(c, r);
-        const x = c * CELL_W;
-        // Every ramp ink is full red, so the cell's red is its strength.
-        let reach = gain * edge[canvasRow * cols + c];
-        if (reach < 0.02) continue;
-        reach *= feather(rect.x + x + CELL_W / 2, rect.y + y + CELL_H / 2, INSIDE);
-        const alpha = Math.min(1, STROKE * red) * reach;
-        if (alpha < 0.02) continue;
-        let ink = cellInk(red, green, level);
-        // White-hot only where it burns at full strength: a part-strength
-        // hot glyph reads grey on the dark ground, so it cools to gold.
-        if (ink === HOT && alpha < 0.8) ink = GOLD;
-        if (pass === 0 ? stormy : !stormy || ink !== pass - 1) continue;
-        if (pass === 0) {
-          const glow = BASE * red * reach;
-          if (glow >= 0.012) {
-            // The base glow is flare (ember for ember cells): warm volume,
-            // and gold never paints a box (src/lib/inks.ts).
-            c2d.globalAlpha = glow;
-            c2d.fillStyle = BACKDROP_GLYPH[ink === EMBER ? EMBER : FLARE];
-            c2d.fillRect(x, y, CELL_W, CELL_H);
-          }
-          c2d.globalAlpha = alpha;
-          const idx = Math.min(RAMP.length - 1, Math.round(level * (RAMP.length - 1)));
-          blitGlyph(c2d, ramp[idx], x, y, 0, ink);
-        } else {
-          c2d.globalAlpha = alpha;
-          // An inset LCD block: the cell, one px of ink seam each side.
-          c2d.fillRect(x + 1, y + 1, CELL_W - 2, CELL_H - 2);
-        }
-      }
+    const below = r > 0 ? cols * 4 : 0;
+    for (let c = 0; c < cols; c += 1) {
+      const o = (r * cols + c) * 4;
+      const p = c & 1 ? o - below : o;
+      const red = (GAMMA[cells[o]] + GAMMA[cells[p]]) / 2;
+      const green = (GAMMA[cells[o + 1]] + GAMMA[cells[p + 1]]) / 2;
+      const blue = (GAMMA[cells[o + 2]] + GAMMA[cells[p + 2]]) / 2;
+      let level = (0.2126 * red + 0.7152 * green + 0.0722 * blue - FLOOR) * LEVEL_GAIN;
+      if (level <= 0) continue;
+      const shimmer = hash01(c * 12.9898 + r * 78.233 + shimmerStep * 1.7);
+      level = Math.min(1, level * (1 + (shimmer - 0.5) * 0.12));
+      const x = cellX(c);
+      const y = cellY(c, canvasRow);
+      // Every ink is full red, so the cell's red is its strength.
+      let reach = gain * edge[canvasRow * cols + c];
+      if (reach < 0.02) continue;
+      reach *= feather(rect.x + x, rect.y + y, INSIDE);
+      const alpha = Math.min(1, STROKE * red) * reach;
+      if (alpha < 0.02) continue;
+      let ink = cellInk(red, green, level);
+      // White-hot only where it burns at full strength: a part-strength
+      // hot cell reads grey on the dark ground, so it cools to gold.
+      if (ink === HOT && alpha < 0.8) ink = GOLD;
+      c2d.globalAlpha = alpha;
+      stampCell(c2d, storm > 0 && level > 0.1 && storm > bayerAt(c, r) ? 1 : level, x, y, ink);
     }
     c2d.globalAlpha = 1;
   }

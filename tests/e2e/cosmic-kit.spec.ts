@@ -14,7 +14,7 @@ const open = async (page: Page) => {
   await expect(page.getByTestId("cs-kit")).toBeVisible();
 };
 
-test("an LCD meter of 12 of 36 fills whole 4px cells and prints its words; an unknown value draws no meter", async ({
+test("a meter of 12 of 36 lights a third of its strip and prints its words; an unknown value draws no meter", async ({
   page,
 }) => {
   await open(page);
@@ -31,10 +31,8 @@ test("an LCD meter of 12 of 36 fills whole 4px cells and prints its words; an un
     hidden: track.getAttribute("aria-hidden"),
   }));
   expect(widths.hidden).toBe("true");
-  expect(widths.track % 4).toBe(0);
-  expect(widths.lit % 4).toBe(0);
-  expect(widths.lit).toBeGreaterThan(0);
-  expect(widths.lit).toBeLessThan(widths.track);
+  expect(widths.track).toBeGreaterThan(0);
+  expect(widths.lit).toBeCloseTo(widths.track / 3, 0);
   // A zero is a zero: the tick, and the words say "0".
   await expect(meters.nth(1).locator(".cs-lcd[data-zero]")).toHaveCount(1);
   await expect(meters.nth(1)).toContainText("0 of 36");

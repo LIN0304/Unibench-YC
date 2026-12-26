@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { asciiMeter, METER_SLOTS, meterWords } from "../src/cosmic/asciiMeter";
 import { hash01, hashIndex01, hashString01 } from "../src/cosmic/hash01";
 import {
   BAYER4,
@@ -18,52 +17,9 @@ import {
   pxWalkLength,
 } from "../src/cosmic/pixelGrammar";
 
-// The pure cosmic primitives (docs/COSMIC.md): the ASCII meter that only
-// ever shows a real count ratio, the 5 x 7 LCD digit table the pixel
+// The pure cosmic primitives (docs/COSMIC.md): the 5 x 7 digit table the dotted
 // numerals draw from, the grid grammar, and the deterministic hashes that
 // stand in for Math.random everywhere under src/cosmic.
-
-describe("asciiMeter", () => {
-  it("draws a count of a total in 18 slots by default", () => {
-    expect(METER_SLOTS).toBe(18);
-    expect(asciiMeter(0, 81)).toBe(`[${"-".repeat(18)}]`);
-    expect(asciiMeter(81, 81)).toBe(`[${"#".repeat(18)}]`);
-    expect(asciiMeter(36, 81)).toBe(`[${"#".repeat(8)}${"-".repeat(10)}]`);
-    expect(asciiMeter(18, 527, 10)).toBe("[----------]".replace("-", "#"));
-    for (let n = 0; n <= 81; n += 1) {
-      const meter = asciiMeter(n, 81)!;
-      expect(meter).toMatch(/^\[#*-*\]$/);
-      expect(meter).toHaveLength(18 + 2);
-    }
-  });
-
-  it("never rounds a real count to nothing or to everything", () => {
-    expect(asciiMeter(1, 527)).toBe(`[#${"-".repeat(17)}]`);
-    expect(asciiMeter(526, 527)).toBe(`[${"#".repeat(17)}-]`);
-  });
-
-  it("is monotonic in the count", () => {
-    let last = -1;
-    for (let n = 0; n <= 527; n += 1) {
-      const lit = asciiMeter(n, 527)!.split("#").length - 1;
-      expect(lit).toBeGreaterThanOrEqual(last);
-      last = lit;
-    }
-  });
-
-  it("draws nothing for an unknown ratio: no total, a fraction, a negative", () => {
-    expect(asciiMeter(3, 0)).toBeNull();
-    expect(asciiMeter(1.5, 10)).toBeNull();
-    expect(asciiMeter(-1, 10)).toBeNull();
-    expect(asciiMeter(11, 10)).toBeNull();
-    expect(asciiMeter(Number.NaN, 10)).toBeNull();
-    expect(asciiMeter(1, 10, 1)).toBeNull();
-  });
-
-  it("says the same ratio in words", () => {
-    expect(meterWords(36, 81)).toBe("36 of 81");
-  });
-});
 
 /** "#" for lit cells, "." for dark ones, one string per row. */
 const glyphRows = (digit: number) =>

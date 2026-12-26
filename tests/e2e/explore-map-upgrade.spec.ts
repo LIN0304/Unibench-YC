@@ -12,7 +12,7 @@ import {
   toSrgb,
 } from "./helpers/audit";
 
-// The catalog map (Constellation and Treemap), its distribution rows, the
+// The catalog map (Constellation and Honeycomb), its distribution rows, the
 // catalog table beside the inspector and the explore snapshot line. The map
 // fits its frame, prints its count as a numeral through the frame's top
 // rule, names the selection on a plate over the frame's bottom seam, draws
@@ -32,7 +32,9 @@ const SVG = "#benchmark-universe .map-svg";
 const GROUND =
   ".map-halos, .relationship-edges, .map-rings, .map-ghosts, .map-measure";
 const OVERLAP = {
-  marks: ".map-node .map-dot, .treemap-tile",
+  // A group's cells interlock with its neighbours', so its box says little:
+  // `wordsOnOtherCells` reads the cells themselves.
+  marks: ".map-node .map-dot",
   texts: [
     ".cluster-label",
     ".treemap-group",
@@ -52,6 +54,54 @@ const OVERLAP = {
   sameControl: ".cluster-label, .treemap-group, .map-kicker, .map-selection",
   ground: GROUND,
 };
+
+/** Words of the honeycomb map that stand on a cell which is not their own. */
+const wordsOnOtherCells = (page: Page) =>
+  page.evaluate((texts) => {
+    const svg = document.querySelector<SVGSVGElement>(".map-svg")!;
+    const toUser = svg.getScreenCTM()!.inverse();
+    const hives = [
+      ...document.querySelectorAll<SVGGeometryElement>(".treemap-hit"),
+    ];
+    const problems: string[] = [];
+    for (const box of document.querySelectorAll(
+      texts
+        .split(", ")
+        .map((s) => `.map-figure ${s}`)
+        .join(", "),
+    )) {
+      const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(walk.currentNode);
+        const own = walk.currentNode.parentElement!.closest(".treemap-group");
+        for (const r of range.getClientRects()) {
+          if (!r.width) continue;
+          // The letters themselves, without the room above and below them.
+          const hit = hives.find((hive) => {
+            if (own?.contains(hive)) return false;
+            for (let i = 0; i <= 20; i++)
+              for (const y of [0.2, 0.35, 0.5, 0.65, 0.8])
+                if (
+                  hive.isPointInFill(
+                    new DOMPoint(
+                      r.left + (r.width * i) / 20,
+                      r.top + r.height * y,
+                    ).matrixTransform(toUser),
+                  )
+                )
+                  return true;
+            return false;
+          });
+          if (hit)
+            problems.push(
+              `"${walk.currentNode.textContent}" × ${hit.parentElement!.getAttribute("aria-label")}`,
+            );
+        }
+      }
+    }
+    return problems;
+  }, OVERLAP.texts);
 
 /** Opens the explore view on a map mode, in a theme, at a width. */
 async function openMap(
@@ -111,7 +161,7 @@ async function chooseMode(page: Page, mode: Mode) {
   await page
     .locator(MAP)
     .getByRole("button", {
-      name: mode === "network" ? "Constellation" : "Treemap",
+      name: mode === "network" ? "Constellation" : "Honeycomb",
       exact: true,
     })
     .click();
@@ -399,6 +449,7 @@ test("labels, kicker, plate and caption never cover each other or a dot", async 
       ),
       label,
     ).toEqual([]);
+    expect(await wordsOnOtherCells(page), label).toEqual([]);
   };
   for (const width of [390, 768, 1024, 1440]) {
     await openMap(page, { width, height: width < 500 ? 844 : 1000 });
@@ -809,7 +860,7 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
     );
     expect(before.every((v) => v.startsWith("1|1|"))).toBe(true);
 
-    // Treemap words on their tiles.
+    // Honeycomb words on their cells.
     await chooseMode(page, "treemap");
     const tile = await contrastOf(
       page,
@@ -817,7 +868,7 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
       { part: "fill" },
     );
     expect(tile.min, `${theme}: tile words`).toBeGreaterThanOrEqual(4.5);
-    const tileEdge = await contrastOf(page, `${MAP} .treemap-tile`, {
+    const tileEdge = await contrastOf(page, `${MAP} .treemap-edge`, {
       part: "stroke",
     });
     expect(tileEdge.min, `${theme}: tile edges`).toBeGreaterThanOrEqual(3);
@@ -1071,7 +1122,7 @@ test("roving focus stays inside the visible map, below the top bar, with a ring 
   await page.keyboard.press("Shift+Tab");
   await expect(page.locator('.map-node[tabindex="0"]')).toBeFocused();
 
-  // Treemap tiles: five presses stay in view with the ring shown.
+  // Honeycomb groups: five presses stay in view with the ring shown.
   await chooseMode(page, "treemap");
   await page.locator('.treemap-group[tabindex="0"]').focus();
   for (let i = 0; i < 5; i++) {
@@ -1203,7 +1254,7 @@ test("treemap text stays inside its tiles and small tiles are listed under the f
   await entry.hover();
   const tile = page.locator(`.treemap-group[data-domain="${id}"]`);
   await expect(tile).toHaveAttribute("data-indexed", "true");
-  const outline = await tile.locator(".treemap-tile").evaluate((el) => ({
+  const outline = await tile.locator(".treemap-edge").evaluate((el) => ({
     stroke: getComputedStyle(el).stroke,
     width: getComputedStyle(el).strokeWidth,
     strong: getComputedStyle(document.documentElement).getPropertyValue(
@@ -1411,15 +1462,15 @@ test("counts name their unit and the distance caveat is always visible", async (
       await expect(caveat).toHaveText(
         mode === "network"
           ? "Position is schematic: distance does not measure similarity."
-          : "Area counts primary records; tile position carries no meaning.",
+          : "One cell is one record; its position carries no meaning.",
       );
       if (mode === "treemap") {
         await expect(
           page.locator(".treemap-group .treemap-unit").first(),
         ).toHaveText(/^primary records?$/);
-        // In the treemap the numbers are on tiles, and the kicker says so.
+        // In the honeycomb a cell is one record, and the kicker says so.
         await expect(page.locator(".map-kicker-words")).toHaveText(
-          "records · grouped by primary capability · tile numbers count primary records",
+          "records · grouped by primary capability · one cell each, numbers count primary records",
         );
       }
     }
@@ -1795,7 +1846,7 @@ test("the map count rests above the frame's top rule and swaps without counting 
             ".map-panel .segmented-control button",
           ),
         ]
-          .find((b) => b.textContent === "Treemap")!
+          .find((b) => b.textContent === "Honeycomb")!
           .click(),
     },
   );
@@ -1837,7 +1888,7 @@ test("the map count rests above the frame's top rule and swaps without counting 
   await expect(page.locator(`${MAP} .galaxy-map-viewport`)).toBeVisible();
   for (const [into, back] of [
     ["Constellation", "Galaxy 3D"],
-    ["Treemap", "Galaxy 3D"],
+    ["Honeycomb", "Galaxy 3D"],
     ["Constellation", ""],
   ] as const) {
     const counted = await sampleFrames(
@@ -2037,7 +2088,7 @@ test("amber appears only on the selected record, the pressed map mode and focus"
       if (mode === "network") await chooseMode(page, "network");
       await page.locator(`${MAP} .segmented-control button`).first().focus();
       const steps = await focusAudit(page, { tabs: 2 });
-      const pressed = mode === "network" ? "Constellation" : "Treemap";
+      const pressed = mode === "network" ? "Constellation" : "Honeycomb";
       const step = steps.find((s) => s?.name === pressed);
       expect(step, `${theme} ${mode}: Tab reaches ${pressed}`).toBeTruthy();
       expect(step!.ring, `${theme} ${mode}: ${pressed} focus ring`).toBe(true);

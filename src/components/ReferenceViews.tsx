@@ -161,6 +161,7 @@ export function OntologyView({
                         {count > 0 ? (
                           <span
                             className="ref-leaf-bar"
+                            data-single-series=""
                             style={
                               {
                                 "--share": positionOn(scale, count),

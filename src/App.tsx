@@ -129,6 +129,7 @@ import {
   SectionRail,
   TargetLock,
   TitleCursor,
+  titleWords,
   kickScroll,
   useDecode,
   useLongWordGuard,
@@ -1616,8 +1617,11 @@ function ProductApp() {
                     tabIndex={-1}
                     aria-label={pageTitle}
                   >
-                    {pageTitle}
-                    <TitleCursor key={placeKey} />
+                    {titleWords(pageTitle)}
+                    <TitleCursor
+                      key={placeKey}
+                      stop={pageTitle.endsWith(".")}
+                    />
                   </h1>
                   <p className="page-description">{viewTitles[view][1]}</p>
                 </div>

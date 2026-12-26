@@ -30,7 +30,6 @@ import {
 import type { ProtocolStatus } from "../../lib/frontierLab";
 import type { ScaleSpec } from "../../lib/modelCard.types";
 import { formatDay } from "../../lib/modelCardLayout";
-import { providerColor } from "../../lib/modelScores";
 import type {
   ScoreBenchmark,
   ScoreDataset,
@@ -339,7 +338,6 @@ const HarnessRow = memo(function HarnessRow({
   label,
   name,
   place,
-  ink,
   selected,
   regrow,
   onPick,
@@ -351,7 +349,6 @@ const HarnessRow = memo(function HarnessRow({
   label: string;
   name: string;
   place: string;
-  ink: string;
   selected: boolean;
   regrow: boolean;
   onPick: (modelId: string) => void;
@@ -379,7 +376,6 @@ const HarnessRow = memo(function HarnessRow({
         scale={scale}
         value={numeric ? (row.value as number) : null}
         ghosts={ghosts}
-        ink={ink}
         selected={selected}
         trueZero={numeric && row.value === 0}
         animate={regrow}
@@ -770,10 +766,6 @@ export function ProtocolWorkbench({
                       ? `${rank.tied ? "=" : ""}${rank.position}`
                       : ""
                   }
-                  ink={providerColor(
-                    dataset.models.find((m) => m.id === row.modelId)
-                      ?.provider ?? "",
-                  )}
                   selected={row.id === currentB?.id}
                   regrow={regrow}
                   onPick={setModelId}

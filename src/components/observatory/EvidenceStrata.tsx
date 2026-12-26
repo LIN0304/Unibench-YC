@@ -181,9 +181,9 @@ function reportName(report: Report) {
    sits 16 units lower. y0 sits just low enough to leave room for the head's
    top tick, so "Expand layers" grows the chart downward: the top tick stays
    where it is while the floor, the labels and the layers glide down. */
-const VOXEL_TOP = "M0.8 0L2.4 -1.5H5.6L7.2 0L5.6 1.5H2.4Z";
-const VOXEL_LEFT = "M0.8 0v5L2.4 6.5H4V1.5H2.4Z";
-const VOXEL_RIGHT = "M4 1.5v5H5.6L7.2 5V0L5.6 1.5Z";
+const VOXEL_TOP = "M1.33 0L2.67 -2H5.33L6.67 0L5.33 2H2.67Z";
+const VOXEL_LEFT = "M2.67 2H5.33V7H2.67Z";
+const VOXEL_RIGHT = "M1.33 0L2.67 2V7L1.33 5ZM6.67 0L5.33 2V7L6.67 5Z";
 /* Not applicable: a slash at 45° from the left face across the whole lid.
    The prism's own edges run at ±27° or upright, so the slash never reads as
    one more edge of a hollow cell, and a cell at the back of a top layer,
@@ -973,7 +973,7 @@ export function EvidenceStrata({
           <span className="instrument-kicker">Evidence over time</span>
           <h2>Every observation leaves a trace.</h2>
           <p>
-            One voxel for each acquired score cell, sixteen to a layer, one
+            One cell for each acquired score, sixteen to a layer, one
             column per report in publication order.
           </p>
         </div>
@@ -1061,8 +1061,8 @@ export function EvidenceStrata({
                 role="region"
                 aria-label={
                   scrollable
-                    ? "Publication voxel chart, scroll horizontally for all reports"
-                    : "Publication voxel chart"
+                    ? "Publication cell chart, scroll horizontally for all reports"
+                    : "Publication cell chart"
                 }
               >
                 <svg
@@ -1071,7 +1071,7 @@ export function EvidenceStrata({
                   height={frame.height}
                   style={{ height: frame.height }}
                   role="img"
-                  aria-label={`${revealedCells.toLocaleString("en")} acquired score cells across ${through} of ${total} reports, one voxel per cell, sixteen to a layer. Height counts cells, not model performance. The report list below names every report.`}
+                  aria-label={`${revealedCells.toLocaleString("en")} acquired score cells across ${through} of ${total} reports, one cell per score, sixteen to a layer. Height counts cells, not model performance. The report list below names every report.`}
                 >
                   {/* The stage's origin is the head's zero, so expanding the
                     layers moves this one group and the layers inside it. */}

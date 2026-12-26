@@ -1,0 +1,233 @@
+/*
+ * What every mark on a full page is made of (docs/DESIGN.md, "Dots, cells and
+ * tiles"): the honeycomb, never a square. The page sheets say how long a bar
+ * is and in which ink; this sheet, the last one, cuts it out of the comb, so
+ * no page can go back to a box on its own. The stencils are in tokens.css.
+ * CompanyMark, and only that, keeps its seven squares.
+ */
+
+/* 1. A strip lying down: a bar or a meter. It is cut at the exact length, so
+   it still ends on its value. */
+:root :is(
+  .cs-lcd,
+  .ov-track i,
+  .ov-hbar-track,
+  .ov-depth-track,
+  .ov-feed-meter,
+  .exact-score-track > i:not(.score-dot),
+  .release-bar-fill,
+  .ev-bar
+) {
+  mask: var(--comb) 0 0 / auto 100% repeat-x;
+}
+:root .source-health-segment::before {
+  mask: var(--comb) 0 0 / auto 100% repeat-x;
+}
+:root :is(.ov-track i.is-negative, .ev-bar[data-sign="negative"]) {
+  mask-position: 100% 0;
+}
+/* A meter's own track is the same comb, unlit. */
+:root :is(.cs-lcd, .ov-hbar-track, .ov-depth-track, .ov-feed-meter) {
+  background: rgba(255, 122, 26, 0.16);
+  box-shadow: none;
+}
+:root .ov-feed-meter {
+  height: 9px;
+}
+:root .design-v2 .ref-workspace .ref-leaf-bar {
+  height: 9px;
+  margin-top: -4.5px;
+  color: var(--ember);
+  /* A few pixels long, too short for cells: the bar itself ends like one. */
+  clip-path: polygon(
+    0 0,
+    calc(100% - min(100%, 4px)) 0,
+    100% 50%,
+    calc(100% - min(100%, 4px)) 100%,
+    0 100%
+  );
+}
+:root .design-v2 .release-view .release-bar-fill {
+  height: 12px;
+}
+:root .ev-bar {
+  height: 10px;
+  margin-top: -5px;
+}
+/* The tick at a bar's end stood outside the bar; the comb's own end says it. */
+:root .exact-score-track > i::after {
+  content: none;
+}
+
+/* One measure, one ink: every bar of a count or of one test is ember, and
+   the name beside it says whose it is. Only charts that set several reports
+   side by side in one row give each its own. */
+:root :is([data-single-series], .jr-dl-slot) {
+  --bar: var(--ember);
+  --ev-ink: var(--ember);
+}
+
+/* 2. A strip standing up: a column of counts. */
+:root :is(.ov-column-stack i) {
+  mask: var(--comb-up) 50% 100% / 100% auto repeat-y;
+}
+:root .ov-column-stack .is-missing {
+  mask-image: var(--comb-line);
+}
+/* One cell wide, one on top of the other. */
+:root :is(.rc-dl-bar, .jr-dl-bar, .timeline-v2-seg) {
+  mask: var(--cell-full) 50% 100% / 100% auto repeat-y;
+}
+
+/* 3. One cell: a mark beside a name, a lamp, a grip. */
+:root :is(
+  .cs-title-cursor,
+  .ov-legend i,
+  .ov-more i,
+  .fl-ruler-cell,
+  .release-domain-label i,
+  .release-source-heading i,
+  .release-chart-legend i,
+  .release-th-marker,
+  .release-uncounted i,
+  .source-health-swatch,
+  .treemap-index-key,
+  .release-option-check,
+  .rate-ladder-key:not([data-mark="input"]) i,
+  .jr-filters button i,
+  .jr-dl-key-bar,
+  .legend-dot
+),
+:root :is(.ov-post-cat, .jr-pill, .domain-badge)::before,
+:root .rate-ladder-mark:not([data-mark="input"])::before {
+  border-radius: 0;
+  mask: var(--cell-full) center / contain no-repeat;
+}
+:root :is(.ov-more i, .jr-filters button i),
+:root :is(.ov-post-cat, .jr-pill)::before {
+  width: 11px;
+  height: 10px;
+}
+:root .ov-more {
+  grid-template-columns: 11px minmax(0, 1fr) auto 14px;
+}
+:root :is(.fl-ruler-cell, .rate-ladder-mark:not([data-mark="input"])) {
+  width: 12px;
+  height: 11px;
+}
+:root .jr-dl-key-bar {
+  width: 12px;
+  background: var(--ember);
+}
+:root .ov-legend .is-missing.is-missing {
+  mask-image: var(--cell-line);
+}
+
+/* A place in a list, not a value: hollow, in its own ink. */
+:root .design-v2 .release-view .release-domain-label i {
+  mask-image: var(--cell-line);
+}
+:root .rate-ladder-key i {
+  background: var(--ember);
+}
+
+/* A mark that is empty until something turns it on. */
+:root .design-v2 .release-view .release-option-check {
+  width: 20px;
+  height: 18px;
+  border: 0;
+}
+:root .release-option[aria-pressed="false"] .release-option-check {
+  background: var(--muted);
+  mask-image: var(--cell-line);
+}
+:root :is(.graph-legend i:not(.legend-lineage, .legend-arrow), .mission-phase > .mn-lamp, .dag-node-lamp > i) {
+  width: 12px;
+  height: 11px;
+  border: 0;
+  background: var(--muted);
+  mask: var(--cell-line) center / contain no-repeat;
+}
+:root .dag-node-lamp > i {
+  width: 9px;
+  height: 8px;
+}
+:root .graph-legend .legend-running,
+:root .graph-legend .legend-done,
+:root .graph-legend .legend-failed {
+  background: var(--text-strong);
+}
+:root .graph-legend .legend-blocked {
+  background: var(--negative);
+  mask-image: var(--cell-dash);
+}
+:root :is(.mission-phase > .mn-lamp[data-lit], .dag-node-lamp > i[data-on]) {
+  background: var(--hot);
+  mask-image: var(--cell-full);
+}
+:root :is(.mission-phase.is-failed > .mn-lamp, .dag-node.failed .dag-node-lamp > i) {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--negative) 0 1.5px,
+    transparent 1.5px 3px
+  );
+  mask-image: var(--cell-full);
+}
+:root .dag-node.blocked .dag-node-lamp > i {
+  background: var(--negative);
+  mask-image: var(--cell-dash);
+}
+
+/* The cell after a page's title. */
+
+/* The grip a finger holds, on both ends of a time range. */
+:root :is(.mr-edge, .space-edge)::after {
+  width: 20px;
+  height: 17px;
+  margin-top: -8.5px;
+  mask: var(--cell-full) center / contain no-repeat;
+}
+:root .mr-edge::after {
+  left: 12px;
+}
+
+/* 4. The section rail: one cell per section, filled from below as it is read. */
+:root .cs-section-rail a::before {
+  --ink: var(--ember);
+  content: "" / "";
+  position: static;
+  width: 18px;
+  height: 16px;
+  box-shadow: none;
+  background: linear-gradient(0deg, var(--ink) calc(var(--fill, 0) * 100%), color-mix(in srgb, var(--ink) 26%, var(--bg)) 0);
+  mask: var(--cell-full) center / contain no-repeat;
+  transition: scale 140ms var(--cs-ease-cp);
+}
+:root .cs-section-rail a[aria-current="location"]::before {
+  --ink: var(--lock);
+  scale: 1.3;
+}
+:root .cs-section-rail a[aria-current="location"]::after {
+  color: var(--lock);
+}
+
+/* 5. A count written out: one dot a place, never a pixel. */
+:root .cs-pixel-numeral > i {
+  margin: 0.5px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: none;
+}
+:root .cs-pixel-numeral > i[data-off] {
+  background: transparent;
+}
+:root .cs-pixel-numeral > i[data-scan] {
+  background: var(--hot);
+}
+
+@media (forced-colors: active) {
+  :root :is(.ov-track i, .ev-bar, .cs-lcd > i, .ov-hbar-track i, .ov-depth-track i, .release-bar-fill, .exact-score-track > i) {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

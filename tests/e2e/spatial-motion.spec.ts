@@ -82,7 +82,7 @@ test("each mode switch moves one indicator to the pressed choice", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const groups: [string, string, string][] = [
     ["/?view=observatory", ".obs-layout-tabs", "Matrix"],
-    ["/?view=explore", ".map-panel .segmented-control", "Treemap"],
+    ["/?view=explore", ".map-panel .segmented-control", "Honeycomb"],
     ["/?view=releases", ".release-chart-panel .segmented-control", "Matrix"],
   ];
   for (const [url, selector, choice] of groups) {

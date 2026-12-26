@@ -1,8 +1,8 @@
 // Adapted from LIN0304/ray-blog app/cosmic-scale/fx/pixelTrail.ts @42a3fb2
 // (same owner).
 //
-// PIXEL TRAIL. A fine pointer drags a comet of hot pixels through the story
-// backdrop, and a click inside the band throws a burst of pixel shards.
+// THE TRAIL. A fine pointer drags a comet of hot honeycomb cells through the
+// backdrop, and a click inside the band throws a burst of them.
 //   Trail  The raw pointer is quantised to the PX grid. When its cell
 //          changes, a grid line walk (pixelGrammar pxWalk) stamps every cell
 //          between the previous sample and this one into a ring, with
@@ -17,13 +17,14 @@
 //   Burst  A click throws SHARD_MIN..SHARD_MAX shards (COMPACT_SHARDS on
 //          phones): hashed angles and speeds, exponential drag and gravity,
 //          closed-form in the shard's age; each trails a one-PX streak.
-// Laws: square blocks on the PX grid; colour per cooling band set once per
+// Laws: cells on the PX grid; colour per cooling band set once per
 // pass; no allocation per frame (fixed typed-array rings); no Math.random.
 // Reduced motion draws nothing and evolves nothing. Near copy a block cools
 // and dims (the exclusion feather), and the backdrop's final cap holds the
 // matter under copy at ≤ .12 alpha whatever the trail drew.
 
-import { BACKDROP_GLYPH, GROUND } from "../lib/inks";
+import { BACKDROP_GLYPH } from "../lib/inks";
+import { cellPath } from "./field/cells";
 import { PX, bayerAt, hash01, pxWalk } from "./pixelGrammar";
 
 export const TRAIL_CAPACITY = 768;
@@ -48,14 +49,12 @@ const DRAG = 3.4;
 const GRAVITY = 300;
 const STREAK_LAG = 0.05;
 const STREAK_CELLS = 6;
-const INK_ALPHA = 0.7;
 const INSIDE = 0.1;
 /** Upper age edge of each cooling band (the last runs to 1). */
 const BAND_EDGE = [0.16, 0.38, 0.62] as const;
 const BAND_ALPHA = [0.92, 0.78, 0.62, 0.46] as const;
 const BANDS = BACKDROP_GLYPH.length;
-const INK = BANDS;
-const STYLES: readonly string[] = [...BACKDROP_GLYPH, GROUND];
+const STYLES: readonly string[] = BACKDROP_GLYPH;
 const TAU = Math.PI * 2;
 
 /** A feather lookup: 1 in the open field, down to `inside` in copy. */
@@ -119,7 +118,6 @@ export function createPixelTrail(): PixelTrail {
   const fs = new Uint8Array(fx.length);
   const fb = new Uint8Array(fx.length);
   const fa = new Float32Array(fx.length);
-  const fi = new Float32Array(fx.length);
   const walk = { x: new Int32Array(TRAIL_CAPACITY), y: new Int32Array(TRAIL_CAPACITY) };
   const streak = { x: new Int32Array(STREAK_CELLS), y: new Int32Array(STREAK_CELLS) };
   let cols = 1;
@@ -158,14 +156,13 @@ export function createPixelTrail(): PixelTrail {
   };
 
   let visible = 0;
-  const put = (x: number, y: number, size: number, band: number, alpha: number, ink: number) => {
+  const put = (x: number, y: number, size: number, band: number, alpha: number) => {
     if (visible >= fx.length) return;
     fx[visible] = x;
     fy[visible] = y;
     fs[visible] = size;
     fb[visible] = band;
     fa[visible] = alpha;
-    fi[visible] = ink;
     visible += 1;
   };
 
@@ -266,7 +263,7 @@ export function createPixelTrail(): PixelTrail {
           size = PX;
         }
         const mult = feather(x + size / 2, y + size / 2, INSIDE);
-        put(x, y, size, Math.min(BANDS - 1, band + featherCooling(mult)), BAND_ALPHA[band] * mult, BAND_ALPHA[band] * INK_ALPHA * mult * mult);
+        put(x, y, size, Math.min(BANDS - 1, band + featherCooling(mult)), BAND_ALPHA[band] * mult);
       }
       while (sCount > 0) {
         const tail = (sHead - sCount + SHARD_CAPACITY) % SHARD_CAPACITY;
@@ -291,7 +288,7 @@ export function createPixelTrail(): PixelTrail {
         const y = Math.floor(hy / size) * size * PX;
         const mult = feather(x + PX, y + PX, INSIDE);
         const shown = Math.min(BANDS - 1, band + featherCooling(mult));
-        put(x, y, size * PX, shown, BAND_ALPHA[band] * mult, BAND_ALPHA[band] * INK_ALPHA * mult * mult);
+        put(x, y, size * PX, shown, BAND_ALPHA[band] * mult);
         if (age > STREAK_LAG) {
           const g = (1 - Math.exp(-DRAG * (age - STREAK_LAG))) / DRAG;
           const tx = Math.floor((sx0[i] + svx[i] * g) / PX);
@@ -299,15 +296,8 @@ export function createPixelTrail(): PixelTrail {
           const cells = pxWalk(hx, hy, tx, ty, streak, 1);
           const tailBand = Math.min(BANDS - 1, shown + 1);
           for (let c = 0; c < cells; c += 1)
-            put(streak.x[c] * PX, streak.y[c] * PX, PX, tailBand, BAND_ALPHA[band] * 0.72 * mult, 0);
+            put(streak.x[c] * PX, streak.y[c] * PX, PX, tailBand, BAND_ALPHA[band] * 0.72 * mult);
         }
-      }
-      // Ink drop shadows one PX down-right lift hot pixels off bright matter.
-      ctx.fillStyle = STYLES[INK];
-      for (let k = 0; k < visible; k += 1) {
-        if (fi[k] < 0.01) continue;
-        ctx.globalAlpha = fi[k];
-        ctx.fillRect(fx[k] + PX, fy[k] + PX, fs[k], fs[k]);
       }
       // Coolest band first so the hot head lands on top.
       for (let band = BANDS - 1; band >= 0; band -= 1) {
@@ -315,7 +305,9 @@ export function createPixelTrail(): PixelTrail {
         for (let k = 0; k < visible; k += 1) {
           if (fb[k] !== band || fa[k] < 0.01) continue;
           ctx.globalAlpha = fa[k];
-          ctx.fillRect(fx[k], fy[k], fs[k], fs[k]);
+          ctx.beginPath();
+          cellPath(ctx, fx[k] + fs[k] / 2, fy[k] + fs[k] / 2, fs[k] / 2);
+          ctx.fill();
         }
       }
       ctx.globalAlpha = 1;

@@ -164,7 +164,8 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
   const padY = Math.max(10, height * 0.16);
   const gap = undated.length && dated.length ? 10 : 0;
   const pitch = all.length ? (width - 2 * padX - gap) / all.length : 0;
-  const bar = Math.max(1.5, Math.min(10, pitch - 3));
+  /** A cell of a column: as wide as the space allows, and this tall. */
+  const tall = Math.max(1.6, Math.min(8, (pitch - 2) * 0.87));
   const mark = Math.max(3, Math.min(8, pitch - 2));
   const base = height - padY;
   const band = Math.max(0, base - padY);
@@ -180,6 +181,7 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
           height={height}
           viewBox={`0 0 ${width} ${height}`}
           focusable="false"
+          data-single-series=""
         >
           <line
             className="jr-cover-base"
@@ -190,22 +192,17 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
           />
           {all.map((r, i) => {
             const x = padX + (i + 0.5) * pitch + (i >= dated.length ? gap : 0);
-            const style = {
-              "--ev-ink": providerColor(r.provider),
-            } as CSSProperties;
             const state = releaseState(r);
             if (state === "numeric") {
               const h = Math.max(1, (r.numeric / max) * band);
               return (
-                <rect
+                <path
                   key={r.id}
-                  className="jr-cover-bar ev-ink"
-                  style={style}
-                  x={x - bar / 2}
-                  y={base - h}
-                  width={bar}
-                  height={h}
-                  rx={Math.min(1.5, bar / 3)}
+                  className="jr-cover-bar"
+                  d={Array.from(
+                    { length: Math.max(1, Math.round(h / tall)) },
+                    (_, row) => hexPath(x, base - (row + 0.5) * tall, tall / 2),
+                  ).join("")}
                 />
               );
             }
@@ -213,9 +210,8 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
             return (
               <path
                 key={r.id}
-                className="jr-cover-hollow ev-ink"
+                className="jr-cover-hollow"
                 data-state={state === "none" ? "none-yet" : kind}
-                style={style}
                 strokeDasharray={
                   kind === "unlabeled-chart-point" ? "2 1.5" : undefined
                 }

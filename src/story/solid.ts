@@ -1,11 +1,12 @@
 /*
- * The marks as things with weight (WebGL 2): every dot a lit ball, every cell
- * a block of honeycomb with sides that run back into the dark, in front of a
+ * The marks as things with weight (WebGL 2): every dot a flat disc that faces
+ * the reader (dot.ts), every cell a block of honeycomb with sides that run back into the dark, in front of a
  * wall of cells. The eye stands before the picture, and only its place moves:
  * so a mark's face is always exactly where its figure says, and the names on
  * the page need no projection. On the way between two pictures the whole
  * board turns. player.ts says where everything is; nothing here knows why.
  */
+import { DOT_GLSL } from "../space/dot";
 import { WALL_GLSL } from "../space/wall";
 import { GROUND, inkRgb01 } from "../lib/inks";
 
@@ -99,7 +100,7 @@ void main() {
   float small = 1. - iForm.x;
   vec3 middle = vec3(uEye.xy + (iAt.xy - uEye.xy) * small, uEye.z * iForm.x);
   vAt = board(middle + at * small);
-  // A ball looks round from everywhere, so it is laid out facing the eye.
+  // A dot looks round from everywhere, so it is laid out facing the eye.
   vAt = mix(vAt, board(middle) + vec3(at.xy * small, 0.), round_);
   vNormal = turned(normal);
   gl_Position = seen(vAt);
@@ -118,6 +119,7 @@ uniform vec4 uLamp; // x, y, height, power
 uniform float uSweep;
 uniform vec3 uGround;
 out vec4 ink;
+${DOT_GLSL}
 void main() {
   float soft = fwidth(vPlace.x);
   float cover = vHole < 0. ? 1. : max(smoothstep(vHole - soft, vHole + soft, vPlace.x), step(.001, vPlace.y));
@@ -137,6 +139,7 @@ void main() {
   float light = mix(.12, .7, face * face) + .34 * key + .3 * lamp;
   light *= 1. - .62 * vPlace.y * (1. - vPlace.z);
   vec3 lit = vInk.rgb * light + (vInk.rgb * .7 + .09) * (gloss * mix(.22, .9, vPlace.z) + shine * .4);
+  lit = mix(lit, vHole < 0. ? flatDot(vPlace.x, vInk.rgb, uGround) : vInk.rgb, vPlace.z);
   float band = ((vAt.x + vAt.y * .5) / (uSize.x + uSize.y * .5) - uSweep * 1.3 + .15) / .05;
   if (uSweep >= 0.) lit += (.25 + vInk.rgb * vec3(.75, 1., 1.1)) * exp(-band * band) * .5 * face;
   ink = vec4(mix(uGround, lit, vInk.a), 1.) * cover;

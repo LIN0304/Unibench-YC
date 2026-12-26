@@ -34,13 +34,13 @@ Three shapes, and each says one thing, on every page and in the film:
 - **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Filled holds a number; hollow means nobody published one. Behind a chart, a cell is lit by how many marks stand in it, and by nothing else.
 - **A square tile is the company.** Seven of them, and only in the icon.
 
-A mark has thickness and light. On every page one lamp hangs over the picture and follows the pointer, so a dot is a ball and a cell a block, and what is nearer is larger. Depth and light never carry a number; place does.
+A dot is a flat disc in one colour (`src/space/dot.ts`): no gloss, no outline, no shading. Depth comes from its size, its brightness and the light round it. A cell on the ground is a block with thickness, lit by one lamp that follows the pointer, and what is nearer is larger. Depth and light never carry a number; place does.
 
 Behind every picture hangs one honeycomb wall, dim and still at the edges (`src/space/wall.ts`). It is a room, not a chart: it holds no data, it dims behind words, and it steps back where a chart has a honeycomb of its own.
 
 A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`). While frames take longer than 24 ms it is drawn with fewer pixels, never below one per CSS pixel. If that does not make it faster, the pixels come back.
 
-A mark changes shape when its job changes: a dot falls into a cell, a cell opens into a table, the dots close up into the icon. No square grid stands behind a chart. The geometry is one file, `src/space/comb.ts`; in CSS a cell is `clip-path: var(--cell)`; Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
+A mark changes shape when its job changes: a dot falls into a cell, a cell opens into a table, the dots close up into the icon. No square grid stands behind a chart, and no bar, meter or legend is made of squares. The benchmark map is a honeycomb too: each capability owns exactly as many cells as it has records, in one piece (`src/lib/honeycombMap.ts`). The geometry is one file, `src/space/comb.ts`; in CSS a mark is `clip-path: var(--cell)` and a bar is masked by `var(--comb)` (`src/cosmic/comb.css`); Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
 
 ## The signature motif: evidence cells
 
@@ -82,7 +82,7 @@ The **Observatory** holds the animated point field of all 527 catalog records an
 
 The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (dots on fine lines, the last three months lit, four tests to choose from), what it costs (the same dots against price, and two with one score at 30 times the price), where a number comes from (the dot comes forward and fills a cell, with its number printed on it), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (the dots close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. It wears the same orange and black as everything else. A 34-second film, tall or wide as the screen is, tells the same story with the same marks in one shot without a cut, starting from *Which one should I use?*; it loads only on a tap.
 
-**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a warm black ground, ember chrome, Plex Mono titles and controls, square bracketed panels, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
+**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a warm black ground, ember chrome, Plex Mono titles and controls, plain square panels, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
 - **Explore the dashboard** on the first chapter;
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);

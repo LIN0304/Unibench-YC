@@ -417,7 +417,7 @@ export default function BenchmarkGalaxy({
             <p>
               {state === "loading"
                 ? "Placing each catalog record in its primary capability system."
-                : "Use the searchable planet selector below, or switch to Constellation or Treemap. Every benchmark remains accessible."}
+                : "Use the searchable planet selector below, or switch to Constellation or Honeycomb. Every benchmark remains accessible."}
             </p>
           </div>
         )}

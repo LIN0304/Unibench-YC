@@ -67,7 +67,7 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
               )}
             </small>
             {/* One report's numeric cells of its cells: a single-series
-                count meter in ember LCD; the words above say the count. */}
+                count meter in ember; the words above say the count. */}
             <span
               className="ov-feed-meter"
               aria-hidden="true"

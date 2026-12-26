@@ -1,8 +1,6 @@
-// The 2D glyph nebula: the forge's fallback (SPEC D-30), drawn without
-// WebGL. New for UniBench; it borrows the forge's idea (ASCII post pass:
-// one glyph per 8×14 cell, chosen by brightness off the ramp " .':-~=+*#%@")
-// from LIN0304/ray-blog app/cosmic-scale/fx3d/asciiPost.ts @42a3fb2 (same
-// owner), but computes the brightness on the CPU from a few drifting
+// The 2D nebula: the forge's fallback (SPEC D-30), drawn without WebGL. It
+// paints the same honeycomb as the forge (cells.ts: a brighter place is a
+// fuller cell), but computes the brightness on the CPU from a few drifting
 // gaussian clouds and a two-arm spiral.
 //
 // It carries the same real counts as the forge's atom: one tilted orbit per
@@ -13,7 +11,7 @@
 // Cost: the cells are drawn into an offscreen canvas only when the flow
 // clock crosses a 1/8 s step (instrument steps, never a smooth tween), and
 // each frame composites that canvas once. A full repaint is a few thousand
-// glyph blits (~12ms here, ~60ms under a 4× CPU throttle), so a new step is
+// stamped cells (~12ms here, ~60ms under a 4× CPU throttle), so a new step is
 // painted into a back canvas a slice at a time (SLICE_MS per frame) while
 // the front one stays on screen, and the two swap when the step is whole:
 // no frame is a long task. Before the first pass is whole (and after a
@@ -23,27 +21,15 @@
 // Only the reduced-motion still frame is painted whole at once (no later
 // frame would finish a pass; its flow is 0, so it is painted once).
 
-import { BACKDROP_GLYPH } from "../../lib/inks";
 import { hash01 } from "../pixelGrammar";
 import type { Exclusion } from "./exclusion";
 import { RINGS_MAX, drawnAtom } from "./atom";
-import {
-  CACHE_CONTEXT,
-  EMBER,
-  FLARE,
-  GOLD,
-  HOT,
-  blitGlyph,
-  glyphIndex,
-  settleCache,
-} from "./glyphAtlas";
+import { CELL_H, CELL_W, EMBER, FLARE, GOLD, HOT, cellX, cellY, initCells, stampCell } from "./cells";
+import { CACHE_CONTEXT, settleCache } from "./glyphAtlas";
 import type { AtomCounts, FrameState, Rect } from "./types";
 import { COMPACT_WIDTH } from "./types";
 
-const CELL_W = 8;
-const CELL_H = 14;
 const STEPS_PER_FLOW = 8;
-const RAMP = " .':-~=+*#%@";
 const BLOBS = 5;
 const INSIDE = 0.1;
 /** Main-thread ms a frame may spend on the next step's cells (the 2D
@@ -68,7 +54,7 @@ export function matterRect(width: number, height: number): Rect {
 }
 
 export function createNebula(): Nebula {
-  const ramp = Int16Array.from(RAMP, (c) => glyphIndex(c.charCodeAt(0)));
+  initCells();
   const blobX = new Float32Array(BLOBS);
   const blobY = new Float32Array(BLOBS);
   const blobR = new Float32Array(BLOBS);
@@ -205,27 +191,23 @@ export function createNebula(): Nebula {
     // has no hard boundary toward the reading column.
     const fadeCols = s.compact ? 0 : Math.max(1, Math.round(cols * 0.3));
     const gain = s.compact ? 0.55 : 1;
+    const below = r + 1 < rows ? cols : 0;
     for (let c = 0; c < cols; c += 1) {
-      const value = level[r * cols + c];
+      const i = r * cols + c;
+      // A column that sits half a cell lower takes what lies between.
+      const value = c & 1 ? Math.max(level[i], (level[i] + level[i + below]) / 2) : level[i];
       if (value < 0.14) continue;
-      const idx = Math.min(RAMP.length - 1, Math.round(value * (RAMP.length - 1)));
-      if (idx <= 0) continue;
-      const x = c * CELL_W;
-      const y = r * CELL_H;
+      const x = cellX(c);
+      const y = cellY(c, r);
       // As the forge: ink strength follows brightness (dim clouds stay dim,
-      // the atom burns) over a faint fill of the cell in its ink.
+      // the atom burns).
       let alpha = Math.min(1, 1.5 * value) * gain;
       if (c < fadeCols) alpha *= (c + 0.5) / fadeCols;
-      alpha *= ex.sample(rect.x + x + 4, rect.y + y + 7, INSIDE);
+      alpha *= ex.sample(rect.x + x, rect.y + y, INSIDE);
       if (alpha < 0.02) continue;
       const color = value > 0.92 ? HOT : value > 0.7 ? GOLD : value > 0.4 ? FLARE : EMBER;
-      if (value > 0.3) {
-        tctx.globalAlpha = 0.1 * value * (alpha / Math.min(1, 1.5 * value));
-        tctx.fillStyle = BACKDROP_GLYPH[color];
-        tctx.fillRect(x, y, CELL_W, CELL_H);
-      }
       tctx.globalAlpha = alpha;
-      blitGlyph(tctx, ramp[idx], x, y, 0, color);
+      stampCell(tctx, value, x, y, color);
     }
     tctx.globalAlpha = 1;
   };

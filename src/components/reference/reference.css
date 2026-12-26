@@ -324,7 +324,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  color: color-mix(in srgb, var(--text) 70%, transparent);
+  color: var(--ember);
   background-image: linear-gradient(currentColor, currentColor);
 }
 /* Hatched: named by a report, no public reference established. Never

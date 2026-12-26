@@ -570,7 +570,7 @@ function build(t: number) {
     const foot = at[1] - size[1] / 2;
     const long = foot - floor;
     const standing = b.stem > 0.02 && long > 1;
-    const strong = models[i].recent ? 0.55 : 0.3;
+    const strong = models[i].recent ? 0.46 : 0.25;
     if (standing)
       line(
         "threads",
@@ -578,7 +578,7 @@ function build(t: number) {
         [at[0], foot, at[2]],
         ink,
         strong * b.stem,
-        models[i].recent ? 2 : 1.3,
+        models[i].recent ? 1.5 : 1,
       );
     // The floor is polished: it gives back what stands on it, for a little.
     if (charted > 0.02 && at[1] > floor) {

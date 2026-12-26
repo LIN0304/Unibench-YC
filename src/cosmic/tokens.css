@@ -79,6 +79,14 @@
      action, focus and the hover reticle, always with a shape as well. */
   /* One cell of the honeycomb, lying on a side (src/space/comb.ts). */
   --cell: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  /* The honeycomb as stencils (combMask.ts): a strip of it, the strip with
+     hollow cells, and one cell whole, hollow and dashed. Used in comb.css. */
+  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M0.69 6l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM11.09 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM11.09 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-9.7 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-9.7 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24z'/%3E%3C/svg%3E");
+  --comb-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M4.16 6l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-6.24 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-6.24 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM14.55 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM14.55 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24z'/%3E%3C/svg%3E");
+  --comb-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M4.66 6l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM-5.74 0l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM-5.74 12l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM15.05 0l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM15.05 12l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  --cell-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M0.35 6l3.29 -5.7h6.58l3.29 5.7l-3.29 5.7h-6.58z'/%3E%3C/svg%3E");
+  --cell-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
+  --cell-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
   --lock: #ffd08a;
   --lock-ink: #140b06;
   --lock-soft: rgba(255, 208, 138, 0.14);
@@ -89,8 +97,6 @@
   /* Quiet fills for buttons, chips and the selected place. */
   --fill: rgba(255, 236, 214, 0.08);
   --fill-hot: rgba(255, 236, 214, 0.15);
-  --lcd: none;
-  --lcd-ramp: linear-gradient(var(--ember), var(--ember));
   --bar-fill: linear-gradient(90deg, var(--ember), var(--flare));
   --underline-progress: linear-gradient(var(--ember), var(--ember));
 

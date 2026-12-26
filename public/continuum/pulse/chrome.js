@@ -713,6 +713,14 @@
         first[0].before(line);
         line.append(...first);
       }
+      // The cell that ends a title stands where its full stop would.
+      const last = $("em", h2)?.lastChild;
+      if (last?.nodeType === 3 && last.data.endsWith(".")) {
+        const stop = kit.own(make("span", "pj-stop"));
+        const dot = last.splitText(last.length - 1);
+        dot.before(stop);
+        stop.append(dot);
+      }
     }
   }
   panels.forEach((_, act) => act && frame(act));

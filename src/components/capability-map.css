@@ -475,26 +475,54 @@
   stroke-width: 1.5px;
 }
 
-/* Treemap: tiles at 12% of their ink with a 1px ink edge. */
+/* The honeycomb map (lib/honeycombMap.ts): one cell a record, brighter where
+   a capability has more of them, inside one ember outline. */
 .design-v2 .map-panel .map-svg .treemap-group {
   cursor: pointer;
   outline: none;
   scroll-margin: calc(var(--topbar-h) + 8px) 32px 16px;
 }
 .design-v2 .map-panel .map-svg .treemap-group > .treemap-tile {
-  fill: color-mix(in srgb, var(--ev-ink-drawn) 12%, transparent);
+  fill: color-mix(
+    in srgb,
+    var(--ember) calc(12% + var(--heat, 0) * 36%),
+    transparent
+  );
   fill-opacity: 1;
-  stroke: var(--ev-ink-drawn);
-  stroke-width: 1px;
-  stroke-opacity: 1;
+  stroke: none;
+  transition: fill 160ms ease-out;
+}
+.design-v2 .map-panel .map-svg .treemap-hit {
+  fill: transparent;
+  stroke: none;
+}
+.design-v2 .map-panel .map-svg .treemap-edge {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.design-v2 .map-panel .map-svg .treemap-group:hover > .treemap-tile {
-  fill: color-mix(in srgb, var(--ev-ink-drawn) 20%, transparent);
+.design-v2 .map-panel .map-svg .treemap-tile.is-unresolved {
+  fill: color-mix(in srgb, var(--muted) 22%, transparent);
 }
-.design-v2 .map-panel .map-svg .treemap-group[data-indexed] > .treemap-tile {
+.design-v2 .map-panel .map-svg .treemap-edge.is-unresolved {
+  stroke: var(--muted);
+}
+.design-v2 .map-panel .map-svg .treemap-group:hover > .treemap-tile {
+  fill: color-mix(
+    in srgb,
+    var(--ember) calc(24% + var(--heat, 0) * 36%),
+    transparent
+  );
+}
+.design-v2 .map-panel .map-svg .treemap-group[data-indexed] > .treemap-edge {
   stroke: var(--text-strong);
   stroke-width: 2px;
+}
+.design-v2 .map-panel .map-svg .treemap-group > text {
+  text-anchor: middle;
+  pointer-events: none;
 }
 .design-v2 .map-panel .map-svg .treemap-label {
   font-size: calc(21px * var(--map-k));

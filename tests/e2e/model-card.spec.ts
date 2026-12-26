@@ -963,7 +963,8 @@ test("with the Motion switch on, a card arrives complete and still", async ({
         .filter(
           (bar) =>
             Math.abs(scaleX(bar) - 1) > 0.001 ||
-            !["none", "1"].includes(getComputedStyle(bar).scale),
+            !["none", "1"].includes(getComputedStyle(bar).scale) ||
+            !["none", "inset(0px)"].includes(getComputedStyle(bar).clipPath),
         )
         .map((bar) => bar.className),
       hiddenBlocks: [

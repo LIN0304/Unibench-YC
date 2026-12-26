@@ -401,8 +401,8 @@ export function createStage(
           [at[0], floor, at[2]],
           [at[0], foot, at[2]],
           ink,
-          stem * (models[i].recent ? 0.5 : 0.26) + pick * 0.4,
-          models[i].recent ? 1.6 : 1.1,
+          stem * (models[i].recent ? 0.42 : 0.22) + pick * 0.4,
+          models[i].recent ? 1.2 : 0.9,
         );
       const shine = models[i].recent ? 0.24 * (weight(0) + weight(1)) : 0;
       if (shine + pick > 0.02) {

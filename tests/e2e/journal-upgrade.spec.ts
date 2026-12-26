@@ -1313,6 +1313,7 @@ test("reduced motion leaves every figure drawn and no value moving", async ({
             (bar) => {
               const cs = getComputedStyle(bar);
               return (
+                cs.clipPath === "none" &&
                 (cs.scale === "none" || cs.scale === "1") &&
                 bar.getAnimations().length === 0 &&
                 bar.getBoundingClientRect().height > 0

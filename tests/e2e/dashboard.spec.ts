@@ -167,7 +167,7 @@ test("empty treemap results recover after clearing the query", async ({
   page,
 }) => {
   const errors = await openAtlas(page);
-  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByRole("button", { name: "Honeycomb", exact: true }).click();
   await expect(page.locator(".treemap-group").first()).toBeVisible();
   await searchCatalog(page, "unibench-no-such-benchmark-987654321");
   await expect(
@@ -696,7 +696,7 @@ test("treemap keyboard navigation reaches unresolved records without inventing a
   page,
 }) => {
   const errors = await openAtlas(page);
-  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByRole("button", { name: "Honeycomb", exact: true }).click();
   await expect(page.locator('.treemap-group[tabindex="0"]')).toHaveCount(1);
   await page.locator('.treemap-group[tabindex="0"]').focus();
   await page.keyboard.press("End");

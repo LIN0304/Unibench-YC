@@ -24,7 +24,7 @@
   color: var(--ember-text);
 }
 
-/* ---- Kit: LCD meter, numeral, lock, rails, strips ---------------------- */
+/* ---- Kit: count meter, numeral, lock, rails, strips ---------------------- */
 .cs-lcd-meter {
   display: inline-flex;
   align-items: center;
@@ -33,13 +33,12 @@
   font: 400 var(--type-label) / 1.4 var(--font-mono);
   color: var(--text);
 }
-/* A page may set --lcd-w; it is kept to whole 4px cells either way. */
 .cs-lcd-meter > .cs-lcd {
-  width: round(down, var(--lcd-w, 160px), 4px);
+  width: var(--lcd-w, 160px);
   flex: 0 0 auto;
 }
 .cs-lcd-meter:not([data-single-series]) .cs-lcd > i {
-  background-image: var(--lcd), linear-gradient(var(--muted), var(--muted));
+  background: var(--muted);
 }
 .cs-pixel-numeral-wrap {
   display: inline-block;
@@ -98,18 +97,11 @@
 }
 .cs-section-rail a {
   position: relative;
-  display: block;
-  width: 20px;
-  height: 5px;
-  margin-block: 10px;
-  outline-offset: 3px;
-  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.5);
-  background:
-    var(--lcd),
-    linear-gradient(90deg, var(--ember), var(--flare) calc(100% - 4px), var(--hot) calc(100% - 4px)) 0 0 / round(down, calc(var(--fill, 0) * 100%), 4px) 100% no-repeat;
-}
-.cs-section-rail a[aria-current="location"] {
-  box-shadow: 0 0 0 2px var(--lock);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  outline-offset: 1px;
 }
 @media (min-width: 1240px) {
   .cs-section-rail {
@@ -123,18 +115,10 @@
     flex-direction: column;
     gap: 11px;
   }
-  .cs-section-rail a {
-    width: 7px;
-    height: 34px;
-    margin: 0;
-    background:
-      var(--lcd),
-      linear-gradient(0deg, var(--ember), var(--flare) calc(100% - 4px), var(--hot) calc(100% - 4px)) 0 100% / 100% round(down, calc(var(--fill, 0) * 100%), 4px) no-repeat;
-  }
   .cs-section-rail a::after {
     content: attr(data-index) / "";
     position: absolute;
-    right: 14px;
+    right: 28px;
     top: 50%;
     translate: 0 -50%;
     font: 400 12px var(--font-mono);
@@ -160,7 +144,6 @@
 }
 .cs-dither-arrive {
   animation: cs-dither-in var(--cs-dither) steps(1, end) both;
-  mask-size: 16px 16px;
 }
 .cs-dither-arrive:focus-within {
   animation: none;

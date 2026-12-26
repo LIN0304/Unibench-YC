@@ -14,7 +14,6 @@ import type {
 } from "../../lib/journal";
 import { identityName } from "../../lib/modelCardData";
 import { dayRangeLabel, formatDay } from "../../lib/modelCardLayout";
-import { providerColor } from "../../lib/modelScores";
 import { prefersReducedMotion } from "../../lib/motion";
 import { EvidenceMark } from "../evidence/EvidenceMark";
 import { hexPath } from "../../space/comb";
@@ -492,7 +491,7 @@ function Lines({ layout }: { layout: ReleaseDatelineLayout }) {
   );
 }
 
-/** One release: a count bar in its provider's ink, or its mark on the baseline. */
+/** One release: a column of its count, or its mark on the baseline. */
 function Slot({
   slot,
   layout,
@@ -503,7 +502,6 @@ function Slot({
   onFind?: (id: string) => void;
 }) {
   const hit = Math.max(layout.barWidth, Math.min(layout.pitch - 2, 24));
-  const ink = providerColor(slot.release.provider);
   return (
     <span
       className="jr-dl-slot"
@@ -519,7 +517,6 @@ function Slot({
           width: hit,
           top: layout.bandTop,
           height: layout.band,
-          "--ev-ink": ink,
         } as CSSProperties
       }
     >
@@ -531,14 +528,14 @@ function Slot({
       ) : (
         <span className="jr-dl-marks">
           {slot.state === "none" ? (
-            <NoneYetMark size={layout.markSize} ink={ink} />
+            <NoneYetMark size={layout.markSize} ink="var(--ember)" />
           ) : (
             releaseMarks(slot.release).map((state) => (
               <EvidenceMark
                 key={state}
                 state={state}
                 size={layout.markSize}
-                ink={ink}
+                ink="var(--ember)"
               />
             ))
           )}

@@ -430,10 +430,12 @@
 .space-track:active {
   cursor: grabbing;
 }
+/* Releases of one stretch of time, in cells one on top of the other. */
 .space-track > i {
   position: absolute;
   bottom: 0;
   background: #57493d;
+  mask: var(--cell-full) 50% 100% / 100% auto repeat-y;
   pointer-events: none;
 }
 .space-track > i[data-in] {

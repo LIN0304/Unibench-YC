@@ -80,7 +80,7 @@ describe("Pulse system tokens", () => {
     );
     const cosmic = declarations(read("src/cosmic/tokens.css"), ":root");
     const names =
-      "bg surface surface-raised surface-sunken plate muted ember-text ember flare hot lock lock-ink rule-hi rule-lo bracket-hot line-mark".split(
+      "bg surface surface-raised surface-sunken plate muted ember-text ember flare hot lock lock-ink rule-hi rule-lo line-mark".split(
         " ",
       );
     for (const name of names) {

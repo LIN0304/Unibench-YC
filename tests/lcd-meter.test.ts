@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { lcdCells, lcdFill } from "../src/cosmic/LcdMeter";
+import { lcdFill, meterWords } from "../src/cosmic/LcdMeter";
 import { longestWord } from "../src/cosmic/useLongWordGuard";
 
-// The LCD count meter (docs/COSMIC.md §2.6.14): counts only, never a
-// measured value, never drawn when unknown, never rounded to full or empty
-// by its 4px cells.
+// The count meter (docs/COSMIC.md §2.6.14): counts only, never a measured
+// value, never drawn when unknown, lit to its exact share.
 
 describe("lcdFill", () => {
   it("is the count's share of its total", () => {
@@ -29,22 +28,9 @@ describe("lcdFill", () => {
   });
 });
 
-describe("lcdCells", () => {
-  it("lights whole 4px cells, rounded down, inside a whole-cell track", () => {
-    expect(lcdCells(160, 12 / 36)).toBe(52);
-    expect(lcdCells(161, 1)).toBe(160);
-    for (const width of [48, 97, 160, 203])
-      for (const fill of [0.01, 0.2, 1 / 3, 0.5, 0.99, 1]) {
-        const lit = lcdCells(width, fill);
-        expect(lit % 4).toBe(0);
-        expect(lit).toBeLessThanOrEqual(width);
-      }
-  });
-
-  it("lights nothing for zero, a negative or no track", () => {
-    expect(lcdCells(160, 0)).toBe(0);
-    expect(lcdCells(160, -0.2)).toBe(0);
-    expect(lcdCells(0, 0.5)).toBe(0);
+describe("meterWords", () => {
+  it("says the same ratio in words", () => {
+    expect(meterWords(36, 81)).toBe("36 of 81");
   });
 });
 

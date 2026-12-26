@@ -25,7 +25,7 @@ import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
 import { useReducedMotion, useSlidingIndicator } from "../lib/motion";
-import { asciiMeter, useScramble } from "../cosmic";
+import { LcdStrip, useScramble } from "../cosmic";
 import "./command-palette.css";
 
 export type PaletteAction =
@@ -502,17 +502,13 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
             }}
           />
           {/* The gauge: options on screen of every searchable item, a real
-              count ratio, in words beside its ASCII meter. */}
+              count ratio, in words beside its meter. */}
           <span
             className="palette-gauge"
             data-shown={results.length}
             data-total={items.length}
           >
-            <span
-              className="cs-meter"
-              aria-hidden="true"
-              data-meter={asciiMeter(results.length, items.length, 10) ?? ""}
-            />{" "}
+            <LcdStrip value={results.length} max={items.length} />{" "}
             {/* "25/694 SHOWN": the options on screen (an empty query lists
                 the first of each group), never called matches. */}
             <span className="palette-gauge-words">

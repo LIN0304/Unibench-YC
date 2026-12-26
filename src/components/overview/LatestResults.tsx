@@ -278,6 +278,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
         className="ov-rows"
         ref={rowsRef}
         data-kind={scale.kind}
+        data-single-series=""
         style={{ "--ov-spine": spine || "none" } as CSSProperties}
         aria-label={`${results.benchmark?.name || "Evaluation"} results, ${results.ranked.length} reported values, ${direction}`}
       >
@@ -291,7 +292,6 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
               key={row.observation.modelId}
               data-flip={row.observation.modelId}
               className="ov-result"
-              style={{ "--bar": providerColor(provider) } as CSSProperties}
             >
               {/* "=2" when the value is tied. */}
               <span className="ov-rank">

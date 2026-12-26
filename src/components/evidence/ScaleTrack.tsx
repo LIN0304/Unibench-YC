@@ -37,7 +37,7 @@ export function ScaleTrack({
   scale,
   value,
   ghosts = [],
-  ink,
+  ink = "var(--ember)",
   joinTop,
   selected = false,
   trueZero = false,
@@ -46,7 +46,8 @@ export function ScaleTrack({
   scale: ScaleSpec;
   value: number | null;
   ghosts?: number[];
-  ink: string;
+  /** Only for a track that stands back: a value is ember. */
+  ink?: string;
   joinTop?: Joint;
   selected?: boolean;
   trueZero?: boolean;
@@ -63,9 +64,9 @@ export function ScaleTrack({
   return (
     <span
       className="ev-track ev-ink"
-      // A categorical series mark (docs/COSMIC.md, R-8): the audits hold
-      // its ink apart from the ember chrome.
+      // One measure in one ink (docs/DESIGN.md); the row says whose it is.
       data-series=""
+      data-single-series=""
       data-kind={scale.kind}
       data-direction={scale.direction}
       data-selected={selected || undefined}

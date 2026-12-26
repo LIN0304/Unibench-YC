@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { strideLabels } from "../evidence/labelStride";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { identityName } from "../../lib/modelCardData";
-import { providerColor } from "../../lib/modelScores";
 import {
   countWords,
   logPosition,
@@ -294,6 +293,7 @@ export function RateLadder({
           )}
           <ol
             className="rate-ladder-rows"
+            data-single-series=""
             style={
               scale
                 ? ({ "--rate-ladder-lines": gridFor(scale) } as CSSProperties)
@@ -331,7 +331,6 @@ export function RateLadder({
                     className="rate-ladder-track ev-ink"
                     style={
                       {
-                        "--ev-ink": providerColor(row.provider),
                       } as CSSProperties
                     }
                     aria-hidden="true"

@@ -1,7 +1,7 @@
 // Adapted from LIN0304/ray-blog app/cosmic-scale/fx/constellation.ts
-// @42a3fb2 (same owner): a drifting web of glyph particles with hairline
+// @42a3fb2 (same owner): a drifting web of small cells with hairline
 // survey links between near neighbours. Changed: the reference labelled its
-// particles with made-up agent words; here a particle is a ramp glyph only
+// particles with made-up agent words; here a particle is a cell of honeycomb only
 // (T-1: the canvas says nothing that is not data), and drift is closed-form
 // in the flow clock (base + velocity × flow, wrapped), so a frame is a pure
 // function of the clock and reduced motion holds the seeded positions.
@@ -11,7 +11,8 @@
 // pass (≤ 2,556 distance checks), stroked as one path per alpha bucket.
 
 import type { Exclusion } from "./exclusion";
-import { EMBER, GOLD, HOT, createGlyphBatch, glyphIndex } from "./glyphAtlas";
+import { BACKDROP_GLYPH } from "../../lib/inks";
+import { EMBER, GOLD, HOT, cellPath } from "./cells";
 import type { FrameState } from "./types";
 import { COMPACT_WIDTH } from "./types";
 import { hash01 } from "../pixelGrammar";
@@ -24,7 +25,8 @@ const LINKS_MAX = 140;
 const WRAP = 24;
 const INSIDE = 0.1;
 const DRIFT = 22; // px of drift per second of flow
-const GLYPHS = "+*.:";
+/** Half a particle's width, px. */
+const SIZES = [1.6, 2.2, 3];
 /** Hairlines are decoration (ember below .55 alpha), in three steps. */
 const LINK_STYLE = [
   "rgba(255,122,26,0.07)",
@@ -42,7 +44,7 @@ export function createConstellation(): Constellation {
   const by = new Float32Array(PARTICLES_MAX);
   const vx = new Float32Array(PARTICLES_MAX);
   const vy = new Float32Array(PARTICLES_MAX);
-  const glyph = new Int16Array(PARTICLES_MAX);
+  const size = new Float32Array(PARTICLES_MAX);
   const color = new Uint8Array(PARTICLES_MAX);
   const x = new Float32Array(PARTICLES_MAX);
   const y = new Float32Array(PARTICLES_MAX);
@@ -50,7 +52,6 @@ export function createConstellation(): Constellation {
   const la = new Int16Array(LINKS_MAX);
   const lb = new Int16Array(LINKS_MAX);
   const lk = new Uint8Array(LINKS_MAX);
-  const batch = createGlyphBatch(PARTICLES_MAX);
   let spanX = 1;
   let spanY = 1;
 
@@ -65,7 +66,7 @@ export function createConstellation(): Constellation {
       const speed = 0.4 + hash01(n * 2.39) * 0.6;
       vx[i] = Math.cos(angle) * speed;
       vy[i] = Math.sin(angle) * speed * 0.6;
-      glyph[i] = glyphIndex(GLYPHS.charCodeAt((hash01(n * 1.93) * GLYPHS.length) | 0));
+      size[i] = SIZES[(hash01(n * 1.93) * SIZES.length) | 0];
       const tone = hash01(n * 4.41);
       color[i] = tone < 0.62 ? EMBER : tone < 0.86 ? GOLD : HOT;
     }
@@ -117,9 +118,13 @@ export function createConstellation(): Constellation {
       }
       for (let i = 0; i < n; i += 1) {
         if (a[i] < 0.012) continue;
-        batch.add(glyph[i], x[i] - 3, y[i] - 6, 0, color[i], a[i]);
+        ctx.globalAlpha = a[i];
+        ctx.fillStyle = BACKDROP_GLYPH[color[i]];
+        ctx.beginPath();
+        cellPath(ctx, x[i], y[i], size[i]);
+        ctx.fill();
       }
-      batch.flush(ctx);
+      ctx.globalAlpha = 1;
     },
   };
 }

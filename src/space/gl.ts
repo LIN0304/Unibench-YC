@@ -9,6 +9,7 @@
  * in the next and close up into the mark in the last.
  */
 import { GROUND, inkRgb01 } from "../lib/inks";
+import { DOT_GLSL } from "./dot";
 import { WALL_GLSL, WAVES } from "./wall";
 import type { Lamp } from "./wall";
 
@@ -74,17 +75,18 @@ float haze(float w) {
 
 const BLOCK_VERT = `${HEAD}
 layout(location=0) in vec4 ring; // cos, sin, and its place on the profile: out, up
-layout(location=1) in vec2 ball; // the same place on a ball: out, up
+layout(location=1) in vec2 ball; // the same place on a dot: out, up
 layout(location=2) in vec3 iAt;
 layout(location=3) in vec3 iSize;
 layout(location=4) in vec3 iInk;
 layout(location=5) in vec3 iLook; // filled, flat (-1: lit, without a rim), turn
 layout(location=6) in vec2 iForm; // form, lay (1: the column lies along x)
 uniform mat4 uView;
+uniform vec3 uEye;
 ${HAZE}
 out vec3 vPlace;
 out vec3 vWorld;
-out vec3 vBall;
+out float vFar; // on a dot: from its middle (0) to its edge (1)
 out vec3 vInk;
 flat out vec4 vLook; // filled, flat, form, 0
 out float vHaze;
@@ -100,9 +102,12 @@ void main() {
   mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
   float lc = cos(iForm.y * 1.5707963), ls = sin(iForm.y * 1.5707963);
   mat3 lay = mat3(lc, -ls, 0., ls, lc, 0., 0., 0., 1.);
-  mat3 both = turn * lay;
-  vWorld = both * (vPlace * iSize);
-  vBall = both * (vPlace / max(iSize, vec3(1e-4)));
+  // A dot is a disc that faces the eye, whatever way its block was turned.
+  vec3 right = normalize(cross(abs(uEye.y) > 0.99 ? vec3(0., 0., 1.) : vec3(0., 1., 0.), uEye));
+  // It stands before its own glow, which is drawn round its middle.
+  vec3 disc = ((right * ring.x + cross(uEye, right) * ring.y) * ball.x + uEye) * 0.5 * iSize.x;
+  vWorld = mix(turn * lay * (vPlace * iSize), disc, round_);
+  vFar = ball.x;
   gl_Position = uView * vec4(iAt + vWorld, 1.);
   vInk = iInk;
   vLook = vec4(iLook.xy, iForm.x, 0.);
@@ -111,7 +116,7 @@ void main() {
 const BLOCK_FRAG = `${HEAD}
 in vec3 vPlace;
 in vec3 vWorld;
-in vec3 vBall;
+in float vFar;
 in vec3 vInk;
 flat in vec4 vLook;
 in float vHaze;
@@ -119,11 +124,11 @@ uniform vec3 uEye;
 uniform vec3 uGround;
 out vec4 ink;
 float px(float d) { return d / max(fwidth(d), 1e-5); }
+${DOT_GLSL}
 void main() {
   float round_ = clamp(vLook.z - 1., 0., 1.);
-  vec3 face = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-  if (dot(face, uEye) < 0.) face = -face;
-  vec3 n = normalize(mix(face, normalize(vBall), round_));
+  vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  if (dot(n, uEye) < 0.) n = -n;
   float see = clamp(dot(n, uEye), 0., 1.);
   // A lamp at the reader's shoulder, and a little more from above.
   float lamp = 0.4 + 0.6 * see + 0.16 * max(n.y, 0.) - 0.1 * abs(n.x) * abs(uEye.z);
@@ -140,17 +145,14 @@ void main() {
   float edge = min(max(wall, px(0.5 - abs(vPlace.y))), max(wall, px((six ? 0.2886751 : 0.5) - along)));
   float hard = 1. - smoothstep(0.02, 0.3, abs(vLook.z - floor(vLook.z + 0.5)));
   // A dot has no edge but its outline.
-  float far = sqrt(max(0., 1. - see * see));
-  float rim = mix((1. - smoothstep(1.2, 2.2, edge)) * hard, 1. - smoothstep(1.2, 2.2, px(1. - far)), round_);
+  float rim = mix((1. - smoothstep(1.2, 2.2, edge)) * hard, 1. - smoothstep(1.2, 2.2, px(1. - vFar)), round_);
   rim *= 1. + min(vLook.y, 0.);
 
   float filled = vLook.x;
   vec3 body = mix(mix(uGround, vInk, 0.2), vInk, filled);
   vec3 lit = mix(body * light, vInk * min(1.25, light + 0.25), rim * (1. - filled * mix(0.55, 1., round_)));
-  // A bead of light, up and to the left, on what is round.
-  vec3 half_ = normalize(uEye + normalize(vec3(-uEye.z * 0.5, 1.1, uEye.x * 0.5)));
-  float shine = pow(max(dot(n, half_), 0.), 28.) * round_ * filled * (1. - max(vLook.y, 0.));
-  lit += (vInk * 0.5 + 0.1) * shine * 0.55;
+  vec3 dot_ = mix(mix(uGround, vInk, 0.12), flatDot(vFar, vInk, uGround), filled);
+  lit = mix(lit, mix(dot_, vInk, rim * (1. - filled)), round_);
   ink = vec4(mix(lit, uGround, vHaze), 1.);
 }`;
 

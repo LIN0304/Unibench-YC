@@ -495,6 +495,9 @@
 .exact-score-bars .exact-score-track > i.score-dot::after {
   display: none;
 }
+.exact-score-track > i[data-sign="negative"] {
+  --grow-from: 0 0 0 100%;
+}
 /* A negative bar's value end is its left end. */
 .exact-score-bars .exact-score-track > i[data-sign="negative"]::after {
   right: auto;
@@ -1643,10 +1646,10 @@
 }
 @keyframes score-grow {
   from {
-    transform: scaleX(0);
+    clip-path: inset(var(--grow-from, 0 100% 0 0));
   }
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0);
   }
 }
 /* Reports' evidence rail: its chips snap to the content edge, not to the

@@ -353,6 +353,7 @@
   display: flex;
   flex-direction: column-reverse;
   width: var(--stem-w);
+  container-type: inline-size;
   height: calc(var(--tl-lane) * var(--n) / var(--max));
   /* Centred on its day by a margin, not a transform: layout snaps the box
      to whole device pixels, so a stem and its cap's outline stay crisp on
@@ -387,12 +388,10 @@
   box-shadow: inset 0 -1px var(--timeline-panel);
 }
 
-/* The cap: cells without a number, above the stem, each kind outlined as
-   its evidence mark is (hollow, dashed, slashed). It rides inside the stem
-   box, so a stem growing from its baseline carries it. A kind of one cell
-   still draws a 1px line (within the head's 1px tolerance), and the forms
-   survive a 2px phone stem: the hollow kind's sides thin to keep ground
-   inside it, and the dashed kind's dashes run along its height. */
+/* The cap: cells without a number, above the stem and cut from the same
+   honeycomb (cosmic/comb.css), each kind drawn as its evidence mark is:
+   hollow, dashed or hatched. It rides inside the stem box, so a stem growing
+   from its baseline carries it. A kind of one cell still draws a line. */
 .timeline-v2-caps {
   position: absolute;
   bottom: 100%;
@@ -404,66 +403,67 @@
 }
 
 .timeline-v2-cap {
-  /* The outline is 1.5px, as the evidence marks draw it; on a 1x screen it
-     is one whole pixel, which a half pixel would only blur. */
-  --cap-line: 1.5px;
-  --cap-side: clamp(0.5px, calc((var(--cap-w) - 1px) / 2), var(--cap-line));
-  /* The right side, the dashed kind's top and bottom, and the width of the
-     dashes run across a narrow dashed cap (none by default). */
-  --cap-side-end: var(--cap-side);
-  --cap-rim: var(--cap-line);
-  --cap-dash-w: 0px;
   flex: none;
   height: calc(var(--tl-lane) * var(--n) / var(--max));
   min-height: 1px;
-  box-shadow:
-    inset var(--cap-side) 0 currentColor,
-    inset calc(-1 * var(--cap-side-end)) 0 currentColor,
-    inset 0 var(--cap-line) currentColor,
-    inset 0 calc(-1 * var(--cap-line)) currentColor;
+  background: currentColor;
+  mask: var(--cell-line) 50% 100% / 100% auto repeat-y;
 }
-
-/* Dashed: the sides break into 3px dashes along the cap's height; across a
-   stem a few pixels wide, the top and bottom dash at 2px. */
 .timeline-v2-cap[data-state="unlabeled-chart-point"] {
-  box-shadow: none;
-  background:
-    repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px)
-      center / var(--cap-dash-w) 100% no-repeat,
-    repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px)
-      left / var(--cap-side) 100% no-repeat,
-    repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px)
-      right / var(--cap-side-end) 100% no-repeat,
-    repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 3px)
-      top / 100% var(--cap-rim) no-repeat,
-    repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 3px)
-      bottom / 100% var(--cap-rim) no-repeat;
+  mask-image: var(--cell-dash);
 }
-
-@media (max-resolution: 1.49dppx) {
-  /* On a 1x screen a side thinner than a pixel only smears into a grey
-     bar, so every side is one whole pixel. From 3px wide both sides keep
-     ground between them. Narrower, there is room for one side only: the
-     hollow kind draws as a bracket (its left side, top and bottom round a
-     column of ground), and the dashed kind breaks into dashes across its
-     whole width with no rim, so neither ever reads as a solid stem nor
-     leaves a line floating above it. */
-  .timeline-v2-cap {
-    --cap-line: 1px;
-    --cap-side: 1px;
-    --cap-side-end: clamp(0px, calc((var(--cap-w) - 3px) * 1000), 1px);
-    --cap-rim: var(--cap-side-end);
-    --cap-dash-w: clamp(0px, calc((3px - var(--cap-w)) * 1000), 100px);
-  }
-}
-
 .timeline-v2-cap[data-state="not-applicable"] {
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 0.75px),
-    currentColor calc(50% - 0.75px) calc(50% + 0.75px),
-    transparent calc(50% + 0.75px)
+  background: repeating-linear-gradient(
+    135deg,
+    currentColor 0 1.5px,
+    transparent 1.5px 4px
   );
+  mask-image: var(--cell-full);
+}
+
+/* A stem a few pixels wide (a phone) has no room for a cell: there it is a
+   plain line and its cap a plain outline, broken into dashes for the dashed
+   kind. From 3px both sides keep ground between them; narrower, the hollow
+   kind is its left side, top and bottom, and the dashes run across the whole
+   width, so neither reads as a solid stem or leaves a line floating above. */
+@container (max-width: 6px) {
+  :root .timeline-v2-stem .timeline-v2-seg {
+    mask: none;
+  }
+  .timeline-v2-cap {
+    --cap-end: clamp(0px, calc((100cqi - 3px) * 1000), 1px);
+    background: none;
+    mask: none;
+    box-shadow:
+      inset 1px 0 currentColor,
+      inset calc(-1 * var(--cap-end)) 0 currentColor,
+      inset 0 1px currentColor,
+      inset 0 -1px currentColor;
+  }
+  .timeline-v2-cap[data-state="unlabeled-chart-point"] {
+    --cap-dash: repeating-linear-gradient(
+      to top,
+      currentColor 0 3px,
+      transparent 3px 5px
+    );
+    box-shadow: none;
+    mask: none;
+    background:
+      var(--cap-dash) left / 1px 100% no-repeat,
+      var(--cap-dash) right / var(--cap-end) 100% no-repeat,
+      var(--cap-dash) center /
+        clamp(0px, calc((3px - 100cqi) * 1000), 100px) 100% no-repeat;
+  }
+  .timeline-v2-cap[data-state="not-applicable"] {
+    box-shadow: none;
+    mask: none;
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.75px),
+      currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+  }
 }
 
 .timeline-v2-break {

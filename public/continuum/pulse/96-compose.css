@@ -46,11 +46,8 @@
   --pj-sc-ground: var(--surface);
   --pj-sc-reach: 0px;
   padding: 18px 20px 20px;
-  border: solid;
-  border-width: 1px 0;
-  border-color: var(--rule-hi) transparent var(--rule-lo);
-  background: var(--brackets), var(--surface);
-  background-origin: border-box;
+  border: 1px solid var(--rule-lo);
+  background: var(--surface);
 }
 /* The cutoff is stated once, over its scale: its value strong, then what it
    lets through. */
@@ -102,7 +99,7 @@
 /* The largest amounts still clear the divider on the narrowest card. */
 @container pj-sc-out (max-width: 330px) {
   .pulse-enhanced .panel.horizon .policy-stat > b {
-    font-size: 22px;
+    font-size: 21px;
   }
 }
 .pulse-enhanced .panel.horizon :is(.policy-stat, .scenario-estimates > span) {
@@ -158,16 +155,15 @@
 }
 .pulse-enhanced .panel.horizon .policy-flow > div + div::before {
   width: 28px;
-  height: 2px;
-  margin-top: -1px;
-  background: repeating-linear-gradient(90deg, var(--line-mark) 0 4px, transparent 4px 8px);
+  height: 1px;
+  background: var(--line-mark);
 }
 .pulse-enhanced .panel.horizon .policy-flow > div + div::after {
   width: 6px;
   height: 10px;
   margin-top: -5px;
   background: var(--ember);
-  clip-path: polygon(0 0, 33% 0, 33% 20%, 67% 20%, 67% 40%, 100% 40%, 100% 60%, 67% 60%, 67% 80%, 33% 80%, 33% 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .pulse-enhanced .panel.horizon .pj-sc-flow-note {
   margin-top: 12px;
@@ -220,10 +216,10 @@
   display: none;
 }
 
-/* The preset in use wears the pressed tab's dashes, in cream once the reader
+/* The preset in use wears the pressed tab's line, in cream once the reader
    has picked one, and says its mix. */
 .pulse-enhanced .panel.horizon .policy-presets button[aria-pressed="true"] {
-  background: repeating-linear-gradient(90deg, var(--cp-pressed, var(--ember)) 0 5px, transparent 5px 11px) 8px calc(100% - 3px) / calc(100% - 16px) 2px no-repeat, var(--surface-raised);
+  background: linear-gradient(var(--cp-pressed, var(--ember)), var(--cp-pressed, var(--ember))) 8px calc(100% - 3px) / calc(100% - 16px) 2px no-repeat, var(--surface-raised);
   color: var(--mp-strong);
 }
 .pulse-enhanced .panel.horizon [data-pj-picked] .policy-presets button[aria-pressed="true"],
@@ -541,33 +537,17 @@
 }
 
 /* 7. Motion: marks light in place, on an event, once ------------------------- */
-/* A chapter opens as a line being typed: its frame line draws dash by dash,
-   and the cursor lands after the last word, blinks once and stays. */
-@keyframes cp-draw {
+/* A chapter's title ends in one cell, which grows in after the last word. */
+@keyframes cp-cell {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-@keyframes cp-cursor {
-  0%, 60%, 79% {
-    opacity: 1;
-  }
-  61%, 78% {
     opacity: 0;
+    scale: 0;
   }
-}
-body[data-pj-motion="on"] .panel.pj-frame.pulse-enter > .eyebrow::after {
-  animation: cp-draw var(--motion-settle) steps(24) 120ms backwards;
 }
 body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > span[data-kinetic]:nth-of-type(2)::after,
 body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > em::after {
-  animation: cp-cursor var(--motion-continuity) steps(1) 420ms;
-}
-/* The one primary action is a key with a shadow under it: it goes down. */
-.pulse-enhanced :is(.pj-cta, button.primary):not(:disabled):active {
-  translate: 4px 4px;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 1px var(--bg), 0 0 0 2px var(--lock);
+  animation: cp-cell var(--motion-disclose) var(--ease-out) 420ms backwards;
 }
 body[data-pj-motion="on"] :is(.pj-cta, button.primary):not(:disabled) {
-  transition: translate var(--motion-ack) steps(2), box-shadow var(--motion-ack) steps(2), background-color var(--motion-ack) var(--ease-standard);
+  transition: background-color var(--motion-ack) var(--ease-standard);
 }

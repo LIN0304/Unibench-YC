@@ -498,7 +498,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.motion-reduced) .mn-lamp[data-step],
   :root:not(.motion-reduced) .dag-node-lamp > i[data-step] {
-    animation: mn-lamp-step var(--cs-lock-flash, 420ms) steps(4, end);
+    animation: mn-lamp-step var(--cs-lock-flash, 420ms) ease-out;
   }
 }
 /* One ignition per tick: off, a white-hot flash, settling to lit. Opacity
@@ -1193,11 +1193,7 @@
   right: 6px;
   bottom: -1px;
   height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--lock) 0 5px,
-    transparent 5px 11px
-  );
+  background: var(--lock);
 }
 .inspector-panel {
   flex: 1;
@@ -2032,8 +2028,8 @@
   font-size: 12px;
   margin-left: 6px;
 }
-/* Count meters (<LcdMeter>, counts only): an ember LCD bar of whole 4px
-   cells with its words beside it. Steps complete, and steps that carry a
+/* Count meters (<LcdMeter>, counts only): an ember strip with
+   its words beside it. Steps complete, and steps that carry a
    scenario cost; the dollar figures stay words. */
 .mission-progress,
 .mission-plan-cost {

@@ -55,7 +55,8 @@ export function CoverageChart({
           <small>records · a count, not a ranking</small>
         </span>
       </header>
-      <ul className="ov-hbars">
+      {/* One count for every row, so one ink; the row says whose it is. */}
+      <ul className="ov-hbars" data-single-series="" data-count="">
         {catalogCoverage.map((d, i) => {
           const breakdown = evidenceOrder
             .filter((e) => d.evidence[e])
@@ -70,14 +71,12 @@ export function CoverageChart({
                 data-tip={breakdown}
                 style={
                   {
-                    "--bar": d.color,
                     "--share": d.count / max,
                     "--lag": rowLag(i),
                   } as CSSProperties
                 }
               >
                 <span className="ov-hbar-label">
-                  <i aria-hidden="true" />
                   {d.label}
                 </span>
                 <span className="ov-hbar-track" aria-hidden="true">
@@ -96,7 +95,7 @@ export function CoverageChart({
 /**
  * Evidence over time: one column per report, in publication order, its
  * height the report's score cells. A single series of counts, so it is
- * drawn in ember LCD ([data-single-series][data-count]); the missing part of
+ * drawn in ember cells ([data-single-series][data-count]); the missing part of
  * a column is a dashed outline, never a lit cell, so a gap is never read as
  * a number. A dashed probe line marks the level of the column in focus or
  * under the pointer (the newest report at rest) and its readout names that
@@ -255,7 +254,7 @@ export function ModelDepthChart({
       </header>
       {/* Each row keeps its button into Model scores; the card link beside
           it is a sibling, never nested, so both stay one control each. */}
-      <ol className="ov-depth-list">
+      <ol className="ov-depth-list" data-single-series="" data-count="">
         {top.map((d, i) => (
           <li key={d.model.id} style={{ "--lag": rowLag(i) } as CSSProperties}>
             <button
@@ -264,7 +263,6 @@ export function ModelDepthChart({
               aria-label={`${d.model.name}: ${d.numeric} numeric results across ${d.reports} reports. Open in Model scores`}
               style={
                 {
-                  "--bar": providerColor(d.model.provider),
                   "--share": d.numeric / max,
                 } as CSSProperties
               }

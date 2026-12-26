@@ -246,14 +246,14 @@
   // Caption: what a tile is, which order the numbers follow and how many
   // reports carry no date. Counted, never typed in.
   caption.innerHTML =
-    `<span class="pj-cap-long">One tile = one original cell. Report numbers follow the story's capture order. ` +
+    `<span class="pj-cap-long">One cell = one original score. Report numbers follow the story's capture order. ` +
     `Dates are publication dates; ${inWords(undatedCount)} reports are undated.</span>` +
-    `<span class="pj-cap-short"><span>One tile = one original cell</span><i> · </i><span>numbered in capture order</span><i> · </i>` +
+    `<span class="pj-cap-short"><span>One cell = one original score</span><i> · </i><span>numbered in capture order</span><i> · </i>` +
     `<span>${inWords(undatedCount)} undated</span></span>` +
     // One line: with the Pulse word for a cell where it fits (375 px
     // phones), and without it on the shortest phones.
-    `<span class="pj-cap-full">One tile = one original cell<i> · </i>capture order<i> · </i>${inWords(undatedCount)} undated</span>` +
-    `<span class="pj-cap-line">One tile = one cell<i> · </i>capture order<i> · </i>${inWords(undatedCount)} undated</span>`;
+    `<span class="pj-cap-full">One cell = one original score<i> · </i>capture order<i> · </i>${inWords(undatedCount)} undated</span>` +
+    `<span class="pj-cap-line">1 cell = 1 score<i> · </i>capture order<i> · </i>${inWords(undatedCount)} undated</span>`;
 
   /* ---- Layout boxes. ------------------------------------------------------ */
   // An element's box in its panel's own coordinates (the viewport, with the
@@ -319,9 +319,13 @@
     const t = app.getTimeline?.(), f = t?.field || t;
     return Boolean(f) && f.act === act && f.local <= 0.6;
   };
+  // A chapter entered near its end (scrolling back, a link) is already on its
+  // way to the next: its marks are then read where they rest.
+  const restFrame = (act) =>
+    resting(act) ? app.getFrame?.() : app.getState().act === act ? app.getRest?.(act) : null;
   function measureFrame() {
-    const frame = app.getFrame?.();
-    if (!Array.isArray(frame) || frame.length !== slotOf.length || !resting(1)) return null;
+    const frame = restFrame(1);
+    if (!Array.isArray(frame) || frame.length !== slotOf.length) return null;
     if (performance.now() < morphUntil || view() !== "columns") return null;
     const W = innerWidth, H = innerHeight;
     const minX = new Float64Array(N).fill(Infinity), maxX = new Float64Array(N).fill(-Infinity);
@@ -357,7 +361,7 @@
     // drawn map). Only a story that keeps drawing them elsewhere is followed
     // by its two drawn extremes (the lowest and the highest mark).
     let drawnY = drawnMap(1);
-    if (canvasPhone() && maxY - low > 20 && drawnFollow(1, frame, lowest, highest) === "world") {
+    if (canvasPhone() && maxY - low > 20 && resting(1) && drawnFollow(1, frame, lowest, highest) === "world") {
       const a = app.project(data.observations[lowest].id), b = app.project(data.observations[highest].id);
       if (Math.abs(a.y - b.y) > 10) {
         const k = (a.y - b.y) / (maxY - low);
@@ -3109,8 +3113,8 @@
   // two projected marks, so the labels and the claim follow the field
   // however it is laid out (the reference's fields, or one pitch for both).
   function fieldBounds() {
-    const frame = app.getFrame?.();
-    if (!resting(2) || !Array.isArray(frame) || frame.length !== slotOf.length) return null;
+    const frame = restFrame(2);
+    if (!Array.isArray(frame) || frame.length !== slotOf.length) return null;
     const W = innerWidth, H = innerHeight;
     const box = () => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, top: -1, bottom: -1 });
     const f = { numeric: box(), missing: box() };
@@ -3128,7 +3132,7 @@
     if (f.numeric.top < 0 || f.missing.top < 0) return null;
     // Frame y to drawn y: the story draws act 2 lower and flatter on phones
     // (the drawn map, current at once after a resize).
-    const follow = drawnFollow(2, frame, f.numeric.top, f.numeric.bottom);
+    const follow = resting(2) ? drawnFollow(2, frame, f.numeric.top, f.numeric.bottom) : "map";
     const mapY = drawnMap(2);
     for (const b of Object.values(f)) {
       // A story that keeps drawing the fields elsewhere is followed by each

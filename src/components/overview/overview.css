@@ -153,7 +153,7 @@
 }
 
 /* Collection modules: ops modules with the punch-card skin, a pixel
-   numeral, a label, a detail line and an LCD meter of one real share. */
+   numeral, a label, a detail line and a meter of one real share. */
 .ov-totals {
   display: grid;
   gap: 16px;
@@ -549,15 +549,15 @@
   height: 12px;
   margin-top: -6px;
   border-radius: 0;
-  /* LCD in the provider's ink: 3px lit cells on 1px ink gutters. The
-     provider's name is printed in the row (rule 4, SPEC §2.1.5). */
+  /* One test, one ink; the provider's name is printed in the row
+     (rule 4, SPEC §2.1.5). */
   background-color: var(--bar);
-  background-image: var(--lcd);
   transform-origin: left center;
   animation: ov-grow-x var(--motion-settle) var(--ease-standard) backwards;
   animation-delay: calc(90ms + var(--lag, 0ms));
 }
 .ov-track i.is-negative {
+  --grow-from: 0 0 0 100%;
   border-radius: 0;
   transform-origin: right center;
 }
@@ -871,8 +871,8 @@
 .ov-feed-empty-mark {
   width: 26px;
   height: 26px;
-  border-radius: 0;
-  border: 1px dashed var(--missing);
+  background: var(--missing);
+  mask: var(--cell-dash) center / contain no-repeat;
 }
 .ov-feed-text {
   display: grid;
@@ -902,8 +902,8 @@
 .ov-feed-text small > span {
   white-space: nowrap;
 }
-/* One report's numeric cells of its cells: an ember LCD count meter (a
-   single series; the words above it say the count), snapped to 4px cells. */
+/* One report's numeric cells of its cells: an ember count meter (a
+   single series; the words above it say the count). */
 .ov-feed-meter {
   height: 4px;
   margin-top: 6px;
@@ -914,10 +914,10 @@
 }
 .ov-feed-meter i {
   display: block;
-  width: calc(round(down, var(--share, 0) * 100%, 4px));
+  width: calc(var(--share, 0) * 100%);
   height: 100%;
   border-radius: 0;
-  background-image: var(--lcd), var(--lcd-ramp);
+  background: var(--ember);
   transform-origin: left;
   animation: ov-grow-x var(--motion-settle) var(--ease-out) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--lag, 0ms));
@@ -1033,20 +1033,16 @@
 .ov-depth-track {
   height: 12px;
   border-radius: 0;
-  background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--rule-lo);
   overflow: hidden;
 }
 .ov-hbar-track i,
 .ov-depth-track i {
   display: block;
-  /* LCD cells in the series' own ink (a capability, a provider), snapped
-     to whole 4px cells; the name is printed beside every bar. */
-  width: max(4px, calc(round(down, var(--share) * 100%, 4px)));
+  /* At its exact share; the name is printed beside every bar. */
+  width: max(2px, calc(var(--share) * 100%));
   height: 100%;
   border-radius: 0;
   background-color: var(--bar);
-  background-image: var(--lcd);
   opacity: 0.92;
   transform-origin: left;
   /* Each bar sweeps from its baseline just after its row appears. */
@@ -1095,7 +1091,7 @@
   white-space: pre-line;
   pointer-events: none;
   transform: translateX(-50%);
-  animation: ov-tip-in 120ms steps(3, end);
+  animation: ov-tip-in 120ms ease-out;
 }
 [data-tip-align="start"]:hover::after,
 [data-tip-align="start"]:focus-visible::after {
@@ -1117,11 +1113,10 @@
 }
 
 /* Evidence over time --------------------------------------------------
-   One series of counts (score cells per report), so it is ember LCD
-   ([data-single-series][data-count] on .ov-columns): horizontal 3px cells on
-   1px gutters, a white-hot head on the newest report. The missing part of a
-   column is a dashed outline in the missing ink, never lit, so a gap never
-   reads as a number. The probe is a dashed level line at the column in
+   One series of counts (score cells per report), so it is ember
+   ([data-single-series][data-count] on .ov-columns), with a white-hot head on
+   the newest report. The missing part of a column is hollow cells in the
+   missing ink, never lit, so a gap never reads as a number. The probe is a dashed level line at the column in
    focus or under the pointer (the newest at rest). */
 .ov-legend {
   display: flex;
@@ -1153,8 +1148,7 @@
 }
 .ov-legend .is-missing,
 .ov-column-stack .is-missing {
-  border: 1px dashed var(--missing);
-  background: transparent;
+  background: var(--missing);
 }
 .ov-probe-readout {
   margin: -6px 0 4px;
@@ -1184,7 +1178,7 @@
   height: 0;
   border-top: 1px dashed var(--line-mark);
   pointer-events: none;
-  transition: bottom var(--motion-disclose) steps(4, end);
+  transition: bottom var(--motion-disclose) var(--ease-standard);
 }
 .ov-column-slot {
   position: relative;
@@ -1217,7 +1211,7 @@
   /* Columns rise from the baseline in publication order (--lag spreads the
      run over a bounded time), uncovered in whole 4px steps, not scaled, so
      numeric and missing keep their proportions and dashed edges. */
-  animation: ov-sweep-y var(--motion-settle) steps(12, end) backwards;
+  animation: ov-sweep-y var(--motion-settle) var(--ease-out) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--lag, 0ms));
   transition: filter var(--motion-ack) ease;
 }
@@ -1535,7 +1529,10 @@
 /* Motion ------------------------------------------------------------------ */
 @keyframes ov-grow-x {
   from {
-    transform: scaleX(0);
+    clip-path: inset(var(--grow-from, 0 100% 0 0));
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 @keyframes ov-grow-y {

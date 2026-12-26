@@ -22,13 +22,9 @@
   /* The ground every voxel face is mixed with, so faces stay opaque and a
      face never shows the one behind it through itself. */
   --strata-ground: var(--surface-muted);
-  --strata-face-top: color-mix(in srgb, var(--text) 82%, var(--strata-ground));
-  --strata-face-left: color-mix(in srgb, var(--text) 62%, var(--strata-ground));
-  --strata-face-right: color-mix(
-    in srgb,
-    var(--text) 48%,
-    var(--strata-ground)
-  );
+  --strata-face-top: #ff9a45;
+  --strata-face-left: var(--ember);
+  --strata-face-right: color-mix(in srgb, var(--ember) 62%, var(--strata-ground));
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--strata-ground);

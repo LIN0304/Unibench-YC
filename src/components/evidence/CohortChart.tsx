@@ -35,7 +35,7 @@ const withUnit = (displayValue: string, unit: string) =>
 // evidence.css eases the peers toward the ground and darkens the current
 // bar, so a pastel provider ink never recedes behind its grey peers.
 const PEER_INK = "var(--ev-cohort-peer-ink, var(--muted))";
-const CURRENT_INK = "var(--ev-cohort-current-ink, var(--text-strong))";
+const CURRENT_INK = "var(--ember)";
 
 /**
  * One comparison in full: every model in the result's exact cohort (one

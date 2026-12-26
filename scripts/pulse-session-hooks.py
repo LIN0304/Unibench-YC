@@ -267,6 +267,9 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
         "getFrame:()=>latestLayout,",
         "getFrame:()=>latestLayout,morphFrom:f=>{if(Array.isArray(f)&&f.length===index.data.observations.length&&latestLayout&&!reduced()){lensTransition={frame:f,time:performance.now()};invalidate();return true;}return false;},",
     )
+    # S7b: where a chapter's marks rest, whatever part of it is on screen, so a
+    # chapter entered near its end (scrolling back) is still laid out.
+    replace("getFrame:()=>latestLayout,", "getFrame:()=>latestLayout,getRest:a=>layouts[a],")
     # S8: a successful start is recorded as pjInit; data-ready waits for the
     # load event, when integration.js and every module have run.
     replace(

@@ -144,7 +144,7 @@ The operational cache is `.unibench-cache/live-sources/`, separate from checked-
 
 | Workspace             | What it does                                                                                                                                                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Benchmark catalog** | Search and combine filters across the original catalog. Explore the 3D benchmark galaxy, or switch to the 2D constellation and treemap. Select a planet to inspect its original evidence.                          |
+| **Benchmark catalog** | Search and combine filters across the original catalog. Explore the 3D benchmark galaxy, or switch to the 2D constellation and honeycomb map. Select a planet to inspect its original evidence.                          |
 | **Ontology**          | Follow domains into detailed capabilities such as front end, back end, UI design, repository engineering, tools, planning, and computer use. Explore independent facets without collapsing them into one category. |
 | **Report coverage**   | Compare up to four release/report groups in grouped bars or an exact-count matrix. Select a bar or cell to open its supporting catalog slice. These are coverage counts, not scores.                               |
 | **Sources**           | Browse benchmark platforms and source collections, including their captured scope and qualifications.                                                                                                              |

@@ -1019,10 +1019,10 @@ export const overTime =
         for (const name of said) {
           if (s.x < name.x1 - 5 || s.x > name.x2 + 5 || name.y2 < on) continue;
           if (name.y1 >= tip) break;
-          if (name.y1 > on) ink.fillRect(s.x - 1.5, on, 3, name.y1 - on);
+          if (name.y1 > on) ink.fillRect(s.x - 0.75, on, 1.5, name.y1 - on);
           on = name.y2;
         }
-        if (tip > on) ink.fillRect(s.x - 1.5, on, 3, tip - on);
+        if (tip > on) ink.fillRect(s.x - 0.75, on, 1.5, tip - on);
         glow(s.x, foot, 34, ember, 0.5 * u);
         glow(s.x, s.y, side * 2.6, ember, 0.35 * u);
       }

@@ -724,17 +724,16 @@
   font-size: 14px;
   line-height: 20px;
 }
-/* The domain's ink as a small ring: round and open, so it never reads as
-   one of the filled square series keys drawn beside it. */
+/* The domain's ink as a small hollow cell, so it never reads as one of the
+   filled series keys drawn beside it. */
 .design-v2 .release-view .release-domain-label i {
   display: block;
   flex: none;
   box-sizing: border-box;
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border: 2px solid var(--ev-ink-drawn);
-  border-radius: 50%;
+  width: 11px;
+  height: 10px;
+  margin-top: 5px;
+  background: var(--ev-ink-drawn);
 }
 /* Four slot lanes of 24px, whatever the selection: a report keeps its
    lane, an empty lane is ground, and the row's height never changes. */
@@ -999,6 +998,17 @@
   color: var(--text);
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  position: relative;
+  isolation: isolate;
+}
+/* The count stands on one honeycomb cell, its tint the count's. */
+.design-v2 .release-view .release-matrix td button::before {
+  content: "" / "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--tint, transparent);
+  mask: var(--cell-full) center / contain no-repeat;
 }
 .design-v2 .release-view .release-matrix td button:hover {
   border-color: var(--line-mark);

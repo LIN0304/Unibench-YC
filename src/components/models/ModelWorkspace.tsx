@@ -893,6 +893,7 @@ export function ModelWorkspace() {
                 ) : (
                   <div
                     className="exact-score-bars"
+                    data-single-series=""
                     data-kind={scale.kind}
                     ref={barsRef}
                   >
@@ -990,7 +991,6 @@ export function ModelWorkspace() {
                               }
                               style={
                                 {
-                                  "--ev-ink": providerColor(m?.provider || ""),
                                   left: `${range ? end : Math.min(baseline, end)}%`,
                                   width: range
                                     ? undefined

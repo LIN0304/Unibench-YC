@@ -6,13 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
 import type { ModelCard as CardData } from "../../lib/modelCard.types";
 import { getModelCard } from "../../lib/modelCardData";
 import { prefersReducedMotion } from "../../lib/motion";
 import {
-  providerColor,
   scoreCsv,
   scoreObservations,
 } from "../../lib/modelScores";
@@ -655,12 +654,6 @@ function CardView({
       data-density={d}
       data-route={card.route}
       data-layout={layout ?? undefined}
-      // Cohort charts draw this identity in its provider's ink.
-      style={
-        {
-          "--ev-cohort-current-ink": providerColor(card.identity.provider),
-        } as CSSProperties
-      }
     >
       {skipTarget && (
         <a

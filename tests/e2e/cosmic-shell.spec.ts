@@ -144,23 +144,32 @@ test("under reduced motion the title never decodes and the shell's ambient chrom
   expect(running).toBe(0);
 });
 
-test("the title cursor blinks three times on arrival and then holds lit", async ({
+test("one cell ends the title in its full stop's place, grows in once and stays", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=sources");
   const cursor = page.locator("h1.page-title .cs-title-cursor");
   await expect(cursor).toHaveAttribute("aria-hidden", "true");
-  const running = () =>
-    cursor.evaluate(
-      (el) =>
-        el.getAnimations().filter((a) => a.playState === "running").length,
-    );
-  expect(await running()).toBe(1);
-  const start = Date.now();
-  await page.waitForTimeout(Math.max(0, 5200 - (Date.now() - start)));
-  expect(await running()).toBe(0);
+  await expect(cursor).toHaveCSS("animation-iteration-count", "1");
+  await expect
+    .poll(() =>
+      cursor.evaluate(
+        (el) =>
+          el.getAnimations().filter((a) => a.playState === "running").length,
+      ),
+    )
+    .toBe(0);
   await expect(cursor).toHaveCSS("opacity", "1");
+  // It stands where the title's own full stop is, which is not drawn twice.
+  const stop = page.locator("h1.page-title .cs-title-stop");
+  await expect(stop).toHaveCSS("opacity", "0");
+  const [cell, dot] = await Promise.all([
+    cursor.boundingBox(),
+    stop.boundingBox(),
+  ]);
+  expect(cell!.x + cell!.width / 2).toBeGreaterThan(dot!.x);
+  expect(cell!.x + cell!.width / 2).toBeLessThan(dot!.x + dot!.width);
   // The heading's own text is unchanged by its cursor.
   await expect(page.locator("h1.page-title")).toHaveText(
     "Intelligence starts at the source.",
