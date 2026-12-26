@@ -33,7 +33,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   box-shadow: none;
 }
 .ov-card-head {
@@ -64,7 +64,7 @@
   display: grid;
   justify-items: end;
   color: var(--text-strong);
-  font: 700 22px/1.1 var(--font-mono);
+  font: 560 22px/1.1 var(--font-prose);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -107,7 +107,7 @@
   gap: 7px;
   min-height: 36px;
   padding: 0 10px;
-  border-radius: 0;
+  border-radius: var(--round);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: var(--track-caps);
@@ -117,7 +117,7 @@
     color var(--dur-fast) ease;
 }
 .ov-link:hover {
-  background: rgba(255, 138, 34, 0.1);
+  background: var(--fill);
 }
 .ov-link svg {
   transition: transform var(--dur-base) var(--ease-standard);
@@ -185,7 +185,7 @@
   text-align: left;
   background-color: var(--surface);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   transition:
     background-color var(--dur-fast) ease,
     scale var(--motion-ack) var(--ease-standard);
@@ -217,7 +217,7 @@
 }
 .ov-kpi-numeral {
   color: var(--text-strong);
-  font: 700 44px/1.1 var(--font-mono);
+  font: 560 44px/1.1 var(--font-prose);
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -251,13 +251,13 @@
   min-height: 38px;
   padding: 0 34px 0 12px;
   border: 1px solid var(--rule-hi);
-  border-radius: 0;
+  border-radius: var(--round);
   /* The ember ▾ (SPEC §2.6.9), drawn as a glyph-sized triangle. */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ff7a1a'/%3E%3C/svg%3E")
       no-repeat right 12px center,
     var(--surface-sunken);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   color: var(--text);
   font-size: 14px;
   text-overflow: ellipsis;
@@ -266,7 +266,7 @@
   transition: border-color var(--dur-fast) ease;
 }
 .ov-select select:hover {
-  border-color: var(--bracket-hot);
+  border-color: var(--rule-hi);
 }
 .ov-select-compact select {
   max-width: 180px;
@@ -275,7 +275,7 @@
    text is the strong ink (the select is not a state element, so never
    the cream cursor). */
 .ov-select-compact.is-active select {
-  border-color: var(--flare);
+  border-color: var(--rule-hi);
   box-shadow: inset 0 -2px 0 var(--flare);
   color: var(--text-strong);
 }
@@ -350,10 +350,10 @@
   max-width: calc(100% - 26px);
   min-height: 34px;
   padding: 6px 13px;
-  border: 1px solid rgba(255, 122, 26, 0.46);
-  border-radius: 0;
-  background: rgba(10, 5, 2, 0.68);
-  font-family: var(--font-mono);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
+  font-family: var(--font-prose);
   font-size: 14px;
   line-height: 1.25;
   color: var(--muted);
@@ -370,7 +370,7 @@
 }
 .ov-chip:hover {
   color: var(--text);
-  border-color: var(--bracket-hot);
+  border-color: var(--rule-hi);
   background: var(--surface-raised);
 }
 /* The pressed segment is LOCK: a solid cream fill with dark ink, and a
@@ -378,18 +378,17 @@
    has taken over the fill. */
 .ov-chip[aria-pressed="true"] {
   color: var(--lock-ink);
-  background: var(--lock);
-  border-color: var(--lock);
-  box-shadow: inset 0 -2px 0 var(--lock-ink);
-  font-weight: 700;
+  background: var(--text-strong);
+  border-color: transparent;
+  font-weight: 560;
 }
 /* One filled pill glides to the chosen evaluation (useSlidingIndicator);
    the chip keeps its own fill until the pill is placed, so the choice reads
    without JS. Label colours cross over in step with the pill, so a label
    never sits dark-on-dark while the pill is still on its way. */
 .ov-chips.has-sliding-indicator::after {
-  border-radius: 0;
-  background: var(--lock);
+  border-radius: var(--round);
+  background: var(--text-strong);
 }
 .ov-chips:is([data-indicator="placed"], [data-indicator="ready"])
   .ov-chip[aria-pressed="true"] {
@@ -468,7 +467,7 @@
 }
 .ov-rank {
   color: var(--muted);
-  font: 700 14px/1.2 var(--font-mono);
+  font: 560 14px/1.2 var(--font-prose);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -502,7 +501,7 @@
 }
 .ov-name-base {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--text-strong);
   overflow-wrap: anywhere;
@@ -593,8 +592,8 @@
 .ov-value {
   justify-self: end;
   font-size: 15px;
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-family: var(--font-prose);
+  font-weight: 560;
   line-height: 1.25;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
@@ -619,7 +618,7 @@
 }
 .ov-scale-label {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--text);
 }
@@ -852,7 +851,7 @@
   width: 100%;
   min-height: 62px;
   padding: 9px 46px 9px 10px;
-  border-radius: 0;
+  border-radius: var(--control-radius);
   border-bottom: 1px solid var(--rule-lo);
   text-align: left;
   transition: background-color var(--motion-ack) ease;
@@ -968,7 +967,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   color: var(--subtle);
   translate: 0 -50%;
   transition:
@@ -977,7 +976,7 @@
 }
 .ov-feed-digest:hover {
   color: var(--text-strong);
-  background: rgba(255, 138, 34, 0.1);
+  background: var(--fill);
 }
 
 /* Horizontal bar charts -------------------------------------------------- */
@@ -1057,7 +1056,7 @@
 .ov-hbar-value,
 .ov-depth-value {
   justify-self: end;
-  font: 700 14px/1.3 var(--font-mono);
+  font: 560 14px/1.3 var(--font-prose);
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
 }
@@ -1078,12 +1077,12 @@
   width: max-content;
   max-width: 240px;
   padding: 8px 10px;
-  border: 1px solid rgba(255, 122, 26, 0.6);
-  border-radius: 0;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--control-radius);
   background: var(--plate);
   box-shadow: none;
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
@@ -1246,7 +1245,7 @@
 }
 .ov-depth-name strong {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--text-strong);
   overflow-wrap: anywhere;
@@ -1283,7 +1282,7 @@
   gap: 8px;
   height: 100%;
   padding: 10px;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   color: inherit;
   text-decoration: none;
   transition: background-color var(--dur-fast) ease;
@@ -1294,9 +1293,9 @@
 .ov-post-art {
   display: block;
   aspect-ratio: 16 / 9;
-  border-radius: 0;
   overflow: hidden;
   border: 1px solid var(--rule-lo);
+  border-radius: var(--panel-radius);
 }
 /* The cover is evidence (a digest draws one mark per cell), so hover never
    scales it: a zoom would crop cells at the frame. */
@@ -1324,7 +1323,7 @@
 }
 .ov-post strong {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--text-strong);
   display: -webkit-box;
@@ -1375,7 +1374,7 @@
   min-height: 38px;
   padding: 6px 10px;
   margin: 0 -10px;
-  border-radius: 0;
+  border-radius: var(--round);
   color: var(--text);
   text-decoration: none;
   transition: background-color var(--dur-fast) ease;
@@ -1448,7 +1447,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg))
     rotateY(var(--tilt-y, 0deg));
   translate: var(--pull-x, 0px) var(--pull-y, 0px);
@@ -1465,15 +1464,15 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 0;
-  border: 1px solid rgba(255, 122, 26, 0.46);
+  border: 1px solid transparent;
   color: var(--flare);
-  background: rgba(10, 5, 2, 0.68);
+  background: var(--fill);
+  border-radius: var(--round);
 }
 .ov-shortcut strong {
   display: block;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-caps);
   color: var(--text-strong);
 }
@@ -1589,21 +1588,22 @@
   gap: 9px;
   min-height: 40px;
   padding: 6px 14px;
-  border: 1px solid rgba(255, 122, 26, 0.46);
-  border-radius: 0;
-  background: rgba(10, 5, 2, 0.68);
+  border: 1px solid var(--rule-hi);
+  background: var(--fill);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: 14px;
   font-weight: 400;
   text-decoration: none;
   transition:
     border-color var(--dur-fast) ease,
     background-color var(--dur-fast) ease;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .ov-resume > *:hover,
 .ov-resume > .mc-link:hover {
-  border-color: var(--bracket-hot);
+  border-color: var(--rule-hi);
   background: var(--surface-raised);
 }
 .ov-resume svg {
@@ -1628,10 +1628,10 @@
   min-width: 0;
 }
 .ov-resume-new {
-  border-color: var(--flare);
+  border-color: var(--rule-hi);
 }
 .ov-resume-new strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 @container overview (max-width: 560px) {
   .ov-resume > * {
@@ -1676,7 +1676,7 @@
 }
 .ov-fact {
   color: var(--text-strong);
-  font: 700 clamp(16px, 2cqi, 24px)/1.3 var(--font-mono);
+  font: 560 clamp(16px, 2cqi, 24px)/1.3 var(--font-prose);
   letter-spacing: -0.04em;
   text-wrap: balance;
   font-variant-numeric: tabular-nums;
@@ -1692,16 +1692,17 @@
   gap: 12px;
   width: min(420px, 100%);
   min-height: 52px;
-  padding: 0 16px;
+  padding: 0 20px;
   border: 0;
-  background: #1d130c;
+  border-radius: var(--round);
+  background: var(--fill);
   color: var(--text);
   font: 400 17px var(--font-prose);
   text-align: left;
   transition: background-color var(--dur-fast) ease;
 }
 .ov-prompt:hover {
-  background: #2a1d13;
+  background: var(--fill-hot);
 }
 .ov-prompt > svg {
   color: var(--ember-text);
@@ -1757,7 +1758,7 @@
   font-weight: 400;
 }
 .ov .ov-post-art .jr-cover-word {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-display);
 }
 

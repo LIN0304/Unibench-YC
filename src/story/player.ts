@@ -47,8 +47,6 @@ const LENS = 130;
 /** What the loop draws; always the newest, without restarting it. */
 export interface Film {
   figures: Figure[];
-  /** Where each step's picture begins: the wall stays dim before that. */
-  quiet: { x: number; y: number }[];
   /** How much larger than its own px a figure is drawn. */
   zoom: number;
   steps: StoryStep[];
@@ -402,11 +400,7 @@ export function play(
       waves.length > 0 ||
       shine >= 0 ||
       (solids !== null && sway > 0);
-    /** How far the whole page has moved: the wall behind lags after it. */
-    const passedBy = still
-      ? 0
-      : (box.top - root.getBoundingClientRect().top) / zoom;
-    const state = [at, figures, cells, lit, W, H, passedBy];
+    const state = [at, figures, cells, lit, W, H];
     // Once more after the last move, so nothing is left halfway.
     if (moving || moved || state.some((part, i) => part !== drawnFor[i])) {
       drawnFor = state;
@@ -535,6 +529,8 @@ export function play(
             ),
           glow: (x, y, radius, color, alpha) =>
             solids?.glow(x, y, radius, color, alpha * shown),
+          trail: (x, y, fromX, fromY, half, color, alpha) =>
+            solids?.streak(x, y, fromX, fromY, half, color, alpha * shown),
         });
       };
 
@@ -642,13 +638,7 @@ export function play(
             );
           }
           if (i % every === 0)
-            solids.glow(
-              x,
-              y,
-              side * 1.5 * Math.sqrt(every) + 14,
-              color,
-              strong * 0.2,
-            );
+            solids.glow(x, y, side * 2.2 + 10, color, strong * 0.12);
         }
         if (!cell.sign || side < 9 || shows <= 0 || !arrived || p > 0) continue;
         over.globalAlpha = strong;
@@ -672,8 +662,9 @@ export function play(
         const k = chosen * 4;
         over.globalAlpha = shown;
         over.strokeStyle = LOCK;
-        over.lineWidth = 2;
-        ring(over, spots[k], spots[k + 1], spots[k + 2] + 9);
+        over.lineWidth = 1.5;
+        const { cells: six } = figures[near];
+        ring(over, spots[k], spots[k + 1], spots[k + 2] + 11, six);
       }
       over.globalAlpha = 1;
 
@@ -689,6 +680,7 @@ export function play(
         W,
         H,
         ratio: pixels.ratio() * zoom,
+        fine: pixels.fine(),
         eye: {
           x: W * (0.5 + sx + lean.x * 0.2),
           y: H * (sy + lean.y * 0.3 - 0.04),
@@ -696,16 +688,9 @@ export function play(
         },
         yaw: go * (from % 2 ? -0.5 : 0.5) + open * 0.24,
         pitch: go * 0.3 + open * 0.46,
-        lamp: {
-          x: W * (0.5 + sx * 3.4) * (1 - on) + pointer.fx * on,
-          y: H * 0.42 * (1 - on) + pointer.fy * on,
-          power: 0.7 + 0.5 * on,
-        },
+        lamp: { x: pointer.fx, y: pointer.fy, power: 0.5 * on },
         sweep: shine,
-        quiet: film.current.quiet[near] ?? { x: 0, y: 0 },
-        wall: entry?.way === "burst" ? ease(clamp(e * 1.6)) : 1,
         seconds: swayed,
-        scroll: passedBy,
         waves: waves.map((w) => ({
           x: w.x,
           y: w.y,

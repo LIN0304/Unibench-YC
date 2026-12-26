@@ -430,7 +430,7 @@
   place-items: center;
   width: var(--mark);
   height: var(--mark);
-  border: 1px solid var(--line-mark);
+  border: 1px solid var(--rule-hi);
   border-radius: 50%;
   background: var(--surface);
   color: var(--muted);
@@ -954,7 +954,7 @@
   margin-top: 8px;
   padding: var(--ref-pad) var(--ref-pad) 0;
   border-bottom-color: var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 /* The strip's height is shared with the rows under the header, which

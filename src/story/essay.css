@@ -87,7 +87,7 @@
   border: 0;
   background: none;
   color: var(--text);
-  font: 700 clamp(17px, 1.5vw, 22px) / 1.2 var(--font-mono);
+  font: 560 clamp(17px, 1.5vw, 22px) / 1.2 var(--font-prose);
   /* readability.css sets every button at 14px. */
   font-size: clamp(17px, 1.5vw, 22px) !important;
   letter-spacing: -0.03em;

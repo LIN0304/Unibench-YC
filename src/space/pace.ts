@@ -12,6 +12,8 @@ const FRAMES = 30;
 const LOOK_MS = 700;
 const STEP = 0.7;
 const LEAST = 0.45;
+/** Slower than this it is not a picture but a crawl. */
+const CRAWL_MS = 60;
 
 export function pacer() {
   let last = 0;
@@ -20,12 +22,15 @@ export function pacer() {
   let share = 1;
   let before = 0;
   let tries = 2;
+  let floor = 1;
   return {
     /** Pixels per CSS px for the painter's canvas, now. */
     ratio: () => {
       const full = Math.min(2, window.devicePixelRatio || 1);
-      return Math.max(Math.min(1, full), full * share);
+      return Math.max(Math.min(floor, full), full * share);
     },
+    /** Whether there is time to smooth every edge as well. */
+    fine: () => share === 1,
     /** Told the time of every frame; true when the ratio has changed. */
     frame(time: number) {
       const gap = time - last;
@@ -36,6 +41,11 @@ export function pacer() {
       if (seen < FRAMES && (sum < LOOK_MS || seen < 6)) return false;
       const mean = sum / seen;
       sum = seen = 0;
+      if (mean > CRAWL_MS && floor === 1) {
+        // Far too slow for one step at a time.
+        [floor, share, before] = [0.5, share * STEP * STEP, 0];
+        return true;
+      }
       const slower = before > 0 && mean > before * 0.9;
       before = 0;
       if (slower) {

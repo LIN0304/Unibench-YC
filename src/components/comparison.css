@@ -28,7 +28,7 @@
 /* ---- Controls ---------------------------------------------------------- */
 /* The page's own actions, in the face every page header sets them in. */
 .cx .button {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
 }
 .cx .cx-chip,
 .cx .cx-icon,
@@ -56,7 +56,7 @@
   font-size: 14px;
 }
 .cx .cx-chip[aria-pressed="true"] {
-  background: var(--lock);
+  background: var(--text-strong);
   color: var(--lock-ink);
 }
 .cx .cx-icon {
@@ -220,7 +220,7 @@
 }
 .cx-group h2 {
   color: var(--text-strong);
-  font: 700 26px/1.2 var(--font-mono);
+  font: 560 26px/1.2 var(--font-prose);
   letter-spacing: -0.03em;
 }
 .cx-group p {
@@ -327,7 +327,7 @@
 }
 .cx-value {
   color: var(--text-strong);
-  font: 700 15px/1.3 var(--font-mono);
+  font: 560 15px/1.3 var(--font-prose);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -386,7 +386,7 @@ li[data-best] .cx-bar::before {
   opacity: 0.45;
 }
 .cx-results li[data-on] .cx-bar::before {
-  background: var(--lock);
+  background: var(--text-strong);
 }
 .cx-results li[data-on] :is(.cx-model, .cx-value) {
   color: var(--lock);
@@ -447,7 +447,7 @@ li[data-best] .cx-bar::before {
 .cx-count strong {
   margin-right: 4px;
   color: var(--text-strong);
-  font: 700 24px/1 var(--font-mono);
+  font: 560 24px/1 var(--font-prose);
 }
 .cx-names {
   display: grid;
@@ -476,7 +476,7 @@ li[data-best] .cx-bar::before {
 /* ---- Nothing chosen yet ------------------------------------------------ */
 .cx-start h2 {
   color: var(--text-strong);
-  font: 700 26px/1.2 var(--font-mono);
+  font: 560 26px/1.2 var(--font-prose);
   letter-spacing: -0.03em;
   outline: none;
 }
@@ -535,7 +535,7 @@ li[data-best] .cx-bar::before {
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: #1a100a;
+  background: #151210;
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.6);
   color: var(--text);
 }
@@ -565,7 +565,7 @@ li[data-best] .cx-bar::before {
 .cx-picker h2 {
   margin-right: auto;
   color: var(--text-strong);
-  font: 700 20px/1.2 var(--font-mono);
+  font: 560 20px/1.2 var(--font-prose);
   letter-spacing: -0.03em;
 }
 .cx-picker header span {
@@ -642,7 +642,7 @@ li[data-best] .cx-bar::before {
   place-items: center;
 }
 .cx-found [aria-pressed="true"] i {
-  background: var(--lock);
+  background: var(--text-strong);
   color: var(--lock-ink);
 }
 .cx-found :is(strong, small) {

@@ -2,19 +2,27 @@
  * Cosmic primitives (docs/COSMIC.md). Classes the page units and the U1 kit
  * put on their own markup: brackets, frame lines, meters, dotted
  * numerals, and the cs- control, table, tooltip, panel and
- * empty-state skins. Two rules reach existing markup directly: square
- * corners on panels, buttons and fields (radius 0 everywhere, §2.3), and
- * the plain-case regions, which come last.
+ * empty-state skins. Two rules reach existing markup directly: round
+ * corners on panels, buttons and fields (§2.3), and the plain-case regions,
+ * which come last.
  */
 
-/* Square corners. Every panel, button and field is cut square; true
-   circles in charts, the rail end cap and CompanyMark keep their own. The
-   :root prefix outranks the views' own ".design-v2 .workspace .panel"
-   radii, which load earlier; their page units remove those later. */
-:root .design-v2 :is(.panel, .button, .icon-button, .command-button, .status-pill, dialog),
-:root .design-v2 :is(input:not([type="radio"], [type="range"]), select, textarea),
-:is(.cs-button, .cs-input, .cs-panel, .cs-tip, .cs-chip, .cs-empty) {
-  border-radius: 0;
+/* Corners. What is pressed or typed into is a pill, what holds things is a
+   softly rounded card, and a mark of data keeps the shape its chart gives
+   it. The :root prefix outranks the views' own ".design-v2 .workspace
+   .panel" radii, which load earlier. */
+:root .design-v2 :is(.panel, dialog),
+:is(.cs-panel, .cs-empty) {
+  border-radius: var(--panel-radius);
+}
+:root .design-v2 :is(.button, .icon-button, .command-button, .status-pill),
+:root .design-v2 :is(input:not([type="radio"], [type="range"], [type="checkbox"]), select),
+:is(.cs-button, .cs-input, .cs-chip) {
+  border-radius: var(--round);
+}
+:root .design-v2 textarea,
+.cs-tip {
+  border-radius: var(--control-radius);
 }
 
 /* A plate: its surface, plus a soft light that follows the pointer.
@@ -33,7 +41,7 @@
 /* Type roles, all in sentence case. */
 .cs-label,
 .cs-kicker {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: var(--type-label);
   font-weight: 400;
   line-height: 1.4;
@@ -43,13 +51,13 @@
   color: var(--ember-text);
 }
 .cs-group-head {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: var(--type-label);
   letter-spacing: var(--track-group);
   color: var(--ember-text);
 }
 .cs-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-synthesis: none;
 }
 .cs-num {
@@ -116,7 +124,7 @@
 /* Glyph art: 8px characters from the glyph ramp only, never letters or
    digits, and always aria-hidden (textFloor exempts exactly this). */
 [data-glyph-art][aria-hidden="true"] {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: var(--type-glyph-art);
   line-height: 1;
   letter-spacing: 0;
@@ -141,11 +149,11 @@
   align-items: center;
   gap: var(--s-2);
   min-height: 40px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border: 1px solid transparent;
   background-color: var(--fill);
   color: var(--text-strong);
-  font: var(--type-control) / 1.2 var(--font-mono);
+  font: var(--type-control) / 1.2 var(--font-prose);
   letter-spacing: var(--track-caps);
   cursor: pointer;
 }
@@ -157,12 +165,11 @@
   border-style: dashed;
   cursor: not-allowed;
 }
-/* The one primary action per view is the cursor: a lock fill with ink. */
+/* The one primary action per view burns. */
 .cs-button.primary {
-  background-color: var(--lock);
-  border-color: var(--lock);
-  color: var(--lock-ink);
-  font-weight: 700;
+  background-color: var(--ember);
+  color: #0d0907;
+  font-weight: 560;
 }
 @media (pointer: coarse) {
   .cs-button {
@@ -175,14 +182,14 @@
   border: 0;
   background: none;
   color: var(--muted);
-  font: var(--type-control) / 1.2 var(--font-mono);
+  font: var(--type-control) / 1.2 var(--font-prose);
   letter-spacing: var(--track-caps);
   cursor: pointer;
 }
 .cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
   color: var(--text-strong);
 }
-/* The selected tab: a 2px cream underline (a shape, not a hue). */
+/* The selected tab: an underline, so its colour is not the only sign. */
 .cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"])::after {
   content: "";
   position: absolute;
@@ -190,16 +197,17 @@
   right: 10px;
   bottom: 0;
   height: 2px;
-  background: var(--lock);
+  border-radius: 2px;
+  background: var(--ember);
 }
 .cs-input {
   min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--rule-hi);
-  background: var(--surface-sunken);
+  padding: 8px 16px;
+  border: 1px solid var(--rule-lo);
+  background: var(--fill);
   color: var(--text-strong);
   caret-color: var(--lock);
-  font: var(--type-control) / 1.3 var(--font-mono);
+  font: var(--type-control) / 1.3 var(--font-prose);
 }
 .cs-input::placeholder {
   color: var(--subtle);
@@ -219,7 +227,7 @@
 .cs-table {
   width: 100%;
   border-collapse: collapse;
-  font: var(--type-data) / var(--lh-data) var(--font-mono);
+  font: var(--type-data) / var(--lh-data) var(--font-prose);
   font-variant-numeric: tabular-nums;
 }
 .cs-table th {
@@ -262,15 +270,13 @@
   background: var(--plate);
   border: 1px solid var(--rule-hi);
   color: var(--text);
-  font: var(--type-label) / 1.45 var(--font-mono);
+  font: var(--type-label) / 1.45 var(--font-prose);
   padding: 8px 10px;
 }
 
-/* Panels: opaque surface, an upper and lower rule, no side borders. */
+/* Panels: one step up from the ground, and no lines around them. */
 .cs-panel {
   background-color: var(--surface);
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
 }
 /* Empty state: a plate, a prompt sentence that names the reason,
    one action. */
@@ -282,7 +288,7 @@
   padding: var(--s-6) clamp(var(--s-3), 4vw, var(--s-5));
   background-color: var(--surface);
   color: var(--text);
-  font: var(--type-body) / var(--lh-body) var(--font-mono);
+  font: var(--type-body) / var(--lh-body) var(--font-prose);
 }
 .cs-empty > p {
   margin: 0;

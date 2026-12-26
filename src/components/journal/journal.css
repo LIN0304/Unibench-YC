@@ -108,9 +108,9 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid rgba(255, 122, 26, 0.46);
-  border-radius: 0;
-  background: rgba(10, 5, 2, 0.68);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
   color: var(--muted);
@@ -121,7 +121,7 @@
 }
 .jr-filters button:hover {
   color: var(--text);
-  border-color: var(--bracket-hot);
+  border-color: var(--rule-hi);
   background: var(--surface-raised);
 }
 .jr-filters button i {
@@ -150,7 +150,7 @@
   right: 10px;
   bottom: 5px;
   height: 2px;
-  background: var(--lock);
+  background: var(--text-strong);
 }
 .jr-filters button[aria-pressed="true"] small {
   color: var(--text);
@@ -159,7 +159,7 @@
    drawn like a selected chip: the cream edge on a faint cream fill. Until
    it is placed, the chip draws its own. */
 .jr-filters.has-sliding-indicator::after {
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--lock-soft);
   box-shadow: inset 0 0 0 1px var(--lock);
 }
@@ -177,7 +177,7 @@
 }
 /* The ring follows the chip's pill rather than polish.css's 4px corner. */
 .design-v2 .jr-filters button:focus-visible {
-  border-radius: 0;
+  border-radius: var(--round);
 }
 .jr-filters[data-indicator="ready"] button {
   transition:
@@ -207,7 +207,7 @@
   min-height: 40px;
   padding: 0 42px 0 38px;
   border: 1px solid var(--rule-hi);
-  border-radius: 0;
+  border-radius: var(--round);
   outline: 0;
   background: var(--surface-sunken);
   color: var(--text-strong);
@@ -216,11 +216,11 @@
   transition: border-color var(--dur-fast) ease;
 }
 .jr-search input:hover {
-  border-color: var(--bracket-hot);
+  border-color: var(--rule-hi);
 }
 .design-v2 .jr .jr-search input:focus-visible {
   border-color: var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--round);
 }
 .jr-search input::placeholder {
   color: var(--subtle);
@@ -232,7 +232,7 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 0;
+  border-radius: var(--round);
   color: var(--muted);
 }
 .jr-search button:hover {
@@ -248,13 +248,12 @@
   gap: 7px;
   width: fit-content;
   padding: 3px 9px 3px 7px;
-  border-radius: 0;
+  border-radius: var(--round);
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-label);
   color: var(--text-strong);
-  background: color-mix(in srgb, var(--pill) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pill) 26%, transparent);
+  background: var(--fill);
 }
 .jr-pill::before {
   content: "";
@@ -337,7 +336,7 @@
   box-sizing: border-box;
   min-height: 100%;
   overflow: hidden;
-  background: color-mix(in srgb, var(--cat) 8%, var(--surface-muted));
+  background: var(--surface-sunken);
 }
 .jr-cover-inner {
   position: absolute;
@@ -349,7 +348,7 @@
 }
 .jr-cover-line {
   min-width: 0;
-  font: 400 12px/1.4 var(--font-mono);
+  font: 400 12px/1.4 var(--font-prose);
   letter-spacing: var(--track-label);
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -377,7 +376,7 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  font: 700 var(--type-figure) / 1.08 var(--font-mono);
+  font: 560 var(--type-figure) / 1.08 var(--font-prose);
   letter-spacing: var(--track-display);
   white-space: nowrap;
   color: var(--text-strong);
@@ -412,7 +411,7 @@
 }
 .jr-cover-type:is([data-fit="word"], [data-fit="wrap"]) .jr-cover-word {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.15;
 }
@@ -433,7 +432,7 @@
   }
   .jr-cover-word {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.15;
   }
@@ -453,7 +452,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
   text-decoration: none;
@@ -468,9 +467,10 @@
     calc(var(--cross) + 8px);
   /* The dateline's plate: a dark plate framed in ember, as the
      reference's certificate labels sit on their canvas. */
-  border-bottom: 1px solid rgba(255, 122, 26, 0.6);
+  border-bottom: 0;
   background: var(--jr-plate);
-  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.32);
+  box-shadow: none;
+  border-radius: 0;
 }
 /* A lead story without a dateline (any post but the roundup) gives its
    cover a frame of its own: the cover fills a sized frame everywhere else. */
@@ -496,7 +496,7 @@
 .design-v2 .jr .jr-featured-body h2 {
   margin-top: calc(-1 * var(--cross));
   font-size: var(--type-kicker);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.02;
   letter-spacing: var(--track-display);
   color: var(--text-strong);
@@ -517,7 +517,7 @@
   margin-top: auto;
   padding-top: 4px;
   font-size: var(--type-control);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-caps);
   color: var(--text-strong);
 }
@@ -579,7 +579,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
   text-decoration: none;
@@ -598,7 +598,7 @@
 }
 .jr-card-body h3 {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0;
   color: var(--text-strong);
@@ -619,7 +619,7 @@
 }
 .jr-empty h2 {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 .jr-empty h2::before {
@@ -662,7 +662,7 @@
   gap: 7px;
   min-height: 36px;
   padding: 0 12px 0 8px;
-  border-radius: 0;
+  border-radius: var(--round);
   font-size: 14px;
   font-weight: 400;
   color: var(--text);
@@ -692,7 +692,7 @@
   margin-top: 6px;
 }
 .jr-byline-source {
-  font: 12px var(--font-mono);
+  font: 12px var(--font-prose);
   letter-spacing: var(--track-label);
   color: var(--subtle);
 }
@@ -706,16 +706,16 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 122, 26, 0.46);
-  border-radius: 0;
-  background-color: rgba(10, 5, 2, 0.68);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background-color: var(--fill);
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
   color: var(--text);
 }
 .jr-copy:hover {
   color: var(--text-strong);
-  border-color: var(--bracket-hot);
+  border-color: var(--rule-hi);
 }
 .jr-layout {
   display: grid;
@@ -788,7 +788,7 @@
   bottom: 8px;
   width: 2px;
   border-radius: 0;
-  background: var(--accent);
+  background: var(--ember);
 }
 /* One marker on the rail travels to the current section as the reader
    moves (useSlidingIndicator), retargeting mid-way when sections pass
@@ -798,7 +798,7 @@
   width: 2px;
   height: max(0px, calc(var(--indicator-h, 0px) - 16px));
   border-radius: 0;
-  background: var(--accent);
+  background: var(--ember);
   transform: translateY(calc(var(--indicator-y, 0px) + 8px));
 }
 .jr-toc
@@ -909,7 +909,7 @@
     .jr-related,
     .jr-points > span
   ) {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
 }
 .jr-prose h2,
 .jr-prose h3,
@@ -924,7 +924,7 @@
 .jr-prose h2 {
   margin-top: 56px;
   font-size: clamp(24px, 2.6vw, 32px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.12;
   letter-spacing: var(--track-display);
   text-wrap: balance;
@@ -939,13 +939,13 @@
 .jr-prose h3 {
   margin-top: 36px;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
 }
 .jr-prose h4 {
   margin-top: 28px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-caps);
 }
 .jr-prose h2 + *,
@@ -977,13 +977,13 @@
   border-bottom: 1px dotted var(--line-strong);
 }
 .jr-prose strong {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 .jr-prose code {
   padding: 2px 6px;
   border: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--surface-sunken);
   font: 0.86em var(--font-mono);
   color: var(--text-strong);
@@ -1013,7 +1013,7 @@
 }
 .jr-prose > ol > li::marker {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 .jr-prose hr {
   border: 0;
@@ -1026,7 +1026,7 @@
   overflow: hidden;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: var(--surface-sunken);
 }
 .jr-code figcaption {
@@ -1054,7 +1054,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface);
   scrollbar-width: thin;
 }
@@ -1184,8 +1184,8 @@
   overflow: hidden;
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 0;
   background: var(--surface);
+  border-radius: var(--panel-radius);
 }
 .jr-facts > div {
   flex: 1 1 150px;
@@ -1205,7 +1205,7 @@
   gap: 8px;
   margin: 4px 0 0;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
@@ -1257,9 +1257,9 @@
   align-items: center;
   gap: 10px;
   padding: 8px 14px 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   transition:
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease;
@@ -1277,7 +1277,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 0;
+  border-radius: var(--round);
 }
 /* The ring is drawn by the focused link's own hit area, which is the whole
    chip, so amber sits on the focused control and nowhere else. */
@@ -1290,7 +1290,7 @@
   outline-offset: 2px;
 }
 .jr-model-chips li:has(.jr-chip-link:hover) {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: var(--surface-hover);
 }
 .jr-model-chips li:has(.jr-chip-link:hover) .mc-link-name {
@@ -1323,7 +1323,7 @@
   gap: 12px;
   padding: 16px 18px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface-muted);
   font-size: 15px;
   line-height: 1.6;
@@ -1369,7 +1369,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--round);
   text-align: left;
   background: var(--surface);
   transition: background-color var(--motion-ack) var(--ease-standard);
@@ -1391,7 +1391,7 @@
 }
 .jr-pager strong {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   color: var(--text-strong);
 }
@@ -1429,7 +1429,7 @@
   align-content: start;
   gap: 4px;
   padding-left: 14px;
-  border-left: 1px solid rgba(255, 122, 26, 0.52);
+  border-left: 1px solid var(--rule-hi);
 }
 .jr-issue dt {
   font-size: var(--type-label);
@@ -1440,7 +1440,7 @@
   margin: 0;
   white-space: nowrap;
   font-size: var(--type-value);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
@@ -1458,7 +1458,7 @@
 .jr-section-head h2 {
   margin-top: 8px;
   font-size: var(--type-display-md);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--lh-display-2);
   color: var(--text-strong);
 }
@@ -1523,7 +1523,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
   text-decoration: none;
@@ -1543,7 +1543,7 @@
 }
 .jr-brief h3 {
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--text-strong);
@@ -1603,7 +1603,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
   text-decoration: none;
@@ -1624,20 +1624,21 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 0;
+  border-radius: 50%;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
-  box-shadow: inset 0 0 0 1px var(--rule-hi);
+  box-shadow: none;
   font-variant-numeric: tabular-nums;
+  background: var(--fill);
 }
 .jr-step.is-next .jr-step-n {
   color: var(--text-strong);
-  box-shadow: inset 0 0 0 1px var(--line-mark);
+  box-shadow: inset 0 0 0 1px var(--rule-hi);
 }
 .jr-step-state {
   font-size: var(--type-label);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-label);
   color: var(--text-strong);
 }
@@ -1653,7 +1654,7 @@
 }
 .jr-step-body h3 {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--text-strong);
 }
@@ -1666,7 +1667,7 @@
 }
 .jr-read-badge {
   color: var(--positive);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Report desk ------------------------------------------------------------- */
@@ -1688,7 +1689,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 .jr-desk-list > li + li {
@@ -1716,8 +1717,8 @@
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 0;
   border: 1px solid var(--rule-lo);
+  border-radius: 12px;
 }
 .jr-row-main {
   display: grid;
@@ -1726,7 +1727,7 @@
 }
 .jr-row-main strong {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--text-strong);
 }
@@ -1853,7 +1854,7 @@
   position: absolute;
   left: 2px;
   top: 0;
-  font: 700 16px / 1.65 var(--font-mono);
+  font: 560 16px / 1.65 var(--font-prose);
   color: var(--flare);
 }
 .jr-prose .jr-points + * {
@@ -1866,7 +1867,7 @@
 }
 .jr-pull p {
   color: var(--text-strong);
-  font: 700 clamp(25px, 3.1vw, 42px) / 1.2 var(--font-mono);
+  font: 560 clamp(25px, 3.1vw, 42px) / 1.2 var(--font-prose);
   /* Tighter, and the light would cut the last letter of a line. */
   letter-spacing: -0.02em;
   text-wrap: pretty;
@@ -1906,8 +1907,8 @@
   gap: 12px;
   padding: 16px 18px;
   border: 0;
-  border-left: 1px solid rgba(255, 122, 26, 0.52);
-  border-radius: 0;
+  border-left: 1px solid var(--rule-hi);
+  border-radius: var(--control-radius);
   background: var(--surface-sunken);
   font-size: 15px;
   line-height: 1.6;
@@ -1930,7 +1931,7 @@
   border: 0;
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 .jr-series-head {
@@ -1958,7 +1959,7 @@
   gap: 12px;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 0;
+  border-radius: var(--control-radius);
   font-size: 15px;
   line-height: 1.4;
   color: var(--muted);
@@ -1973,7 +1974,7 @@
   width: 24px;
   flex-shrink: 0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -2007,13 +2008,13 @@
   position: relative;
   display: inline;
   padding: 2px 6px 2px 5px;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   white-space: nowrap;
   font-size: 0.94em;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
   background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--line-mark);
+  box-shadow: inset 0 0 0 1px var(--rule-hi);
   transition:
     background-color var(--motion-ack) var(--ease-standard),
     box-shadow var(--motion-ack) var(--ease-standard);
@@ -2065,8 +2066,8 @@ a.jr-fig {
   gap: 5px;
   width: 264px;
   padding: 13px 15px 14px;
-  border: 1px solid rgba(255, 122, 26, 0.6);
-  border-radius: 0;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--panel-radius);
   background: var(--plate);
   box-shadow: var(--shadow);
   color: var(--text);
@@ -2113,7 +2114,7 @@ a.jr-fig {
 }
 .jr-fig-card b {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-strong);
 }
@@ -2127,7 +2128,7 @@ a.jr-fig {
   gap: 4px;
   margin-top: 4px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 /* Opening discloses over --motion-disclose; leaving closes faster. Both
@@ -2187,7 +2188,7 @@ a.jr-fig {
   gap: 12px 16px;
   padding: 16px 18px;
   border: 1px solid var(--jr-state-line);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 /* From 760px the evidence, card and source links take a column of their
@@ -2206,7 +2207,7 @@ a.jr-fig {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: var(--surface-strong);
   box-shadow: inset 0 0 0 1px var(--line);
 }
@@ -2331,7 +2332,7 @@ a.jr-fig {
   max-width: 100%;
   padding: 6px 13px;
   border: 1px solid var(--jr-state-line, var(--line-strong));
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: transparent;
   font-size: 14px;
   line-height: 1.4;
@@ -2356,7 +2357,7 @@ a.jr-fig {
   white-space: nowrap;
 }
 .jr-release-evidence:hover {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: var(--surface-raised);
 }
 .jr-release-none {
@@ -2365,7 +2366,7 @@ a.jr-fig {
   min-height: 32px;
   padding: 0 12px;
   border: 1px dashed var(--missing);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   font-size: 13.5px;
   color: var(--subtle);
   white-space: nowrap;
@@ -2389,7 +2390,7 @@ a.jr-fig {
 .jr-more > h2 {
   margin-bottom: 18px;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   color: var(--text-strong);
 }
@@ -2448,7 +2449,7 @@ a.jr-fig {
 .jr-dl-tick,
 .jr-dl-label,
 .jr-dl-dates {
-  font: 400 12px/16px var(--code-font);
+  font: 400 12px/16px var(--font-prose);
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -2541,7 +2542,7 @@ a.jr-fig {
   padding: 0 3px;
   translate: -50% -55%;
   color: var(--muted);
-  font: 400 14px/1 var(--code-font);
+  font: 400 14px/1 var(--font-prose);
   background: var(--jr-dl-ground, var(--bg));
 }
 .jr-featured .jr-dl-break {
@@ -2666,7 +2667,7 @@ a.jr-fig {
   position: relative;
   min-width: 0;
   padding: 0 var(--mx-group-pad) 8px 0;
-  font: 700 12px/1.3 var(--sans);
+  font: 600 12px/1.3 var(--sans);
   letter-spacing: 0;
   color: var(--text);
   white-space: nowrap;
@@ -2766,7 +2767,7 @@ a.jr-fig {
   justify-content: center;
   width: var(--mx-pitch);
   padding-bottom: calc(var(--mx-tier) * 16px + 4px);
-  font: 400 12px/16px var(--code-font);
+  font: 400 12px/16px var(--font-prose);
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -2784,10 +2785,10 @@ a.jr-fig {
 /* The pointed cell's column: its number in strong text, never amber. */
 .jr-mx-num[data-hot] {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 .jr-mx-readout-n {
-  font: 400 12px/1 var(--code-font);
+  font: 400 12px/1 var(--font-prose);
   color: var(--text);
 }
 .jr-mx-readout {
@@ -2808,7 +2809,7 @@ a.jr-fig {
   gap: 8px;
   min-height: 28px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   cursor: pointer;
   list-style: none;
@@ -2845,7 +2846,7 @@ a.jr-fig {
   margin-bottom: 6px;
   padding-bottom: 4px;
   border-bottom: 2px solid var(--ev-ink-drawn);
-  font: 700 12px/1.3 var(--sans);
+  font: 600 12px/1.3 var(--sans);
   color: var(--text);
 }
 .jr-mx-key-group ol {
@@ -2864,7 +2865,7 @@ a.jr-fig {
 }
 .jr-mx-key-n {
   padding-right: 8px;
-  font: 400 12px/1.45 var(--code-font);
+  font: 400 12px/1.45 var(--font-prose);
   font-variant-numeric: tabular-nums;
   color: var(--text);
   text-align: right;
@@ -2901,7 +2902,7 @@ a.jr-fig {
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   font-size: 14px;
   font-weight: 400;
   color: var(--text);
@@ -2927,7 +2928,7 @@ a.jr-fig {
   rotate: 45deg;
 }
 .jr-matrix-more > summary:hover {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: var(--surface-hover);
 }
 .jr-matrix-more[open] > .jr-matrix-table-scroll {
@@ -2945,10 +2946,10 @@ a.jr-fig {
   margin-top: 12px;
   overflow: auto;
   border: 1px solid var(--line);
-  border-radius: 0;
   background: var(--surface);
   scroll-padding: calc(var(--jr-mx-head, 48px) + 6px) 8px 8px
     calc(var(--jr-mx-th) + 8px);
+  border-radius: var(--panel-radius);
 }
 @container jr-matrix (max-width: 559px) {
   .jr-matrix-table-scroll {
@@ -2976,7 +2977,7 @@ a.jr-fig {
   min-width: 96px;
   background: var(--surface-muted);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   vertical-align: bottom;
 }
@@ -3002,7 +3003,7 @@ a.jr-fig {
 }
 .jr-matrix-table tbody th .jr-mx-row-n {
   margin-right: 8px;
-  font: 400 12px/1 var(--code-font);
+  font: 400 12px/1 var(--font-prose);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -3056,7 +3057,7 @@ a.jr-fig {
   gap: 10px;
   min-height: 44px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   cursor: pointer;
   list-style: none;
@@ -3124,7 +3125,7 @@ a.jr-fig {
 }
 .jr-best-table .jr-best-value {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 .jr-best-table .jr-best-value small {
@@ -3210,7 +3211,7 @@ a.jr-fig {
 
 /* Roundup extras ------------------------------------------------------------ */
 .jr-release-n {
-  font: 400 12px/1 var(--code-font);
+  font: 400 12px/1 var(--font-prose);
   color: var(--text);
 }
 .jr-release-side a.jr-release-source {

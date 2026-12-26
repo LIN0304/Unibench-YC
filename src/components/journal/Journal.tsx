@@ -25,8 +25,6 @@ import {
 import {
   LcdMeter,
   SectionRail,
-  TitleCursor,
-  titleWords,
   useDecode,
   useLongWordGuard,
 } from "../../cosmic";
@@ -108,8 +106,7 @@ function JournalTitle({
       aria-label={title}
     >
       <span ref={ink} className="jr-title-ink cs-display">
-        {titleWords(title)}
-        <TitleCursor key={arrival} stop={title.endsWith(".")} />
+        {title}
       </span>
     </h1>
   );

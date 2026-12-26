@@ -49,20 +49,19 @@ export function usePicture(
   const canvas = useRef<HTMLCanvasElement>(null);
   const glass = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  const [{ figures, quiet, zoom }, setDrawn] = useState<
-    Pick<Film, "figures" | "quiet" | "zoom">
-  >({ figures: [], quiet: [], zoom: 1 });
+  const [{ figures, zoom }, setDrawn] = useState<
+    Pick<Film, "figures" | "zoom">
+  >({ figures: [], zoom: 1 });
   const [current, setCurrent] = useState(0);
   const film = useRef<Film>({
     figures,
-    quiet,
     zoom,
     steps,
     cells,
     lit: null,
     onStep: setCurrent,
   });
-  Object.assign(film.current, { figures, quiet, zoom, steps, cells });
+  Object.assign(film.current, { figures, zoom, steps, cells });
   const player = useRef<ReturnType<typeof play>>(null);
 
   // Each step's picture gets the room its words leave.
@@ -76,7 +75,6 @@ export function usePicture(
       const rooms = full.map((area) => smaller(area, zoom));
       setDrawn({
         zoom,
-        quiet: rooms,
         figures: steps.map((step, i) => step.draw(rooms[i], cells.length)),
       });
     };

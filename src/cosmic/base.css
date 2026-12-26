@@ -7,7 +7,7 @@
 html {
   background: var(--bg);
   color-scheme: dark;
-  scrollbar-color: rgba(255, 138, 34, 0.75) #140b06;
+  scrollbar-color: rgba(255, 138, 34, 0.75) #0f0c0b;
 }
 body {
   background-color: var(--bg);
@@ -20,7 +20,7 @@ body {
 /* Selection. 7.45:1. */
 ::selection {
   background: rgba(255, 122, 26, 0.92);
-  color: #140b06;
+  color: #0f0c0b;
 }
 
 /* Scrollbars: an ember thumb on the ground, through the standard
@@ -31,8 +31,8 @@ body {
 
 /* Display type: h1.page-title, story h1s and section h2s. */
 .cs-display {
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-family: var(--font-prose);
+  font-weight: 560;
   letter-spacing: var(--track-display);
   line-height: var(--lh-display);
   color: var(--text-strong);

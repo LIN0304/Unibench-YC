@@ -7,7 +7,6 @@
   --rail-width: 60px;
   --sidebar-width: 250px;
   --inspector-width: 320px;
-  --panel-radius: 0;
   --motion-enter: 420ms;
   --motion-hover: 180ms;
 }
@@ -82,7 +81,7 @@ select:focus-visible {
 }
 .brand-name {
   font-size: 18px !important;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.045em;
 }
 .brand-subtitle,
@@ -146,7 +145,7 @@ select:focus-visible {
   min-height: 43px;
   padding: 10px;
   gap: 10px;
-  border-radius: 0;
+  border-radius: var(--control-radius);
 }
 .nav-label {
   font-size: 14px;
@@ -243,7 +242,7 @@ select:focus-visible {
   min-height: 42px;
   padding: 10px 14px;
   gap: 9px;
-  border-radius: 0;
+  border-radius: var(--round);
 }
 .button.small {
   min-height: 36px;
@@ -367,7 +366,7 @@ select:focus-visible {
   gap: 20px;
 }
 .panel {
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 .panel-header {
   gap: 18px;
@@ -393,7 +392,7 @@ select:focus-visible {
 }
 .segmented-control {
   padding: 3px;
-  border-radius: 0;
+  border-radius: var(--round);
 }
 .segmented-control button {
   min-height: 34px;
@@ -906,7 +905,7 @@ input[type="checkbox"] {
   padding: 13px 12px;
   min-height: 55px;
   gap: 9px;
-  border-radius: 0;
+  border-radius: var(--control-radius);
 }
 .release-option-check {
   width: 17px;
@@ -1202,7 +1201,7 @@ input[type="checkbox"] {
 }
 .native-dialog {
   width: min(690px, calc(100vw - 32px));
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 .modal-header {
   padding: 25px 28px;

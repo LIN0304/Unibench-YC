@@ -1,14 +1,16 @@
 /*
- * The marks as things with weight (WebGL 2): every dot a flat disc that faces
- * the reader (dot.ts), every cell a block of honeycomb with sides that run back into the dark, in front of a
- * wall of cells. The eye stands before the picture, and only its place moves:
- * so a mark's face is always exactly where its figure says, and the names on
- * the page need no projection. On the way between two pictures the whole
- * board turns. player.ts says where everything is; nothing here knows why.
+ * The marks as lights (WebGL 2): every dot a point of light, hottest in its
+ * middle, and every cell a block of honeycomb glass lit from inside, seen
+ * through the same lens as the home page (src/space/lens.ts). The eye stands
+ * before the picture, and only its place moves: so a mark's face is always
+ * exactly where its figure says, and the names on the page need no
+ * projection. On the way between two pictures the whole board turns, and what
+ * flies close to the eye goes out of focus. player.ts says where everything
+ * is; nothing here knows why.
  */
-import { DOT_GLSL } from "../space/dot";
-import { WALL_GLSL } from "../space/wall";
-import { GROUND, inkRgb01 } from "../lib/inks";
+import { GLSL, LIGHT_GLSL, compile, createLens } from "../space/lens";
+import type { Lens, Program } from "../space/lens";
+import { inkRgb01 } from "../lib/inks";
 
 /** Where the reader stands, and what lights the room. All in px, y down. */
 export interface Look {
@@ -16,27 +18,24 @@ export interface Look {
   H: number;
   /** Canvas pixels per px. */
   ratio: number;
+  /** Whether there is time to smooth every edge. */
+  fine: boolean;
   /** The point the sides run towards, and how far the eye is. */
   eye: { x: number; y: number; far: number };
   /** The board's own turn about the middle of the stage, in radians. */
   yaw: number;
   pitch: number;
+  /** The light the reader holds. */
   lamp: { x: number; y: number; power: number };
   /** The passing light: how far across it is, 0 to 1, or -1. */
   sweep: number;
-  /** Left of this and above it are words: the wall is dimmer there. */
-  quiet: { x: number; y: number };
-  /** How present the wall is, and what it goes by. */
-  wall: number;
   seconds: number;
-  /** How far the page has scrolled past it, in px. */
-  scroll: number;
   /** x, y, seconds since: where the reader touched. */
   waves: readonly { x: number; y: number; age: number }[];
 }
+const WAVES = 3;
 
-const HEAD = `#version 300 es
-precision highp float;
+const HEAD = `${GLSL}
 uniform vec2 uSize;
 uniform vec3 uEye;
 uniform vec4 uTurn; // cos and sin of yaw, then of pitch
@@ -45,8 +44,6 @@ vec3 turned(vec3 p) {
   p.yz = vec2(uTurn.z * p.y - uTurn.w * p.z, uTurn.w * p.y + uTurn.z * p.z);
   return p;
 }
-`;
-const PLACE = `
 vec3 board(vec3 p) {
   vec3 pivot = vec3(uSize * 0.5, 0.);
   p = turned(p - pivot) + pivot;
@@ -57,23 +54,25 @@ vec4 seen(vec3 p) {
   vec2 at = uEye.xy + (p.xy - uEye.xy) * uEye.z / (uEye.z - p.z);
   return vec4(at.x / uSize.x * 2. - 1., 1. - at.y / uSize.y * 2., clamp(-p.z / 3000., -1., 1.), 1.);
 }
+${LIGHT_GLSL}
 `;
 
-const MARK_VERT = `${HEAD}${PLACE}
+const MARK_VERT = `${HEAD}
 layout(location=0) in vec3 skin; // cos, sin, ring
 layout(location=1) in vec4 iAt; // x, y, width, height
 layout(location=2) in vec4 iForm; // nearness, form (-1 tile, 0 cell, 1 dot), thickness in px, full
 layout(location=3) in vec4 iInk;
 layout(location=4) in vec2 iSpin; // about x, about y
+uniform vec4 uLamp; // x, y, power
+uniform vec3 uWaves[${WAVES}];
 // Rings from the middle of the face over its edge to the back.
-const float OUT[7] = float[7](0., .84, .84, 1., 1., 1., 0.);
-const float DOT_OUT[7] = float[7](0., .7, .7, 1., 1., 1., 1.);
-const float DOT_UP[7] = float[7](.5, .357, .357, 0., 0., 0., 0.);
+const float OUT[7] = float[7](0., .8, .8, 1., 1., 1., 0.);
+const float DOT_OUT[7] = float[7](0., .5, .5, 1., 1., 1., 1.);
 out vec3 vAt;
 out vec3 vNormal;
 out vec3 vPlace; // ring, how far back, how round
 flat out vec4 vInk;
-flat out float vHole;
+flat out vec4 vLook; // width in px, 1 where it is an outline, blur, the light on it
 void main() {
   int ring = int(skin.z);
   float round_ = max(iForm.y, 0.);
@@ -85,13 +84,11 @@ void main() {
   vec2 out_ = normalize(mix(vec2(cos(side), sin(side)), skin.xy, round_));
   float edge = min(.07, 2.4 / iAt.w) * iAt.w;
   float up = ring < 3 ? 0. : ring < 5 ? -edge : -iForm.z;
-  vec3 at = vec3(skin.xy * mix(reach * OUT[ring], .5 * DOT_OUT[ring], round_) * iAt.zw, mix(up, DOT_UP[ring] * iAt.z, round_));
-  vec3 flat_ = ring < 2 ? vec3(0., 0., 1.) : ring < 4 ? vec3(out_ * .72, .69) : ring < 6 ? vec3(out_, 0.) : vec3(0., 0., -1.);
-  vec3 ball = vec3(skin.xy * DOT_OUT[ring], DOT_UP[ring] * 2.);
-  vec3 normal = normalize(mix(flat_, ball, round_));
-  float angle = length(iSpin);
+  vec3 at = vec3(skin.xy * mix(reach * OUT[ring], .5 * DOT_OUT[ring], round_) * iAt.zw, up * (1. - round_));
+  vec3 normal = ring < 2 ? vec3(0., 0., 1.) : ring < 4 ? vec3(out_ * .72, .69) : ring < 6 ? vec3(out_, 0.) : vec3(0., 0., -1.);
+  float angle = length(iSpin) * (1. - round_);
   if (angle > 1e-3) {
-    vec3 k = vec3(iSpin / angle, 0.);
+    vec3 k = vec3(normalize(iSpin), 0.);
     float c = cos(angle), s = sin(angle);
     at = at * c + cross(k, at) * s + k * dot(k, at) * (1. - c);
     normal = normal * c + cross(k, normal) * s + k * dot(k, normal) * (1. - c);
@@ -105,47 +102,57 @@ void main() {
   vNormal = turned(normal);
   gl_Position = seen(vAt);
   vPlace = vec3(mix(OUT[ring], DOT_OUT[ring], round_), ring < 5 ? 0. : 1., round_);
-  vInk = iInk;
-  float line = max(1.1, iAt.w * .12) * 2. / iAt.w;
-  vHole = iForm.w > .5 ? -1. : max(.2, 1. - line);
+  vInk = vec4(linear(iInk.rgb), iInk.a);
+  vec2 off = (iAt.xy - uLamp.xy) / 210.;
+  float held = exp(-dot(off, off)) * uLamp.z;
+  for (int i = 0; i < ${WAVES}; i += 1) {
+    if (uWaves[i].z <= 0.) continue;
+    float far = (length(iAt.xy - uWaves[i].xy) - uWaves[i].z * 760.) / 60.;
+    held += exp(-far * far) * exp(-uWaves[i].z * 2.) * 1.6;
+  }
+  vLook = vec4(iAt.w, 1. - iForm.w, smoothstep(.1, .55, iForm.x), 1. + held);
 }`;
 const MARK_FRAG = `${HEAD}
 in vec3 vAt;
 in vec3 vNormal;
 in vec3 vPlace;
 flat in vec4 vInk;
-flat in float vHole;
-uniform vec4 uLamp; // x, y, height, power
+flat in vec4 vLook;
 uniform float uSweep;
-uniform vec3 uGround;
 out vec4 ink;
-${DOT_GLSL}
 void main() {
-  float soft = fwidth(vPlace.x);
-  float cover = vHole < 0. ? 1. : max(smoothstep(vHole - soft, vHole + soft, vPlace.x), step(.001, vPlace.y));
-  if (cover < .02) discard;
-  vec3 n = normalize(vNormal);
-  vec3 eye = normalize(vec3(uEye.xy - vAt.xy, uEye.z - vAt.z));
-  // Inside a hollow one the light falls on its far walls.
-  if (dot(n, eye) < 0.) n = -n * .4;
-  float key = max(dot(n, vec3(-.32, -.71, .63)), 0.);
-  vec3 to = uLamp.xyz - vAt;
-  float near = uLamp.w / (1. + dot(to.xy, to.xy) / 230000.);
-  to = normalize(to);
-  float lamp = max(dot(n, to), 0.) * near;
-  float shine = pow(max(dot(n, normalize(to + eye)), 0.), 34.) * near;
-  float gloss = pow(max(dot(n, normalize(vec3(-.32, -.71, .63) + eye)), 0.), 30.);
-  float face = clamp(n.z, 0., 1.);
-  float light = mix(.12, .7, face * face) + .34 * key + .3 * lamp;
-  light *= 1. - .62 * vPlace.y * (1. - vPlace.z);
-  vec3 lit = vInk.rgb * light + (vInk.rgb * .7 + .09) * (gloss * mix(.22, .9, vPlace.z) + shine * .4);
-  lit = mix(lit, vHole < 0. ? flatDot(vPlace.x, vInk.rgb, uGround) : vInk.rgb, vPlace.z);
+  vec3 hue = vInk.rgb;
+  // How much of a light it is: grey stays grey, orange burns.
+  float most = max(hue.r, max(hue.g, hue.b));
+  float lit = smoothstep(.34, .8, most) * smoothstep(.2, .6, most - hue.b);
+  vec3 hot = hue + vec3(0., .13, .05) * lit;
+  float r = vPlace.x;
+  vec3 light;
+  if (vLook.y > .5) {
+    // An outline: nothing is known here.
+    float wide = max(1.2, vLook.x * .1) * 2. / vLook.x, soft = fwidth(r);
+    light = hue * 1.2 * smoothstep(1. - wide - soft, 1. - wide + soft, r) * (1. - .85 * vPlace.y);
+  } else {
+    vec3 n = normalize(vNormal);
+    float key = max(dot(n, vec3(-.25, -.83, .5)), 0.);
+    // Glass with the light inside it: bright in the middle of its face, a
+    // clear edge above, and what is left of it runs back into the dark.
+    vec3 face = mix(hot * (1. + 1.5 * lit), hue * (.8 + .16 * lit), smoothstep(.0, .95, r));
+    face *= mix(.86, 1.08, key);
+    if (r > .8) face = hue * (.5 + 1.1 * key * key);
+    vec3 back = hue * (.05 + .34 * exp(-vPlace.y * 7.)) * (.5 + key);
+    vec3 cell = vPlace.y > .001 ? back : face;
+    // A point of light: a white-hot middle, and a rim that melts away.
+    float rim = 1. - smoothstep(1. - max(fwidth(r) * 1.6, .1), 1., r);
+    vec3 dot_ = mix(hue, mix(hot * 3.6, hue * .85, smoothstep(0., .8, r)), lit) * rim;
+    light = mix(cell, dot_, vPlace.z);
+  }
   float band = ((vAt.x + vAt.y * .5) / (uSize.x + uSize.y * .5) - uSweep * 1.3 + .15) / .05;
-  if (uSweep >= 0.) lit += (.25 + vInk.rgb * vec3(.75, 1., 1.1)) * exp(-band * band) * .5 * face;
-  ink = vec4(mix(uGround, lit, vInk.a), 1.) * cover;
+  if (uSweep >= 0.) light += (light * 2. + hot * .1) * exp(-band * band);
+  ink = expose(light * vInk.a * vLook.w, vLook.z);
 }`;
 
-const LIGHT_VERT = `${HEAD}${PLACE}
+const LIGHT_VERT = `${HEAD}
 layout(location=0) in vec2 corner;
 layout(location=1) in vec4 iFrom; // x, y, and where it came from
 layout(location=2) in vec4 iInk;
@@ -164,7 +171,7 @@ void main() {
     : corner * iPen.x * 2.;
   gl_Position = vec4(a.xy + off / uSize, 0., 1.);
   vCorner = corner;
-  vInk = iInk;
+  vInk = vec4(linear(iInk.rgb), iInk.a);
   vStreak = iPen.y;
 }`;
 const LIGHT_FRAG = `${HEAD}
@@ -174,34 +181,12 @@ flat in float vStreak;
 out vec4 ink;
 void main() {
   float glow = 1. - min(1., length(vCorner));
-  float tail = (.5 - vCorner.x * .5) * (1. - vCorner.y * vCorner.y);
-  float light = vStreak > .5 ? tail * tail : glow * glow * glow;
-  ink = vec4(vInk.rgb * vInk.a * light, 0.);
-}`;
-
-const WALL_VERT = `${HEAD}
-layout(location=0) in vec2 corner;
-void main() { gl_Position = vec4(corner, .999, 1.); }`;
-const WALL_FRAG = `${HEAD}
-uniform float uRatio;
-uniform vec4 uLamp;
-uniform vec3 uWall; // how present, seconds, scrolled
-uniform vec2 uQuiet;
-uniform vec3 uWaves[3];
-out vec4 ink;
-${WALL_GLSL}
-void main() {
-  vec2 px = vec2(gl_FragCoord.x / uRatio, uSize.y - gl_FragCoord.y / uRatio);
-  // Back along the line of sight to the wall, which turns with the board.
-  vec3 pivot = vec3(uSize * .5, 0.);
-  vec3 from = vec3(uEye.xy, uEye.z) - pivot;
-  vec3 way = vec3(px - uEye.xy, -uEye.z);
-  mat3 turn = mat3(turned(vec3(1., 0., 0.)), turned(vec3(0., 1., 0.)), turned(vec3(0., 0., 1.)));
-  from = from * turn;
-  way = way * turn;
-  vec2 at = from.xy + way.xy * (-420. - from.z) / way.z + vec2(0., uWall.z * .3);
-  vec2 light = comb(at, pivot.xy - vec2(0., uWall.z * .3), uLamp, uWall.y, uWaves);
-  ink = combInk(light, combRoom(px, uSize, uQuiet) * uWall.x, px);
+  // A comet: bright and wide at its head, a hair at its end.
+  float left = .5 - vCorner.x * .5;
+  float across = abs(vCorner.y) / max(left, .04);
+  float tail = left * left * (1. - smoothstep(.2, 1., across));
+  float light = vStreak > .5 ? tail : glow * glow * glow;
+  ink = vec4(vInk.rgb * vInk.a * light * .7, 0.);
 }`;
 
 const RINGS = 7;
@@ -240,40 +225,16 @@ function copies(size: number) {
 export function createSolids(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
-    antialias: true,
+    antialias: false,
     premultipliedAlpha: true,
     powerPreference: "high-performance",
   });
   if (!gl) return null;
 
-  const program = (vert: string, frag: string) => {
-    const made = gl.createProgram()!;
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, vert],
-      [gl.FRAGMENT_SHADER, frag],
-    ] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(made, shader);
-    }
-    gl.linkProgram(made);
-    if (!gl.getProgramParameter(made, gl.LINK_STATUS) && !gl.isContextLost())
-      throw new Error(gl.getProgramInfoLog(made) ?? "shader");
-    const at = new Map<string, WebGLUniformLocation | null>();
-    return {
-      made,
-      at(name: string) {
-        if (!at.has(name)) at.set(name, gl.getUniformLocation(made, name));
-        return at.get(name)!;
-      },
-    };
-  };
-  type Program = ReturnType<typeof program>;
+  let lens: Lens | undefined;
   let kit: {
     marks: Program;
     lights: Program;
-    wall: Program;
     markSkin: WebGLVertexArrayObject;
     markCopies: WebGLBuffer;
     lightSkin: WebGLVertexArrayObject;
@@ -328,16 +289,16 @@ export function createSolids(canvas: HTMLCanvasElement) {
     const quad = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
     const [lightSkin, lightCopies] = skin(quad, 2, [4, 4, 2]);
     kit = {
-      marks: program(MARK_VERT, MARK_FRAG),
-      lights: program(LIGHT_VERT, LIGHT_FRAG),
-      wall: program(WALL_VERT, WALL_FRAG),
+      marks: compile(gl, MARK_VERT, MARK_FRAG),
+      lights: compile(gl, LIGHT_VERT, LIGHT_FRAG),
       markSkin,
       markCopies,
       lightSkin,
       lightCopies,
       corners: order.length,
     };
-    gl.clearColor(0, 0, 0, 0);
+    if (lens) lens.build();
+    else lens = createLens(gl);
   };
   build();
 
@@ -347,24 +308,22 @@ export function createSolids(canvas: HTMLCanvasElement) {
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", build);
 
-  const use = ({ made, at }: Program, look: Look) => {
-    gl.useProgram(made);
-    gl.uniform2f(at("uSize"), look.W, look.H);
-    gl.uniform3f(at("uEye"), look.eye.x, look.eye.y, look.eye.far);
+  const use = ({ program, at }: Program, look: Look) => {
+    gl.useProgram(program);
+    gl.uniform2f(at.uSize, look.W, look.H);
+    gl.uniform3f(at.uEye, look.eye.x, look.eye.y, look.eye.far);
     gl.uniform4f(
-      at("uTurn"),
+      at.uTurn,
       Math.cos(look.yaw),
       Math.sin(look.yaw),
       Math.cos(look.pitch),
       Math.sin(look.pitch),
     );
-    gl.uniform4f(at("uLamp"), look.lamp.x, look.lamp.y, 260, look.lamp.power);
   };
   const fill = (buffer: WebGLBuffer, data: Float32Array) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
   };
-  const ground = inkRgb01(GROUND);
 
   return {
     /** A mark, its middle at x, y; `form`: -1 a tile, 0 a cell, 1 a dot. */
@@ -414,41 +373,32 @@ export function createSolids(canvas: HTMLCanvasElement) {
         canvas.width = wide;
         canvas.height = high;
       }
-      if (!gl.isContextLost()) {
-        gl.viewport(0, 0, wide, high);
-        gl.depthMask(true);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE);
+      if (lens && !gl.isContextLost()) {
+        lens.resize(wide, high, look.ratio, look.fine);
+        lens.open([0, 0, 0]);
         gl.disable(gl.DEPTH_TEST);
-        gl.bindVertexArray(kit.lightSkin);
-        if (look.wall > 0) {
-          const { at } = kit.wall;
-          use(kit.wall, look);
-          gl.uniform1f(at("uRatio"), look.ratio);
-          gl.uniform3f(at("uWall"), look.wall, look.seconds, look.scroll);
-          gl.uniform2f(at("uQuiet"), look.quiet.x, look.quiet.y);
-          gl.uniform3fv(
-            at("uWaves"),
-            [0, 1, 2].flatMap((i) => {
-              const wave = look.waves[i];
-              return wave ? [wave.x, wave.y, wave.age] : [0, 0, 0];
-            }),
-          );
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-        }
         if (lights.count()) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE);
           use(kit.lights, look);
+          gl.bindVertexArray(kit.lightSkin);
           fill(kit.lightCopies, lights.data());
           gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, lights.count());
         }
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
         if (marks.count()) {
-          gl.disable(gl.BLEND);
-          gl.enable(gl.DEPTH_TEST);
-          gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+          const { at } = kit.marks;
           use(kit.marks, look);
-          gl.uniform1f(kit.marks.at("uSweep"), look.sweep);
-          gl.uniform3f(kit.marks.at("uGround"), ...ground);
+          gl.uniform1f(at.uSweep, look.sweep);
+          gl.uniform4f(at.uLamp, look.lamp.x, look.lamp.y, look.lamp.power, 0);
+          gl.uniform3fv(
+            at.uWaves,
+            Array.from({ length: WAVES }, (_, i) => {
+              const wave = look.waves[i];
+              return wave ? [wave.x, wave.y, wave.age] : [0, 0, 0];
+            }).flat(),
+          );
           gl.bindVertexArray(kit.markSkin);
           fill(kit.markCopies, marks.data());
           gl.drawElementsInstanced(
@@ -458,9 +408,9 @@ export function createSolids(canvas: HTMLCanvasElement) {
             0,
             marks.count(),
           );
-          gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         }
         gl.bindVertexArray(null);
+        lens.close({ seconds: look.seconds, edge: 0, clear: 1 });
       }
       marks.clear();
       lights.clear();

@@ -132,11 +132,11 @@ const journalInks = Object.entries(categoryColors);
 describe("chrome and surfaces", () => {
   it("reads the tokens and the ink mix the views actually use", () => {
     expect(surfaces.map(([, c]) => c.join())).toEqual(
-      ["#0e0804", "#140b06", "#1c1008", "#0a0502", "#21130a"].map((c) =>
+      ["#050403", "#0d0b0a", "#151210", "#030202", "#1a1613"].map((c) =>
         hex(c).join(),
       ),
     );
-    expect(token("--lock")).toBe("#ffd08a");
+    expect(token("--lock")).toBe("#ffe0c4");
     expect(token("--ember-text")).toBe("#ff8f3a");
   });
 
@@ -149,8 +149,8 @@ describe("chrome and surfaces", () => {
     }
   });
 
-  it("an ink in the cursor's family fails rule 1 (old Mistral #f0d368)", () => {
-    expect(chromeClashes("#f0d368").join("; ")).toMatch(/--lock/);
+  it("an ink in the cursor's family fails rule 1", () => {
+    expect(chromeClashes("#fbd9b8").join("; ")).toMatch(/--lock/);
     // Old Xiaomi sat 9.9 from gold.
     expect(chromeClashes("#c6a93b").join("; ")).toMatch(/--gold/);
   });

@@ -1,6 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { EMBER, HOT, models, percent, standsOf } from "../src/front/blocks";
+import {
+  EMBER,
+  HOT,
+  TALL,
+  along,
+  models,
+  percent,
+  priceAt,
+  standsOf,
+} from "../src/front/blocks";
 import type { Plan } from "../src/front/blocks";
 import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
@@ -8,7 +17,6 @@ import { frontData } from "../src/front/source";
 import { packDisc } from "../src/lib/disc";
 import { scoreObservations } from "../src/lib/modelScores";
 import { RECENT, models as records, tests } from "../src/space/data";
-import { lookFrom } from "../src/space/gl";
 
 const at = (href: string) => isFront(new URL(href, "https://example.com"));
 
@@ -113,56 +121,42 @@ describe("the blocks", () => {
     const [scores, price, source, gaps, mark] = standsOf(0, plan(phone), pair);
 
     it(`stand as high as their score, on ${name}`, () => {
-      models.forEach(({ scores: [score] }, i) => {
-        const [at, side] = [scores.at[i * 3 + 1], scores.size[i * 3 + 1]];
-        if (score === null) return expect(side).toBe(0);
-        expect(side).toBeGreaterThan(0);
-        // The middle of its dot stands at the score.
-        expect(at + scores.room.h / 2).toBeCloseTo(
-          (score / 100) * scores.room.h,
-          3,
+      for (const { at, size } of [scores, price])
+        models.forEach(({ scores: [score], price: usd }, i) => {
+          const tall = size[i * 3 + 1];
+          if (score === null || (size === price.size && usd === null))
+            return expect(tall).toBe(0);
+          expect(tall).toBeCloseTo(Math.max(0.3, (score / 100) * TALL), 4);
+          // They all stand on the floor, so their tops can be compared.
+          expect(at[i * 3 + 1] - tall / 2).toBeCloseTo(0, 5);
+        });
+    });
+
+    it(`give every column a cell of its own, on ${name}`, () => {
+      for (const { at, size } of [scores, price]) {
+        const shown = models.flatMap((_, i) =>
+          size[i * 3]
+            ? [`${at[i * 3].toFixed(2)},${at[i * 3 + 2].toFixed(2)}`]
+            : [],
         );
-        expect(price.at[i * 3 + 1] + price.room.h / 2).toBeCloseTo(
-          (score / 100) * price.room.h,
-          3,
-        );
-      });
+        expect(shown.length).toBeGreaterThan(40);
+        expect(new Set(shown).size).toBe(shown.length);
+      }
     });
 
     it(`lie dearer to the right, and only with a price, on ${name}`, () => {
-      const { size, look } = {
-        size: plan(phone).size,
-        look: price.look,
-      };
-      const { project } = lookFrom(
-        look.yaw,
-        look.pitch,
-        look.fov,
-        look.zoom,
-        size,
-        look.centre,
-        900,
-        0,
-      );
       const shown = models
         .map((model, i) => ({ model, i }))
         .filter(({ i }) => price.size[i * 3] > 0);
       expect(shown.length).toBeGreaterThan(40);
-      const x = shown
-        .map(({ model, i }) => {
-          expect(model.price).not.toBeNull();
-          expect(model.scores[0]).not.toBeNull();
-          return {
-            usd: model.price!,
-            x: project(
-              price.at[i * 3],
-              price.at[i * 3 + 1],
-              price.at[i * 3 + 2],
-            ).x,
-          };
-        })
-        .sort((a, b) => a.usd - b.usd);
-      x.slice(1).forEach((to, k) => expect(to.x).toBeGreaterThan(x[k].x - 0.6));
+      for (const { model, i } of shown) {
+        expect(model.price).not.toBeNull();
+        expect(model.scores[0]).not.toBeNull();
+        // Its cell is the one its price falls in, or the next.
+        expect(
+          Math.abs(price.at[i * 3] - along(priceAt(model.price!))),
+        ).toBeLessThan(1.01);
+      }
     });
 
     it(`leave an empty outline where there is no score, on ${name}`, () => {
@@ -185,7 +179,7 @@ describe("the blocks", () => {
         if (!mark.size[i * 3]) return;
         const at = [...mark.at.subarray(i * 3, i * 3 + 3)];
         const home = mark.tiles!.filter((tile) =>
-          [1, 2].every((d) => Math.abs(tile.at[d] - at[d]) < tile.side / 2),
+          [0, 1].every((d) => Math.abs(tile.at[d] - at[d]) < tile.side / 2),
         );
         expect(home).toHaveLength(1);
         [...mark.ink.subarray(i * 3, i * 3 + 3)].forEach((part, d) =>
@@ -194,9 +188,20 @@ describe("the blocks", () => {
       });
     });
 
-    it(`bring the newer one forward, on ${name}`, () => {
-      const wide = models.map((_, i) => source.size[i * 3]);
-      expect(wide.indexOf(Math.max(...wide))).toBe(data.pair.now);
+    it(`step up to the newer one, the only one lit, on ${name}`, () => {
+      const { now } = data.pair;
+      expect(source.look.aim[0]).toBeCloseTo(source.at[now * 3], 4);
+      expect(source.look.aim[2]).toBeCloseTo(source.at[now * 3 + 2], 4);
+      expect(source.look.zoom).toBeGreaterThan(price.look.zoom * 2);
+      const lit = models.flatMap((_, i) =>
+        source.size[i * 3] &&
+        EMBER.every(
+          (part, d) => Math.abs(source.ink[i * 3 + d] - part) < 1e-5,
+        )
+          ? [i]
+          : [],
+      );
+      expect(lit).toEqual([now]);
     });
   }
 });

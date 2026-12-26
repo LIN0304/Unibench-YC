@@ -46,7 +46,7 @@
 .mr h2,
 .mr h3 {
   color: var(--text-strong);
-  font: 700 26px/1.2 var(--font-mono);
+  font: 560 26px/1.2 var(--font-prose);
   letter-spacing: -0.03em;
 }
 .mr p strong {
@@ -73,22 +73,25 @@
 .mr-presets {
   display: flex;
   gap: 2px;
+  padding: 4px;
+  border-radius: var(--round);
   background: var(--fill);
 }
 .mr .mr-presets button {
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 18px;
+  border-radius: var(--round);
   color: var(--muted);
-  font: 400 14px/1 var(--font-mono);
+  font: 400 14px/1 var(--font-prose);
   text-align: center;
   transition:
     background-color 0.16s ease-out,
     color 0.16s ease-out;
 }
 .mr .mr-presets button[aria-pressed="true"] {
-  background: var(--lock);
+  background: var(--text-strong);
   color: var(--lock-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .mr-track {
   position: relative;
@@ -110,13 +113,13 @@
 }
 .mr-track circle {
   fill: none;
-  stroke: #57493d;
+  stroke: #4f4b47;
   transition:
     fill 0.16s ease-out,
     stroke 0.16s ease-out;
 }
 .mr-track circle[data-scored] {
-  fill: #57493d;
+  fill: #4f4b47;
   stroke: none;
 }
 .mr-track circle[data-in] {
@@ -148,7 +151,7 @@
   content: "";
   position: absolute;
   left: 21px;
-  background: var(--lock);
+  background: var(--text-strong);
 }
 .mr-edge::before {
   inset-block: 0;
@@ -156,10 +159,11 @@
 }
 .mr-edge::after {
   top: 50%;
-  left: 18px;
-  width: 8px;
-  height: 28px;
-  margin-top: -14px;
+  left: 19px;
+  width: 6px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 6px;
 }
 .mr .mr-edge:focus-visible {
   outline-offset: -8px;
@@ -337,7 +341,7 @@
   z-index: 1;
 }
 .mr-plot li[data-on] button {
-  background: var(--lock);
+  background: var(--text-strong);
   color: var(--lock-ink);
 }
 .mr-plot li[data-on] [data-align] {
@@ -382,7 +386,7 @@
 }
 .mr-list strong {
   color: var(--text-strong);
-  font: 700 15px/1.3 var(--font-mono);
+  font: 560 15px/1.3 var(--font-prose);
 }
 .mr .mr-list .mr-rest {
   display: flex;
@@ -470,7 +474,7 @@
 }
 .mr-panels li li strong {
   color: var(--text-strong);
-  font: 700 14px/1.4 var(--font-mono);
+  font: 560 14px/1.4 var(--font-prose);
 }
 .mr-panels li li i {
   position: absolute;
@@ -506,7 +510,7 @@
   color: var(--lock);
 }
 .mr-panels li li[data-on] i::before {
-  background: var(--lock);
+  background: var(--text-strong);
 }
 .mr-panels > li[data-without] ol {
   opacity: 0.45;
@@ -533,7 +537,7 @@
   padding: 0 18px;
   background: var(--fill);
   color: var(--text-strong);
-  font: 400 14px/1 var(--font-mono);
+  font: 400 14px/1 var(--font-prose);
 }
 @media (hover: hover) {
   .mr .mr-presets button:not([aria-pressed="true"]):hover,

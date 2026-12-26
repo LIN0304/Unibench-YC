@@ -22,8 +22,8 @@
   min-height: 24px;
   box-sizing: border-box;
   padding: 3px 8px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   background-color: var(--plate);
   background-image:
     linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm)),
@@ -41,7 +41,7 @@
   background-clip: border-box;
   background-repeat: no-repeat;
   color: var(--text-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
@@ -134,7 +134,7 @@
   max-width: 100%;
   padding: 8px 0 8px 12px;
   border-left: 1px solid var(--line-mark);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: 12px;
   line-height: 1.5;
   color: var(--text);

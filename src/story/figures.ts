@@ -86,6 +86,16 @@ export interface View {
     color: string,
     alpha: number,
   ) => void;
+  /** The light something leaves behind on its way here, thinning out. */
+  trail: (
+    x: number,
+    y: number,
+    fromX: number,
+    fromY: number,
+    half: number,
+    color: string,
+    alpha: number,
+  ) => void;
 }
 type Paint = (ink: CanvasRenderingContext2D, view: View) => void;
 
@@ -218,15 +228,17 @@ export function rest(figure: Figure, area: Area) {
   return figure;
 }
 
-/** The outline of a honeycomb cell this high round a place. */
+/** An outline this high round a place: a circle, or a cell round a cell. */
 export function ring(
   ink: CanvasRenderingContext2D,
   x: number,
   y: number,
   high: number,
+  cell = false,
 ) {
   ink.beginPath();
-  traceHex(ink, x, y, high / 2);
+  if (cell) traceHex(ink, x, y, high / 2);
+  else ink.arc(x, y, high / 2, 0, TURN);
   ink.stroke();
 }
 const dot = (
@@ -239,7 +251,7 @@ const dot = (
   ink.arc(x, y, r, 0, TURN);
 };
 
-/** A cell outline that opens up and fades: something just happened here. */
+/** An outline that opens up and fades: something just happened here. */
 export function ping(
   ink: CanvasRenderingContext2D,
   fade: View["fade"],
@@ -248,14 +260,14 @@ export function ping(
   side: number,
   /** 0 to 1; nothing is drawn outside it. */
   u: number,
-  reach = 2.4,
+  { reach = 2.4, cell = false } = {},
 ) {
   if (u <= 0 || u >= 1) return;
-  const wide = side * (1 + reach * (1 - (1 - u) ** 2));
-  fade((1 - u) * 0.9);
+  const wide = side * (1 + reach * (1 - (1 - u) ** 3));
+  fade((1 - u) ** 2 * 0.8);
   ink.strokeStyle = LOCK;
-  ink.lineWidth = 1.5;
-  ring(ink, x, y, wide);
+  ink.lineWidth = 1.25;
+  ring(ink, x, y, wide, cell);
 }
 
 /** The scanning line: bright where it is, a fading trail behind it. */
@@ -272,15 +284,15 @@ function beam(
   const glow = flat
     ? ink.createLinearGradient(0, at - trail, 0, at)
     : ink.createLinearGradient(at - trail, 0, at, 0);
-  glow.addColorStop(0, "#ffd08a00");
-  glow.addColorStop(1, "#ffd08a38");
+  glow.addColorStop(0, "#ff9a5000");
+  glow.addColorStop(1, "#ff9a5030");
   fade(1);
   ink.fillStyle = glow;
   if (flat) ink.fillRect(from, at - trail, to - from, trail);
   else ink.fillRect(at - trail, from, trail, to - from);
   ink.fillStyle = LOCK;
-  if (flat) ink.fillRect(from, at - 1, to - from, 2);
-  else ink.fillRect(at - 1, from, 2, to - from);
+  if (flat) ink.fillRect(from, at - 0.5, to - from, 1);
+  else ink.fillRect(at - 0.5, from, 1, to - from);
 }
 
 /** Upright columns on one baseline: change over time, or a few states. */
@@ -621,7 +633,9 @@ export const list =
         for (const index of all) {
           const k = index * 4;
           const u = since(index, t) * 4;
-          ping(ink, fade, figure.spots[k], y(index), figure.spots[k + 2], u);
+          ping(ink, fade, figure.spots[k], y(index), figure.spots[k + 2], u, {
+            cell: true,
+          });
         }
       };
     }
@@ -753,8 +767,6 @@ export const stems =
       1,
       ...items.map((i) => Math.abs(at(i.at) - start)),
     );
-    // One mark on the track is one point in a hundred, or two on a phone.
-    const marks = room > 420 ? 100 : 50;
     const runs = items.map((item, i) => {
       const [x, y] = [at(item.at), area.y + high * (i + 0.5) + above / 2];
       return { ...item, x, y, share: Math.abs(x - start) / longest };
@@ -774,33 +786,21 @@ export const stems =
           out[run.index * 4] = start + (run.x - start) * done(r, t);
         }),
     };
-    figure.under = (ink, { fade, spots, color, solid, strength }) => {
-      const step = room / marks;
-      const r = Math.min(step * 0.34, 3);
+    figure.under = (ink, { fade, spots, color, trail, strength }) => {
       for (const run of runs) {
         const now = spots[run.index * 4];
-        ink.fillStyle = LINE_MARK;
-        fade(0.4);
-        ink.beginPath();
-        for (let m = 0; m < marks; m += 1)
-          dot(ink, left + (m + 0.5) * step, run.y, r * 0.7);
-        ink.fill();
-        const [from, to] = [Math.min(start, now), Math.max(start, now)];
-        for (let m = 0; m < marks; m += 1) {
-          const x = left + m * step;
-          if (x + step * 0.5 < from || x > to) continue;
-          const near = clamp(1 - (to - x) / (room * 0.2));
-          solid(
-            x + step / 2,
-            run.y,
-            r * 2 * (1.1 + near * 0.5),
-            color(run.index),
-            {
-              alpha: (0.6 + 0.4 * near) * strength(run.index),
-              as: "dot",
-            },
-          );
-        }
+        const strong = strength(run.index);
+        ink.fillStyle = MISSING;
+        fade(0.22);
+        ink.fillRect(left, run.y - 0.5, room, 1);
+        const own = color(run.index);
+        const line = ink.createLinearGradient(start, 0, now, 0);
+        line.addColorStop(0, `${own}30`);
+        line.addColorStop(1, `${own}ff`);
+        ink.fillStyle = line;
+        fade(strong);
+        ink.fillRect(Math.min(start, now), run.y - 1, Math.abs(now - start), 2);
+        trail(now, run.y, start, run.y, side * 0.22, own, strong);
       }
     };
     figure.over = (ink, { fade, t, spots, color }) => {
@@ -1270,7 +1270,10 @@ export const chain =
       figure.over = (ink, { fade, seconds, moves }) => {
         const here = spot[at];
         if (moves)
-          ping(ink, fade, here.x, here.y, size + 9, (seconds * 0.6) % 1, 0.9);
+          ping(ink, fade, here.x, here.y, size + 9, (seconds * 0.6) % 1, {
+            reach: 0.9,
+            cell: figure.cells,
+          });
       };
     steps.forEach((step, i) => {
       const { x, y } = spot[i];
@@ -1610,7 +1613,9 @@ export const orbit =
       if (mark !== undefined) {
         const [x, y, s] = spots.subarray(mark * 4);
         for (let r = 0; moves && r < 3; r += 1)
-          ping(ink, fade, x, y, s + 9, (seconds * 0.42 + r / 3) % 1, 7);
+          ping(ink, fade, x, y, s + 9, (seconds * 0.42 + r / 3) % 1, {
+            reach: 7,
+          });
       }
       for (const { x, y, align, wide, index } of leads) {
         const [sx, sy, s] = spots.subarray(index * 4);
@@ -1711,7 +1716,10 @@ export const heroes =
       for (let r = 0; moves && r < items.length * 2; r += 1) {
         const { x, y } = spots[r % items.length];
         const beat = (seconds * 0.26 + r / (items.length * 2)) % 1;
-        ping(ink, fade, x, y, side + 8, beat, 0.24);
+        ping(ink, fade, x, y, side + 8, beat, {
+          reach: 0.24,
+          cell: figure.cells,
+        });
       }
     };
     return rest(figure, area);
@@ -1729,7 +1737,10 @@ export const alone =
     figure.alive = true;
     figure.over = (ink, { fade, seconds, moves }) => {
       for (let r = 0; moves && r < 3; r += 1)
-        ping(ink, fade, x, y, side + 9, (seconds * 0.3 + r / 3) % 1, 3);
+        ping(ink, fade, x, y, side + 9, (seconds * 0.3 + r / 3) % 1, {
+          reach: 3,
+          cell: figure.cells,
+        });
     };
     figure.labels.push({
       x,

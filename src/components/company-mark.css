@@ -18,9 +18,9 @@
 }
 .company-mark.text-identifier {
   border: 1px dashed currentColor;
-  border-radius: 0;
   font: 400 12px/1 var(--mono, monospace);
   letter-spacing: 0;
   /* Two letters are one mark: they never break onto two lines. */
   white-space: nowrap;
+  border-radius: var(--round);
 }

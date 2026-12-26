@@ -72,13 +72,12 @@
 .story-words :is(h1, h2) {
   margin: 0;
   color: var(--text-strong);
-  font: 700 clamp(30px, 4.6vw, 68px) / 1.04 var(--font-mono);
-  letter-spacing: -0.05em;
+  font: 540 clamp(32px, 4.7vw, 68px) / 1.03 var(--font-prose);
+  letter-spacing: -0.047em;
   text-wrap: balance;
 }
 .story-word {
   display: inline-block;
-  clip-path: inset(-0.12em -0.3em -0.18em);
 }
 .story-word > span {
   display: inline-block;
@@ -87,64 +86,86 @@
   outline: 0;
 }
 .story-words p {
-  max-width: 60ch;
+  max-width: 56ch;
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: clamp(16px, 1.5vw, 20px);
+  font-size: clamp(16px, 1.4vw, 19px);
   line-height: 1.45;
+  letter-spacing: -0.012em;
   text-wrap: pretty;
 }
 .story-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 22px;
-  margin-top: 14px;
+  gap: 10px;
+  margin-top: 18px;
 }
-.story-link {
+.story-link,
+.story-tools .cs-button.cs-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0;
+  padding: 0 18px;
   border: 0;
-  background: none;
-  color: var(--ember-text);
-  font: 400 16px/1.2 var(--font-prose);
+  border-radius: var(--round);
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--rule-lo);
+  color: var(--text-strong);
+  font: 520 15px/1 var(--font-prose);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background 160ms ease-out,
+    transform 160ms var(--out);
+}
+.story-link:active,
+.story-tools .cs-button.cs-button:active {
+  transform: scale(0.97);
 }
 .story-link.primary {
-  min-height: 48px;
-  padding: 0 18px;
-  background: var(--lock);
-  box-shadow: 0 0 34px rgba(255, 170, 80, 0.28);
-  color: var(--lock-ink);
-  font-weight: 650;
-}
-.story-link.story-cue {
-  color: var(--text);
-}
-.story-link.story-cue:hover svg {
-  translate: 0 4px;
+  background: var(--ember);
+  box-shadow: 0 10px 36px -12px rgba(255, 122, 26, 0.55);
+  color: #140700;
 }
 .story-link svg {
-  transition: translate 160ms var(--ease-enter, ease-out);
+  flex: none;
+  transition: transform 240ms var(--out);
 }
-.story-link:hover svg {
-  translate: 4px 0;
+@media (hover: hover) and (pointer: fine) {
+  .story-link:hover,
+  .story-tools .cs-button.cs-button:hover {
+    background: var(--fill-hot);
+  }
+  .story-link.primary:hover {
+    background: #ff8d3a;
+  }
+  .story-link:hover svg {
+    transform: translateX(3px);
+  }
+  .story-link.story-cue:hover svg {
+    transform: translateY(3px);
+  }
 }
 .story-tools select {
   max-width: min(360px, 78vw);
   min-height: 44px;
-  padding: 0 34px 0 14px;
-  border: 1px solid var(--rule-hi);
-  background: var(--surface-sunken);
+  padding: 0 38px 0 18px;
+  border: 0;
+  border-radius: var(--round);
+  background: var(--fill) var(--chevron) no-repeat right 15px center;
+  box-shadow: inset 0 0 0 1px var(--rule-lo);
   color: var(--text-strong);
-  font: 400 16px/1.2 var(--font-prose);
+  font: 520 15px/1.2 var(--font-prose);
+  letter-spacing: -0.012em;
   text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
 }
-.story-tools .cs-button {
-  min-height: 44px;
+.story-tools option {
+  background: var(--surface-raised);
 }
 
 /* ---- Labels --------------------------------------------------------------- */
@@ -163,11 +184,11 @@
   position: absolute;
   overflow: hidden;
   color: var(--muted);
-  font: 400 13px/1.35 var(--font-mono);
-  letter-spacing: 0;
+  font: 400 13px/1.35 var(--font-prose);
   text-overflow: ellipsis;
   white-space: nowrap;
   translate: 0 -50%;
+  letter-spacing: -0.006em;
   /* One after the other, and gone at once. */
   opacity: clamp(0, var(--seen, 1) * 2 - min(var(--l), 24) * 0.04, 1);
   transition: opacity 240ms ease-out;
@@ -183,7 +204,8 @@
 .story-labels li[data-tone="plate"] {
   margin-left: -4px;
   padding-inline: 4px 8px;
-  background: var(--bg, #0e0804);
+  border-radius: 6px;
+  background: var(--bg, #050403);
 }
 .story-labels li[data-tone="score"] {
   font-size: clamp(38px, 5.4vw, 76px);
@@ -205,7 +227,7 @@
 }
 .story-labels li[data-tone="head"] {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 560;
   font-size: 15px;
 }
 .story-labels li[data-tone="item"] {
@@ -236,7 +258,8 @@
 }
 .story-labels strong {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .story-labels li button {
   overflow: hidden;
@@ -281,11 +304,17 @@
   display: grid;
   gap: 3px;
   max-width: min(320px, 76vw);
-  padding: 10px 14px;
-  border: 1px solid var(--rule-hi);
-  background: var(--plate);
+  padding: 11px 16px 12px;
+  border-radius: 14px;
+  background: rgba(26, 22, 19, 0.78);
+  box-shadow:
+    inset 0 0 0 1px var(--rule-hi),
+    0 18px 44px -12px #000;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   font-size: 14px;
   line-height: 1.4;
+  letter-spacing: -0.01em;
   pointer-events: none;
 }
 .story-tip[hidden] {
@@ -293,6 +322,7 @@
 }
 .story-tip strong {
   color: var(--text-strong);
+  font-weight: 560;
 }
 .story-tip span {
   color: var(--muted);
@@ -319,25 +349,30 @@
   cursor: pointer;
   pointer-events: auto;
 }
+/* A hairline for each step; the one the reader is at is long and lit. */
 .story-dots button::before {
   content: "";
   display: block;
-  width: 7px;
-  height: 7px;
-  margin: auto;
-  border-radius: 50%;
-  background: var(--subtle);
+  width: 26px;
+  height: 2px;
+  margin: auto 0 auto auto;
+  border-radius: 2px;
+  background: var(--text-strong);
+  opacity: 0.3;
+  transform: scaleX(0.4);
+  transform-origin: 100% 50%;
+  transition:
+    transform 320ms var(--out),
+    opacity 200ms ease-out;
 }
 .story-dots button:hover::before {
-  background: var(--text-strong);
+  opacity: 0.8;
+  transform: scaleX(0.6);
 }
-/* Where the reader stands: a lit cell of the honeycomb. */
 .story-dots button[aria-current]::before {
-  width: 14px;
-  height: 12px;
-  border-radius: 0;
-  background: var(--lock);
-  clip-path: var(--cell);
+  background: var(--ember);
+  opacity: 1;
+  transform: none;
 }
 
 /* ---- The way on ----------------------------------------------------------- */
@@ -346,23 +381,29 @@
   padding: clamp(40px, 9svh, 96px) max(36px, 4.5%) 40px;
 }
 .story-end button {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 20px;
+  gap: 6px 20px;
   width: 100%;
-  padding: 22px 0;
+  padding: 24px 26px 26px;
   border: 0;
-  border-top: 1px solid var(--line-mark);
-  background: none;
+  border-radius: 22px;
+  background: rgba(255, 246, 238, 0.045);
   color: var(--muted);
-  font: 400 16px/1.45 var(--font-prose);
+  font: 400 15px/1.45 var(--font-prose);
+  letter-spacing: -0.011em;
   text-align: left;
   cursor: pointer;
+  transition:
+    background 200ms ease-out,
+    transform 200ms var(--out);
+}
+.story-end button:active {
+  transform: scale(0.985);
 }
 .story-end button strong {
   color: var(--text-strong);
-  font: 700 clamp(18px, 1.7vw, 24px) / 1.2 var(--font-mono);
+  font: 540 clamp(18px, 1.6vw, 22px) / 1.2 var(--font-prose);
   letter-spacing: -0.03em;
 }
 .story-end button span {
@@ -370,55 +411,45 @@
 }
 .story-end button svg {
   grid-area: 1 / 2 / 3;
-  align-self: center;
-  color: var(--ember-text);
-  transition: translate 160ms var(--ease-enter, ease-out);
+  align-self: start;
+  color: var(--subtle);
+  transition:
+    color 200ms ease-out,
+    transform 240ms var(--out);
 }
-/* The line above a door fills up, part by part, when it is pointed at. */
-.story-end button::before {
-  content: "";
-  position: absolute;
-  inset: -4px 0 auto;
-  height: 7px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ember-text) 0 7px,
-    transparent 7px 10px
-  );
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 420ms steps(24);
-}
-.story-end button:is(:hover, :focus-visible)::before {
-  clip-path: inset(0);
-}
-.story-end button:hover strong {
-  color: var(--ember-text);
-}
-.story-end button:hover svg {
-  translate: 5px 0;
+@media (hover: hover) and (pointer: fine) {
+  .story-end button:hover {
+    background: rgba(255, 246, 238, 0.085);
+  }
+  .story-end button:hover svg {
+    color: var(--ember-text);
+    transform: translateX(4px);
+  }
 }
 .story-end .story-all {
-  padding: 34px 0;
+  padding: clamp(28px, 4vw, 48px) clamp(26px, 3.4vw, 44px);
 }
 .story-end .story-all strong {
-  font-size: clamp(28px, 4vw, 56px);
-  letter-spacing: -0.05em;
+  font-size: clamp(30px, 4.2vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.047em;
 }
 .story-doors {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 36px;
+  gap: 12px;
+  margin-top: 12px;
 }
 .story-end p {
   margin: 26px 0 0;
   color: var(--subtle);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {
   /* Both ways on in one line, across the lane the dots keep free. */
   .story-tools:has(.story-cue) {
-    gap: 8px 14px;
+    gap: 8px;
     width: max-content;
     max-width: calc(100vw - 36px);
   }
@@ -427,16 +458,14 @@
     flex: 1 1 34%;
     width: 0;
     min-width: 0;
-    padding-inline: 10px 6px;
+    padding-inline: 16px 34px;
   }
   .story-tools.story-tools:has(select ~ select) {
     width: 100%;
   }
-  .story-link.primary {
-    padding: 0 14px;
-  }
-  .story-link.story-cue {
-    font-size: 15px;
+  .story-link,
+  .story-tools .cs-button.cs-button {
+    padding: 0 16px;
   }
   .story-words {
     max-width: 100%;
@@ -468,7 +497,7 @@
     gap: 8px;
   }
   .story-tools select {
-    padding-inline: 10px 8px;
+    padding-inline: 14px 32px;
   }
 }
 /* A phone on its side: the words stand beside the picture. */
@@ -497,10 +526,12 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Each word rises out of its own line as its step comes, and sinks back. */
+  /* Word by word they come up out of the dark and into focus. */
   :root:not([data-motion="reduced"]) .story-word > span {
-    translate: 0
-      calc(125% * clamp(0, 1.2 + var(--w) * 0.17 - var(--seen, 1) * 3, 1));
+    --far: clamp(0, 1.1 + var(--w) * 0.16 - var(--seen, 1) * 2.6, 1);
+    opacity: calc(1 - var(--far));
+    filter: blur(calc(var(--far) * 9px));
+    translate: 0 calc(0.42em * var(--far));
   }
   /* The doors rise as they scroll into view. */
   @supports (animation-timeline: view()) {
@@ -514,13 +545,15 @@
 @keyframes story-rise {
   from {
     opacity: 0;
-    translate: 0 60px;
+    translate: 0 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .story-link,
   .story-link svg,
+  .story-dots button::before,
+  .story-end button,
   .story-end button *,
-  .story-end button::before,
   .story-labels li {
     transition: none;
   }

@@ -1,11 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import {
-  MASKS,
-  OPEN_STEPS,
-  cellPath,
-  openMask,
-} from "../src/cosmic/combMask";
+import { MASKS, cellPath } from "../src/cosmic/combMask";
 
 // The stencils every bar, meter, legend mark and arriving block is cut with
 // (docs/DESIGN.md). They stand in the sheets as plain data URIs, so the
@@ -55,26 +50,25 @@ describe("the sheets", () => {
     expect(TOKENS).toContain(`  ${name}: ${mask};`),
   );
 
-  it("a block opens in even steps, cells growing until they meet", () => {
+  it("a row is whole cells and nothing of the rows beside it", () => {
+    const svg = decodeURIComponent(MASKS["--comb"]);
+    expect(svg.match(/M/g)).toHaveLength(1);
+    const [width, height] = [/ width='([\d.]+)'/, / height='([\d.]+)'/].map(
+      (size) => Number(size.exec(svg)![1]),
+    );
+    // Side by side on their flat sides: as wide as such a cell is, exactly.
+    expect(width).toBeCloseTo((height * Math.sqrt(3)) / 2, 1);
+  });
+
+  it("a block comes into focus in one smooth move, never in steps", () => {
     const start = MOTION.indexOf("@keyframes cs-dither-in {");
-    expect(start).toBeGreaterThanOrEqual(0);
     const frames = MOTION.slice(start, MOTION.indexOf("\n}\n", start));
-    const masks = [
-      ...frames.matchAll(/mask-image: (url\("[^"]+"\)|none);/g),
-    ].map((m) => m[1]);
-    expect(masks).toEqual([
-      ...Array.from({ length: OPEN_STEPS }, (_, i) => openMask(i + 1)),
-      "none",
-    ]);
-    const stops = [...frames.matchAll(/\n {2}([\d.]+)% \{/g)].map((m) =>
-      Number(m[1]),
-    );
-    expect(stops).toEqual(
-      Array.from(
-        { length: OPEN_STEPS + 1 },
-        (_, i) => Math.round((i * 1000) / OPEN_STEPS) / 10,
-      ),
-    );
+    expect(start).toBeGreaterThanOrEqual(0);
+    for (const part of ["opacity: 0", "filter: blur(", "transform: translateY("])
+      expect(frames).toContain(part);
+    // Only where it comes from is written: it always ends as the block itself.
+    expect(frames).not.toMatch(/\bto \{|100%|mask/);
+    expect(MOTION.slice(0, start)).not.toMatch(/steps\(/);
   });
 
   it("drops the opening under both reduced-motion triggers", () => {
@@ -84,12 +78,8 @@ describe("the sheets", () => {
     expect(switched).toBeGreaterThan(media);
     for (const net of [MOTION.slice(media, switched), MOTION.slice(switched)])
       expect(net).toContain("animation: none !important;");
-    // Only the keyframes wear a mask: a block that does not move is whole.
-    const start = MOTION.indexOf("@keyframes cs-dither-in {");
-    const end = MOTION.indexOf("\n}\n", start);
-    expect(plain(MOTION.slice(0, start) + MOTION.slice(end))).not.toMatch(
-      /mask-image/,
-    );
+    // No block wears a mask, so one that does not move is whole.
+    expect(plain(MOTION)).not.toMatch(/mask-image/);
     expect(plain(MOTION)).not.toMatch(/\[data-motion/);
   });
 

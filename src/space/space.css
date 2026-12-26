@@ -108,7 +108,7 @@
   top: 0;
   left: 0;
   color: var(--muted);
-  font: 400 12px/16px var(--font-mono);
+  font: 400 12px/16px var(--font-prose);
   letter-spacing: 0;
   white-space: nowrap;
   will-change: transform;
@@ -151,7 +151,7 @@
 }
 .space-words :is(h1, h2) {
   color: var(--text-strong);
-  font: 700 clamp(28px, 3vw, 46px) / 1.08 var(--font-mono);
+  font: 560 clamp(28px, 3vw, 46px) / 1.08 var(--font-prose);
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
@@ -221,7 +221,7 @@
   min-height: 40px;
   padding: 0 14px;
   color: var(--muted);
-  font: 400 14px/1 var(--font-mono);
+  font: 400 14px/1 var(--font-prose);
   white-space: nowrap;
   transition:
     background-color 0.16s ease-out,
@@ -269,7 +269,7 @@
 .space-leaders strong {
   margin-left: auto;
   color: var(--text-strong);
-  font: 700 14px/1 var(--font-mono);
+  font: 560 14px/1 var(--font-prose);
 }
 
 /* ---- One model ------------------------------------------------------------ */
@@ -300,7 +300,7 @@
 }
 .space-card h3 {
   color: var(--lock);
-  font: 700 18px/1.3 var(--font-mono);
+  font: 560 18px/1.3 var(--font-prose);
   letter-spacing: -0.03em;
 }
 .space .space-card header button {
@@ -338,7 +338,7 @@
 }
 .space-card dl strong {
   color: var(--text-strong);
-  font: 700 13px/1 var(--font-mono);
+  font: 560 13px/1 var(--font-prose);
 }
 .space-card dl small {
   color: var(--muted);
@@ -493,7 +493,7 @@
 .space-range li {
   position: absolute;
   color: var(--muted);
-  font: 400 12px/18px var(--font-mono);
+  font: 400 12px/18px var(--font-prose);
 }
 
 /* ---- Under the room ------------------------------------------------------- */
@@ -507,7 +507,7 @@
 .space-end summary {
   padding: 14px 0;
   color: var(--text-strong);
-  font: 700 18px/1.3 var(--font-mono);
+  font: 560 18px/1.3 var(--font-prose);
   letter-spacing: -0.02em;
   cursor: pointer;
 }

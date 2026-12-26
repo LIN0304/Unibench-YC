@@ -1,10 +1,10 @@
 /*
  * The front door: what UniBench does, readable before anything moves, and
- * then one picture that the scroll walks through. A dot stands for every
- * model all the way down: its score, its price, where the number comes from,
- * what is left empty, and the company mark. The numbers are the published
- * ones (data.json, written by source.ts); the picture is blocks.ts and
- * stage.ts. Without WebGL the same words, scores and links stand still.
+ * then one room that the scroll walks through. A column of glass stands for
+ * every model all the way down: its score, its price, where the number comes
+ * from, what is left empty, and the company mark. The numbers are the
+ * published ones (data.json, written by source.ts); the picture is blocks.ts
+ * and stage.ts. Without WebGL the same words, scores and links stand still.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode } from "react";
@@ -53,6 +53,8 @@ function boxIn(frame: HTMLElement, el: HTMLElement): Box {
   }
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
+/** The same line as in front.css: from here on the words stand to a side. */
+const WIDE = "(min-width: 860px), (min-width: 560px) and (max-height: 480px)";
 function measure(root: HTMLElement): Plan {
   const pin = root.querySelector<HTMLElement>(".front-pin")!;
   const views = [...root.querySelectorAll<HTMLElement>(".scene-view")];
@@ -61,8 +63,7 @@ function measure(root: HTMLElement): Plan {
   );
   return {
     size: { w: pin.offsetWidth, h: pin.offsetHeight },
-    // The words stand over the picture, not beside it.
-    phone: places[0].x < pin.offsetWidth * 0.2,
+    phone: !window.matchMedia(WIDE).matches,
     views: places,
   };
 }
@@ -394,7 +395,7 @@ export default function Front() {
               aria-current={i ? undefined : "step"}
               onClick={() => toScene(i)}
             >
-              {name}
+              <span>{name}</span>
             </button>
           ))}
         </nav>
@@ -412,7 +413,13 @@ export default function Front() {
               </p>
             </div>
             <div className="scene-side">
-              <div className="front-tests" role="group" aria-label="Test">
+              <div className="scene-view" onClick={tap} />
+              <div
+                className="front-tests"
+                role="group"
+                aria-label="Test"
+                style={{ "--test": test } as CSSProperties}
+              >
                 {tests.map(({ label }, i) => (
                   <button
                     key={label}
@@ -423,7 +430,6 @@ export default function Front() {
                   </button>
                 ))}
               </div>
-              <div className="scene-view" onClick={tap} />
               <ol className="front-best" aria-label={tests[test].name}>
                 {best.map((i) => (
                   <li key={i}>
@@ -473,7 +479,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
-                <span className="front-hint">Brighter: more models. </span>
+                <span className="front-hint">Each column is a model. </span>
                 Prices from <Away href={pair.page.url}>{pair.page.name}</Away>,
                 read {day(pair.page.readAt)}
               </p>
@@ -491,8 +497,9 @@ export default function Front() {
             </Words>
             <div className="scene-side">
               <div className="scene-view">
-                <strong className="front-tile">
-                  {newer.scores[0]!.toFixed(1)}%
+                <strong className="front-number">
+                  {newer.scores[0]!.toFixed(1)}
+                  <i>%</i>
                 </strong>
               </div>
             </div>

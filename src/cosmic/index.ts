@@ -5,7 +5,6 @@ export { LcdMeter, LcdStrip, lcdFill } from "./LcdMeter";
 export { PixelNumeral } from "./PixelNumeral";
 export { SectionRail } from "./SectionRail";
 export { TargetLock } from "./TargetLock";
-export { TitleCursor, titleWords } from "./TitleCursor";
 export { CoverageStrip } from "./CoverageStrip";
 export { EmptyPanel, LoadingPanel } from "./EmptyPanel";
 export {

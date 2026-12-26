@@ -87,7 +87,7 @@
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--accent);
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--accent-soft);
   color: var(--text-strong);
   font: 600 14px/1.2 var(--sans);
@@ -209,7 +209,7 @@
 }
 /* Chart | Table: one raised pill slides to the chosen view. */
 .mc-results .mc-view.has-sliding-indicator::after {
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0003;
 }
@@ -415,7 +415,7 @@
   padding: var(--mcr-row-pad) 0;
   border: 0;
   border-top: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -455,12 +455,12 @@
   --mcr-row-ground: color-mix(in srgb, var(--accent) 6%, var(--mcr-ground));
   background: color-mix(in srgb, var(--accent) 6%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--accent);
-  border-radius: 0;
+  border-radius: var(--control-radius);
 }
 .mc-results .mc-rows .mc-row:focus-visible {
   z-index: 1;
   box-shadow: var(--focus-ring);
-  border-radius: 0;
+  border-radius: var(--control-radius);
 }
 .mc-results .mc-rows .mc-row[aria-expanded="true"]:focus-visible {
   box-shadow:
@@ -577,7 +577,7 @@
   min-width: 10px;
   height: 1px;
   margin-inline: 8px -6px;
-  background: var(--accent);
+  background: var(--ember);
   transform: scaleX(0);
   transform-origin: left center;
   pointer-events: none;
@@ -682,8 +682,8 @@
   gap: 10px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   background: color-mix(in srgb, var(--surface-strong) 60%, transparent);
   color: var(--text);
   font-size: 14px;
@@ -731,7 +731,7 @@
   container-type: inline-size;
   margin-inline-start: var(--mcr-hang);
   overflow-x: auto;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 .mc-results .mc-results-table-wrap:focus-visible {
   outline: 2px solid var(--accent);

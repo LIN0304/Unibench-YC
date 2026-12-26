@@ -233,7 +233,6 @@ export function createWorld(
   let names: { i: number; dx: number; dy: number; shift: number }[] = [];
   let named = false;
   let quiet = 0;
-  const lamp = { x: -1, y: -1 };
   const turn = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0 };
   const ticks = new Map<string, TickState>();
   const drag = { id: -1, x: 0, y: 0, yaw: 0, pitch: 0, moved: false };
@@ -628,7 +627,12 @@ export function createWorld(
     const dt = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
     last = time;
     if (pixels.frame(time))
-      painter.resize(setting.size.w, setting.size.h, pixels.ratio());
+      painter.resize(
+        setting.size.w,
+        setting.size.h,
+        pixels.ratio(),
+        pixels.fine(),
+      );
     const ease = (rate: number) =>
       still || born ? 1 : 1 - Math.exp(-dt * rate);
     let moving = 0;
@@ -833,22 +837,22 @@ export function createWorld(
     line(walls, [L, B, F], [L, B, K], RULE, 0.42 * upright * (1 - above));
     if (side > 0.02) line(walls, [L, B, K], [L, B, F], RULE, 0.42 * side);
 
-    // The wall: its lamp follows the pointer, or hangs behind the room.
-    const middle = { x: area.x + area.w / 2, y: area.y + area.h * 0.45 };
-    const by = mouse && !still && drag.id < 0 ? mouse : middle;
-    lamp.x = lamp.x < 0 ? by.x : toward(lamp.x, by.x, ease(3));
-    lamp.y = lamp.y < 0 ? by.y : toward(lamp.y, by.y, ease(3));
-    camera.wall = {
-      // The charts have a honeycomb of their own; two would blur each other.
-      power: 0.12 + 0.45 * weigh((one) => Number(one.shape === "city")),
-      seconds: still ? 0 : time / 1000,
-      drift: { x: pose.yaw * 4, y: place * 170 + pose.pitch * 3 },
-      lamp: { ...lamp, power: 1 },
-      quiet: room.phone ? { x: 0, y: area.y } : { x: area.x, y: area.y },
+    // The polished floor the room stands on. Seen edge on it is only a line.
+    const city = weigh((one) => Number(one.shape === "city"));
+    const level = smooth(clamp(pose.pitch / 14));
+    camera.floor = {
+      y: B,
+      half: sides[0].half,
+      power: level,
+      gloss: 1 - above,
+      seams: lerp(0.75, 1, city),
+      spread: Math.min(room.w, room.d) * lerp(0.1, 0.16, city),
       waves: still
         ? []
-        : [{ ...middle, age: Math.max(0, age - BUILD_MS * 0.5) / 1000 }],
+        : [{ x: 0, z: 0, age: Math.max(0, age - BUILD_MS * 0.4) / 1000 }],
     };
+    camera.seconds = still ? 0 : time / 1000;
+    camera.focus = { at: camera.far, reach: reach * 2.2, blur: city };
     camera.window = {
       x: area.x - 30,
       y: area.y - 10,
@@ -914,7 +918,12 @@ export function createWorld(
           warm * 0.12 +
           front * 0.2;
         const rim =
-          0.13 * thin + hot * 0.4 + cold * 0.2 + warm * 0.4 + front * 0.4;
+          // The floor has a honeycomb of its own.
+          (part.facing ? 0.1 * thin : 0) +
+          hot * 0.4 +
+          cold * 0.2 +
+          warm * 0.4 +
+          front * 0.4;
         const seenRim = Math.min(1, rim) * plain * came;
         const k = scene.cells!.count * CELL;
         if (seenRim < 0.012 || k + CELL > data.length) continue;
@@ -1106,7 +1115,7 @@ export function createWorld(
       const rush = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tz - z);
       if (rush > 4)
         line(wires, [x, y, z], [tx, ty, tz], ink, 0.12 + 0.3 * bright, 1.4);
-      const shine = Math.max(bright * 0.3, pick * 0.5);
+      const shine = pick * 0.4;
       if (shine > 0.02 && glows.count < n) {
         glows.data.set(
           [x, y, z, s * (2.5 + pick), ...(pick > 0.5 ? CREAM : EMBER), shine],
@@ -1517,7 +1526,8 @@ export function createWorld(
         setting.size.w !== next.size.w ||
         setting.size.h !== next.size.h;
       setting = next;
-      if (resized) painter.resize(next.size.w, next.size.h, pixels.ratio());
+      if (resized)
+        painter.resize(next.size.w, next.size.h, pixels.ratio(), pixels.fine());
       relayout();
       names = [];
       named = false;

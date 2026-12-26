@@ -177,8 +177,14 @@ export const run =
       const beat = (t - 0.1) / 0.055;
       for (let r = 0; r < 2; r += 1)
         if (t > 0.12 && t < 0.88)
-          ping(ink, fade, at[0], at[1], gate + 9, (beat + r / 2) % 1, 0.7);
-      ping(ink, fade, to[0], to[1], wide, (t - 0.94) / 0.06, 0.12);
+          ping(ink, fade, at[0], at[1], gate + 9, (beat + r / 2) % 1, {
+            reach: 0.7,
+            cell: true,
+          });
+      ping(ink, fade, to[0], to[1], wide, (t - 0.94) / 0.06, {
+        reach: 0.12,
+        cell: true,
+      });
     };
 
     const say = (

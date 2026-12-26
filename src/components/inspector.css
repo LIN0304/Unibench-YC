@@ -84,9 +84,9 @@
   height: 32px;
   min-height: 32px;
   padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   color: var(--text);
 }
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-close:hover {
@@ -148,7 +148,7 @@
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-title:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-subtitle {
   margin: 0;
@@ -200,9 +200,9 @@
   align-items: center;
   min-height: 22px;
   padding: 1px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   color: var(--muted);
   font: 500 12px/1.4 var(--sans);
   font-variant-numeric: tabular-nums;
@@ -293,7 +293,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border: 1px solid var(--line-mark);
+  border: 1px solid var(--rule-hi);
   border-radius: 50%;
 }
 /* The domain's square: its ink is a border, so contrast checks read it. */
@@ -329,7 +329,7 @@
   max-width: 100%;
   padding: 3px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: transparent;
   color: var(--text);
   font: 500 13px/1.3 var(--sans);
@@ -392,7 +392,7 @@
   min-height: 28px;
   padding: 2px 12px 2px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   color: var(--muted);
   list-style: none;
   cursor: pointer;
@@ -459,7 +459,7 @@
   margin: 0 -8px;
   padding: 10px 8px 11px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -631,7 +631,7 @@
   overflow: hidden;
   border: 0;
   border-left: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--bg);
   color: var(--text);
   flex-direction: column;
@@ -643,7 +643,7 @@
   max-height: 72dvh;
   border-left: 0;
   border-top: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 /* A narrow tablet gives the side sheet more of its width, as the Model
    Card's does. */

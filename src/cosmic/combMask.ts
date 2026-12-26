@@ -1,9 +1,8 @@
 // The honeycomb as a stencil, for everything the page draws with CSS: bars,
-// meters, columns, legend marks and the way a block arrives. One shape at one
-// proportion, the wall's (src/space/comb.ts): a cell that lies on a side.
+// meters, columns and legend marks. One shape, the wall's (src/space/comb.ts).
 //
 // The sheets carry these as plain data URIs, so nothing here runs in the
-// browser: tests/comb-mask.test.ts holds tokens.css and motion.css to them.
+// browser: tests/comb-mask.test.ts holds tokens.css to them.
 
 /** A strip is one cell tall; a cell is this much wider than it is tall. */
 const TALL = 12;
@@ -26,17 +25,13 @@ function svg(width: number, height: number, path: string, look = ""): string {
 const outline = (width: number, dash = "") =>
   ` fill='none' stroke='%23000' stroke-width='${width}'${dash && ` stroke-dasharray='${dash}'`}`;
 
-/** One tile of the honeycomb: a whole cell and the halves beside it. */
-const tile = (a: number) =>
-  [
-    [A, TALL / 2],
-    [A * 2.5, 0],
-    [A * 2.5, TALL],
-    [-A / 2, 0],
-    [-A / 2, TALL],
-  ]
-    .map(([x, y]) => cellPath(x, y, a))
-    .join("");
+/** A cell of radius `a` that stands on a corner, so a row of them meets side
+ *  to side and no part of a neighbouring row shows above or below it. */
+function onCorner(x: number, y: number, a: number): string {
+  const w = (a * Math.sqrt(3)) / 2;
+  return `M${n(x)} ${n(y - a)}l${n(w)} ${n(a / 2)}v${n(a)}l${n(-w)} ${n(a / 2)}l${n(-w)} ${n(-a / 2)}v${n(-a)}z`;
+}
+const ROW = (TALL / 2) * Math.sqrt(3);
 
 /** The same turned to stand up: a whole cell in the middle, halves both sides. */
 const standing = (a: number) =>
@@ -52,8 +47,8 @@ const standing = (a: number) =>
 
 /** What the sheets call them, and what each is for. */
 export const MASKS = {
-  /** A strip cut from the honeycomb: bars and meters. */
-  "--comb": svg(A * 3, TALL, tile(A * (1 - GAP))),
+  /** One row of whole cells, side by side: bars and meters. */
+  "--comb": svg(ROW, TALL, onCorner(ROW / 2, TALL / 2, (TALL / 2) * (1 - GAP))),
   /** A column, and the same with hollow cells: the part without a number. */
   "--comb-up": svg(A * 3, TALL, standing(A * (1 - GAP))),
   "--comb-line": svg(A * 3, TALL, standing(A * (1 - GAP) - 0.5), outline(1)),
@@ -63,9 +58,3 @@ export const MASKS = {
   "--cell-line": svg(A * 2, TALL, cellPath(A, TALL / 2, A - 1), outline(1.6)),
   "--cell-dash": svg(A * 2, TALL, cellPath(A, TALL / 2, A - 1), outline(1.6, "2.6 1.6")),
 } as const;
-
-/** Steps a block arrives in; after the last it carries no mask at all. */
-export const OPEN_STEPS = 8;
-/** The block, open by `step` of OPEN_STEPS: cells that grow until they meet. */
-export const openMask = (step: number): string =>
-  svg(A * 3, TALL, tile((A * step) / OPEN_STEPS));

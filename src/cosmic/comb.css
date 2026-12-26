@@ -81,7 +81,6 @@
 
 /* 3. One cell: a mark beside a name, a lamp, a grip. */
 :root :is(
-  .cs-title-cursor,
   .ov-legend i,
   .ov-more i,
   .fl-ruler-cell,
@@ -178,37 +177,33 @@
   mask-image: var(--cell-dash);
 }
 
-/* The cell after a page's title. */
-
-/* The grip a finger holds, on both ends of a time range. */
-:root :is(.mr-edge, .space-edge)::after {
-  width: 20px;
-  height: 17px;
-  margin-top: -8.5px;
-  mask: var(--cell-full) center / contain no-repeat;
-}
-:root .mr-edge::after {
-  left: 12px;
-}
-
-/* 4. The section rail: one cell per section, filled from below as it is read. */
+/* 4. The section rail: a hairline per section, long and lit where the reader
+   is. */
 :root .cs-section-rail a::before {
-  --ink: var(--ember);
   content: "" / "";
   position: static;
-  width: 18px;
-  height: 16px;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-strong);
   box-shadow: none;
-  background: linear-gradient(0deg, var(--ink) calc(var(--fill, 0) * 100%), color-mix(in srgb, var(--ink) 26%, var(--bg)) 0);
-  mask: var(--cell-full) center / contain no-repeat;
-  transition: scale 140ms var(--cs-ease-cp);
+  opacity: 0.3;
+  transform: scaleX(0.45);
+  transform-origin: 100% 50%;
+  transition:
+    transform 320ms var(--out),
+    opacity 200ms ease-out;
+}
+:root .cs-section-rail a:hover::before {
+  opacity: 0.8;
 }
 :root .cs-section-rail a[aria-current="location"]::before {
-  --ink: var(--lock);
-  scale: 1.3;
+  background: var(--ember);
+  opacity: 1;
+  transform: none;
 }
 :root .cs-section-rail a[aria-current="location"]::after {
-  color: var(--lock);
+  color: var(--text-strong);
 }
 
 /* 5. A count written out: one dot a place, never a pixel. */

@@ -7,9 +7,9 @@
    every stem is neutral ink.
    ========================================================================== */
 .timeline-v2 {
-  --timeline-ink: var(--bg, #140e09);
-  --timeline-panel: var(--surface, #21170e);
-  --timeline-line: var(--line, #3b3027);
+  --timeline-ink: var(--bg, #110f0d);
+  --timeline-panel: var(--surface, #1c1815);
+  --timeline-line: var(--line, #35322f);
   --timeline-muted: var(--muted, #b2a59a);
   --timeline-text: var(--text, #f3ece6);
   min-width: 0;
@@ -18,7 +18,7 @@
   margin-top: 24px;
   padding: 17px 20px 14px;
   border: 1px solid var(--timeline-line);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--timeline-panel);
   color: var(--timeline-text);
   color-scheme: inherit;
@@ -63,7 +63,7 @@
 
 .timeline-v2-day-count {
   padding: 3px 6px;
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--surface-hover);
   font: 12px var(--mono);
   color: var(--timeline-muted);
@@ -86,7 +86,7 @@
   height: 34px;
   padding: 5px 6px;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--round);
   background: transparent;
   color: var(--timeline-text);
   font: 14px var(--mono);
@@ -135,8 +135,8 @@
 .timeline-v2-presets {
   gap: 3px;
   padding: 3px;
-  border: 1px solid var(--timeline-line);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   background: var(--timeline-ink);
 }
 
@@ -156,7 +156,7 @@
   min-height: 32px;
   padding: 5px 10px;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--round);
   color: var(--timeline-muted);
   background: transparent;
   font-size: 14px;
@@ -183,7 +183,7 @@
   min-width: 30px;
   padding: 4px;
   border-left: 1px solid var(--timeline-line);
-  border-radius: 0;
+  border-radius: var(--round);
 }
 
 /* ---- The dateline --------------------------------------------------------
@@ -324,8 +324,8 @@
   translate: calc(var(--at) * -100%) 0;
   /* A tag, not a caption: its hairline frame is where the pole ends. */
   padding: 0 5px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   background: var(--timeline-panel);
   color: var(--timeline-text);
   font: 500 12px/14px var(--mono);
@@ -595,7 +595,7 @@
 }
 
 .timeline-v2-slider.end::-webkit-slider-thumb {
-  background: var(--accent);
+  background: var(--ember);
 }
 
 .timeline-v2-slider::-moz-range-track {
@@ -615,7 +615,7 @@
 }
 
 .timeline-v2-slider.end::-moz-range-thumb {
-  background: var(--accent);
+  background: var(--ember);
 }
 
 /* The lane-wide ring says a handle has focus; this one says which. */
@@ -792,7 +792,7 @@
   gap: 7px;
   min-width: 96px;
   margin-right: 3px;
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   color: var(--timeline-text);
 }
 
@@ -847,7 +847,7 @@
 .timeline-v2 .timeline-v2-back-action {
   min-height: 24px;
   padding: 2px 8px;
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   color: var(--timeline-text);
   font-size: 12px;
 }

@@ -40,7 +40,7 @@ export interface ObservatoryLayout {
    Records without a primary capability share the catalog's unresolved ink. */
 export const UNRESOLVED_INK = "#847f7a";
 /** The point field's ground, in both themes (the field stays dark). */
-export const OBSERVATORY_GROUND = "#120d09";
+export const OBSERVATORY_GROUND = "#0f0e0c";
 
 export function observatoryInk(domainId: string) {
   return (

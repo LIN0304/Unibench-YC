@@ -84,8 +84,9 @@
 .design-v2 .ontology-map.galaxy-map-viewport {
   overflow: hidden;
   min-width: 0;
-  background: #150c05;
-  border: 1px solid #3e332a;
+  background: #100d0b;
+  border: 1px solid #383532;
+  border-radius: var(--panel-radius);
 }
 
 .galaxy-loading {
@@ -136,7 +137,7 @@
    The pressed button keeps its own fill until the pill is placed, so the
    choice reads without JS. Its keyboard focus keeps the global ring. */
 .map-panel .segmented-control.has-sliding-indicator::after {
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }
@@ -185,7 +186,7 @@
   margin-bottom: calc(-1 * (var(--cross-figure) + 0.09em));
   padding: 0 8px 0 0;
   color: var(--text-strong);
-  font: 700 var(--type-figure) / 0.9 var(--font-mono);
+  font: 560 var(--type-figure) / 0.9 var(--font-prose);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
   white-space: nowrap;
@@ -220,7 +221,6 @@
   padding: calc(0.34 * var(--type-figure) + 8px) 0
     calc(0.34 * var(--type-section) + 8px);
   border: 0;
-  border-block: 1px solid var(--line-strong);
   border-radius: 0;
   background: var(--surface);
   background-image: none;
@@ -440,7 +440,7 @@
 .design-v2 .map-panel .map-svg .map-count {
   font-family: var(--sans);
   font-size: calc(16px * var(--map-k));
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   fill: var(--text-strong);
 }
@@ -530,7 +530,7 @@
   fill: var(--text-strong);
 }
 .design-v2 .map-panel .map-svg .treemap-key {
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .design-v2 .map-panel .map-svg .treemap-count {
@@ -747,8 +747,9 @@
   width: 12px;
   height: 12px;
   border: 1px solid var(--ev-ink-drawn);
-  border-radius: 0;
   background: color-mix(in srgb, var(--ev-ink-drawn) 12%, transparent);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 
 @container map-panel (max-width: 560px) {

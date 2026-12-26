@@ -63,6 +63,8 @@
   padding: 26px;
   border: 1px solid var(--line);
   background: var(--surface-muted);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-connection svg {
   color: var(--muted);
@@ -83,6 +85,8 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   padding: 24px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-control-heading {
   display: flex;
@@ -128,7 +132,7 @@
   min-height: 44px;
   padding: 9px 28px 9px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--round);
   text-overflow: ellipsis;
 }
 .live-button {
@@ -138,10 +142,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border: 1px solid transparent;
+  background: var(--fill);
   color: var(--text);
-  border-radius: 0;
+  border-radius: var(--round);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -160,7 +164,7 @@
   filter: brightness(1.05);
 }
 .live-button[aria-pressed="true"] {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: var(--surface-hover);
   color: var(--text-strong);
 }
@@ -315,6 +319,7 @@
   border: 1px solid var(--line-strong);
   max-width: 560px;
   min-width: 0;
+  border-radius: var(--round);
 }
 .live-search input {
   border: 0;
@@ -525,6 +530,8 @@
   border: 1px solid var(--line);
   margin-top: 17px;
   padding: 20px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-source-detail p,
 .live-source-detail code {
@@ -901,6 +908,8 @@
 .live-empty {
   border: 1px dashed var(--line);
   margin-top: 16px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-workspace :where(button, a, select, summary):focus-visible {
   outline: 2px solid var(--accent-dark);
@@ -1049,6 +1058,8 @@
   background: var(--surface-muted);
   border: 1px solid var(--line);
   border-left: 2px solid var(--line-mark);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-price-proof > details[open] :is(p, code) {
   max-width: 1000px;
@@ -1800,14 +1811,14 @@
   min-height: 24px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   color: var(--muted);
   font: 12px/1 var(--mono);
   text-decoration: none;
   white-space: nowrap;
 }
 .rate-ladder-tiers:hover {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   color: var(--text);
 }
 /* A rate of zero prints as recorded; a log scale has no place for it, and

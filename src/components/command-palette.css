@@ -10,24 +10,23 @@
   max-height: min(620px, calc(100dvh - 48px));
   margin: 12vh auto auto;
   padding: 0;
-  border: 1px solid rgba(255, 122, 26, 0.55);
-  border-radius: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 122, 26, 0.09), transparent 110px),
-    rgb(18, 10, 5);
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--panel-radius);
+  background: #12100ee6;
+  backdrop-filter: blur(24px) saturate(1.4);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.72),
     0 28px 90px rgba(0, 0, 0, 0.66),
-    0 0 64px rgba(255, 122, 26, 0.16);
+    0 0 0 1px var(--rule-lo);
   overflow: hidden;
 }
 .palette::backdrop {
   background:
-    radial-gradient(ellipse 70% 50% at 50% 22%, rgba(255, 122, 26, 0.1), transparent 72%),
-    rgba(8, 4, 2, 0.74);
-  backdrop-filter: blur(3px) saturate(0.85);
+    linear-gradient(transparent, transparent),
+    rgba(3, 2, 2, 0.6);
+  backdrop-filter: blur(8px);
 }
 /* A fixed frame: while the reader types, results change inside a still
    box and the footer stays at the bottom, instead of the dialog's edge and
@@ -44,8 +43,8 @@
   gap: 10px;
   min-height: 52px;
   padding: 0 14px;
-  border-top: 1px solid rgba(255, 122, 26, 0.26);
-  border-bottom: 1px solid rgba(255, 122, 26, 0.26);
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-hi);
   background: rgba(0, 0, 0, 0.3);
   color: var(--subtle);
 }
@@ -62,7 +61,7 @@
   content: ">" / "";
   color: var(--flare);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .palette-search input {
   flex: 1;
@@ -72,7 +71,7 @@
   background: transparent;
   color: var(--hot);
   caret-color: var(--lock);
-  font: 400 16px var(--font-mono);
+  font: 400 16px var(--font-prose);
 }
 .palette-search input::placeholder {
   color: var(--subtle);
@@ -126,7 +125,7 @@
 .palette-group::after {
   content: "" / "";
   flex: 1 1 auto;
-  border-top: 1px dashed rgba(255, 122, 26, 0.3);
+  border-top: 1px dashed var(--rule-hi);
 }
 .palette-item {
   position: relative;
@@ -174,8 +173,8 @@
    cursor's pace (140ms); the option keeps its own fill until the highlight
    is placed, so the choice reads without JS. */
 .palette .palette-results.has-sliding-indicator::after {
-  border-radius: 0;
-  background: linear-gradient(90deg, rgba(255, 138, 34, 0.12), rgba(255, 122, 26, 0.03));
+  border-radius: var(--control-radius);
+  background: var(--fill-hot);
 }
 .palette .palette-results.has-sliding-indicator[data-indicator="ready"]::after {
   transition-duration: 140ms;
@@ -238,7 +237,7 @@
   display: flex;
   gap: 18px;
   padding: 10px 16px;
-  border-top: 1px solid rgba(255, 122, 26, 0.26);
+  border-top: 1px solid var(--rule-hi);
   font-size: 12px;
   letter-spacing: var(--track-caps);
   color: var(--muted);

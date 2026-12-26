@@ -9,9 +9,9 @@
    ========================================================================== */
 
 .kinetic-observatory {
-  --obs-bg: #120d09;
-  --obs-panel: #17120d;
-  --obs-line: #32281f;
+  --obs-bg: #0f0e0c;
+  --obs-panel: #141311;
+  --obs-line: #2d2926;
   /* Informative hairlines (pressed and focused edges): >=3:1 on the field. */
   --obs-line-mark: #7b6e64;
   --obs-text: #ece7e3;
@@ -35,7 +35,7 @@
 .kinetic-observatory button {
   min-height: 36px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--round);
   cursor: pointer;
   background: none;
   color: inherit;
@@ -138,7 +138,7 @@
   width: 100%;
   min-height: 39px;
   border: 1px solid var(--obs-line);
-  border-radius: 0;
+  border-radius: var(--round);
   padding: 0 32px 0 11px;
   background: var(--obs-panel);
   color: var(--obs-text);
@@ -174,7 +174,7 @@
     var(--ease-standard, ease);
 }
 .obs-ledger-actions button:hover {
-  background: #241e18;
+  background: #211f1d;
 }
 /* Hover is not a state: the light theme's page row keeps its text ink
    (polish.css would turn it amber). */
@@ -188,8 +188,8 @@
   font-variant-numeric: tabular-nums;
   color: var(--obs-text);
   background: color-mix(in srgb, var(--obs-text) 12%, transparent);
-  padding: 2px 6px;
-  border-radius: 0;
+  padding: 2px 8px;
+  border-radius: 99px;
 }
 .obs-ledger-actions button:nth-child(2) {
   border-left: 1px solid var(--obs-line);
@@ -202,6 +202,8 @@
 .obs-instrument {
   border: 1px solid var(--obs-line);
   background: var(--obs-bg);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .obs-toolbar {
   display: flex;
@@ -229,12 +231,12 @@
 /* The pressed layout is the view's current place: its ink and fill are
    the only amber in the chrome. */
 .obs-layout-tabs button[aria-pressed="true"] {
-  background: #2d2620;
+  background: #292725;
   color: var(--obs-acid);
 }
 .obs-layout-tabs button:not([aria-pressed="true"]):hover {
   color: var(--obs-strong);
-  background: #231e19;
+  background: #201f1d;
 }
 .obs-toolbar-right {
   display: flex;
@@ -540,12 +542,13 @@
   gap: 6px;
   min-height: 34px;
   padding: 0 8px;
-  border: 1px solid #362d26;
+  border: 1px solid #312e2c;
   background: #100d09ed;
   color: #cfc6be;
   transition:
     border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
+  border-radius: var(--round);
 }
 .kinetic-observatory .obs-camera-action:not(:disabled):hover {
   color: var(--obs-strong);
@@ -555,7 +558,7 @@
    outlined control in neutral ink. */
 .kinetic-observatory .obs-camera-action[aria-pressed="true"] {
   color: var(--obs-strong);
-  background: #2a221c;
+  background: #262321;
   border-color: var(--obs-line-mark);
 }
 /* One bordered group holds out, the readout and in. */
@@ -563,8 +566,9 @@
   display: flex;
   pointer-events: auto;
   align-items: center;
-  border: 1px solid #362d26;
+  border: 1px solid #312e2c;
   background: #100d09e6;
+  border-radius: var(--round);
 }
 .kinetic-observatory .obs-zoom button {
   display: grid;
@@ -576,13 +580,13 @@
 }
 .kinetic-observatory .obs-zoom button:not(:disabled):hover {
   color: var(--obs-strong);
-  background: #221d19;
+  background: #1f1e1c;
 }
 .kinetic-observatory .obs-zoom .obs-zoom-reset {
   min-width: 52px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  border-inline: 1px solid #362d26;
+  border-inline: 1px solid #312e2c;
 }
 
 /* ---- Inspector ---------------------------------------------------------- */
@@ -596,7 +600,7 @@
   max-height: 650px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #403730 transparent;
+  scrollbar-color: #3b3836 transparent;
   scrollbar-gutter: stable;
 }
 /* The inspector scrolls; its parts never squeeze (a squeezed note would
@@ -771,7 +775,7 @@
 }
 .obs-details dl > div {
   padding: 8px 0;
-  border-bottom: 1px solid #2f2721;
+  border-bottom: 1px solid #2b2826;
 }
 .obs-details dt {
   color: #afa59d;
@@ -817,13 +821,13 @@
   place-items: center;
 }
 .obs-selection-nav button:hover {
-  background: #2c251f;
+  background: #282624;
 }
 .obs-outside {
   padding: 9px 11px;
   border-left: 2px solid var(--obs-line-mark);
   font-size: 12px;
-  background: #1f1913;
+  background: #1c1a18;
 }
 .kinetic-observatory .obs-outside button {
   display: inline;
@@ -855,6 +859,7 @@
     background-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
+  border-radius: var(--round);
 }
 .obs-domain-band button i {
   width: 6px;
@@ -870,7 +875,7 @@
 }
 /* A filter choice reads by its outline and ink, not by amber. */
 .kinetic-observatory .obs-domain-band button.is-active {
-  background: #2a221c;
+  background: #262321;
   border-color: var(--obs-line-mark);
   color: var(--obs-strong);
 }
@@ -878,7 +883,7 @@
   color: var(--obs-text);
 }
 .kinetic-observatory .obs-domain-band button:not(.is-active):hover {
-  background: #251f19;
+  background: #22201e;
   color: var(--obs-strong);
 }
 
@@ -952,6 +957,7 @@
   max-height: 540px;
   margin-top: 20px;
   border: 1px solid var(--obs-line);
+  border-radius: var(--panel-radius);
 }
 /* The ledger follows the page (polish.css remaps the --obs-* tokens in the
    light theme), so its table does too. */
@@ -1052,7 +1058,9 @@
   padding: 25px;
   text-align: center;
   background: #161210f5;
-  border: 1px solid #40362d;
+  border: 1px solid #3b3734;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .obs-empty h3 {
   font-weight: 500;
@@ -1065,6 +1073,7 @@
   border: 1px solid var(--obs-line-mark);
   color: var(--obs-strong);
   padding: 0 15px;
+  border-radius: var(--round);
 }
 .obs-sr-only {
   position: absolute;
@@ -1548,8 +1557,8 @@
    Each tab keeps its own fill until the indicator is placed, so the choice
    reads without JS; the label turns amber at once while the fill follows. */
 .obs-layout-tabs.has-sliding-indicator::after {
-  border-radius: 0;
-  background: #2d2620;
+  border-radius: var(--round);
+  background: #292725;
   box-shadow: inset 0 -2px 0 var(--obs-acid);
 }
 .obs-layout-tabs:is([data-indicator="placed"], [data-indicator="ready"])

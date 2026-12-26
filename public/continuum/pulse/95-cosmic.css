@@ -52,7 +52,7 @@
   --ink-hot: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
   --ink-ember: linear-gradient(168deg, #ffb057, #ff8a22 48%, #ff7a1a);
   /* The honeycomb's stencils, as src/cosmic/combMask.ts draws them. */
-  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M0.69 6l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM11.09 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM11.09 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-9.7 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-9.7 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24z'/%3E%3C/svg%3E");
+  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10.39' height='12' viewBox='0 0 10.39 12'%3E%3Cpath d='M5.2 0.6l4.68 2.7v5.4l-4.68 2.7l-4.68 -2.7v-5.4z'/%3E%3C/svg%3E");
   --cell-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M0.35 6l3.29 -5.7h6.58l3.29 5.7l-3.29 5.7h-6.58z'/%3E%3C/svg%3E");
   --cell-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
   --cell-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");

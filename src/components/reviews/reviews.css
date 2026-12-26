@@ -29,6 +29,8 @@
   min-width: 0;
   font-size: 14px;
   line-height: 1.6;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .review-workspace *,
 .review-workspace *::before,
@@ -46,7 +48,7 @@
    A scope breaks only between its words ("2026-09-03" stays whole); only
    the long single tokens (paths, digests, stamps) may break anywhere. */
 .review-workspace code {
-  font-family: var(--code-font);
+  font-family: var(--font-prose);
   font-size: 12px;
   letter-spacing: 0;
   overflow-wrap: break-word;
@@ -77,10 +79,10 @@
 }
 .review-workspace button {
   min-height: 40px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   padding: 8px 12px;
-  background: transparent;
+  background: var(--fill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,8 +124,8 @@
 }
 /* Form-control boundaries are informative: --line-mark, at least 3:1. */
 .review-workspace :where(input, select, textarea) {
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--round);
   background: var(--rv-bg);
   min-height: 42px;
   padding: 9px 10px;
@@ -197,7 +199,7 @@
   min-width: 1.05em;
   margin-right: 0.2em;
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---- 3. The cover plate and its verdict ledger ---------------------------- */
@@ -322,8 +324,8 @@
   gap: 1px;
   max-width: 100%;
   border: 1px solid var(--rv-line);
-  border-radius: 0;
   background: var(--rv-bg);
+  border-radius: 8px;
 }
 .rv-ledger-group {
   position: relative;
@@ -380,11 +382,11 @@
   min-height: 24px;
   padding: 0;
   border-radius: 50%;
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: var(--rv-bg);
   color: var(--text-strong);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   justify-content: center;
 }
@@ -394,7 +396,7 @@
 }
 .review-workspace .rv-ledger-cell[aria-pressed="true"] {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--ember);
   color: var(--on-accent);
 }
 
@@ -476,7 +478,7 @@
 .review-workspace .rv-featured button[aria-pressed="true"] {
   color: var(--on-accent);
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--ember);
 }
 .rv-error {
   margin: 16px 28px 0;
@@ -551,8 +553,8 @@
 .rv-search {
   display: flex;
   align-items: center;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--round);
   padding-left: 11px;
   color: var(--rv-muted);
 }
@@ -722,9 +724,8 @@
   text-align: left;
   padding: 12px 13px 12px 12px;
   border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--rv-line);
-  border-left: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
 }
 .review-workspace .rv-record:last-child {
   border-bottom: 0;
@@ -736,13 +737,12 @@
 /* The selected row: an amber rule and a faint amber ground (selection). */
 .review-workspace .rv-record.is-selected,
 .review-workspace .rv-record.is-selected:hover {
-  border-left-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 9%, var(--rv-bg));
+  background: var(--fill-hot);
 }
 /* Rows sit inside a scroller, so their focus ring is drawn inside them. */
 .design-v2 .review-workspace .rv-record:focus-visible {
   box-shadow: inset 0 0 0 2px var(--accent);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 .rv-record-kind {
   display: block;
@@ -939,7 +939,7 @@
 }
 .review-workspace .rv-ladder-tick:hover:not(:disabled) {
   background: var(--rv-raised);
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
 }
 /* The tick: a --line-mark stroke through the ruler at the version's x. */
 .rv-ladder-mark {
@@ -972,8 +972,8 @@
   z-index: 1;
   width: 3px;
   height: 20px;
-  border-radius: 0;
-  background: var(--accent);
+  border-radius: var(--control-radius);
+  background: var(--ember);
   transform: translate(
     calc(var(--indicator-x, 0px) - 1px),
     calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 11px)
@@ -1016,7 +1016,7 @@
   font-size: 13px;
 }
 .rv-ladder-n {
-  font-family: var(--code-font);
+  font-family: var(--font-prose);
   color: var(--rv-muted);
 }
 /* A break draws no line: the ≈ stands where a join would start. */
@@ -1186,7 +1186,7 @@
 }
 .review-workspace .rv-tabs button {
   border: 0;
-  border-radius: 0;
+  border-radius: var(--round);
   border-bottom: 2px solid transparent;
   padding: 11px 8px;
   font-size: 13px;
@@ -1229,6 +1229,8 @@
   padding: 20px 22px 20px 24px;
   border: 1px solid var(--rv-line);
   background: var(--rv-surface);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .rv-proof-rule {
   position: absolute;
@@ -1244,7 +1246,7 @@
   position: absolute;
   top: 22px;
   right: calc(100% + 6px);
-  font: 12px/1.5 var(--code-font);
+  font: 12px/1.5 var(--font-prose);
   color: var(--rv-muted);
   white-space: nowrap;
 }
@@ -1348,8 +1350,10 @@
 }
 .rv-no-verdict {
   margin-top: 22px;
-  border: 1px dashed var(--line-mark);
+  border: 1px dashed var(--rule-hi);
   padding: 20px 22px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .rv-no-verdict > span {
   font-size: 12px;
@@ -1372,6 +1376,8 @@
   padding: 20px 22px;
   margin-bottom: 28px;
   background: var(--rv-surface);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .review-workspace .rv-primary-capture h4 {
   font-size: 20px;
@@ -1468,7 +1474,8 @@
   border: 1px solid var(--rv-line);
   background: var(--rv-bg);
   color: var(--rv-muted);
-  font: 12px/1.7 var(--code-font);
+  font: 12px/1.7 var(--font-prose);
+  border-radius: var(--panel-radius);
 }
 
 /* ---- 11. Local review plan and record check ------------------------------ */
@@ -1535,12 +1542,12 @@
 .review-workspace .rv-primary:hover:not(:disabled) {
   min-height: 44px;
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--ember);
   color: var(--on-accent);
   font-weight: 600;
 }
 .review-workspace .rv-primary:disabled {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: transparent;
   color: var(--subtle);
 }
@@ -1560,6 +1567,8 @@
   padding: 20px;
   border: 1px solid var(--line-strong);
   background: var(--rv-surface);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .rv-plan-result.is-abstained {
   border-style: dashed;
@@ -1799,7 +1808,7 @@
    instead of each tab lighting up. Until it is placed, the selected tab
    keeps its own fill and underline. */
 .rv-tabs.has-sliding-indicator::after {
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--rv-surface);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
@@ -1818,8 +1827,8 @@
    (a 0ms colour change delayed by the slide), so dark ink never stands on
    dark ground; a trail the fill leaves changes back at once. */
 .rv-featured.has-sliding-indicator::after {
-  border-radius: 0;
-  background: var(--accent);
+  border-radius: var(--round);
+  background: var(--ember);
 }
 .review-workspace
   .rv-featured.has-sliding-indicator:is(

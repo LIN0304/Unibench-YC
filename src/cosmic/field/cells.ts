@@ -1,6 +1,6 @@
-// THE CELLS OF THE BACKDROP. Everything the field and the forge draw is a
-// cell of the site's honeycomb (src/space/comb.ts), lying on a side, or a
-// dot. A brighter place is a fuller cell, never another shape.
+// THE LIGHTS OF THE BACKDROP. Everything the field and the forge draw is a
+// point of light in a place of the site's honeycomb (src/space/comb.ts). A
+// brighter place is a larger light with a wider glow, never another shape.
 //
 // Two ways to paint one, for two costs. A whole world of cells (the forge,
 // the 2D nebula) stamps pictures of them, each drawn once here at every size
@@ -23,7 +23,7 @@ export const CELL_H = 14;
 export const CELL_STEPS = 12;
 
 const TALL = Math.sqrt(3) / 2;
-const SPRITE = CELL_A * 2 + 2;
+const SPRITE = CELL_A * 4;
 const SCALE = 2;
 
 /** Adds a cell of half width `a` round (x, y) to the path being drawn. */
@@ -50,13 +50,18 @@ export function initCells(): boolean {
   if (!ctx) return false;
   ctx.scale(SCALE, SCALE);
   BACKDROP_GLYPH.forEach((ink, row) => {
-    ctx.fillStyle = ink;
     for (let step = 1; step < CELL_STEPS; step += 1) {
-      ctx.beginPath();
-      // The fullest cell leaves the same thin gap as the wall's.
-      const a = (CELL_A - 0.7) * (0.2 + (0.8 * step) / (CELL_STEPS - 1));
-      cellPath(ctx, (step + 0.5) * SPRITE, (row + 0.5) * SPRITE, a);
-      ctx.fill();
+      const full = step / (CELL_STEPS - 1);
+      const [x, y] = [(step + 0.5) * SPRITE, (row + 0.5) * SPRITE];
+      const reach = (SPRITE / 2) * (0.3 + 0.7 * full);
+      const light = ctx.createRadialGradient(x, y, 0, x, y, reach);
+      light.addColorStop(0, ink);
+      light.addColorStop(0.2, `${ink}e0`);
+      light.addColorStop(0.32, `${ink}48`);
+      light.addColorStop(0.6, `${ink}12`);
+      light.addColorStop(1, `${ink}00`);
+      ctx.fillStyle = light;
+      ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
     }
   });
   sheet = canvas;

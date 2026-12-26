@@ -75,7 +75,7 @@
     .fl-report-plane > summary,
     .fl-protocol-row > summary
   ):focus-visible {
-  border-radius: 0;
+  border-radius: var(--control-radius);
 }
 .frontier-lab small {
   font-size: 12px;
@@ -110,9 +110,9 @@
   gap: 8px;
   min-height: 42px;
   padding: 9px 14px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   color: var(--text);
   font: 560 14px/1.4 var(--sans);
   text-decoration: none;
@@ -136,7 +136,7 @@
 }
 .frontier-lab .fl-button.fl-primary {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--ember);
   color: var(--on-accent);
 }
 .frontier-lab .fl-button.fl-primary:hover {
@@ -147,9 +147,9 @@
 .frontier-lab .fl-chip {
   min-height: 40px;
   padding: 8px 16px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   color: var(--text);
   font: 520 14px/1.4 var(--sans);
   text-align: start;
@@ -168,18 +168,19 @@
   min-width: 0;
   min-height: 44px;
   padding: 9px 12px;
-  border: 1px solid var(--line-mark);
+  border: 1px solid var(--rule-hi);
   background: var(--surface);
   color: var(--text);
   font: 400 15px/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
+  border-radius: var(--round);
 }
 .frontier-lab select {
   padding-inline-end: 30px;
   text-overflow: ellipsis;
 }
 .frontier-lab input[type="number"] {
-  border-radius: 0;
+  border-radius: var(--round);
 }
 .frontier-lab .fl-empty {
   display: flex;
@@ -191,6 +192,8 @@
   border: 1px solid var(--line);
   color: var(--muted);
   font-size: 14px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 
 /* ---- 2. Hero: the release's dateline plate ----------------------------- */
@@ -216,6 +219,7 @@
   border: 1px solid var(--line-strong);
   background: var(--bg);
   color: var(--text-strong);
+  border-radius: 8px;
 }
 .frontier-lab .fl-plate-kicker {
   display: flex;
@@ -243,6 +247,7 @@
   padding: 0 var(--fl-plate-pad) var(--fl-plate-pad);
   border: 1px solid var(--line-strong);
   background: var(--fl-plate);
+  border-radius: 8px;
 }
 /* The name is the first line inside its plate. */
 .frontier-lab .fl-plate-title {
@@ -414,7 +419,7 @@
 /* Identifiers in notes are names, set as code and never reformatted. */
 .frontier-lab :is(.fl-report-content, .fl-selected-identity) > p code {
   color: var(--text);
-  font: 13px/1.5 var(--code-font, monospace);
+  font: 13px/1.5 var(--font-prose);
   overflow-wrap: anywhere;
 }
 .fl-hero-actions {
@@ -529,7 +534,7 @@
   min-width: 0;
   margin: 0;
   color: var(--text-strong);
-  font: 700 32px / 1.15 var(--font-mono);
+  font: 560 32px / 1.15 var(--font-prose);
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -578,8 +583,8 @@
   min-width: 0;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--round);
   background: var(--surface);
   color: var(--muted);
 }
@@ -644,7 +649,7 @@
   border: 0;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--surface);
   color: var(--text);
   text-align: start;
@@ -710,6 +715,8 @@
   padding: 24px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .frontier-lab .fl-dossier-kicker {
   color: var(--muted);
@@ -828,7 +835,7 @@
   min-height: 44px;
   padding: 5px 14px;
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   text-align: start;
@@ -965,6 +972,8 @@
   padding: var(--fl-pad) var(--fl-pad) calc(var(--fl-pad) + var(--fl-lane));
   border: 1px solid var(--line-strong);
   background: var(--surface);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .fl-observation[data-plate="a"] {
   grid-column: 1;
@@ -991,9 +1000,10 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 1px solid var(--line-mark);
+  border: 1px solid var(--rule-hi);
   color: var(--text-strong);
   font: 620 13px/1 var(--sans);
+  border-radius: 8px;
 }
 .frontier-lab .fl-plate-name {
   margin-top: 16px;
@@ -1025,7 +1035,7 @@
 }
 .fl-value-printed {
   color: var(--muted);
-  font: 400 15px/1 var(--code-font, monospace);
+  font: 400 15px/1 var(--font-prose);
 }
 .frontier-lab .fl-metric-name {
   margin-top: 10px;
@@ -1059,7 +1069,7 @@
   display: block;
   margin-top: 12px;
   color: var(--muted);
-  font: 12px/1.7 var(--code-font, monospace);
+  font: 12px/1.7 var(--font-prose);
   overflow-wrap: anywhere;
 }
 .fl-observation > a {
@@ -1185,7 +1195,7 @@
     0 0 0 3.5px var(--text-strong);
 }
 .fl-joint-b {
-  background: var(--accent);
+  background: var(--ember);
 }
 .fl-joint[data-join="continuous"] .ev-head {
   --ev-ext-reach: 8px;
@@ -1205,10 +1215,11 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1px solid var(--line-mark);
+  border: 1px solid var(--rule-hi);
   color: var(--muted);
   font: 620 12px/1 var(--sans);
   font-style: normal;
+  border-radius: 8px;
 }
 .fl-joint-stub {
   height: 7px;
@@ -1278,7 +1289,7 @@
 }
 /* Codes stay codes, beside their words, in text inks (never amber). */
 .frontier-lab :is(.fl-scan-legend, .fl-protocol-status) b {
-  font: 620 12px/1.4 var(--code-font, monospace);
+  font: 620 12px/1.4 var(--font-prose);
   letter-spacing: 0.02em;
 }
 .frontier-lab [data-status="SAME"] > b,
@@ -1451,7 +1462,7 @@
   margin-top: -11px;
   border: 2px solid var(--surface);
   border-radius: 0;
-  background: var(--accent);
+  background: var(--ember);
   appearance: none;
 }
 .fl-ruler-input::-moz-range-track {
@@ -1463,7 +1474,7 @@
   height: 20px;
   border: 2px solid var(--surface);
   border-radius: 0;
-  background: var(--accent);
+  background: var(--ember);
 }
 .frontier-lab .fl-ruler-words {
   margin-top: 6px;
@@ -1533,6 +1544,8 @@
   padding: 24px;
   border: 1px solid var(--line-strong);
   background: var(--fl-plate);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .frontier-lab
   .fl-scenario-output[data-blocked="true"]
@@ -1642,7 +1655,7 @@
 }
 .frontier-lab .fl-formulas dt {
   color: var(--muted);
-  font: 12px/1.7 var(--code-font, monospace);
+  font: 12px/1.7 var(--font-prose);
 }
 .frontier-lab .fl-formulas dd {
   color: var(--text);
@@ -1844,7 +1857,7 @@
    chip (useSlidingIndicator); a chip keeps its own highlight until it is
    placed, so the choice reads without JS. */
 .frontier-lab .fl-chip-group.has-sliding-indicator::after {
-  border-radius: 0;
+  border-radius: var(--round);
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
