@@ -475,6 +475,7 @@ body[data-pj-chosen~="cell"] .panel .trace-node.selected {
 
 /* 14. Switches: a cell that slides. ------------------------------------------ */
 .pulse-enhanced .workflow .toggle-label input::before,
+.pulse-enhanced .panel.horizon .policy-check input::before,
 .pulse-enhanced .pj-switch-track::after,
 .pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"])::after {
   clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%);

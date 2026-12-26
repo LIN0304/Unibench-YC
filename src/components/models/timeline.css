@@ -426,7 +426,7 @@
    kind. From 3px both sides keep ground between them; narrower, the hollow
    kind is its left side, top and bottom, and the dashes run across the whole
    width, so neither reads as a solid stem or leaves a line floating above. */
-@container (max-width: 6px) {
+@container (max-width: 4px) {
   :root .timeline-v2-stem .timeline-v2-seg {
     mask: none;
   }
