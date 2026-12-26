@@ -1,35 +1,39 @@
 {
   "ground": {
-    "hex": "#0e0804",
+    "hex": "#050403",
     "use": "The page. Always dark."
   },
   "surface": {
-    "hex": "#1c1008",
+    "hex": "#151210",
     "use": "A plate that lies on the page."
   },
   "ember": {
     "hex": "#ff7a1a",
-    "use": "The company colour: lit tiles, bars, the headline's second line."
+    "use": "The company colour: the tiles, the bars, the one main button."
   },
   "flare": {
     "hex": "#ff8a22",
-    "use": "Ember's hotter end, in ramps and corners."
+    "use": "Ember's hotter end, in the light round a mark."
   },
   "hot": {
     "hex": "#fff6e8",
     "use": "White heat: the one tile that counts."
   },
   "cream": {
-    "hex": "#ffd08a",
-    "use": "Only for where you are: the main button, the selection, focus."
+    "hex": "#ffe0c4",
+    "use": "Only for focus: the ring round what the keyboard is on."
   },
   "text": {
-    "hex": "#fbf5ee",
+    "hex": "#faf7f4",
     "use": "Headlines and names."
   },
   "muted": {
-    "hex": "#b8a690",
+    "hex": "#a8a09a",
     "use": "Second-rank text."
+  },
+  "quiet": {
+    "hex": "#968e87",
+    "use": "The headline's second line, and small notes."
   },
   "ember-on-light": {
     "hex": "#c94f06",

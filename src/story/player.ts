@@ -617,9 +617,14 @@ export function play(
             : (figures[hash(i) < p ? to : from].heat?.(i) ?? cell.color);
         const strong = lit && !lit.has(i) ? alpha * 0.2 : alpha;
         const hollow = cell.hollow && arrived;
+        // On its way a mark is a point of light: small, and round.
+        const air = entry ? Math.sin(Math.PI * clamp(e)) * (1 - q.tile) : 0;
+        const small = Math.min(side, 26 + (side - 26) * 0.12);
+        const drawn = side + (small - side) * Math.sqrt(air);
+        const shape = form + (FORMS.dot - form) * Math.min(1, air * 3.6);
         put(
-          ...([x, y, side * q.wide, side * q.high] as const),
-          ...([q.tile > 0.9 ? -1 : form, color, strong, hollow] as const),
+          ...([x, y, drawn * q.wide, drawn * q.high] as const),
+          ...([q.tile > 0.9 ? -1 : shape, color, strong, hollow] as const),
           ...([lifted, i % 3 ? 0 : spin, i % 3 ? spin : 0] as const),
         );
         if (solids && !hollow) {

@@ -20,7 +20,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 /** Tiles in the order they light: down the left, along the bench, up. */
 export const LIT = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]];
 export const UNLIT = [[1, 0], [1, 1]];
-export const INK = { ground: "#0e0804", tile: "#ff7a1a", picked: "#fff6e8", unlit: "#3d2110" };
+export const INK = { ground: "#050403", tile: "#ff7a1a", picked: "#fff6e8", unlit: "#3d2110" };
 export const ON_LIGHT = { tile: "#c94f06", picked: "#7a2f03" };
 
 /* A tile is four units, the gap one: the mark is 14 x 14. */

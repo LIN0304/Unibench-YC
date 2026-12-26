@@ -2,7 +2,7 @@
 
 Everything that shows who we are: the icon, the logo, how they move, the icon set, the colours and the share images. Orange on black.
 
-![The UniBench logo: seven tiles light up in the shape of a U, then the name is typed](animation/unibench-logo-reveal.gif)
+![The UniBench logo: seven tiles light up in the shape of a U, then the name comes up letter by letter](animation/unibench-logo-reveal.gif)
 
 ## What to use where
 
@@ -44,12 +44,12 @@ Each tile lights white-hot and cools to orange, in the order a pen writes the U.
 
 ## The icon set
 
-![Twelve icons drawn in tiles, lighting up](icon-set/animated/sheet.gif)
+![Twelve icons drawn in points of light](icon-set/animated/sheet.gif)
 
 `score` `compare` `source` `gap` `search` `report`<br />
 `check` `new` `coding` `science` `agents` `safety`
 
-Drawn with the same tiles as the logo, five by five. One tile is white-hot. `gap` has none, because it stands for a score nobody reported. [`icon-set/`](icon-set) has the still ones and [`icon-set/animated/`](icon-set/animated) the moving ones. Show them at 24 px or a multiple of it, so the tiles stay sharp.
+Drawn in round points, five by five, in the order of the logo's tiles. One point is white-hot. `gap` has none, because it stands for a score nobody reported. [`icon-set/`](icon-set) has the still ones and [`icon-set/animated/`](icon-set/animated) the moving ones. Show them at 24 px or a multiple of it, so the points stay sharp.
 
 ## The style
 
@@ -57,12 +57,12 @@ Drawn with the same tiles as the logo, five by five. One tile is white-hot. `gap
 
 | Colour | Hex | For |
 |---|---|---|
-| Ground | `#0e0804` | The page. Always dark |
-| Ember | `#ff7a1a` | The company colour |
+| Ground | `#050403` | The page. Always black |
+| Ember | `#ff7a1a` | The company colour, and the one main button |
 | White-hot | `#fff6e8` | The one thing that counts |
-| Cream | `#ffd08a` | The main button and where you are, nothing else |
+| Text | `#faf7f4` | Headlines. The second line is quiet, `#968e87` |
 
-All of them are in [`style/colours.css`](style/colours.css) and [`style/colours.json`](style/colours.json). [`style/house.css`](style/house.css) has the whole look for a new page. Headlines, numbers and buttons use IBM Plex Mono Bold; sentences use Inter. Both fonts are in [`style/fonts/`](style/fonts) with their open licences.
+All of them are in [`style/colours.css`](style/colours.css) and [`style/colours.json`](style/colours.json). [`style/house.css`](style/house.css) has the whole look for a new page. Everything is set in one font, Inter, which is in [`style/fonts/`](style/fonts) with its open licence.
 
 ## Please do not
 

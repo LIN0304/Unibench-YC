@@ -341,7 +341,11 @@ export function createSolids(canvas: HTMLCanvasElement) {
       spinY = 0,
     ) {
       const [r, g, b] = rgb(ink);
-      const thick = Math.min(90, 8 + Math.max(w, h));
+      const long = Math.max(w, h);
+      // An empty cell is a frame, so it needs less depth than a full one.
+      const thick = full
+        ? Math.min(64, 6 + long * 0.6)
+        : Math.min(16, 3 + long * 0.22);
       // What is larger stands nearer, so it covers what is behind it.
       const deep = Math.min(0.94, near + w / 2600);
       marks.add(

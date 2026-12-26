@@ -38,16 +38,17 @@
   right: 0;
   display: flex;
   gap: 3px;
-  height: 3px;
+  height: 2px;
   pointer-events: none;
 }
 .essay-fuse i {
   flex: 1;
-  background: linear-gradient(90deg, var(--ember), var(--lock));
-  background-color: #ffffff1f;
+  border-radius: 2px;
+  background: linear-gradient(var(--ember), var(--ember));
+  background-color: var(--rule-hi);
   background-repeat: no-repeat;
   background-size: 0 100%;
-  transition: background-size 420ms ease-out;
+  transition: background-size 620ms var(--out);
 }
 .essay-fuse i[data-on] {
   background-size: 100% 100%;
@@ -69,7 +70,7 @@
   margin: 0;
   padding: 0;
   opacity: 0.62;
-  transition: opacity 320ms ease-out;
+  transition: opacity 420ms var(--out);
 }
 .essay-steps li[data-now] {
   opacity: 1;
@@ -87,41 +88,43 @@
   border: 0;
   background: none;
   color: var(--text);
-  font: 560 clamp(17px, 1.5vw, 22px) / 1.2 var(--font-prose);
+  font: 540 clamp(18px, 1.7vw, 25px) / 1.2 var(--font-prose);
   /* readability.css sets every button at 14px. */
-  font-size: clamp(17px, 1.5vw, 22px) !important;
-  letter-spacing: -0.03em;
+  font-size: clamp(18px, 1.7vw, 25px) !important;
+  letter-spacing: -0.038em;
   text-align: left;
   cursor: pointer;
 }
 .essay-steps li[data-now] button {
   color: var(--text-strong);
 }
-/* The step's number sits in a cell of the honeycomb. */
 .essay-count {
   display: grid;
   place-items: center;
   width: 24px;
-  height: 21px;
-  background: var(--line-mark);
-  clip-path: var(--cell);
-  color: var(--text-strong);
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
   font-size: 12px;
   letter-spacing: 0;
+  transition:
+    background-color 420ms var(--out),
+    color 420ms var(--out);
 }
 .essay-count > span {
   display: none;
 }
 .essay-steps li[data-now] .essay-count {
-  background: var(--lock);
-  color: var(--lock-ink);
+  background: var(--ember);
+  color: var(--on-accent);
 }
 .essay-steps p {
   display: grid;
   grid-template-rows: 0fr;
   margin: 0;
   padding-left: 34px;
-  transition: grid-template-rows 420ms ease-out;
+  transition: grid-template-rows 520ms var(--out);
 }
 /* A folded line is not there: not for the eye, a search or a screen reader. */
 .essay-steps p > span {
@@ -193,8 +196,8 @@
     width: auto;
     height: auto;
     background: none;
-    clip-path: none;
-    color: var(--ember-text);
+    border-radius: 0;
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.4;
   }
