@@ -25,13 +25,17 @@ describe("The company mark", () => {
     expect(bare("src/components/BrandMark.tsx")).toContain(TILES);
     expect(bare("public/continuum/integration.js")).toContain(TILES);
     expect(bare("src/front/blocks.ts")).toContain(TILES);
-    // The film has no tiles of its own: it closes into the front page's mark.
+    // The film has no tiles of its own: it builds the front page's.
     const film = bare("scripts/intro/film.ts");
     expect(film).toMatch(
-      /import\{[^}]*\bmark\b[^}]*\}from"..\/..\/src\/front\/blocks"/,
+      /import\{[^}]*\bTILES\b[^}]*\}from"..\/..\/src\/front\/blocks"/,
     );
-    expect(film).toContain("constsign=mark(plan);");
-    expect(film).toContain("sign.tiles!.forEach(");
+    expect(film).toContain("TILES.map(([x,y])=>");
+    expect(film).not.toContain(TILES);
+    // Six are orange, and the last one, at the top right, is light.
+    const style = bare("scripts/intro/film.css");
+    expect(style).toContain(".marki{");
+    expect(style).toContain(".marki:last-child{background:var(--cream);}");
   });
 
   it("is what a phone puts on its home screen", () => {

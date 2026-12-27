@@ -1,84 +1,104 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import timeline from "../scripts/intro/timeline.json";
-import { leaders, models, percent } from "../src/front/blocks";
-import { pair, tests } from "../src/front/data.json";
+import { models, percent } from "../src/front/blocks";
+import { from, pair, readAt, tests } from "../src/front/data.json";
 
-const { cuts, lines } = timeline;
+const { cuts, lines, takes } = timeline;
 const said = Object.fromEntries(lines.map((line) => [line.id, line]));
-const [old, now] = [models[pair.old], models[pair.now]];
+const [dear, cheap] = [models[pair.old], models[pair.now]];
+const recent = models.filter((m) => m.recent);
 const film = readFileSync("scripts/intro/film.ts", "utf8");
+const footage = readFileSync("scripts/intro/takes.mjs", "utf8");
 
 describe("the intro film tells the truth", () => {
-  it("counts the models it shows", () => {
-    expect(said.ask.says).toContain("hundreds of AI models");
-    expect(models.length).toBeGreaterThanOrEqual(200);
-  });
-
-  it("raises each dot as high as its score on a maths test", () => {
-    expect(said.line.says).toContain("better it is at maths");
-    expect(tests[0].label).toBe("Hard maths");
-    // The names it flies are the best three of the front page.
-    expect(film).toContain("const best = leaders(0, 3);");
-    const [first] = leaders(0, 3);
-    const top = Math.max(
-      ...models.filter((m) => m.recent).map((m) => m.scores[0] ?? 0),
-    );
-    expect(models[first].scores[0]).toBe(top);
-  });
-
-  it("names two real prices for one score", () => {
-    expect(said.same.says).toContain("These two score the same.");
-    expect(percent(now.scores[0]!)).toBe(percent(old.scores[0]!));
+  it("opens on two real prices for one score", () => {
     expect(said.dear.says).toContain("fifteen dollars");
-    expect(old.price).toBe(15);
+    expect(dear.price).toBe(15);
     expect(said.cheap.says).toContain("fifty cents");
-    expect(now.price).toBe(0.5);
-    // "30 times the price." is worked out from the two, not typed.
-    expect(film).toContain(
-      "const times = models[old].price! / models[now].price!;",
-    );
-    expect(old.price! / now.price!).toBe(30);
-    // The voice says "the same amount of writing"; the picture says how much.
-    expect(film).toContain("Price for a million tokens");
+    expect(cheap.price).toBe(0.5);
+    expect(said.same.says).toContain("the same score");
+    expect(percent(cheap.scores[0]!)).toBe(percent(dear.scores[0]!));
+    expect(tests[0].label).toBe("Hard maths");
+    expect(film).toContain("on a hard maths test");
+    // The voice says it short; the picture says for how much writing.
+    expect(film).toContain("for the same amount of writing (a million tokens)");
+    // What is written large comes from the data, not from the keyboard.
+    expect(film).toContain("dollars(dear.price!)");
+    expect(film).toContain("Math.round(dear.price! / cheap.price!)");
+    expect(said.pair.says).toContain("thirty times the price");
+    expect(dear.price! / cheap.price!).toBe(30);
   });
 
-  it("shows who measured the number that turns", () => {
-    expect(said.who.says).toContain("where it came from");
-    expect(film).toContain('textContent = "Epoch AI"');
+  it("counts the models, all of them and the newest", () => {
+    expect(said.flood.says).toContain("hundreds of AI models");
+    expect(models.length).toBeGreaterThanOrEqual(200);
+    expect(said.count.says).toContain("Thirty-eight");
+    expect(recent).toHaveLength(38);
+    expect(said.count.says).toContain("last three months");
+    const days = Date.parse(readAt) / 864e5 - from;
+    expect(days).toBeGreaterThan(88);
+    expect(days).toBeLessThan(96);
+    // The number over the date bar follows the page's own handle.
+    expect(film).toContain("models.filter((m) => m.day >= day).length");
+  });
+
+  it("names the tests in the order the hand touches them", () => {
+    expect(said.tests.says).toBe("Maths. Coding. Science.");
+    expect(tests.slice(0, 3).map((test) => test.label)).toEqual([
+      "Hard maths",
+      "Coding",
+      "Science",
+    ]);
+    const touched = [
+      ...footage.matchAll(/at: ([\d.]+), tap: button\(page, "(\w+)"\)/g),
+    ];
+    expect(touched.map(([, , name]) => name)).toEqual(["Coding", "Science"]);
+    for (const [, at] of touched) {
+      const seen = Number(at) - takes.pick.from + takes.pick.at;
+      expect(seen).toBeGreaterThan(said.tests.at);
+      expect(seen).toBeLessThan(said.tests.at + said.tests.for);
+    }
+  });
+
+  it("shows who tested the number that is tapped", () => {
+    expect(said.who.says).toContain("who tested it");
+    expect(footage).toContain('page.locator(".front-number")');
     expect(new URL(tests[0].url).hostname).toBe("epoch.ai");
   });
 
   it("leaves real gaps", () => {
-    expect(said.empty.says).toContain("we leave it empty");
-    expect(models.some((m) => m.scores[0] === null)).toBe(true);
+    expect(said.blank.says).toContain("We leave it blank.");
+    expect(recent.some((m) => m.scores[0] === null)).toBe(true);
+    expect(film).toContain("fresh.filter((m) => m.scores[0] === null)");
   });
 
   it("says each line in its own scene, one after the other", () => {
-    const scenes: [string, number, number][] = [
-      ["ask", 0, cuts.line],
-      ["line", cuts.line, cuts.price],
-      ["same", cuts.price, cuts.dear],
-      ["dear", cuts.pair, cuts.cheap],
-      ["cheap", cuts.dear, cuts.source],
-      ["who", cuts.source, cuts.gaps],
-      ["empty", cuts.gaps, cuts.mark],
-      ["end", cuts.mark, cuts.over],
-    ];
-    expect(lines.map((line) => line.id)).toEqual(scenes.map(([id]) => id));
-    scenes.forEach(([id, from, to], i) => {
-      const { at, for: long } = said[id];
-      expect(at, id).toBeGreaterThanOrEqual(from);
-      expect(at + long, id).toBeLessThanOrEqual(to);
-      if (i) {
-        const before = lines[i - 1];
-        expect(at, id).toBeGreaterThan(before.at + before.for);
-      }
+    const order = Object.entries(cuts);
+    lines.forEach(({ id, at, for: long }, i) => {
+      const scene = { old: "new", please: "trust" }[id] ?? id;
+      const place = order.findIndex(([name]) => name === scene);
+      expect(at, id).toBeGreaterThanOrEqual(order[place][1]);
+      expect(at + long, id).toBeLessThanOrEqual(order[place + 1][1]);
+      if (i) expect(at, id).toBeGreaterThan(lines[i - 1].at + lines[i - 1].for);
     });
-    // Each price lands while its own line is spoken.
-    for (const id of ["dear", "cheap"] as const) {
-      expect(cuts[id]).toBeGreaterThan(said[id].at);
-      expect(cuts[id]).toBeLessThan(said[id].at + said[id].for);
+    // Nobody waits for the point: the product is there in under 15 seconds.
+    expect(cuts.one).toBeLessThan(15);
+  });
+
+  it("has footage for as long as the site is on the screen", () => {
+    const seen = {
+      pick: ["one", "new"],
+      range: ["new", "trust"],
+      proof: ["who", "blank"],
+    } as const;
+    for (const [name, [first, last]] of Object.entries(seen)) {
+      const take = takes[name as keyof typeof takes];
+      expect(footage).toContain(`${name}: {`);
+      // It may stand still for a breath before a cut, never for longer.
+      expect(take.at - cuts[first]).toBeLessThanOrEqual(0.35);
+      const over = take.at + take.to - take.from;
+      expect(cuts[last] - over, name).toBeLessThanOrEqual(1.5);
     }
   });
 

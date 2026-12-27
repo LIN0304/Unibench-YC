@@ -371,7 +371,7 @@ test("the intro loads on a tap, plays, and hands the focus back", async ({
   expect(asked).toEqual([]);
   const button = page.getByRole("button", { name: "Watch intro" });
   await button.click();
-  const film = page.getByRole("dialog", { name: "UniBench in 34 seconds" });
+  const film = page.getByRole("dialog", { name: "UniBench in 45 seconds" });
   await expect(film).toBeVisible();
   await expect(film.locator("video")).toHaveAttribute(
     "src",

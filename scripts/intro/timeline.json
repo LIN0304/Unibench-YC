@@ -1,75 +1,127 @@
 {
-  "bpm": 100,
+  "beat": 0.5,
   "cuts": {
-    "line": 4.8,
-    "rise": 6.3,
-    "price": 9.6,
-    "pair": 11,
-    "dear": 15,
-    "cheap": 16.8,
-    "source": 19.2,
-    "turn": 20.6,
-    "gaps": 24,
-    "mark": 28.8,
-    "last": 31.2,
-    "over": 33.6
+    "dear": 0,
+    "cheap": 2,
+    "same": 4,
+    "know": 5.5,
+    "flood": 7,
+    "count": 9.25,
+    "built": 12,
+    "one": 13.5,
+    "taller": 15.75,
+    "tests": 18,
+    "price": 20,
+    "pair": 21.9,
+    "new": 25,
+    "back": 28,
+    "trust": 31,
+    "check": 33.5,
+    "who": 34.5,
+    "blank": 37,
+    "end": 40,
+    "over": 45
+  },
+  "takes": {
+    "pick": { "from": 13.2, "to": 24.3, "at": 13.2 },
+    "range": { "from": 23.8, "to": 29.8, "at": 25.3 },
+    "proof": { "from": 32.3, "to": 35.6, "at": 34.15 }
   },
   "lines": [
     {
-      "id": "ask",
-      "at": 0.4,
-      "for": 3.93,
-      "says": "So... there are hundreds of AI models now. Which one should you use?",
-      "speed": 1
-    },
-    {
-      "id": "line",
-      "at": 5,
-      "for": 3.51,
-      "says": "Let's line them up. The taller the light, the better it is at maths.",
-      "speed": 1
-    },
-    {
-      "id": "same",
-      "at": 9.75,
-      "for": 2.63,
-      "says": "Now look at the price. These two score the same.",
-      "speed": 1
-    },
-    {
       "id": "dear",
-      "at": 12.9,
-      "for": 2.98,
-      "says": "For the same amount of writing, this one's fifteen dollars.",
-      "speed": 1.02
+      "at": 0.12,
+      "for": 1.82,
+      "says": "This AI costs fifteen dollars."
     },
     {
       "id": "cheap",
-      "at": 16.16,
-      "for": 1.33,
-      "says": "This one's fifty cents.",
-      "speed": 0.92
+      "at": 2.12,
+      "for": 1.51,
+      "says": "This one costs fifty cents."
     },
+    {
+      "id": "same",
+      "at": 4.05,
+      "for": 1.2,
+      "says": "They got the same score."
+    },
+    {
+      "id": "know",
+      "at": 5.6,
+      "for": 1.15,
+      "says": "How would you even know?"
+    },
+    {
+      "id": "flood",
+      "at": 7.1,
+      "for": 2,
+      "says": "There are hundreds of AI models now."
+    },
+    {
+      "id": "count",
+      "at": 9.35,
+      "for": 2.37,
+      "says": "Thirty-eight came out in just the last three months."
+    },
+    { "id": "built", "at": 12.1, "for": 1.34, "says": "So we built UniBench." },
+    {
+      "id": "one",
+      "at": 13.75,
+      "for": 1.73,
+      "says": "Every model, in one picture."
+    },
+    {
+      "id": "taller",
+      "at": 15.75,
+      "for": 1.96,
+      "says": "The taller it is, the better it scored."
+    },
+    { "id": "tests", "at": 18, "for": 1.55, "says": "Maths. Coding. Science." },
+    {
+      "id": "price",
+      "at": 20.1,
+      "for": 1.51,
+      "says": "Now line them up by price."
+    },
+    {
+      "id": "pair",
+      "at": 21.95,
+      "for": 2.84,
+      "says": "There they are. Same height, thirty times the price."
+    },
+    {
+      "id": "old",
+      "at": 25.15,
+      "for": 2.81,
+      "says": "AI gets old fast. So you start with the newest."
+    },
+    {
+      "id": "back",
+      "at": 28.15,
+      "for": 1.96,
+      "says": "Want to go back further? Just drag."
+    },
+    { "id": "please", "at": 31.1, "for": 0.98, "says": "Oh, and please." },
+    { "id": "trust", "at": 32.3, "for": 0.92, "says": "Don't trust us." },
+    { "id": "check", "at": 33.55, "for": 0.56, "says": "Check." },
     {
       "id": "who",
-      "at": 19.7,
-      "for": 2.8,
-      "says": "Says who? Every number here shows you where it came from.",
-      "speed": 1
+      "at": 34.55,
+      "for": 2.11,
+      "says": "Tap a number, and you'll see who tested it."
     },
     {
-      "id": "empty",
-      "at": 24.3,
-      "for": 3.67,
-      "says": "And if nobody's tested it, we leave it empty. We don't make one up.",
-      "speed": 1
+      "id": "blank",
+      "at": 37.1,
+      "for": 2.11,
+      "says": "And if nobody did? We leave it blank."
     },
     {
       "id": "end",
-      "at": 29.7,
-      "for": 2.73,
-      "says": "UniBench. AI model scores you can check.",
-      "speed": 0.96
+      "at": 40.15,
+      "for": 2.59,
+      "says": "UniBench. AI model scores you can check."
     }
   ]
 }

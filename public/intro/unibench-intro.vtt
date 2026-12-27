@@ -1,37 +1,64 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:02.885
-So... there are hundreds of AI models now.
+00:00:00.120 --> 00:00:01.940
+This AI costs fifteen dollars.
 
-00:00:02.885 --> 00:00:04.330
-Which one should you use?
+00:00:02.120 --> 00:00:03.630
+This one costs fifty cents.
 
-00:00:05.000 --> 00:00:06.032
-Let's line them up.
+00:00:04.050 --> 00:00:05.250
+They got the same score.
 
-00:00:06.032 --> 00:00:08.510
-The taller the light, the better it is at maths.
+00:00:05.600 --> 00:00:06.750
+How would you even know?
 
-00:00:09.750 --> 00:00:12.379
-Now look at the price. These two score the same.
+00:00:07.100 --> 00:00:09.100
+There are hundreds of AI models now.
 
-00:00:12.900 --> 00:00:15.880
-For the same amount of writing, this one's fifteen dollars.
+00:00:09.350 --> 00:00:11.719
+Thirty-eight came out in just the last three months.
 
-00:00:16.160 --> 00:00:17.490
-This one's fifty cents.
+00:00:12.100 --> 00:00:13.440
+So we built UniBench.
 
-00:00:19.700 --> 00:00:20.191
-Says who?
+00:00:13.750 --> 00:00:15.480
+Every model, in one picture.
 
-00:00:20.191 --> 00:00:22.500
-Every number here shows you where it came from.
+00:00:15.750 --> 00:00:17.710
+The taller it is, the better it scored.
 
-00:00:24.300 --> 00:00:26.819
-And if nobody's tested it, we leave it empty.
+00:00:18.000 --> 00:00:19.550
+Maths. Coding. Science.
 
-00:00:26.819 --> 00:00:27.970
-We don't make one up.
+00:00:20.100 --> 00:00:21.610
+Now line them up by price.
 
-00:00:29.700 --> 00:00:32.430
+00:00:21.950 --> 00:00:22.823
+There they are.
+
+00:00:22.823 --> 00:00:24.790
+Same height, thirty times the price.
+
+00:00:25.150 --> 00:00:27.959
+AI gets old fast. So you start with the newest.
+
+00:00:28.150 --> 00:00:30.110
+Want to go back further? Just drag.
+
+00:00:31.100 --> 00:00:32.080
+Oh, and please.
+
+00:00:32.299 --> 00:00:33.220
+Don't trust us.
+
+00:00:33.550 --> 00:00:34.110
+Check.
+
+00:00:34.550 --> 00:00:36.660
+Tap a number, and you'll see who tested it.
+
+00:00:37.100 --> 00:00:39.210
+And if nobody did? We leave it blank.
+
+00:00:40.150 --> 00:00:42.739
 UniBench. AI model scores you can check.

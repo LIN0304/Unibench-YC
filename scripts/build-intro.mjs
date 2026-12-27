@@ -6,16 +6,22 @@
  *   node scripts/build-intro.mjs            both shapes
  *   node scripts/build-intro.mjs --tall     only the one for phones
  *
- * Every picture of the film is a function of its time, so every frame is
- * exact on a slow machine too, and its parts can be drawn side by side.
+ * First the site itself is filmed being used (scripts/intro/takes.mjs), from
+ * the last build: run `npm run build` before this. FOOTAGE=folder keeps those
+ * pictures and uses them again. Then the film is drawn around them. Every
+ * picture is a function of its time, so every frame is exact on a slow
+ * machine too, and its parts can be drawn side by side. Where things fly, one
+ * picture is the mean of several moments, as in a camera.
  *
- * Needs ffmpeg, Playwright's Chromium, and Python with numpy and soundfile
- * (PYTHON=… to say which). The words, their times and the cuts are in
- * scripts/intro/timeline.json, the voice in voice.ogg, and the music, which
- * scripts/intro/score.py wrote, in music.ogg.
+ * Needs ffmpeg, Playwright's Chromium, and Python with numpy, pillow and
+ * soundfile (PYTHON=… to say which). The words, their times and the cuts are
+ * in scripts/intro/timeline.json; voice.py laid out voice.ogg and score.py
+ * wrote music.ogg.
  */
 import { execFileSync } from "node:child_process";
 import {
+  createReadStream,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -26,7 +32,8 @@ import {
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { createServer } from "vite";
+import { createServer, preview } from "vite";
+import { TAKES, shoot } from "./intro/takes.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const only = process.argv.find((a) => a === "--tall" || a === "--wide");
@@ -35,10 +42,59 @@ const work = mkdtempSync(join(tmpdir(), "intro-"));
 const out = join(root, "public/intro");
 mkdirSync(out, { recursive: true });
 
+const python = process.env.PYTHON ?? "python3";
+const timeline = JSON.parse(
+  readFileSync(join(root, "scripts/intro/timeline.json"), "utf8"),
+);
+
+/* ---- The site, being used ---- */
+const footage = process.env.FOOTAGE ?? join(work, "footage");
+const missing = shapes.flatMap((shape) =>
+  Object.keys(TAKES)
+    .map((name) => ({ shape, name, folder: join(footage, shape, name) }))
+    .filter(({ folder }) => !existsSync(join(folder, "hand.json"))),
+);
+if (missing.length) {
+  const site = await preview({
+    root,
+    logLevel: "error",
+    preview: { port: 0, host: "127.0.0.1" },
+  });
+  const address = `http://127.0.0.1:${site.httpServer.address().port}`;
+  const one = async () => {
+    for (let take = missing.shift(); take; take = missing.shift()) {
+      const browser = await chromium.launch();
+      const { from, to } = timeline.takes[take.name];
+      mkdirSync(take.folder, { recursive: true });
+      await shoot({ browser, site: address, ...take, from, to });
+      await browser.close();
+      console.log(`filmed the site: ${take.shape} ${take.name}`);
+    }
+  };
+  await Promise.all([one(), one(), one()]);
+  await site.close();
+}
+
 const server = await createServer({
   root,
   logLevel: "error",
   server: { port: 0, host: "127.0.0.1", watch: null, hmr: false },
+  plugins: [
+    {
+      name: "footage",
+      configureServer: ({ middlewares }) =>
+        void middlewares.use("/footage", (request, answer) => {
+          const file = join(footage, request.url.split("?")[0]);
+          answer.setHeader(
+            "content-type",
+            file.endsWith("json") ? "application/json" : "image/jpeg",
+          );
+          createReadStream(file)
+            .on("error", () => answer.writeHead(404).end())
+            .pipe(answer);
+        }),
+    },
+  ],
 });
 await server.listen();
 const { port } = server.httpServer.address();
@@ -69,7 +125,7 @@ const FPS = film.fps;
 const frames = Math.round(film.end * FPS);
 const sound = join(work, "sound.wav");
 execFileSync(
-  process.env.PYTHON ?? "python3",
+  python,
   [
     join(root, "scripts/intro/sound.py"),
     join(work, "cues.json"),
@@ -81,11 +137,8 @@ execFileSync(
 );
 
 // The words for anyone who watches without sound.
-const { lines } = JSON.parse(
-  readFileSync(join(root, "scripts/intro/timeline.json"), "utf8"),
-);
 const stamp = (t) => new Date(t * 1000).toISOString().slice(11, 23);
-const captions = lines.flatMap(({ at, says, ...line }) => {
+const captions = timeline.lines.flatMap(({ at, says, ...line }) => {
   const parts = says.match(/[^.?!]+[.?!]+( |$)/g).reduce((all, text) => {
     const before = all.at(-1);
     if (before && (before + text).length <= 48)
@@ -118,12 +171,25 @@ for (const shape of shapes) {
       const [from, to] = part;
       const { browser, page } = await open(shape);
       for (let i = from; i < to; i += 1) {
-        await page.evaluate((t) => window.seek(t), i / FPS);
-        await page.screenshot({
-          path: join(folder, `${String(i).padStart(5, "0")}.jpg`),
-          type: "jpeg",
-          quality: 96,
-        });
+        const name = join(folder, String(i).padStart(5, "0"));
+        // The shutter is open for half the time between two pictures.
+        const looks = Math.max(
+          1,
+          ...film.flying
+            .filter(([a, b]) => i / FPS >= a - 1e-6 && i / FPS < b)
+            .map(([, , many]) => many),
+        );
+        for (let k = 0; k < looks; k += 1) {
+          await page.evaluate(
+            (t) => window.seek(t),
+            Math.min(film.end - 1e-3, (i + (0.5 * k) / looks) / FPS),
+          );
+          await page.screenshot({
+            path: looks > 1 ? `${name}.${k}.jpg` : `${name}.jpg`,
+            type: "jpeg",
+            quality: 96,
+          });
+        }
       }
       await browser.close();
     }
@@ -131,6 +197,7 @@ for (const shape of shapes) {
   await Promise.all(
     Array.from({ length: Math.max(1, availableParallelism()) }, draw),
   );
+  execFileSync(python, [join(root, "scripts/intro/shutter.py"), folder]);
   const file = join(out, `unibench-intro-${shape}.mp4`);
   execFileSync("ffmpeg", [
     "-y",
@@ -150,13 +217,13 @@ for (const shape of shapes) {
     "-c:v",
     "libx264",
     "-preset",
-    "slower",
+    "slow",
     "-crf",
-    "24",
+    "22",
     "-maxrate",
-    "2600k",
+    "4600k",
     "-bufsize",
-    "7800k",
+    "9200k",
     "-profile:v",
     "high",
     "-colorspace",
@@ -168,7 +235,7 @@ for (const shape of shapes) {
     "-c:a",
     "aac",
     "-b:a",
-    "128k",
+    "160k",
     "-ar",
     "48000",
     "-movflags",

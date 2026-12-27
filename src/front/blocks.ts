@@ -386,7 +386,7 @@ export function gaps({ size, phone, views }: Plan): Stand {
 }
 
 /** The seven tiles in the order a pen writes the U (components/BrandMark). */
-const TILES = [
+export const TILES = [
   [0, 0],
   [0, 1],
   [0, 2],
