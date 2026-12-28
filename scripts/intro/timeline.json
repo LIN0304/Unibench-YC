@@ -1,126 +1,76 @@
 {
   "beat": 0.5,
   "cuts": {
-    "dear": 0,
-    "cheap": 2,
-    "same": 4,
-    "know": 5.5,
-    "flood": 7,
-    "count": 9.25,
-    "built": 12,
-    "one": 13.5,
-    "taller": 15.75,
-    "tests": 18,
-    "price": 20,
-    "pair": 21.9,
-    "new": 25,
-    "back": 28,
-    "trust": 31,
-    "check": 33.5,
-    "who": 34.5,
-    "blank": 37,
-    "end": 40,
-    "over": 45
-  },
-  "takes": {
-    "pick": { "from": 13.2, "to": 24.3, "at": 13.2 },
-    "range": { "from": 23.8, "to": 29.8, "at": 25.3 },
-    "proof": { "from": 32.3, "to": 35.6, "at": 34.15 }
+    "ask": 0,
+    "fall": 1.5,
+    "count": 4.5,
+    "name": 6.5,
+    "lock": 6.9,
+    "named": 7.5,
+    "blocks": 10,
+    "taller": 12,
+    "pick": 14,
+    "pair": 18,
+    "price": 20.5,
+    "trust": 24,
+    "check": 26,
+    "end": 29.5,
+    "over": 34
   },
   "lines": [
     {
-      "id": "dear",
-      "at": 0.12,
-      "for": 1.82,
-      "says": "This AI costs fifteen dollars."
+      "at": 0.1,
+      "until": 1.5,
+      "says": "Which AI should you use?"
     },
     {
-      "id": "cheap",
-      "at": 2.12,
-      "for": 1.51,
-      "says": "This one costs fifty cents."
+      "at": 4.6,
+      "until": 6.5,
+      "says": "38 new models in three months."
     },
     {
-      "id": "same",
-      "at": 4.05,
-      "for": 1.2,
-      "says": "They got the same score."
+      "at": 7.6,
+      "until": 9.7,
+      "says": "UniBench. AI test scores, all in one place."
     },
     {
-      "id": "know",
-      "at": 5.6,
-      "for": 1.15,
-      "says": "How would you even know?"
+      "at": 10.1,
+      "until": 11.9,
+      "says": "Every block is an AI model."
     },
     {
-      "id": "flood",
-      "at": 7.1,
-      "for": 2,
-      "says": "There are hundreds of AI models now."
+      "at": 12,
+      "until": 13.9,
+      "says": "Taller is better."
     },
     {
-      "id": "count",
-      "at": 9.35,
-      "for": 2.37,
-      "says": "Thirty-eight came out in just the last three months."
-    },
-    { "id": "built", "at": 12.1, "for": 1.34, "says": "So we built UniBench." },
-    {
-      "id": "one",
-      "at": 13.75,
-      "for": 1.73,
-      "says": "Every model, in one picture."
+      "at": 14,
+      "until": 17.9,
+      "says": "New test. New winner."
     },
     {
-      "id": "taller",
-      "at": 15.75,
-      "for": 1.96,
-      "says": "The taller it is, the better it scored."
-    },
-    { "id": "tests", "at": 18, "for": 1.55, "says": "Maths. Coding. Science." },
-    {
-      "id": "price",
-      "at": 20.1,
-      "for": 1.51,
-      "says": "Now line them up by price."
+      "at": 18.2,
+      "until": 20.4,
+      "says": "Two models. Same score."
     },
     {
-      "id": "pair",
-      "at": 21.95,
-      "for": 2.84,
-      "says": "There they are. Same height, thirty times the price."
+      "at": 22.5,
+      "until": 23.95,
+      "says": "30× the price."
     },
     {
-      "id": "old",
-      "at": 25.15,
-      "for": 2.81,
-      "says": "AI gets old fast. So you start with the newest."
+      "at": 24,
+      "until": 25.9,
+      "says": "Don't trust us. Check."
     },
     {
-      "id": "back",
-      "at": 28.15,
-      "for": 1.96,
-      "says": "Want to go back further? Just drag."
-    },
-    { "id": "please", "at": 31.1, "for": 0.98, "says": "Oh, and please." },
-    { "id": "trust", "at": 32.3, "for": 0.92, "says": "Don't trust us." },
-    { "id": "check", "at": 33.55, "for": 0.56, "says": "Check." },
-    {
-      "id": "who",
-      "at": 34.55,
-      "for": 2.11,
-      "says": "Tap a number, and you'll see who tested it."
+      "at": 26.2,
+      "until": 29.4,
+      "says": "Every score says who tested it."
     },
     {
-      "id": "blank",
-      "at": 37.1,
-      "for": 2.11,
-      "says": "And if nobody did? We leave it blank."
-    },
-    {
-      "id": "end",
-      "at": 40.15,
-      "for": 2.59,
+      "at": 30,
+      "until": 33.9,
       "says": "UniBench. AI model scores you can check."
     }
   ]

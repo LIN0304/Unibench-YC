@@ -1,1044 +1,1363 @@
 /*
- * The intro film, cut like a launch video: a fact that stops you, why it
- * matters, then the product in someone's hand.
+ * The intro film: flat colour, big words, and three ideas. New models pile up;
+ * one picture shows them all, and the winner changes with the test; one score
+ * can cost thirty times another; and every number says who tested it.
  *
- *   0 s   two prices, one score          (the hook)
- *   7 s   hundreds of models             (why it matters)
- *  12 s   the real site, used            (three things it does)
- *  40 s   the name
- *
- * Every number is worked out from the site's own data, and every screen is
- * footage of the site itself (takes.mjs). Every picture is a function of the
- * time `seek` is given. scripts/build-intro.mjs films it; to look at a moment
- * by hand run `npm run dev`, open /scripts/intro/index.html, call seek(16).
+ * Every picture is worked out from its time alone, so any frame can be drawn
+ * in any order (scripts/build-intro.mjs). The numbers and the names come from
+ * the front page's data. Lengths are for a stage 960 by 540, or 540 by 960.
  */
 import {
   TILES,
   clamp,
   dollars,
   lerp,
+  luck,
   models,
   percent,
+  smooth,
 } from "../../src/front/blocks";
-import type { Model } from "../../src/front/blocks";
 import { pair, tests } from "../../src/front/data.json";
+import { hive } from "../../src/space/comb";
+import { fall, type Box } from "./fall";
+import {
+  BLACK,
+  CREAM,
+  DEEP,
+  type Dot,
+  ORANGE,
+  PEACH,
+  type Pen,
+  RUST,
+  type Tones,
+  hex,
+  hexagon,
+  inOut,
+  letters,
+  mix,
+  out,
+  part,
+  plate,
+  rounded,
+  say,
+  seen,
+  set,
+  solid,
+  spring,
+  trace,
+} from "./pen";
 import timeline from "./timeline.json";
 
+const cut = timeline.cuts;
 const FPS = 60;
-const CUT = timeline.cuts;
-const said = Object.fromEntries(timeline.lines.map((line) => [line.id, line]));
-const [W, H] = [innerWidth, innerHeight];
-const wide = W > H;
-const SHARP = 2;
-const [ORANGE, BLACK, CREAM] = ["#ff7a1a", "#050403", "#fff6e8"];
+const tall = innerHeight > innerWidth;
+const [W, H] = tall ? [540, 960] : [960, 540];
+/** One value for the wide film, one for the tall one. */
+const pick = <T>(wide: T, high: T) => (tall ? high : wide);
+const canvas = document.querySelector<HTMLCanvasElement>("#film")!;
+canvas.width = W * 2;
+canvas.height = H * 2;
+const pen: Pen = canvas.getContext("2d", {
+  alpha: false,
+  willReadFrequently: true,
+})!;
+await document.fonts.load("640 40px Inter");
 
-/* ---- What it says, from the data ---- */
-const [dear, cheap] = [models[pair.old], models[pair.now]];
-const fresh = models.filter((m) => m.recent);
-const times = Math.round(dear.price! / cheap.price!);
-const cents = `${Math.round(cheap.price! * 100)}¢`;
-
-/* ---- Movement ---- */
-const part = (t: number, from: number, long: number) =>
-  clamp((t - from) / long);
-const out = (x: number) => (x >= 1 ? 1 : 1 - 2 ** (-10 * x));
-const inOut = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
-/** Lands a little past its place and settles, like a thing with weight. */
-const spring = (s: number, stiff = 9, turn = 11) =>
-  s <= 0 ? 0 : 1 - Math.exp(-stiff * s) * Math.cos(turn * s);
-
-/* ---- Building ---- */
-type Child = Node | string;
-function make(tag: string, name = "", ...children: Child[]) {
-  const el = document.createElement(tag);
-  if (name) el.className = name;
-  el.append(...children);
-  return el;
-}
-const film = document.querySelector<HTMLElement>("#film")!;
-
-interface Scene {
-  el: HTMLElement;
-  from: number;
-  to: number;
-  draw: (t: number) => void;
-}
-const scenes: Scene[] = [];
-/** When something flies, and how many looks blur one picture of it. */
-const flying: [number, number, number][] = [];
-const flies = (from: number, long = 0.45, looks = 6) =>
-  flying.push([from, from + long, looks]);
-/** A whole screen pushed away: at first it is too fast for a few looks. */
-const pushes = (from: number) => {
-  flies(from, 0.12, 20);
-  flies(from, 0.45);
+/** What the sound follows. */
+const cues = {
+  hits: [] as { at: number; x: number; hard: number }[],
+  locks: [] as number[],
+  ticks: [] as number[],
+  taps: [] as number[],
+  pops: [] as number[],
+  coins: [] as number[],
 };
-/** Numbers do not blur into each other: one picture has one number. */
-const still = (t: number) => Math.floor(t * FPS + 1e-3) / FPS;
-
-function scene(
-  name: string,
-  from: number,
-  to: number,
-  draw: Scene["draw"],
-  ...children: Child[]
-) {
-  const el = make("section", `scene ${name}`, ...children);
-  film.append(el);
-  scenes.push({ el, from, to, draw });
-  return el;
+const fresh = models.filter((model) => model.recent);
+const ground = (ink: string) => plate(pen, 0, 0, W, H, 0, ink);
+const inside = (shape: () => void, paint: () => void) => {
+  pen.save();
+  shape();
+  pen.clip();
+  paint();
+  pen.restore();
+};
+/** The camera moves in, slowly, on what is being said. */
+function lean(t: number, from: number, to: number, x: number, y: number) {
+  const z = 1 + 0.035 * part(t, from, to - from);
+  pen.translate(x, y);
+  pen.scale(z, z);
+  pen.translate(-x, -y);
 }
-
-/** Lines of words that rise from under their own edge, one after another. */
-function words(name: string, lines: string[], at: number, step = 0.07) {
-  const spans: HTMLElement[] = [];
-  const el = make(
-    "div",
-    name,
-    ...lines.flatMap((line, i) => {
-      const parts = line.split(" ").flatMap((word) => {
-        const inner = make("span", "", word);
-        spans.push(inner);
-        return [make("span", "word", inner), " "];
-      });
-      const row = make("span", "line", ...parts.slice(0, -1));
-      return i ? [" ", row] : [row];
+/** Several lines, one after the other. */
+function lines(
+  t: number,
+  text: string[],
+  at: number,
+  until: number,
+  {
+    x,
+    y,
+    size,
+    ink = BLACK,
+    lead = 0.98,
+    gap = 0.1,
+  }: {
+    x: number;
+    y: number;
+    size: number;
+    ink?: string;
+    lead?: number;
+    gap?: number;
+  },
+) {
+  text.forEach((line, i) =>
+    say(pen, t, line, {
+      ...{ x, y: y + i * size * lead, size, ink },
+      ...{ at: at + i * gap, until: until + i * 0.03 },
     }),
   );
-  flies(at, spans.length * step + 0.14, 3);
-  return {
-    el,
-    show(t: number, until = Infinity) {
-      el.hidden = t < at || t >= until;
-      if (el.hidden) return;
-      const leave = part(t, until - 0.16, 0.16) ** 2;
-      spans.forEach((span, i) => {
-        const up = 1 - out(part(t, at + i * step, 0.55));
-        span.style.transform = `translateY(${up * 118 - leave * 118}%)`;
-      });
-    },
-  };
+}
+function pointer(x: number, y: number, press: number, turn = 0) {
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate(turn);
+  pen.scale(2.1 - 0.35 * press, 2.1 - 0.35 * press);
+  trace(pen, [
+    [0, 0],
+    [0, 17.2],
+    [4.1, 13.4],
+    [6.9, 19.7],
+    [10, 18.3],
+    [7.2, 12.2],
+    [12.6, 11.8],
+  ]);
+  pen.lineJoin = "round";
+  pen.lineWidth = 3;
+  pen.strokeStyle = CREAM;
+  pen.stroke();
+  pen.fillStyle = BLACK;
+  pen.fill();
+  pen.restore();
 }
 
-/* ---- Honeycomb ---- */
-function canvas() {
-  const el = document.createElement("canvas");
-  el.width = W * SHARP;
-  el.height = H * SHARP;
-  const pen = el.getContext("2d")!;
-  return {
-    el,
-    pen,
-    clear() {
-      pen.setTransform(SHARP, 0, 0, SHARP, 0, 0);
-      pen.clearRect(0, 0, W, H);
-    },
-  };
+/* ---- 1. The question, and what falls on it ---------------------------------- */
+const ASK = pick(
+  ["Which AI", "should you use?"],
+  ["Which AI", "should", "you use?"],
+);
+const asked = { x: pick(56, 34), y: pick(236, 330), size: pick(116, 116) };
+const things: (Box & {
+  text: string;
+  ink: string;
+  on: string;
+  size: number;
+  dx: number;
+  dy: number;
+  soft: number;
+})[] = [];
+ASK.forEach((line, row) => {
+  const type = { size: asked.size };
+  const { x: places } = letters(pen, line, type);
+  [...line].forEach((text, i) => {
+    if (text === " ") return;
+    set(pen, type);
+    const m = pen.measureText(text);
+    const [l, r] = [-m.actualBoundingBoxLeft, m.actualBoundingBoxRight];
+    const [up, down] = [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent];
+    const [hw, hh] = [Math.max(4, (r - l) / 2 - 1), (up + down) / 2 - 1];
+    const [dx, dy] = [(l + r) / 2, (down - up) / 2];
+    things.push({
+      ...{ text, ink: BLACK, on: "", size: asked.size, dx, dy, soft: 0 },
+      ...{
+        x: asked.x + places[i] + dx,
+        y: asked.y + row * asked.size * 0.98 + dy,
+      },
+      ...{ a: 0, hw, hh, hangs: true, lets: 2.7 + 0.5 * luck(row * 20 + i) },
+    });
+  });
+});
+const LETTERS = things.length;
+// The newest first. Together they cover most of the picture.
+{
+  const names = [...fresh]
+    .sort((a, b) => b.day - a.day)
+    .map(({ name }) => name);
+  const looks = [
+    [ORANGE, BLACK],
+    [BLACK, CREAM],
+    [PEACH, BLACK],
+    [ORANGE, BLACK],
+    [BLACK, CREAM],
+    [RUST, CREAM],
+  ];
+  const size = (name: string, i: number) =>
+    (name.length > 18 ? 0.62 : name.length > 13 ? 0.86 : 1.12) *
+    (0.88 + 0.3 * luck(i + 3));
+  const type = (s: number) => ({ size: s, weight: 600, tight: -0.03 });
+  const area = names.reduce((sum, name, i) => {
+    const s = size(name, i) * 30;
+    return sum + (letters(pen, name, type(s)).wide + s * 1.3) * s * 1.75;
+  }, 0);
+  const scale = 30 * Math.sqrt((W * H * pick(0.66, 0.62)) / area);
+  names.forEach((text, i) => {
+    const s = size(text, i) * scale;
+    const [hw, hh] = [
+      letters(pen, text, type(s)).wide / 2 + s * 0.65,
+      s * 0.875,
+    ];
+    const [on, ink] = looks[i % looks.length];
+    const u = i / (names.length - 1);
+    const room = W - 2 * hw - 16;
+    things.push({
+      ...{ text, ink, on, size: s, dx: 0, dy: 0 },
+      soft: i % 3 === 1 ? hh : s * 0.38,
+      x: 8 + hw + room * ((0.62 + i * 0.618) % 1),
+      y: -70 - 30 * luck(i),
+      a: (luck(i + 50) - 0.5) * 0.9,
+      ...{ hw, hh, vy: 420, va: (luck(i + 90) - 0.5) * 3 },
+      at: cut.fall - 0.25 + 2.35 * u ** 0.66,
+    });
+  });
 }
-function cell(pen: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  pen.beginPath();
-  for (let k = 0; k < 6; k += 1) {
-    const a = (Math.PI / 3) * k + Math.PI / 6;
-    pen.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+const pile = fall(things, { left: 0, right: W, floor: H }, cut.count + 0.6);
+cues.hits = pile.hits.filter(({ at }) => at < cut.count + 0.1);
+function sceneAsk(t: number) {
+  ground(CREAM);
+  if (t < cut.fall - 0.25) {
+    // The first picture already asks.
+    lines(t, ASK, -0.12, Infinity, { ...asked, gap: 0.16 });
+    return;
   }
-  pen.closePath();
+  things.forEach((thing, i) => {
+    if (t < (thing.at ?? 0)) return;
+    const { x, y, a } = pile.at(i, t);
+    pen.save();
+    pen.translate(x, y);
+    pen.rotate(a);
+    if (i < LETTERS) {
+      set(pen, { size: thing.size });
+      pen.fillStyle = thing.ink;
+      pen.fillText(thing.text, -thing.dx, -thing.dy);
+    } else {
+      const { hw, hh, size, soft } = thing;
+      plate(pen, -hw, -hh, hw * 2, hh * 2, soft, thing.on);
+      set(pen, { size, weight: 600, tight: -0.03 });
+      pen.fillStyle = thing.ink;
+      pen.fillText(thing.text, -hw + size * 0.65, size * 0.35);
+    }
+    pen.restore();
+  });
 }
-/** A filled cell with soft corners. */
-function plate(
-  pen: CanvasRenderingContext2D,
+
+/* ---- 2. How many ------------------------------------------------------------ */
+const COUNT = pick(
+  ["38 new models", "in three months."],
+  ["38 new", "models", "in three", "months."],
+).map((line) => line.replace("38", String(fresh.length)));
+cues.pops.push(cut.count);
+function sceneCount(t: number) {
+  ground(ORANGE);
+  const s = t - cut.count;
+  lean(t, cut.count, cut.name + 0.3, 0, H / 2);
+  // Two cells of the comb, far too big for the picture, turning.
+  const slide = out(part(s, 0.1, 1.4));
+  hex(
+    pen,
+    pick(905, 470) + 160 * (1 - slide),
+    pick(70, 120) - 40 * (1 - slide),
+    210,
+    mix(ORANGE, PEACH, 0.62),
+    s * 0.16,
+  );
+  hex(
+    pen,
+    pick(905, 470) + 160 * (1 - slide),
+    pick(70, 120) - 40 * (1 - slide),
+    104,
+    ORANGE,
+    s * 0.16,
+  );
+  hex(
+    pen,
+    pick(838, 420) + 90 * (1 - slide),
+    pick(560, 930) + 160 * (1 - slide),
+    168,
+    mix(ORANGE, RUST, 0.75),
+    -s * 0.12 + 0.2,
+  );
+  const [x, y, size] = pick([56, 262, 114], [34, 420, 118]);
+  const up = Math.round(fresh.length * out(part(s, 0.12, 0.8)));
+  COUNT.forEach((line, i) => {
+    const text = i
+      ? line
+      : line.replace(String(fresh.length), String(up).padStart(2, "0"));
+    say(pen, t, text, {
+      ...{ x, y: y + i * size * 0.96, size, ink: BLACK },
+      at: cut.count + 0.12 + i * 0.13,
+    });
+  });
+}
+for (let i = 1; i <= 12; i += 1)
+  cues.ticks.push(cut.count + 0.12 + 0.6 * (i / 12) ** 2);
+
+/* ---- 3. The name ------------------------------------------------------------- */
+/** The company's icon: seven squares, four units wide, five apart. */
+interface Mark {
+  x: number;
+  y: number;
+  unit: number;
+}
+const tiles = TILES.map(([x, y]) => ({ x: x * 5, y: y * 5 }));
+function mark({ x, y, unit }: Mark, t: number, at: number, step: number) {
+  tiles.forEach((tile, i) => {
+    const s = t - at - i * step;
+    if (s <= 0) return;
+    const k = spring(s, 15, 14);
+    const w = 4 * unit * k;
+    const [cx, cy] = [x + (tile.x + 2) * unit, y + (tile.y + 2) * unit];
+    plate(
+      pen,
+      cx - w / 2,
+      cy - w / 2,
+      w,
+      w,
+      0,
+      i === tiles.length - 1 ? CREAM : ORANGE,
+    );
+  });
+}
+const NAME = { size: pick(136, 112) };
+const nameWide = letters(pen, "UniBench", NAME).wide;
+const home: Mark & { nx: number; ny: number } = tall
+  ? { unit: 15, x: 270 - 105, y: 240, nx: 270 - nameWide / 2, ny: 568 }
+  : (() => {
+      const unit = 9.6;
+      const x = (W - (14 * unit + 38 + nameWide)) / 2;
+      return {
+        unit,
+        x,
+        y: 150,
+        nx: x + 14 * unit + 38,
+        ny: 150 + 7 * unit + NAME.size * 0.36,
+      };
+    })();
+const CLAIM = pick(
+  ["AI test scores, all in one place."],
+  ["AI test scores,", "all in one place."],
+);
+/** On the wide film the line is as wide as the icon and the name above it. */
+const CLAIM_SIZE = tall
+  ? 52
+  : (100 * (home.nx + nameWide - home.x)) /
+    letters(pen, CLAIM[0], { size: 100, weight: 500, tight: -0.035 }).wide;
+const LOCK = cut.lock;
+const TILE_STEP = (cut.named - LOCK - 0.15) / 5;
+tiles.forEach((_, i) =>
+  cues.locks.push(LOCK + Math.max(0, i - 1) * TILE_STEP + 0.05),
+);
+function sceneName(t: number) {
+  ground(BLACK);
+  const s = t - cut.name;
+  // Wide, the icon stands in the middle until the name needs the room.
+  const aside = pick(inOut(part(t, cut.named - 0.14, 0.36)), 1);
+  const at: Mark = {
+    unit: lerp(home.unit * 1.45, home.unit, aside),
+    x: 0,
+    y: 0,
+  };
+  at.x = lerp(W / 2 - 7 * at.unit, home.x, aside);
+  at.y = lerp(H / 2 - 7 * at.unit, home.y, aside);
+  // Everything so far shrinks into the first tile.
+  const k = inOut(part(s, 0, LOCK - cut.name));
+  if (k < 1) {
+    const side = 4 * at.unit;
+    const [w, h] = [lerp(W, side, k), lerp(H, side, k)];
+    const [x, y] = [lerp(0, at.x, k), lerp(0, at.y, k)];
+    inside(
+      () => {
+        pen.beginPath();
+        pen.rect(x, y, w, h);
+      },
+      () => {
+        pen.translate(x + w / 2, y + h / 2);
+        const z = Math.max(w / W, h / H);
+        pen.scale(z, z);
+        pen.translate(-W / 2, -H / 2);
+        sceneCount(t);
+        pen.globalAlpha = smooth(part(k, 0.55, 0.4));
+        ground(ORANGE);
+        pen.globalAlpha = 1;
+      },
+    );
+  } else {
+    const [first, ...rest] = tiles;
+    plate(
+      pen,
+      at.x + first.x * at.unit,
+      at.y + first.y * at.unit,
+      4 * at.unit,
+      4 * at.unit,
+      0,
+      ORANGE,
+    );
+    rest.forEach((tile, i) => {
+      const r = t - LOCK - i * TILE_STEP;
+      if (r <= 0) return;
+      // Each comes in from its own side, and stops dead against its place.
+      const far = (1 - out(clamp(r / 0.34))) * 62;
+      const w = 4 * at.unit;
+      const [ox, oy] = [Math.sign(tile.x - 4), Math.sign(tile.y - 6)];
+      plate(
+        pen,
+        at.x + tile.x * at.unit + ox * far * at.unit * 0.5,
+        at.y + tile.y * at.unit + (ox ? 0 : oy) * far * at.unit * 0.5,
+        w,
+        w,
+        0,
+        i === rest.length - 1 ? CREAM : ORANGE,
+      );
+    });
+  }
+  say(pen, t, "UniBench", {
+    x: home.nx,
+    y: home.ny,
+    ink: CREAM,
+    at: cut.named + 0.04,
+    step: 0.03,
+    ...NAME,
+  });
+  CLAIM.forEach((line, i) =>
+    say(pen, t, line, {
+      size: CLAIM_SIZE,
+      weight: 500,
+      tight: -0.035,
+      ink: pick("#d8c6b4", "#d8c6b4"),
+      align: pick("left", "center"),
+      x: pick(home.x + 1, 270),
+      y: pick(394, 662) + i * 58,
+      at: cut.named + 0.3 + i * 0.1,
+      step: 0.01,
+    }),
+  );
+}
+/** Into the light tile, until it is the ground. */
+function dive(t: number) {
+  const k = part(t, cut.blocks - 0.42, 0.42);
+  const [cx, cy] = [home.x + 12 * home.unit, home.y + 2 * home.unit];
+  const z = Math.exp(
+    Math.log((2.4 * Math.max(W, H)) / (4 * home.unit)) * k ** 2.6,
+  );
+  const go = smooth(part(k, 0.35, 0.65));
+  pen.translate(lerp(cx, W / 2, go), lerp(cy, H / 2, go));
+  pen.scale(z, z);
+  pen.translate(-cx, -cy);
+  sceneName(t);
+  // The black must reach past the edge of the picture.
+}
+
+/* ---- 4. All of them, on one floor --------------------------------------------- */
+const WHITE = "#fffdf9";
+const tones = (lit: number): Tones => ({
+  top: mix(PEACH, "#3a2c21", lit),
+  left: mix(ORANGE, "#1d1612", lit),
+  right: mix("#d95f0c", BLACK, lit),
+});
+const HIGH = pick(8.6, 9);
+const FACTS = tests.findIndex(({ label }) => label === "Facts");
+const SCIENCE = tests.findIndex(({ label }) => label === "Science");
+const best = (test: number) =>
+  Math.max(...fresh.map((m) => m.scores[test] ?? 0));
+const leader = (test: number) =>
+  fresh.find((model) => model.scores[test] === best(test))!;
+const YAW = -24;
+const stand = (() => {
+  const from = seen({ yaw: YAW, pitch: 34, zoom: 1, x: 0, y: 0 });
+  // The low ones in front, so that nothing hides behind a tall one.
+  const cells = hive(fresh.length, 1).sort(
+    (a, b) => from.near(a.u, a.v) - from.near(b.u, b.v),
+  );
+  return [...fresh]
+    .sort((a, b) => (b.scores[FACTS] ?? -1) - (a.scores[FACTS] ?? -1))
+    .map((model, i) => ({ model, x: cells[i].u, d: cells[i].v }));
+})();
+const KEYS = [
+  { text: "Maths", test: 0 },
+  { text: "Coding", test: 1 },
+  { text: "Facts", test: FACTS },
+  { text: "Science", test: SCIENCE },
+];
+const PRESS = 15.5;
+cues.taps.push(PRESS);
+stand.forEach(
+  (_, i) => i % 3 === 0 && cues.ticks.push(cut.blocks + 0.02 + i * 0.011),
+);
+cues.pops.push(cut.taller + 0.95, PRESS + 0.75, PRESS + 1);
+/** Names that hop over the floor while it is still flat. */
+const HOP = 0.25;
+const HOPS = [
+  "Kimi K3.1 Pro",
+  "GPT-6 Luna",
+  "Muse Wonder",
+  "Claude Opus 5.6",
+  "Gemini Helium",
+].map((name, i) => ({ name, at: cut.blocks + 0.75 + i * HOP }));
+cues.pops.push(...HOPS.map(({ at }) => at));
+function tag(
+  text: string,
   x: number,
   y: number,
-  r: number,
-  ink: string,
+  s: number,
+  side: number,
+  long = 30,
 ) {
-  if (r <= 0) return;
-  cell(pen, x, y, r * 0.86);
-  pen.fillStyle = pen.strokeStyle = ink;
-  pen.lineJoin = "round";
-  pen.lineWidth = r * 0.2;
-  pen.fill();
-  pen.stroke();
+  if (s <= 0) return;
+  const k = spring(s, 13, 13);
+  const size = pick(20.5, 23);
+  const type = { size, weight: 600, tight: -0.03 };
+  const [w, h] = [letters(pen, text, type).wide + size * 1.3, size * 1.85];
+  const left = clamp(x - w * (0.5 - side * 0.32), 12, W - w - 12);
+  pen.fillStyle = BLACK;
+  pen.fillRect(x - 1.5, y - long * k, 3, long * k);
+  pen.save();
+  pen.translate(x, y - long);
+  pen.scale(k, k);
+  pen.translate(-x, -(y - long));
+  plate(pen, left, y - long - h + 1, w, h, size * 0.42, BLACK);
+  set(pen, type);
+  pen.fillStyle = CREAM;
+  pen.fillText(text, left + size * 0.65, y - long - h / 2 + size * 0.36);
+  pen.restore();
 }
-/** Middles of cells of radius r in rows of the lengths given. */
-function comb(rows: number[], r: number, x: number, y: number) {
-  const [dx, dy] = [Math.sqrt(3) * r, 1.5 * r];
-  return rows.flatMap((count, j) =>
-    Array.from(
-      { length: count },
-      (_, i) => [x + (i + (j % 2) / 2) * dx, y + j * dy] as [number, number],
+function sceneBlocks(t: number) {
+  ground(CREAM);
+  const drift = (t - cut.blocks) * 1.7;
+  // The floor goes a little to the side when the keys come.
+  const aside = inOut(part(t, cut.pick - 0.05, 0.6));
+  const push = 1 + 0.05 * smooth(part(t, cut.blocks, 8));
+  const eye = seen({
+    ...{ yaw: YAW - 3 + drift, pitch: 34 },
+    zoom: pick(28.5, 27.5) * push,
+    x: pick(738, 270),
+    y: pick(404, lerp(640, 648, aside)),
+  });
+  const change = (i: number) => out(part(t, PRESS + 0.08 + i * 0.008, 0.75));
+  const grow = (i: number) => spring(t - cut.taller - 0.05 - i * 0.012, 7, 8);
+  const places = stand.map(({ model, x, d }, i) => {
+    const first = model.scores[FACTS];
+    const next = model.scores[SCIENCE];
+    const k = change(i);
+    const score = lerp(first ?? 0, next ?? 0, k);
+    const now = k > 0.5 ? next : first;
+    const lit = lerp(
+      Number(first === best(FACTS)) * smooth(part(t, cut.taller + 0.6, 0.35)),
+      Number(next === best(SCIENCE)),
+      k,
+    );
+    const hop = HOPS.find(({ name }) => name === model.name);
+    const lift = hop ? Math.sin(Math.PI * part(t, hop.at - 0.03, 0.42)) : 0;
+    const high = 0.3 + 1.1 * lift + (HIGH * score * grow(i)) / 100;
+    return {
+      model,
+      x,
+      d,
+      high,
+      lit,
+      hollow: now === null && t > cut.taller,
+      i,
+    };
+  });
+  const land = (i: number) => spring(t - cut.blocks + 0.06 - i * 0.011, 9, 10);
+  places
+    .sort((a, b) => eye.near(a.x, a.d) - eye.near(b.x, b.d))
+    .forEach(({ x, d, high, lit, hollow, i }) => {
+      const k = land(i);
+      if (k <= 0) return;
+      const floor = hexagon(x, d, 1.06 * Math.min(1.04, k));
+      if (hollow && high < 0.35) {
+        trace(
+          pen,
+          floor.map(([a, b]) => eye.at(a, 0, b)),
+        );
+        pen.strokeStyle = mix(PEACH, ORANGE, 0.5);
+        pen.lineWidth = 1.6;
+        pen.stroke();
+        return;
+      }
+      const drop = (1 - Math.min(1, k)) * 7;
+      solid(pen, eye, floor, drop, drop + high, tones(lit));
+    });
+  const top = (name: string) => {
+    const it = places.find(({ model }) => model.name === name)!;
+    return eye.at(it.x, it.high, it.d);
+  };
+  // One block after the other says which model it is.
+  HOPS.forEach(({ at, name }) => {
+    const until = at + HOP - 0.02;
+    if (t < at || t >= until) return;
+    tag(name, ...top(name), (t - at) * 1.5, 0);
+  });
+  const gone = t > PRESS + 0.1;
+  if (!gone)
+    tag(
+      `${leader(FACTS).name}  ${percent(leader(FACTS).scores[FACTS]!)}`,
+      ...top(leader(FACTS).name),
+      t - cut.taller - 0.9,
+      pick(0, 0.2),
+    );
+  stand
+    .filter(({ model }) => model.scores[SCIENCE] === best(SCIENCE))
+    .sort((a, b) => top(a.model.name)[0] - top(b.model.name)[0])
+    .forEach(({ model }, i) =>
+      tag(
+        `${model.name}  ${percent(model.scores[SCIENCE]!)}`,
+        ...top(model.name),
+        t - PRESS - 0.7 - i * 0.25,
+        i ? 0.6 : -0.6,
+        i ? 26 : pick(54, 78),
+      ),
+    );
+
+  const at = pick({ x: 48, y: 116, size: 77 }, { x: 34, y: 108, size: 84 });
+  lines(
+    t,
+    pick(
+      ["Every block", "is an AI model."],
+      ["Every block", "is an AI", "model."],
+    ),
+    cut.blocks + 0.08,
+    cut.taller - 0.12,
+    at,
+  );
+  lines(t, ["Taller", "is better."], cut.taller + 0.05, cut.pick - 0.12, at);
+  lines(t, ["New test."], cut.pick + 0.05, Infinity, at);
+  lines(t, ["New winner."], PRESS + 0.45, Infinity, {
+    ...at,
+    y: at.y + at.size * 0.98,
+  });
+
+  // The keys: one for each test.
+  const come = (i: number) => spring(t - cut.pick - 0.1 - i * 0.07, 9, 9);
+  const board = seen(
+    pick(
+      { yaw: YAW, pitch: 46, zoom: 41, x: 42, y: 412 },
+      { yaw: -14, pitch: 48, zoom: 36, x: 30, y: 868 },
     ),
   );
-}
-/** A scene opens through one cell that grows over the picture. */
-function iris(el: HTMLElement, x: number, y: number, t: number, at: number) {
-  const s = part(t, at, 0.5);
-  if (s >= 1) return void (el.style.clipPath = "");
-  const r = Math.hypot(W, H) * 1.25 * s ** 2.2;
-  const points = Array.from({ length: 6 }, (_, k) => {
-    const a = (Math.PI / 3) * k + Math.PI / 6;
-    return `${x + r * Math.cos(a)}px ${y + r * Math.sin(a)}px`;
-  });
-  el.style.clipPath = `polygon(${points.join()})`;
-}
-const push = (el: HTMLElement, x: number, y: number) =>
-  (el.style.transform = x || y ? `translate(${x}px, ${y}px)` : "");
-
-/* ==== The hook: two prices, one score ==== */
-const FIFTEEN = Array.from({ length: Math.ceil(dear.price! / 5) }, () => 5);
-const PURSE_R = wide ? 36 : 50;
-const purse = wide
-  ? comb(FIFTEEN, PURSE_R, 604, 202)
-  : comb(FIFTEEN, PURSE_R, 78, 630);
-
-function priced(
-  name: string,
-  from: number,
-  to: number,
-  lead: string,
-  sum: string,
-  whose: Model,
-  coins: (pen: CanvasRenderingContext2D, t: number) => void,
-) {
-  const page = canvas();
-  const big = make("div", "sum", sum);
-  const el = scene(
-    name,
-    from,
-    to + 0.4,
-    (t) => {
-      const s = t - from;
-      const land = 1 + 0.16 * (1 - spring(s + 0.09, 11, 13)) + 0.012 * s;
-      big.style.transform = `scale(${land})`;
-      // The next one comes up from below and pushes this one out.
-      const [come, go] = [
-        from ? 1 - out(part(t, from, 0.4)) : 0,
-        out(part(t, to, 0.4)),
-      ];
-      push(el, 0, come * H - go * H * 0.34);
-      page.clear();
-      coins(page.pen, s);
-    },
-    page.el,
-    make("div", "lead", lead),
-    big,
-    make("div", "whose", whose.name),
-    make("div", "fine", "for the same amount of writing (a million tokens)"),
-  );
-  pushes(from);
-  pushes(to);
-}
-/** The places for the coins: as many for both, so that they can be compared. */
-function hollow(pen: CanvasRenderingContext2D, ink: string) {
-  for (const [x, y] of purse) {
-    cell(pen, x, y, PURSE_R * 0.86);
-    pen.lineWidth = 1.5;
-    pen.strokeStyle = ink;
-    pen.stroke();
-  }
-}
-/** One cell is one dollar, as on the site's price page. */
-const COIN = 0.055;
-const coinAt = (i: number) => 0.1 + i * COIN;
-priced(
-  "dear orange",
-  CUT.dear,
-  CUT.cheap,
-  "This AI costs",
-  dollars(dear.price!),
-  dear,
-  (pen, s) => {
-    hollow(pen, "rgba(5, 4, 3, 0.3)");
-    purse.forEach(([x, y], i) =>
-      plate(pen, x, y, PURSE_R * 0.93 * spring(s - coinAt(i), 14, 16), BLACK),
-    );
-  },
-);
-priced(
-  "cheap black",
-  CUT.cheap,
-  CUT.same,
-  "This one costs",
-  cents,
-  cheap,
-  (pen, s) => {
-    hollow(pen, "rgba(255, 246, 232, 0.3)");
-    // Half a dollar: half of one cell.
-    const [x, y] = purse[0];
-    const full = cheap.price! * out(part(s, 0.45, 0.5));
-    pen.save();
-    pen.beginPath();
-    pen.rect(x - 99, y + PURSE_R * (1 - 2 * full), 198, 198);
-    pen.clip();
-    plate(pen, x, y, PURSE_R * 0.93, ORANGE);
-    pen.restore();
-  },
-);
-
-{
-  const halves = [dear, cheap].map((model, i) => {
-    const number = make("b");
-    const el = make(
-      "div",
-      `half ${i ? "black" : "orange"}`,
-      make("span", "", model.name),
-      number,
-    );
-    return { el, number, score: model.scores[0]! };
-  });
-  const verdict = make(
-    "div",
-    "verdict",
-    "Same score.",
-    make("small", "", "on a hard maths test"),
-  );
-  const at = CUT.same;
-  scene(
-    "same black",
-    at,
-    CUT.know,
-    (t) => {
-      const come = 1 - out(part(t, at, 0.4));
-      halves.forEach(({ el, number, score }, i) => {
-        const side = (i ? 1 : -1) * come;
-        push(el, wide ? (side * W) / 2 : 0, wide ? 0 : (side * H) / 2);
-        const up = 1 - (1 - part(still(t), at + 0.05, 0.5)) ** 3;
-        number.textContent = percent(score * up);
+  const [kw, kd] = [3.15, 2.3];
+  let target: Dot = [0, 0];
+  KEYS.map((key, i) => ({
+    ...key,
+    i,
+    x: pick((i % 2) * (kw + 0.28), i * (kw + 0.22)),
+    d: pick(Math.floor(i / 2) * (kd + 0.28), 0),
+  }))
+    .sort((a, b) => board.near(a.x, a.d) - board.near(b.x, b.d))
+    .forEach(({ text, test, i, x, d }) => {
+      const k = come(i);
+      if (k <= 0) return;
+      const chosen =
+        test === FACTS
+          ? 1 - part(t, PRESS, 0.08)
+          : test === SCIENCE
+            ? part(t, PRESS, 0.08)
+            : 0;
+      // The chosen key stays down, as on a till.
+      const down = chosen;
+      const press =
+        test === SCIENCE
+          ? part(t, PRESS - 0.07, 0.07) *
+            (1 - 0.35 * out(part(t, PRESS + 0.05, 0.3)))
+          : 0;
+      const high = 0.95 - 0.5 * Math.max(down * 0.65, press);
+      const low = -9 * (1 - k);
+      solid(pen, board, rounded(x, d, kw, kd, 0.42), low, low + high, {
+        top: mix(WHITE, ORANGE, chosen),
+        left: mix(PEACH, "#dc5f0c", chosen),
+        right: mix(mix(PEACH, ORANGE, 0.55), RUST, chosen),
       });
-      const land = spring(t - at - 0.55, 12, 15);
-      verdict.style.transform = `translate(-50%, -50%) scale(${land})`;
-      verdict.style.visibility = land > 0 ? "" : "hidden";
-    },
-    ...halves.map((half) => half.el),
-    verdict,
-  );
-  pushes(at);
-  flies(at + 0.55, 0.2);
-}
-
-{
-  const at = CUT.know;
-  const shout = words(
-    "shout",
-    wide
-      ? ["How would", "you even", "know?"]
-      : ["How", "would you", "even", "know?"],
-    at + 0.02,
-    0.15,
-  );
-  scene(
-    "know cream",
-    at,
-    CUT.flood,
-    (t) => {
-      shout.show(t);
-      shout.el.style.transform = `scale(${1 + 0.02 * (t - at)})`;
-    },
-    shout.el,
-  );
-}
-
-/* ==== Why it matters: there are so many ==== */
-{
-  const at = CUT.flood;
-  const ROWS = wide ? 9 : 16;
-  const HIGH = H / ROWS;
-  // The newest are orange and spread through every row.
-  const old = models.filter((m) => !m.recent);
-  const rows = Array.from({ length: ROWS }, (_, j) => {
-    const own = [
-      ...fresh.filter((_, i) => i % ROWS === j),
-      ...old.filter((_, i) => i % ROWS === j),
-    ].sort((a, b) => ((a.name.length * 7) % 11) - ((b.name.length * 7) % 11));
-    const el = make("div", "row");
-    for (let k = 0; k < 3; k += 1)
-      for (const m of own)
-        el.append(make(m.recent ? "i" : "span", "", m.name), "   ");
-    el.style.top = `${j * HIGH + HIGH / 2 - (wide ? 32 : 34)}px`;
-    return el;
-  });
-  const claim = words(
-    "band",
-    wide ? ["Hundreds of AI models."] : ["Hundreds of", "AI models."],
-    at + 0.12,
-    0.09,
-  );
-  scene(
-    "flood black",
-    at,
-    CUT.count + 0.5,
-    (t) => {
-      const s = t - at;
-      const gone = 300 * s + 230 * s * s;
-      rows.forEach((row, j) => {
-        const x = j % 2 ? -1500 + gone * 0.9 : -gone * (0.8 + (j % 3) * 0.15);
-        row.style.transform = `translateX(${x}px)`;
-      });
-      claim.el.hidden = false;
-      claim.show(Math.max(t, at + 0.12));
-      claim.el.style.clipPath = `inset(0 ${100 - 100 * out(part(t, at, 0.4))}% 0 0)`;
-    },
-    ...rows,
-    claim.el,
-  );
-  flies(at, CUT.count + 0.5 - at, 3);
-}
-
-/** Rows of a honeycomb for `n` cells: 8, 7, 8, 7 … for as long as they last. */
-function rowsFor(n: number, most: number) {
-  const rows: number[] = [];
-  for (let left = n, j = 0; left > 0; j += 1) {
-    const take = Math.min(left, most - (j % 2));
-    rows.push(take);
-    left -= take;
-  }
-  return rows;
-}
-const TICKS = { at: CUT.count + 0.12, long: 1.1 };
-const tick = (i: number) =>
-  TICKS.at + TICKS.long * (1 - (1 - (i + 1) / fresh.length) ** 0.62);
-{
-  const at = CUT.count;
-  const page = canvas();
-  const tally = make("div", "tally");
-  const unit = words(
-    "unit",
-    ["new AI models", "in the last 3 months."],
-    at + 0.5,
-    0.05,
-  );
-  const size = wide ? 34 : 34.5;
-  const hive = wide
-    ? comb(rowsFor(fresh.length, 7), size, 546, 148)
-    : comb(rowsFor(fresh.length, 8), size, 61, 660);
-  const el = scene(
-    "count orange",
-    at,
-    CUT.built + 0.5,
-    (t) => {
-      iris(el, W / 2, H / 2, t, at);
-      const seen = fresh.filter((_, i) => still(t) >= tick(i)).length;
-      tally.textContent = String(Math.max(1, seen));
-      tally.style.transform = `translateY(${8 * Math.exp(-14 * (t - tick(Math.max(0, seen - 1))))}px)`;
-      unit.show(t);
-      page.clear();
-      hive.forEach(([x, y], i) => {
-        const land = spring(t - tick(i), 14, 16);
-        plate(
-          page.pen,
-          x,
-          y,
-          size * 0.93 * land,
-          i === fresh.length - 1 ? CREAM : BLACK,
-        );
-      });
-    },
-    page.el,
-    tally,
-    unit.el,
-  );
-  flies(at, 0.6);
-}
-
-/* ==== The name ==== */
-/** The official mark; its seven tiles fly in and lock, the light one last. */
-function mark(first: number, step: number) {
-  const tiles = TILES.map(([x, y]) => {
-    const tile = make("i");
-    tile.style.left = `${(x / 2.8) * 100}%`;
-    tile.style.top = `${(y / 2.8) * 100}%`;
-    return tile;
-  });
-  const locks = TILES.map((_, i) => first + i * step + 0.1);
-  flies(first, TILES.length * step + 0.2);
-  return {
-    el: make("div", "mark", ...tiles),
-    locks,
-    show(t: number) {
-      tiles.forEach((tile, i) => {
-        const s = part(t, first + i * step, 0.3);
-        const [x, y] = TILES[i];
-        const away = 1 - out(s);
-        tile.style.opacity = String(Math.min(1, s * 8));
-        tile.style.transform =
-          s < 1
-            ? `translate(${(x - 1) * away * 170}px, ${(y - 1) * away * 170}px) scale(${1 + away * 1.4})`
-            : "";
-      });
-    },
-  };
-}
-const locks: number[] = [];
-{
-  const at = CUT.built;
-  const so = words("so", ["So we built"], at + 0.1, 0.09);
-  const seven = mark(at + 0.16, 0.0625);
-  const name = words("name", ["UniBench"], at + 0.62);
-  locks.push(...seven.locks);
-  const el = scene(
-    "built black",
-    at,
-    CUT.one + 0.5,
-    (t) => {
-      iris(el, W / 2, H * (wide ? 0.5 : 0.46), t, at);
-      so.show(t);
-      seven.show(t);
-      name.show(t);
-    },
-    so.el,
-    seven.el,
-    name.el,
-  );
-  flies(at, 0.5);
-}
-
-/* ==== The product, in a hand ==== */
-interface Hand {
-  from: number;
-  to: number;
-  hand: {
-    at: number;
-    until?: number;
-    place?: [number, number];
-    drag?: [number, number, number, number];
-    swipe?: number;
-  }[];
-  notes: number[];
-  spots: Record<string, [number, number, number, number]>;
-}
-type TakeName = keyof typeof timeline.takes;
-const PAGE = wide ? { w: 1180, h: 738 } : { w: 390, h: 844 };
-/** Where the screen stands on the picture, and what of the page it shows. */
-interface View {
-  at: number;
-  /** Middle, width, height and corner of the screen. */
-  box: [number, number, number, number, number];
-  /** The place on the page in its middle, and how large. */
-  eye: [number, number, number];
-}
-const pictures = new Map<string, Promise<HTMLImageElement>>();
-function picture(url: string) {
-  let one = pictures.get(url);
-  if (!one) {
-    one = new Promise((done, fail) => {
-      const image = new Image();
-      image.onload = () => done(image);
-      image.onerror = () => fail(new Error(`No picture at ${url}`));
-      image.src = url;
-    });
-    pictures.set(url, one);
-    // Only the last few are kept.
-    if (pictures.size > 12) pictures.delete(pictures.keys().next().value!);
-  }
-  return one;
-}
-
-const ARROW =
-  '<svg viewBox="0 0 34 34" width="46" height="46"><path d="M4 3l22 12.5-10 2.3L11.3 27z" fill="#fff6e8" stroke="#050403" stroke-width="2.6" stroke-linejoin="round"/></svg>';
-
-const loading: Promise<unknown>[] = [];
-const taps: number[] = [];
-function device(name: TakeName, views: View[]) {
-  const take = timeline.takes[name];
-  const shift = take.at - take.from;
-  const folder = `/footage/${wide ? "wide" : "tall"}/${name}`;
-  const screen = document.createElement("img");
-  const touch = make("div", "touch");
-  const ripple = make("div", "ripple");
-  const arrow = make("div", "arrow");
-  arrow.innerHTML = ARROW;
-  const box = make("div", "device", screen, ripple, wide ? arrow : touch);
-  let info: Hand = { ...take, hand: [], notes: [], spots: {} };
-  loading.push(
-    fetch(`${folder}/hand.json`)
-      .then((answer) => answer.json())
-      .then((found: Hand) => {
-        info = found;
-        for (const { at, place, drag } of found.hand)
-          if (place || drag) taps.push(at + shift);
-      }),
-  );
-  for (let i = 1; i < views.length; i += 1) flies(views[i].at, 0.7);
-  const viewAt = (t: number) => {
-    let now = views[0];
-    for (const next of views.slice(1)) {
-      if (t < next.at) break;
-      const s = inOut(part(t, next.at, 0.9));
-      now = {
-        at: next.at,
-        box: now.box.map((v, k) => lerp(v, next.box[k], s)) as View["box"],
-        eye: [
-          lerp(now.eye[0], next.eye[0], s),
-          lerp(now.eye[1], next.eye[1], s),
-          now.eye[2] * (next.eye[2] / now.eye[2]) ** s,
-        ],
-      };
-    }
-    return now;
-  };
-  /** The day the page's own date bar begins at. */
-  const note = (t: number) =>
-    info.notes[
-      Math.round(clamp((t - take.at) * FPS, 0, info.notes.length - 1))
-    ];
-  return {
-    el: box,
-    note,
-    get spots() {
-      return info.spots;
-    },
-    /** Stage place of a place on the page, at `t`. */
-    async show(t: number, tilt = 0, dx = 0, dy = 0) {
-      const { box: b, eye } = viewAt(t);
-      const [mx, my, w, h, r] = b;
-      const z = eye[2] * (1 + 0.006 * (t - views[0].at));
-      const frames = Math.round((take.to - take.from) * FPS);
-      const i = Math.floor(clamp((t - take.at) * FPS + 1e-4, 0, frames - 1));
-      const shot = await picture(`${folder}/${String(i).padStart(5, "0")}.jpg`);
-      if (screen.src !== shot.src) {
-        screen.src = shot.src;
-        await screen.decode();
-      }
-      Object.assign(box.style, {
-        width: `${w}px`,
-        height: `${h}px`,
-        borderRadius: `${r}px`,
-        transform:
-          `translate(${mx - w / 2 + dx}px, ${my - h / 2 + dy}px)` +
-          (tilt
-            ? ` perspective(1500px) rotateX(${tilt * 32}deg) rotateZ(${tilt * -5}deg)`
-            : ""),
-      });
-      const [x0, y0] = [w / 2 - eye[0] * z, h / 2 - eye[1] * z];
-      screen.style.width = `${PAGE.w}px`;
-      screen.style.height = `${PAGE.h}px`;
-      screen.style.transform = `translate(${x0}px, ${y0}px) scale(${z})`;
-      const on = (x: number, y: number) =>
-        `translate(${x0 + x * z}px, ${y0 + y * z}px)`;
-
-      // The hand.
-      const s = t - shift;
-      let place: [number, number] | null = null;
-      let [near, press, wave] = [0, 0, -1];
-      const rest = wide ? [PAGE.w * 0.56, PAGE.h * 0.8] : null;
-      let spot = rest as [number, number] | null;
-      for (const deed of info.hand) {
-        const end = deed.until ?? deed.at + (deed.swipe ?? 0.1);
-        if (deed.place || deed.drag) {
-          const goal = deed.place ?? [deed.drag![0], deed.drag![1]];
-          if (spot && s < deed.at) {
-            const go = inOut(part(s, deed.at - 0.55, 0.5));
-            spot = [lerp(spot[0], goal[0], go), lerp(spot[1], goal[1], go)];
-            if (go < 1) break;
-          } else spot = [goal[0], goal[1]];
-        }
-        if (s < deed.at - 0.22) break;
-        if (deed.drag) {
-          const [ax, ay, bx, by] = deed.drag;
-          const e = part(s, deed.at, end - deed.at);
-          const along = e < 0.5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2;
-          place = [lerp(ax, bx, along), lerp(ay, by, e)];
-          if (spot) spot = [...place];
-        } else if (deed.swipe) {
-          const e = out(part(s, deed.at, deed.swipe));
-          place = [PAGE.w * 0.62, PAGE.h * (0.74 - 0.34 * e)];
-          if (wide) continue;
-        } else place = deed.place!;
-        near = part(s, deed.at - 0.2, 0.16) * (1 - part(s, end, 0.22));
-        press = part(s, deed.at - 0.05, 0.05) * (1 - part(s, end, 0.12));
-        wave = deed.swipe ? -1 : part(s, deed.at, 0.5);
-      }
-      touch.style.opacity = String(place ? near : 0);
-      if (place)
-        touch.style.transform = `${on(...place)} scale(${1.25 - 0.4 * press})`;
-      if (spot)
-        arrow.style.transform = `${on(...spot)} scale(${1.15 - 0.2 * press})`;
-      const seen = place && wave > 0 && wave < 1;
-      ripple.style.opacity = seen ? String(1 - wave) : "0";
-      if (seen)
-        ripple.style.transform = `${on(...place!)} scale(${1 + 1.7 * out(wave)})`;
-      return {
-        on: (x: number, y: number) =>
-          [mx - w / 2 + x0 + x * z, my - h / 2 + y0 + y * z] as const,
-        z,
-      };
-    },
-  };
-}
-
-/** A phone whose foot is out of the picture; and a screen near enough to read. */
-const PHONE: View["box"] = wide
-  ? [480, 128 + 300, 900, 600, 22]
-  : [270, 270 + 402, 372, 805, 50];
-const NEAR: View["box"] = wide
-  ? [480, 128 + 198, 896, 396, 26]
-  : [270, 270 + 334, 484, 668, 46];
-const whole: View["eye"] = wide
-  ? [PAGE.w / 2, 393, 900 / 1180]
-  : [195, 422, 372 / 390];
-
-const head = (lines: string[], at: number, until: number, step?: number) => {
-  const one = words("head", lines, at, step);
-  return { el: one.el, show: (t: number) => one.show(t, until) };
-};
-
-{
-  const from = CUT.one;
-  const tested = tests.map((test) => test.label);
-  const says = [
-    head(["Every model,", "in one picture."], from + 0.25, CUT.taller),
-    head(["Taller means", "better."], CUT.taller, CUT.tests),
-    // The three the voice names; the hand is on each as it is said.
-    head(["Maths."], CUT.tests, CUT.tests + 0.5),
-    head([`${tested[1]}.`], CUT.tests + 0.5, CUT.tests + 1.15),
-    head([`${tested[2]}.`], CUT.tests + 1.15, CUT.price),
-    head(["Line them up", "by price."], CUT.price + 0.1, CUT.pair),
-    head(["There", "they are."], CUT.pair, CUT.pair + 0.85),
-    head(["Same height."], CUT.pair + 0.85, CUT.new + 0.4),
-  ];
-  const lot = make("div", "head tag", `${times}× the price.`);
-  flies(CUT.pair + 1.75, 0.2);
-  const phone = device("pick", [
-    { at: from, box: PHONE, eye: whole },
-    {
-      at: CUT.taller - 0.1,
-      box: NEAR,
-      eye: wide ? [806, 418, 1.2] : [205, 453, 1.46],
-    },
-    {
-      at: CUT.tests - 0.35,
-      box: NEAR,
-      eye: wide ? [590, 334, 0.76] : [195, 508, 1.28],
-    },
-    {
-      at: CUT.price + 0.2,
-      box: NEAR,
-      eye: wide ? [590, 528, 1] : [195, 517, 1.16],
-    },
-    {
-      at: CUT.pair,
-      box: NEAR,
-      eye: wide ? [485, 508, 1.25] : [146, 490, 1.55],
-    },
-  ]);
-  const el = scene(
-    "orange",
-    from,
-    CUT.new + 0.45,
-    async (t) => {
-      iris(el, wide ? 220 : W / 2, wide ? H / 2 : H * 0.46, t, from);
-      for (const line of says) line.show(t);
-      const land = spring(t - CUT.pair - 1.75, 12, 14);
-      lot.style.visibility = land > 0.02 ? "" : "hidden";
-      lot.style.transform = `scale(${land})`;
-      const rise = spring(t - from - 0.12, 6, 5);
-      await phone.show(t, 1 - Math.min(1, rise), 0, (1 - rise) * H * 0.9);
-      push(el, -out(part(t, CUT.new, 0.45)) * W, 0);
-    },
-    ...says.map((line) => line.el),
-    lot,
-    phone.el,
-  );
-  flies(from, 0.9);
-  pushes(CUT.new);
-}
-
-{
-  const from = CUT.new;
-  const drag = [
-    timeline.takes.range.at - timeline.takes.range.from + 26.9,
-    timeline.takes.range.at - timeline.takes.range.from + 28.9,
-  ];
-  const says = [
-    head(["AI gets", "old fast."], from + 0.15, from + 1.45),
-    head(["Start with", "the newest."], from + 1.45, CUT.back),
-  ];
-  const tally = make("div", "head");
-  const phone = device("range", [
-    { at: from, box: PHONE, eye: whole },
-    {
-      at: from + 1.5,
-      box: NEAR,
-      eye: wide ? [690, 544, 1.02] : [195, 566, 1.22],
-    },
-  ]);
-  const el = scene(
-    "cream",
-    from,
-    CUT.trust,
-    async (t) => {
-      push(el, (1 - out(part(t, from, 0.45))) * W, 0);
-      for (const line of says) line.show(t);
-      await phone.show(t);
-      tally.hidden = t < CUT.back;
-      if (tally.hidden) return;
-      // As many as the page has between its own handle and today.
-      const day = phone.note(still(t));
-      const inside = models.filter((m) => m.day >= day).length;
-      tally.replaceChildren(
-        make("span", "line", `${inside} models.`),
-        " ",
-        make("span", "line", t > drag[1] ? "All of them." : "Just drag."),
-      );
-      const up = 1 - out(part(t, CUT.back, 0.5));
-      tally.style.transform = `translateY(${up * -240}px)`;
-    },
-    ...says.map((line) => line.el),
-    tally,
-    phone.el,
-  );
-  flies(from, 0.45);
-  flies(CUT.back, 0.3);
-}
-
-/* ==== The one line to keep ==== */
-{
-  const at = CUT.trust;
-  const please = words("lead", ["Oh, and please."], at + 0.1, 0.1);
-  const shout = words(
-    "shout",
-    wide ? ["Don’t", "trust us."] : ["Don’t", "trust", "us."],
-    said.trust.at,
-    0.16,
-  );
-  scene(
-    "orange plea",
-    at,
-    CUT.check,
-    (t) => {
-      please.show(t);
-      shout.show(t);
-      shout.el.style.transform = `scale(${1 + 0.02 * (t - at)})`;
-    },
-    please.el,
-    shout.el,
-  );
-}
-{
-  const at = CUT.check;
-  const shout = words("shout", ["Check."], at + 0.02);
-  shout.el.querySelector(".word > span")!.innerHTML =
-    'Check<b class="hot">.</b>';
-  scene(
-    "black check",
-    at,
-    CUT.who,
-    (t) => {
-      shout.show(t, CUT.who);
-      shout.el.style.transform = `scale(${1 + 0.05 * (t - at)})`;
-    },
-    shout.el,
-  );
-}
-
-{
-  const from = CUT.who;
-  const says = [
-    head(["Tap a", "number."], from + 0.05, from + 1.05),
-    head(["See who", "tested it."], from + 1.05, CUT.blank),
-  ];
-  const ring = make("div", "ringed");
-  const phone = device("proof", [
-    {
-      at: from - 0.4,
-      box: NEAR,
-      eye: wide ? [821, 300, 1.25] : [195, 330, 1.36],
-    },
-    {
-      at: from + 0.75,
-      box: NEAR,
-      eye: wide ? [300, 420, 1.5] : [195, 585, 1.32],
-    },
-  ]);
-  scene(
-    "orange",
-    from,
-    CUT.blank,
-    async (t) => {
-      for (const line of says) line.show(t);
-      const rise = spring(t - from + 0.05, 9, 7);
-      const { on, z } = await phone.show(t, 0, 0, (1 - rise) * H * 0.8);
-      const row = phone.spots.tester;
-      const s = spring(t - from - 1.35, 11, 12);
-      ring.hidden = !row || s <= 0;
-      if (ring.hidden) return;
-      const [x, y] = on(row[0] - 9, row[1] + 4);
-      Object.assign(ring.style, {
-        width: `${182 * z}px`,
-        height: `${(row[3] - 8) * z}px`,
-        transform: `translate(${x}px, ${y}px) scale(${1.18 - 0.18 * s})`,
-        opacity: String(Math.min(1, s * 2)),
-      });
-    },
-    ...says.map((line) => line.el),
-    phone.el,
-    ring,
-  );
-  flies(from, 0.6);
-}
-
-/* ==== Nobody tested it? ==== */
-{
-  const from = CUT.blank;
-  const page = canvas();
-  const { pen } = page;
-  const [r, across] = wide ? [104, 8] : [92, 6];
-  // The newest models in a hive, each with its score on the maths test. The
-  // one we look at has none yet.
-  const none = fresh.filter((m) => m.scores[0] === null).at(-1)!;
-  const others = fresh.filter((m) => m !== none);
-  const spots = comb(rowsFor(fresh.length, across), r, 0, 0);
-  const at = 3 * across;
-  const order = [...others.slice(0, at), none, ...others.slice(at)];
-  const says = [
-    head(["Nobody", "tested it?"], from + 0.1, from + 1.15),
-    head(["We leave", "it blank."], from + 1.15, CUT.end),
-  ];
-  const write = (
-    text: string,
-    x: number,
-    y: number,
-    size: number,
-    weight: number,
-    wide = -0.055,
-  ) => {
-    pen.font = `${weight} ${size}px Inter`;
-    pen.letterSpacing = `${wide * size}px`;
-    pen.fillText(text, x + (wide * size) / 2, y);
-  };
-  scene(
-    "black blank",
-    from,
-    CUT.end + 0.5,
-    (t) => {
-      for (const line of says) line.show(t);
-      page.clear();
       pen.save();
-      pen.beginPath();
-      pen.rect(0, wide ? 124 : 262, W, H);
-      pen.clip();
-      const near = inOut(part(t, from + 0.15, 1.5));
-      const [hx, hy] = spots[at];
-      const z = lerp(0.86, wide ? 1.12 : 1.42, near) * (1 + 0.01 * (t - from));
-      const eye = [
-        lerp(hx + (wide ? 420 : 260), hx, near),
-        lerp(hy - 120, hy, near),
-      ];
-      const [mx, my] = [W / 2, wide ? 340 : 612];
-      pen.textAlign = "center";
-      pen.textBaseline = "middle";
-      spots.forEach(([px, py], i) => {
-        const model = order[i];
-        const x = mx + (px - eye[0]) * z;
-        const y = my + (py - eye[1]) * z;
-        if (x < -200 || x > W + 200 || y < -200 || y > H + 200) return;
-        const size = r * z;
-        const score = model.scores[0];
-        if (score === null) {
-          const own = model === none;
-          cell(pen, x, y, size * 0.89);
-          pen.lineJoin = "round";
-          pen.lineWidth = own ? 3.5 : 2;
-          pen.strokeStyle = own ? CREAM : "rgba(255, 246, 232, 0.4)";
-          pen.stroke();
-          if (own) {
-            pen.fillStyle = CREAM;
-            write(model.name, x, y - size * 0.1, size * 0.17, 620, -0.03);
-            pen.fillStyle = "#a8a09a";
-            write(
-              "No maths score yet",
-              x,
-              y + size * 0.16,
-              size * 0.15,
-              500,
-              -0.02,
-            );
-          }
-          return;
-        }
-        plate(
-          pen,
-          x,
-          y,
-          size * 0.95,
-          `rgb(${[255, lerp(96, 146, (score - 40) / 60), lerp(8, 54, (score - 40) / 60)].map(Math.round)})`,
-        );
-        pen.fillStyle = BLACK;
-        write(percent(score), x, y - size * 0.08, size * 0.5, 680);
-        write(model.name, x, y + size * 0.36, size * 0.125, 560, -0.02);
-      });
+      board.lay(pen, x + 0.3, low + high, d + kd - 0.5);
+      set(pen, { size: 0.7, weight: 640, tight: -0.04 });
+      pen.fillStyle = BLACK;
+      pen.fillText(text, 0, 0);
       pen.restore();
-    },
-    page.el,
-    ...says.map((line) => line.el),
-  );
-  flies(from, 1.7);
+      if (test === SCIENCE)
+        target = board.at(x + kw * 0.8, low + high, d + kd * 0.66);
+    });
+  const near = out(part(t, PRESS - 0.95, 0.75));
+  const leave = inOut(part(t, PRESS + 0.55, 0.6));
+  if (near > 0 && leave < 1)
+    pointer(
+      target[0] + (1 - near) * pick(260, 120) + leave * 90,
+      target[1] + (1 - near) * 240 + leave * 260,
+      part(t, PRESS - 0.1, 0.08) * (1 - part(t, PRESS + 0.06, 0.12)),
+    );
 }
 
-/* ==== The end ==== */
-{
-  const at = CUT.end;
-  const seven = mark(at + 0.14, 0.0625);
-  const name = words("name", ["UniBench"], at + 0.5);
-  const promise = words(
-    "promise",
-    ["AI model scores", "you can check."],
-    said.end.at + 1.0,
-    0.09,
+/* ---- 5. One score, two prices --------------------------------------------------- */
+const [dear, cheap] = [models[pair.old], models[pair.now]];
+const times = Math.round(dear.price! / cheap.price!);
+const SHUT = 0.42;
+const SLAP = 19;
+const MORPH = cut.price;
+/** One cell of the comb is what the cheap one costs; the dear one is so many. */
+const COUNT_UP = [MORPH + 0.75, 1.1] as const;
+/** When the one line about it comes. */
+const LINE_30 = 22.5;
+const CELLS = (() => {
+  const r = pick(27, 25.5);
+  const [x, y] = pick([446, 98], [58, 272]);
+  const wide = r * Math.sqrt(3);
+  return Array.from({ length: times }, (_, i) => {
+    const row = Math.floor(i / 10);
+    return {
+      r,
+      x: x + ((i % 10) + (row % 2) / 2) * wide,
+      y: y + row * 1.5 * r,
+      at: COUNT_UP[0] + COUNT_UP[1] * ((i + 1) / times) ** 0.72,
+    };
+  });
+})();
+CELLS.forEach(({ at }) => cues.coins.push(at));
+const ONE = { ...CELLS[0], y: pick(326, 588) };
+cues.taps.push(SLAP + 0.07);
+cues.pops.push(MORPH + 0.42);
+const MUTED = "#c9b39d";
+const small = { size: pick(23, 24), weight: 560, tight: -0.025 };
+function sticker(
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  turn: number,
+  k: number,
+) {
+  if (k <= 0) return;
+  const type = { size };
+  const { wide } = letters(pen, text, type);
+  const [w, h] = [wide + size * 0.72, size * 1.42];
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate(turn);
+  pen.scale(k, k);
+  plate(pen, -w / 2, -h / 2, w, h, size * 0.26, CREAM);
+  set(pen, type);
+  pen.fillStyle = BLACK;
+  pen.fillText(text, -wide / 2, size * 0.355);
+  pen.restore();
+}
+function scenePair(t: number) {
+  const shut = out(part(t, cut.pair, SHUT));
+  const away = pick(W / 2, H / 2) * (1 - shut);
+  const HARD = `${tests[0].label} test`;
+  const [px, foot] = [pick(42, 34), pick(338, 350)];
+  const half = (
+    model: typeof dear,
+    y: number,
+    ink: string,
+    soft: string,
+    late: number,
+  ) => {
+    const at = cut.pair + late;
+    const until = MORPH - 0.08;
+    say(pen, t, model.name, {
+      x: px + 3,
+      y: y + pick(82, 96),
+      size: 44,
+      ink,
+      at: at + 0.1,
+      until,
+      step: 0.012,
+    });
+    say(pen, t, HARD, {
+      x: px + 4,
+      y: y + pick(118, 134),
+      ink: soft,
+      at: at + 0.2,
+      until,
+      step: 0.01,
+      ...small,
+    });
+    say(pen, t, percent(model.scores[0]!), {
+      x: px - 6,
+      y: y + foot,
+      size: pick(204, 224),
+      ink,
+      at: at + 0.28,
+      until,
+      step: 0.05,
+    });
+  };
+  // Two doors, one for each model.
+  pen.save();
+  pen.translate(...pick<Dot>([-away, 0], [0, -away]));
+  plate(pen, 0, 0, pick(W / 2, W), pick(H, H / 2), 0, BLACK);
+  if (t < MORPH + 0.4) half(dear, 0, CREAM, MUTED, 0);
+  pen.restore();
+  const k = inOut(part(t, MORPH, 0.5));
+  if (k > 0) plate(pen, pick(W / 2, 0), pick(0, H / 2), W, H, 0, BLACK);
+  // The orange one becomes a single cell: its price.
+  const [x0, y0, w0, h0] = pick([W / 2, 0, W / 2, H], [0, H / 2, W, H / 2]);
+  const door = () => {
+    plate(pen, x0, y0, w0, h0, 0, ORANGE);
+    pen.save();
+    pen.translate(x0, 0);
+    half(cheap, pick(0, H / 2 + 56), BLACK, "#4a1f04", 0.06);
+    pen.restore();
+  };
+  if (k < 1) {
+    const r = Math.exp(
+      lerp(Math.log(Math.hypot(w0, h0) * 0.62), Math.log(ONE.r * 0.93), k),
+    );
+    pen.save();
+    pen.translate(...pick<Dot>([away, 0], [0, away]));
+    if (k > 0)
+      inside(
+        () =>
+          trace(
+            pen,
+            hexagon(
+              lerp(x0 + w0 / 2, ONE.x, k),
+              lerp(y0 + h0 / 2, ONE.y, k),
+              r,
+            ),
+            r * 0.14,
+          ),
+        k > 0.45 ? () => ground(ORANGE) : door,
+      );
+    else door();
+    pen.restore();
+  }
+  if (t > MORPH + 0.2) {
+    const bump =
+      1 + 0.5 * Math.exp(-(t - MORPH - 0.5) * 12) * Number(t > MORPH + 0.5);
+    if (k >= 1) hex(pen, ONE.x, ONE.y, ONE.r * 0.93 * bump, ORANGE, 0, 0.14);
+    const name = { size: pick(34, 36), step: 0.012 };
+    say(pen, t, dear.name, {
+      x: px + 3,
+      y: pick(66, 76),
+      ink: CREAM,
+      at: MORPH + 0.45,
+      ...name,
+    });
+    say(pen, t, cheap.name, {
+      x: px + 3,
+      y: pick(270, 442),
+      ink: ORANGE,
+      at: MORPH + 0.3,
+      ...name,
+    });
+    say(pen, t, dollars(cheap.price!), {
+      x: px - 2,
+      y: pick(348, 538),
+      size: pick(88, 112),
+      ink: ORANGE,
+      at: MORPH + 0.38,
+      step: 0.03,
+    });
+    say(pen, t, "for a million tokens written", {
+      x: ONE.x + ONE.r * 1.5,
+      y: ONE.y + 8,
+      ink: MUTED,
+      at: MORPH + 0.55,
+      step: 0.005,
+      ...small,
+    });
+    // Cell after cell, up to the other price.
+    const there = CELLS.filter(({ at }) => t >= at).length;
+    CELLS.forEach(({ x, y, r, at }) =>
+      hex(pen, x, y, r * 0.93 * spring(t - at, 16, 16), CREAM, 0, 0.14),
+    );
+    if (there) {
+      // The number climbs in whole dollars once there is one.
+      const sum = there * cheap.price!;
+      set(pen, { size: pick(142, 164) });
+      pen.fillStyle = CREAM;
+      pen.fillText(
+        dollars(sum < 1 ? sum : Math.floor(sum)),
+        px - 6,
+        pick(188, 220),
+      );
+    }
+    lines(
+      t,
+      pick([`${times}× the price.`], [`${times}×`, "the price."]),
+      LINE_30,
+      Infinity,
+      {
+        ...pick({ x: 38, y: 490, size: 124 }, { x: 30, y: 718, size: 116 }),
+        ink: CREAM,
+        gap: 0.16,
+      },
+    );
+  }
+  // The sticker lands on the seam, and later waits in the corner.
+  const s = t - SLAP;
+  const land = s <= 0 ? 0 : 1 + 0.9 * Math.exp(-s * 16) * Math.cos(s * 17);
+  const go = inOut(part(t, MORPH, 0.6));
+  const at = pick([480, 440, 96], [270, 482, 80]);
+  const to = pick([308, 54, 29], [418, 66, 34]);
+  sticker(
+    "Same score.",
+    lerp(at[0], to[0], go),
+    lerp(at[1], to[1], go),
+    lerp(at[2], to[2], go),
+    lerp(-0.07, 0.05, go),
+    land,
   );
-  const address = make("div", "address", "unibench-yc.vercel.app");
-  locks.push(...seven.locks);
-  const el = scene(
-    "end black",
-    at,
-    CUT.over + 1,
-    (t) => {
-      iris(el, W / 2, wide ? 300 : 612, t, at);
-      seven.show(t);
-      name.show(t);
-      promise.show(t);
-      const land = spring(t - at - 2.35, 10, 11);
-      address.style.transform = `translate(-50%, 0) scale(${land})`;
-      address.style.visibility = land > 0.02 ? "" : "hidden";
-    },
-    seven.el,
-    name.el,
-    promise.el,
-    address,
-  );
-  flies(at, 0.5);
-  flies(at + 2.35, 0.25);
+}
+function shut(t: number) {
+  sceneBlocks(t);
+  scenePair(t);
 }
 
-/* ---- Showing a moment ---- */
-async function seek(t: number) {
-  await Promise.all(
-    scenes.map(async ({ el, from, to, draw }) => {
-      el.hidden = t < from || t >= to;
-      if (!el.hidden) await draw(t);
-    }),
+/* ---- 6. The one line ------------------------------------------------------------- */
+const LINE = { size: pick(128, 126), x: pick(44, 32), y: pick(250, 420) };
+const DONT = pick(["Don’t trust us."], ["Don’t", "trust us."]);
+const CHECK = 25;
+const stop = (() => {
+  const y = LINE.y + DONT.length * LINE.size * 0.98;
+  const { wide } = letters(pen, "Check", LINE);
+  return { y, x: LINE.x + wide + LINE.size * 0.18, r: LINE.size * 0.115 };
+})();
+cues.pops.push(CHECK + 0.3);
+function sceneTrust(t: number) {
+  ground(BLACK);
+  lean(t, cut.trust, cut.check, stop.x, stop.y);
+  lines(t, DONT, cut.trust + 0.04, Infinity, {
+    ...LINE,
+    ink: CREAM,
+    gap: 0.12,
+  });
+  say(pen, t, "Check", {
+    ...LINE,
+    y: stop.y,
+    ink: ORANGE,
+    at: CHECK,
+    step: 0.03,
+  });
+  hex(
+    pen,
+    stop.x,
+    stop.y - stop.r * 0.92,
+    stop.r * spring(t - CHECK - 0.24, 13, 14),
+    ORANGE,
+    0,
+    0.1,
   );
 }
-declare global {
-  interface Window {
-    seek: typeof seek;
-    film: unknown;
-    filmReady: Promise<void>;
+
+/* ---- 7. Who tested it -------------------------------------------------------------- */
+const TAP = 27.25;
+/** Three cards: the best at facts, one of the best at science, the cheap one. */
+const CARDS = [
+  { model: leader(FACTS), test: FACTS, at: cut.check + 0.35 },
+  { model: leader(SCIENCE), test: SCIENCE, at: 28.25 },
+  { model: cheap, test: 0, at: 28.75 },
+];
+cues.taps.push(TAP);
+cues.pops.push(TAP + 0.12, CARDS[1].at + 0.05, CARDS[2].at + 0.05);
+function sceneCheck(t: number) {
+  ground(ORANGE);
+  const s = t - cut.check;
+  hex(
+    pen,
+    pick(880, 500),
+    pick(60, 900),
+    250,
+    mix(ORANGE, PEACH, 0.5),
+    0.3 + s * 0.05,
+  );
+  lines(
+    t,
+    pick(
+      ["Every score", "says who", "tested it."],
+      ["Every score", "says who", "tested it."],
+    ),
+    cut.check + 0.3,
+    Infinity,
+    pick({ x: 48, y: 204, size: 80 }, { x: 34, y: 146, size: 88 }),
+  );
+  const [w, tallest] = [pick(380, 456), pick(352, 400)];
+  const x = pick(W - w - 46, (W - w) / 2);
+  const y = pick(H / 2 - tallest / 2, 404);
+  const press = part(t, TAP - 0.09, 0.09) * (1 - out(part(t, TAP + 0.03, 0.3)));
+  CARDS.forEach(({ model, test, at }, i) => {
+    const k = spring(t - at, 9, 9);
+    if (k <= 0) return;
+    // The first one opens when it is tapped; the others come open.
+    const open = i ? 1 : spring(t - TAP - 0.06, 10, 10);
+    const h = lerp(tallest - 104, tallest, open);
+    pen.save();
+    pen.translate(
+      x + w / 2 + (i ? (1 - k) * 620 : 0),
+      y + h / 2 + (i ? 0 : (1 - k) * 640),
+    );
+    pen.rotate(i ? (1 - k) * 0.5 : 0);
+    // What lies under it shows at the corners.
+    pen.save();
+    pen.rotate([0.06, -0.05, 0.04][i] * k);
+    plate(pen, -w / 2, -h / 2, w, h, 30, [RUST, PEACH, RUST][i]);
+    pen.restore();
+    pen.translate(-w / 2, -h / 2);
+    card(t, model, test, w, h, i ? 0 : press, open, i ? at + 0.1 : TAP + 0.2);
+    pen.restore();
+  });
+  const near = out(part(t, TAP - 0.8, 0.65));
+  const leave = inOut(part(t, TAP + 0.35, 0.6));
+  if (near > 0 && leave < 1)
+    pointer(
+      x + pick(306, 356) + (1 - near) * 180 + leave * 200,
+      y + pick(196, 226) + (1 - near) * 300 + leave * 360,
+      press,
+    );
+}
+/** A score, and below it who tested it: name and address. */
+function card(
+  t: number,
+  model: typeof dear,
+  test: number,
+  w: number,
+  h: number,
+  press: number,
+  open: number,
+  typed: number,
+) {
+  plate(pen, 0, 0, w, h, 30, CREAM);
+  const p = 28;
+  set(pen, { size: 30, weight: 640, tight: -0.035 });
+  pen.fillStyle = BLACK;
+  pen.fillText(model.name, p, 56);
+  set(pen, { size: 21, weight: 520, tight: -0.02 });
+  pen.fillStyle = "#7a5a40";
+  pen.fillText(`${tests[test].label} test`, p, 87);
+  pen.save();
+  pen.translate(p, pick(216, 244));
+  pen.scale(1 - 0.05 * press, 1 - 0.05 * press);
+  set(pen, { size: pick(148, 172) });
+  pen.fillStyle = mix(BLACK, RUST, press);
+  pen.fillText(percent(model.scores[test]!), -8, 0);
+  pen.restore();
+  if (open <= 0) return;
+  const wide = w - 32;
+  const page = tests[test].url.replace("https://", "");
+  pen.translate(16 + wide / 2, h - 58);
+  pen.scale(lerp(0.7, 1, open), lerp(0.7, 1, open));
+  pen.globalAlpha = clamp(open * 2);
+  plate(pen, -wide / 2, -42, wide, 84, 20, BLACK);
+  pen.translate(-wide / 2, 0);
+  set(pen, { size: 27, weight: 620, tight: -0.03 });
+  pen.fillStyle = CREAM;
+  pen.fillText("Tested by Epoch AI", 22, -4);
+  // The longest address decides how small it is written.
+  const type = { size: 20, weight: 480, tight: -0.01 };
+  const fit = Math.min(
+    pick(16, 18.5),
+    (20 * (wide - 44)) / letters(pen, page, type).wide,
+  );
+  set(pen, { ...type, size: fit });
+  pen.fillStyle = PEACH;
+  pen.fillText(
+    page.slice(0, Math.round(page.length * part(t, typed, 0.4))),
+    22,
+    24,
+  );
+  // An arrow to the page itself.
+  pen.translate(wide - 40, -13);
+  pen.beginPath();
+  pen.moveTo(-9, 9);
+  pen.lineTo(9, -9);
+  pen.moveTo(-5, -9);
+  pen.lineTo(9, -9);
+  pen.lineTo(9, 5);
+  pen.strokeStyle = ORANGE;
+  pen.lineWidth = 4.5;
+  pen.lineCap = pen.lineJoin = "round";
+  pen.stroke();
+}
+
+/* ---- 8. Home ------------------------------------------------------------------------ */
+const CELL = pick(56, 50);
+const PITCH = [CELL * Math.sqrt(3), CELL * 1.5];
+const pattern = (() => {
+  const cells: {
+    x: number;
+    y: number;
+    kind: number;
+    far: number;
+    i: number;
+  }[] = [];
+  const [x0, y0] = pick([652, -20], [-10, 640]);
+  const [cx, cy] = pick([830, 270], [270, 820]);
+  for (let row = 0; y0 + row * PITCH[1] < H + CELL; row += 1)
+    for (let col = 0; col < 14; col += 1) {
+      const x = x0 + (col + (row % 2) / 2) * PITCH[0] + pick(PITCH[0] / 2, 0);
+      const y = y0 + row * PITCH[1] + pick(0, CELL);
+      if (x > W + CELL) break;
+      const i = row * 14 + col;
+      cells.push({
+        x,
+        y,
+        i,
+        kind: Math.floor(luck(i * 3 + 5) * 7),
+        far: Math.hypot(x - cx, y - cy),
+      });
+    }
+  const nearest = cells.reduce((a, b) => (a.far < b.far ? a : b));
+  nearest.kind = 0;
+  return { cells, nearest };
+})();
+function emblem(kind: number, r: number) {
+  const dots = hexagon(0, 0, r);
+  const wedge = (from: number, ink: string) => {
+    trace(pen, [
+      [0, 0],
+      dots[from % 6],
+      dots[(from + 1) % 6],
+      dots[(from + 2) % 6],
+    ]);
+    pen.fillStyle = ink;
+    pen.fill();
+  };
+  inside(
+    () => trace(pen, dots, r * 0.14),
+    () => {
+      const all = (ink: string) => plate(pen, -r, -r, 2 * r, 2 * r, 0, ink);
+      const disc = (rr: number, ink: string, from = 0, to = Math.PI * 2) => {
+        pen.beginPath();
+        pen.arc(0, 0, rr, from, to);
+        pen.closePath();
+        pen.fillStyle = ink;
+        pen.fill();
+      };
+      if (kind === 0) all(ORANGE);
+      if (kind === 1) {
+        // A block, seen from a corner.
+        wedge(3, CREAM);
+        wedge(1, ORANGE);
+        wedge(5, RUST);
+      }
+      if (kind === 2) {
+        all(CREAM);
+        disc(r * 0.46, BLACK);
+      }
+      if (kind === 3) {
+        all(PEACH);
+        plate(pen, 0, -r, r, 2 * r, 0, ORANGE);
+      }
+      if (kind === 4) {
+        all(DEEP);
+        disc(r * 0.52, ORANGE);
+        disc(r * 0.24, DEEP);
+      }
+      if (kind === 5) {
+        all(ORANGE);
+        hex(pen, 0, 0, r * 0.52, BLACK);
+      }
+      if (kind === 6) {
+        all(RUST);
+        disc(r * 0.6, PEACH, Math.PI, 0);
+      }
+    },
+  );
+}
+const FIRST = cut.end + 0.42;
+const END = pick(
+  {
+    unit: 6.6,
+    x: 52,
+    y: 78,
+    size: 92,
+    claim: [54, 288, 60],
+    url: [50, 420, 27],
+  },
+  {
+    unit: 6,
+    x: 34,
+    y: 120,
+    size: 83,
+    claim: [34, 330, 64],
+    url: [32, 480, 28],
+  },
+);
+const endStep = 0.0625;
+tiles.forEach((_, i) => cues.locks.push(FIRST + i * endStep));
+cues.pops.push(cut.end + 1.75);
+function sceneEnd(t: number) {
+  ground(BLACK);
+  const s = t - cut.end;
+  const { cells, nearest } = pattern;
+  // What was the whole picture is one cell of the comb.
+  const close = inOut(part(s, 0, 0.5));
+  if (close < 1) {
+    const r = Math.exp(
+      lerp(Math.log(Math.hypot(W, H) * 1.05), Math.log(CELL * 0.95), close),
+    );
+    const [x, y] = [
+      lerp(W / 2, nearest.x, close),
+      lerp(H / 2, nearest.y, close),
+    ];
+    inside(
+      () => trace(pen, hexagon(x, y, r), r * 0.14),
+      () => {
+        sceneCheck(t);
+        pen.globalAlpha = smooth(part(close, 0.35, 0.4));
+        ground(ORANGE);
+        pen.globalAlpha = 1;
+      },
+    );
+  } else
+    cells.forEach(({ x, y, kind, far, i }) => {
+      const own = x === nearest.x && y === nearest.y;
+      const k = own ? 1 : spring(s - 0.36 - far * 0.0009, 9, 9);
+      if (k <= 0) return;
+      // Now and then one turns over and shows another side.
+      const turn = part(s, 1.5 + 0.25 * Math.floor(9 * luck(i + 40)), 0.45);
+      const flips = luck(i + 9) < 0.55;
+      const face = flips ? Math.abs(Math.cos(Math.PI * inOut(turn))) : 1;
+      pen.save();
+      pen.translate(x, y);
+      pen.scale(k * Math.max(0.02, face), k);
+      emblem(flips && turn > 0.5 ? (kind + 3) % 7 : kind, CELL * 0.95);
+      pen.restore();
+    });
+  mark(END, t, FIRST - 0.05, endStep);
+  say(pen, t, "UniBench", {
+    x: END.x + 14 * END.unit + 24,
+    y: END.y + 7 * END.unit + END.size * 0.36,
+    size: END.size,
+    ink: CREAM,
+    at: cut.end + 0.75,
+    step: 0.025,
+  });
+  const [cx, cy, size] = END.claim;
+  lines(t, ["AI model scores", "you can check."], cut.end + 1.1, Infinity, {
+    x: cx,
+    y: cy,
+    size,
+    ink: CREAM,
+    gap: 0.14,
+  });
+  const [ux, uy, us] = END.url;
+  const k = spring(s - 1.7, 11, 11);
+  if (k > 0) {
+    const type = { size: us, weight: 620, tight: -0.025 };
+    const { wide } = letters(pen, "unibench-yc.vercel.app", type);
+    const [w, h] = [wide + us * 1.7, us * 2.1];
+    pen.save();
+    pen.translate(ux + w / 2, uy + h / 2);
+    pen.scale(k, k);
+    plate(pen, -w / 2, -h / 2, w, h, h / 2, ORANGE);
+    set(pen, type);
+    pen.fillStyle = BLACK;
+    pen.fillText("unibench-yc.vercel.app", -wide / 2, us * 0.35);
+    pen.restore();
   }
 }
-window.seek = seek;
-window.filmReady = (async () => {
-  await document.fonts.load("620 40px Inter");
-  await document.fonts.ready;
-  await Promise.all(loading);
-  window.film = {
-    fps: FPS,
-    end: CUT.over,
-    flying,
-    // What can be heard: coins, counted models, tiles, taps and pulls.
-    coins: purse.map((_, i) => coinAt(i)),
-    ticks: fresh.map((_, i) => tick(i)),
-    locks,
-    taps,
-  };
-  await seek(0);
-})();
+
+/* ---- The cut ---------------------------------------------------------------------------- */
+/** The next picture opens in a cell of the comb. */
+function iris(
+  k: number,
+  x: number,
+  y: number,
+  from: number,
+  before: () => void,
+  after: () => void,
+  rim?: string,
+) {
+  if (k <= 0) return before();
+  const all = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) * 1.2;
+  if (k >= 1) return after();
+  before();
+  const at = (z: number) =>
+    Math.exp(lerp(Math.log(from), Math.log(all), clamp(z)));
+  if (rim) hex(pen, x, y, at(k * 1.16), rim, 0.5 * (1 - k), 0.08);
+  const r = at(k);
+  inside(() => trace(pen, hexagon(x, y, r, 0.5 * (1 - k)), r * 0.08), after);
+}
+const order: [number, (t: number) => void][] = [
+  [0, sceneAsk],
+  [
+    cut.count - 0.12,
+    (t) =>
+      iris(
+        smooth(part(t, cut.count - 0.12, 0.5)),
+        W / 2,
+        H * 0.55,
+        6,
+        () => sceneAsk(t),
+        () => sceneCount(t),
+        PEACH,
+      ),
+  ],
+  [cut.name, sceneName],
+  [cut.blocks - 0.42, dive],
+  [cut.blocks, sceneBlocks],
+  [cut.pair, shut],
+  [cut.pair + SHUT + 0.2, scenePair],
+  [cut.trust, sceneTrust],
+  [
+    cut.check,
+    (t) =>
+      iris(
+        inOut(part(t, cut.check, 0.5)),
+        stop.x,
+        stop.y - stop.r * 0.92,
+        stop.r,
+        () => sceneTrust(t),
+        () => sceneCheck(t),
+      ),
+  ],
+  [cut.end, sceneEnd],
+];
+function draw(t: number) {
+  pen.setTransform(2, 0, 0, 2, 0, 0);
+  pen.save();
+  order.findLast(([at]) => t >= at)![1](t);
+  pen.restore();
+}
+
+/* ---- The camera --------------------------------------------------------------------------- */
+const read = () => pen.getImageData(0, 0, W * 2, H * 2).data;
+const sum = new Uint16Array(W * H * 16);
+/** Frame `i` as pixels: the mean of `most` moments while the shutter is open. */
+function frame(i: number, most = 12) {
+  const t = Math.min(cut.over - 1e-3, i / FPS);
+  draw(t);
+  const first = read();
+  draw(t + 0.5 / FPS);
+  const last = read();
+  const [a, b] = [first, last].map((data) => new Uint32Array(data.buffer));
+  let moved = 0;
+  for (let p = 0; p < a.length; p += 1) if (a[p] !== b[p]) moved += 1;
+  if (!moved) return first;
+  // A small thing that moves needs fewer moments than a whole picture.
+  const share = moved / a.length;
+  const looks =
+    share > 0.2 ? most * 1.75 : share > 0.04 ? most : share > 0.008 ? 6 : 3;
+  for (let p = 0; p < sum.length; p += 1) sum[p] = first[p] + last[p];
+  for (let k = 1; k < looks - 1; k += 1) {
+    draw(t + (0.5 * k) / (looks - 1) / FPS);
+    const data = read();
+    for (let p = 0; p < sum.length; p += 1) sum[p] += data[p];
+  }
+  for (let p = 0; p < sum.length; p += 1) first[p] = Math.round(sum[p] / looks);
+  return first;
+}
+Object.assign(window, {
+  film: { fps: FPS, end: cut.over, ...cues },
+  seek: draw,
+});
+draw(0);
+Object.assign(window, { filmReady: true });
+// Filming: frame after frame goes to whoever asked, then an empty one.
+const ask = new URLSearchParams(location.search);
+const span = ask.get("shoot")?.split("-").map(Number);
+if (span) {
+  const send = (body: BodyInit) =>
+    fetch(ask.get("to")!, { method: "POST", body });
+  for (let i = span[0]; i < span[1]; i += 1)
+    await send(frame(i) as Uint8ClampedArray<ArrayBuffer>);
+  await send("");
+}

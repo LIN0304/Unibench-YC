@@ -33,9 +33,12 @@ describe("The company mark", () => {
     expect(film).toContain("TILES.map(([x,y])=>");
     expect(film).not.toContain(TILES);
     // Six are orange, and the last one, at the top right, is light.
-    const style = bare("scripts/intro/film.css");
-    expect(style).toContain(".marki{");
-    expect(style).toContain(".marki:last-child{background:var(--cream);}");
+    expect(film).toContain("i===tiles.length-1?CREAM:ORANGE");
+    expect(film).toContain("i===rest.length-1?CREAM:ORANGE");
+    const pen = bare("scripts/intro/pen.ts");
+    expect(pen).toContain(
+      '[ORANGE,BLACK,CREAM]=["#ff7a1a","#050403","#fff6e8"]',
+    );
   });
 
   it("is what a phone puts on its home screen", () => {

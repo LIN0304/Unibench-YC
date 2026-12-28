@@ -1,20 +1,18 @@
-"""Mixes the film's sound: the voice, the music under it, and what is touched.
+"""Mixes the film's sound: the music, and everything that lands, locks or is pressed.
 
-    python sound.py cues.json voice.ogg music.ogg out.wav
+    python sound.py cues.json music.ogg out.wav
 
-Needs numpy and soundfile. The music steps back while the voice speaks.
+Needs numpy and soundfile. The cues are the film's own: every thud is a name
+that landed in the picture.
 """
-import json, sys
+import json, os, sys
 import numpy as np, soundfile as sf
 
 cues = json.load(open(sys.argv[1]))
-music, RATE = sf.read(sys.argv[3])
+cut = json.load(open(f"{os.path.dirname(os.path.abspath(__file__))}/timeline.json"))["cuts"]
+music, RATE = sf.read(sys.argv[2])
 size = round(cues["end"] * RATE)
-fit = lambda a: np.pad(a, [(0, max(0, size - len(a)))] + [(0, 0)] * (a.ndim - 1))[:size]
-music = fit(music)
-voice, rate = sf.read(sys.argv[2])
-assert rate == RATE
-voice = fit(voice)
+music = np.pad(music, [(0, max(0, size - len(music))), (0, 0)])[:size]
 rng = np.random.default_rng(3)
 clock = lambda long: np.arange(round(long * RATE)) / RATE
 
@@ -45,44 +43,55 @@ def drop(pitch, long, bend=0.0):
     return (np.sin(2 * np.pi * turn) + 0.25 * np.sin(2 * np.pi * 2.76 * turn) * np.exp(-t * 90)) * np.exp(-t * 7 / long) * np.minimum(1, t / 0.001)
 
 
-# A dollar is a drop; each a little higher than the last.
-for i, at in enumerate(cues["coins"]):
-    add(at, drop(330 * 2 ** (i / 15), 0.09, 0.5), 0.15, 0.5 * (i % 5 - 2) / 2)
+def click(long, low, high, fast):
+    t = clock(long)
+    return band(rng.standard_normal(len(t)), low, high) * np.exp(-t * fast)
+
+
+# What lands: the harder, the louder and the lower. Never two in one breath.
+wide = max(hit["x"] for hit in cues["hits"])
+last = -1
+for hit in sorted(cues["hits"], key=lambda hit: hit["at"]):
+    if hit["at"] - last < 0.028:
+        continue
+    last = hit["at"]
+    hard = min(1, hit["hard"] / 1100)
+    pan = 0.7 * (hit["x"] / wide * 2 - 1)
+    add(hit["at"], drop(340 - 170 * hard + 40 * rng.random(), 0.07 + 0.06 * hard, 0.7), 0.1 + 0.3 * hard, pan)
+    add(hit["at"], click(0.04, 700, 5200, 190), 0.05 + 0.16 * hard, pan)
 # A model counted is a tick.
 for i, at in enumerate(cues["ticks"]):
-    t = clock(0.03)
-    add(at, band(rng.standard_normal(len(t)), 2200, 7600) * np.exp(-t * 260), 0.16, 0.5 * (i % 8 - 3.5) / 3.5)
-    add(at, drop(520 * 2 ** (i / 38), 0.05), 0.07)
-# Each tile locks.
+    add(at, click(0.03, 2200, 7600, 260), 0.15, 0.5 * (i % 8 - 3.5) / 3.5)
+    add(at, drop(620, 0.04), 0.07)
+# Each half dollar is a drop, a little higher than the last.
+for i, at in enumerate(cues["coins"]):
+    add(at, drop(330 * 2 ** (i / 20), 0.09, 0.5), 0.26, 0.5 * (i % 5 - 2) / 2)
+    add(at, click(0.03, 1800, 7000, 240), 0.1)
+# Each square locks.
 for at in cues["locks"]:
-    t = clock(0.07)
-    add(at, band(rng.standard_normal(len(t)), 700, 4800) * np.exp(-t * 120), 0.2)
-    add(at, drop(196, 0.1, 0.8), 0.22)
-# A finger on glass.
+    add(at, click(0.07, 700, 4800, 120), 0.3)
+    add(at, drop(196, 0.1, 0.8), 0.3)
+# A key goes down, and comes up again.
 for at in cues["taps"]:
-    t = clock(0.05)
-    add(at - 0.01, band(rng.standard_normal(len(t)), 500, 3800) * np.exp(-t * 170), 0.34)
-    add(at - 0.01, drop(262, 0.08, 1.0), 0.3)
+    add(at - 0.01, click(0.06, 400, 3600, 130), 0.5)
+    add(at - 0.01, drop(150, 0.12, 1.4), 0.55)
+    add(at + 0.09, click(0.03, 1500, 6500, 240), 0.16)
+# What pops open runs up in pitch.
+for at in cues["pops"]:
+    t = clock(0.09)
+    add(at, np.sin(2 * np.pi * (420 * t + 2600 * t**2)) * np.exp(-t * 32) * np.minimum(1, t / 0.002), 0.26)
+# The air of every cut, from one side to the other.
+for i, at in enumerate([cut["count"], cut["name"] + 0.3, cut["blocks"] - 0.08, cut["pair"] + 0.08, cut["price"] + 0.25, cut["check"] + 0.25, cut["end"] + 0.25]):
+    t = clock(0.6)
+    x = (t - 0.3) / 0.13
+    wash = band(rng.standard_normal(len(t)), 350, 4200) * np.exp(-(x**2) / 2)
+    side = (-1) ** i * np.clip(x / 3, -1, 1)
+    j = round((at - 0.3) * RATE)
+    touch[j : j + len(t)] += np.stack([wash * (1 - side), wash * (1 + side)], 1)[: size - j] * 0.13
 
-# How loud the voice is, a little ahead of it and a little after.
-level = np.sqrt(np.convolve(voice**2, np.ones(2400) / 2400, "same"))
-speaking = np.clip(level / 0.035, 0, 1)
-step = 480
-coarse = speaking[: size // step * step].reshape(-1, step).max(1)
-held = np.array([coarse[max(0, i - 24) : i + 8].max() for i in range(len(coarse))])
-held = np.convolve(np.pad(held, 10, "edge"), np.hanning(21) / np.hanning(21).sum(), "valid")
-duck = np.interp(np.arange(size), np.arange(len(held)) * step, held)
-# Under the voice the music is quieter, most of all where consonants live.
-hz = np.fft.rfftfreq(size, 1 / RATE)
-dip = 1 - 0.5 * np.exp(-((np.log2(np.maximum(hz, 1) / 2200)) ** 2) / 1.8)
-hollow = np.fft.irfft(np.fft.rfft(music, axis=0) * dip[:, None], size, axis=0)
-under = music * (1 - duck)[:, None] + hollow * duck[:, None]
-under *= (0.64 - 0.42 * duck)[:, None]
-
-mix = under + touch * 0.62 + voice[:, None] * 1.3
+mix = music * 0.72 + touch * 0.8
 # Peaks bend instead of breaking.
 mix = np.tanh(mix * 0.95) / np.tanh(0.95) * 0.9
-sf.write(sys.argv[4], mix, RATE, subtype="PCM_16")
+sf.write(sys.argv[3], mix, RATE, subtype="PCM_16")
 db = lambda a: 20 * np.log10(np.sqrt((a**2).mean()) + 1e-9)
-talk = duck > 0.9
-print(f"voice {db(voice[talk] * 1.3):.1f} dB over music {db(under[talk]):.1f} dB")
+print(f"music {db(music * 0.72):.1f} dB, touch {db(touch * 0.8):.1f} dB, {len(cues['hits'])} landings")

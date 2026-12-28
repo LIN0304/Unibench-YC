@@ -1,12 +1,22 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <title>UniBench intro film</title>
-    <link rel="stylesheet" href="./film.css" />
+    <style>
+      @import "../../company/style/house.css";
+      body {
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+    </style>
   </head>
   <body>
-    <div id="film"></div>
+    <canvas id="film"></canvas>
     <script type="module" src="./film.ts"></script>
   </body>
 </html>

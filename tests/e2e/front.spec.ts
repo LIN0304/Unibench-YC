@@ -371,7 +371,7 @@ test("the intro loads on a tap, plays, and hands the focus back", async ({
   expect(asked).toEqual([]);
   const button = page.getByRole("button", { name: "Watch intro" });
   await button.click();
-  const film = page.getByRole("dialog", { name: "UniBench in 45 seconds" });
+  const film = page.getByRole("dialog", { name: "UniBench in 34 seconds" });
   await expect(film).toBeVisible();
   await expect(film.locator("video")).toHaveAttribute(
     "src",
@@ -382,7 +382,7 @@ test("the intro loads on a tap, plays, and hands the focus back", async ({
       film.locator("video").evaluate((video: HTMLVideoElement) => video.error),
     )
     .toBeNull();
-  // The words are there for anyone who watches without sound.
+  // The words are there for anyone who has them read out.
   await expect
     .poll(() =>
       film.locator("track").evaluate((track: HTMLTrackElement) => {
