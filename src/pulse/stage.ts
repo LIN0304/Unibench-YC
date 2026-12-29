@@ -8,11 +8,14 @@
 import { lockFrame } from "../lib/crystal";
 import { pacer } from "../space/pace";
 import { beats } from "./beats";
+import { carries, insists } from "./carries";
+import { onIcons } from "./icons";
 import { createPainter } from "./marks";
+import type { Painter } from "./marks";
 import { Pen } from "./pen";
 import { buildScene } from "./scenes";
 import type { Choice, Room, Scene, SceneId, Told } from "./scenes";
-import { MARKS, between, clamp, lerp, poseOf, span } from "./sheet";
+import { MARKS, between, clamp, distanceOf, lerp, poseOf, span } from "./sheet";
 import type { Moment } from "./sheet";
 
 export interface Parts {
@@ -55,6 +58,9 @@ const SWAP = 900;
 const JOURNEY = 9000;
 /** Without a scroll or a tap for this long, even they rest. */
 const REST = 30_000;
+/** The solid picture is waited for this long before the light one stands in. */
+const PATIENCE = 1500;
+const FADE = 500;
 
 /** Where the film is at a scroll: the beat, its move and its clock. */
 export function momentAt(starts: readonly number[], high: number, y: number) {
@@ -77,16 +83,22 @@ export function momentAt(starts: readonly number[], high: number, y: number) {
 
 export function createStage(parts: Parts, heard: Heard): Stage {
   const { pin, steps } = parts;
-  const [marks, ink] = ["film-marks", "film-ink"].map((name) => {
+  const sheetOf = (name: string) => {
     const canvas = document.createElement("canvas");
     canvas.className = name;
     canvas.setAttribute("aria-hidden", "true");
     return canvas;
-  });
+  };
+  let marks = sheetOf("film-marks");
+  const ink = sheetOf("film-ink");
   pin.prepend(marks, ink);
-  const painter = createPainter(marks);
+  let painter: Painter | null = null;
+  /** The cells are solid things here, and the board turns with the camera. */
+  let solid = false;
+  let gone = false;
   const pen = new Pen(ink.getContext("2d")!);
   const pace = pacer();
+  const insisting = insists();
   let room: Room | null = null;
   let choice: Choice | null = null;
   let scenes = new Map<SceneId, Scene>();
@@ -105,6 +117,10 @@ export function createStage(parts: Parts, heard: Heard): Stage {
   let swap: { from: Scene; id: SceneId; start: number } | null = null;
   let held: { mark: number; start: number } | null = null;
   let moment: Moment | null = null;
+  /** How far the board sways now, 0 to 1, and what the ink last showed. */
+  let sway = 0;
+  let spun = 0;
+  let inked = "";
 
   const scene = (id: SceneId) => {
     let own = scenes.get(id);
@@ -116,14 +132,16 @@ export function createStage(parts: Parts, heard: Heard): Stage {
     const next = (full * pace.ratio()) / Math.min(2, full);
     if (!room || next === ratio) return;
     ratio = next;
-    painter.resize(room.w, room.h, ratio);
+    inked = "";
+    painter?.resize(room.w, room.h, ratio);
+    if (ratio < 0.7 * Math.min(2, full)) painter?.plain?.(true);
     ink.width = Math.round(room.w * full);
     ink.height = Math.round(room.h * full);
   };
 
   const draw = (now: number) => {
     frame = 0;
-    if (!room || !choice || document.hidden) return;
+    if (!room || !choice || document.hidden || !painter) return;
     const gap = Math.min(64, Math.max(0, now - last));
     last = now;
     const goal = window.scrollY;
@@ -160,24 +178,98 @@ export function createStage(parts: Parts, heard: Heard): Stage {
     size();
     born ||= now;
     // Ribbons that flow and a landscape that breathes move on their own.
-    const travels = beat.scene.startsWith("holders") || beat.scene === "hero";
+    const travels =
+      beat.scene.startsWith("holders") || b.sheet.lean > 0 || b.sheet.spin > 0;
     const rise = still ? 1 : clamp((now - born) / 1900);
+    const resting = now - active > REST;
+    const lean = lerp(a.sheet.lean, b.sheet.lean, t * t * (3 - 2 * t));
+    // The board turns with a move, tips with the speed of the scroll and
+    // sways a little while someone is there; a held cell stands still.
+    const alive = solid && !still && !resting && !held;
+    sway += ((alive ? 1 : 0) - sway) * (1 - Math.exp(-gap / 420));
+    if (!alive && sway < 0.004) sway = 0;
+    const move = Math.sin(Math.PI * t) ** 2 * (swap ? 0.7 : 1);
+    const side = here.first % 2 ? 1 : -1;
+    const speed = still ? 0 : clamp((goal - at) / high, -0.5, 0.5);
+    const swing =
+      solid && !still
+        ? {
+            x:
+              -0.32 * move * (b.sheet.dive ? 0 : 1) -
+              speed * 0.34 +
+              Math.sin(now / 2900) * 0.022 * sway,
+            y:
+              side * move * (b.sheet.dive ? 0.16 : 0.55) +
+              Math.sin(now / 3700) * (0.045 + 0.05 * lean) * sway,
+            z: -room.h * 0.2 * move,
+          }
+        : { x: 0, y: 0, z: 0 };
+    // A board that spins is wound back while its marks leave or arrive.
+    if (t === 1 && b.sheet.spin && !still && !resting)
+      spun = (spun + (b.sheet.spin * gap) / 60_000) % (Math.PI * 2);
+    const wound = spun > Math.PI ? spun - Math.PI * 2 : spun;
+    const hub = b.sheet.lean ? b.sheet.hub : a.sheet.hub;
     const look = {
-      ...{ t, clockA, clockB },
+      ...{ t, clockA, clockB, swing, lean },
       ...{ turnA: a.sheet.turn, turnB: b.sheet.turn },
       phase: still ? 0.4 : (now / JOURNEY) % 1,
-      lean: lerp(a.sheet.lean, b.sheet.lean, t * t * (3 - 2 * t)),
       dive: b.sheet.dive,
       // The lamp walks a little round the picture with the scroll.
       light: -2.2 + Math.sin((at / high) * 0.8) * 0.45,
       glint: still ? 9 : lerp(-0.1, 1.5, span(here.since, 0.5, 0.95)),
-      pivot: { x: room.w / 2, y: room.h * 0.46 },
+      pivot: { x: room.w / 2, y: room.h * hub },
+      spin:
+        wound * lerp(a.sheet.spin && 1, b.sheet.spin && 1, t * t * (3 - 2 * t)),
       rise,
       time: still ? 0 : now / 900,
+      held: held?.mark ?? -1,
+      up: held
+        ? still
+          ? 1
+          : 1 - (1 - clamp((now - held.start) / 420)) ** 3
+        : 0,
     };
     moment = look;
     painter.draw(look);
 
+    // The words lie on the board: they turn with it, in the same perspective.
+    const turned = Math.abs(swing.x) + Math.abs(swing.y) > 1e-4;
+    ink.style.transform = turned
+      ? `perspective(${distanceOf(room.w, room.h)}px) translateZ(${swing.z.toFixed(1)}px) rotateX(${(-swing.x).toFixed(4)}rad) rotateY(${swing.y.toFixed(4)}rad)`
+      : "";
+    const shows = [loaded, t, clockA, clockB, held && now].join();
+    if (shows !== inked) {
+      inked = shows;
+      write(a, b, look);
+    }
+    const busy = Boolean(
+      held && (now - held.start < 420 || now - active < REST),
+    );
+
+    // A card is read once its words stand in the picture.
+    const reads = here.since < 0.25 && here.beat ? here.beat - 1 : here.beat;
+    if (reads !== said.beat) heard.onBeat((said.beat = reads));
+    const date = (t > 0.5 || a === b ? b : a).date?.(t > 0.5 ? clockB : clockA);
+    if ((date ?? "") !== said.date) heard.onDate((said.date = date ?? ""));
+    const way = clamp(at / Math.max(1, starts.at(-1)! + 1.4 * high));
+    if (Math.abs(way - said.way) > 0.0005) heard.onWay((said.way = way));
+
+    if (still) return;
+    if (!insisting && pace.frame(now)) ratio = 0;
+    if (
+      at !== goal ||
+      swap ||
+      busy ||
+      rise < 1 ||
+      sway ||
+      (travels && !resting)
+    )
+      wake();
+  };
+  /** Lines, words and the frame round a held cell. */
+  const write = (a: Scene, b: Scene, look: Moment) => {
+    if (!room) return;
+    const { t, clockA, clockB } = look;
     const { g } = pen;
     const full = Math.min(3, window.devicePixelRatio || 1);
     g.setTransform(full, 0, 0, full, 0, 0);
@@ -190,30 +282,15 @@ export function createStage(parts: Parts, heard: Heard): Stage {
     pen.seen = 1;
     b.draw(pen, t, clockB);
     g.globalAlpha = 1;
-    let busy = false;
     if (held && ends) {
+      const now = performance.now();
       const pose = poseOf(held.mark, ...ends, look);
       const shut = still ? 1 : clamp((now - held.start) / 420);
       lockFrame(g, pose.x, pose.y, Math.max(pose.r * 1.5, 19), {
         shut: 1 - (1 - shut) ** 3,
         hot: still ? -1 : Math.floor(now / 170) % 6,
       });
-      busy = shut < 1 || now - active < REST;
     }
-
-    // A card is read once its words stand in the picture.
-    const reads = here.since < 0.25 && here.beat ? here.beat - 1 : here.beat;
-    if (reads !== said.beat) heard.onBeat((said.beat = reads));
-    const date = (t > 0.5 || a === b ? b : a).date?.(t > 0.5 ? clockB : clockA);
-    if ((date ?? "") !== said.date) heard.onDate((said.date = date ?? ""));
-    const way = clamp(at / Math.max(1, starts.at(-1)! + 1.4 * high));
-    if (Math.abs(way - said.way) > 0.0005) heard.onWay((said.way = way));
-
-    if (still) return;
-    if (pace.frame(now)) ratio = 0;
-    const resting = now - active > REST;
-    if (at !== goal || swap || busy || rise < 1 || (travels && !resting))
-      wake();
   };
   const wake = () => {
     frame ||= requestAnimationFrame(draw);
@@ -223,9 +300,53 @@ export function createStage(parts: Parts, heard: Heard): Stage {
     wake();
   };
 
+  /** A painter takes the picture over; an earlier one fades out under it. */
+  const take = (canvas: HTMLCanvasElement, next: Painter) => {
+    const [was, under] = [painter, marks];
+    [painter, marks, ratio, loaded] = [next, canvas, 0, ""];
+    if (!canvas.isConnected) under.after(canvas);
+    if (was) {
+      canvas.animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+      setTimeout(() => {
+        was.destroy();
+        under.remove();
+      }, FADE);
+    } else if (under !== canvas) under.remove();
+    awake();
+  };
+  // A company's mark that arrives late is drawn as soon as it is there.
+  onIcons(() => {
+    inked = "";
+    awake();
+  });
+  const light = () => {
+    if (!painter && !gone) take(marks, createPainter(marks));
+  };
+  if (carries()) {
+    const late = setTimeout(light, PATIENCE);
+    void import("./solid")
+      .then(({ createSolid }) => {
+        clearTimeout(late);
+        if (gone) return;
+        const canvas = sheetOf("film-marks");
+        const next = createSolid(canvas);
+        solid = true;
+        pen.ground = "#0e0a06";
+        take(canvas, next);
+      })
+      .catch((error) => {
+        console.warn("The solid picture is not available:", error);
+        solid = false;
+        light();
+      });
+  } else light();
+
   return {
     set(next, chosen) {
-      const changed = choice && chosen.exam !== choice.exam && room;
+      const changed =
+        room &&
+        choice &&
+        (chosen.exam !== choice.exam || chosen.refused !== choice.refused);
       const old = scenes;
       const same = room && next.w === room.w && next.h === room.h && !changed;
       if (!room || next.w !== room.w || next.h !== room.h) ratio = 0;
@@ -279,7 +400,8 @@ export function createStage(parts: Parts, heard: Heard): Stage {
       cancelAnimationFrame(frame);
       frame = 0;
       room = null;
-      painter.destroy();
+      gone = true;
+      painter?.destroy();
       marks.remove();
       ink.remove();
     },

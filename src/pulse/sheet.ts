@@ -7,8 +7,8 @@
  */
 export type Rgb = readonly [number, number, number];
 
-/** Marks in the film: one for each exam result, and a few to spare. */
-export const MARKS = 1400;
+/** Marks in the film: one for each result in the reports, and a few to spare. */
+export const MARKS = 2100;
 /** Floats for one mark; the last two are two colours of four bytes. */
 export const STRIDE = 14;
 
@@ -35,6 +35,9 @@ export interface Mark {
   off?: Rgb;
   hollow?: boolean;
 }
+
+/** The camera's distance from the board (solid.ts), in CSS px. */
+export const distanceOf = (w: number, h: number) => 1.3 * Math.max(h, w * 0.72);
 
 export const rgbOf = (hex: string): Rgb => {
   const value = Number.parseInt(hex.slice(1), 16);
@@ -63,6 +66,10 @@ export class Sheet {
   gone = new Map<number, { x: number; y: number; r: number }>();
   /** 0 seen from above, 1 leaning back like a landscape. */
   lean = 0;
+  /** How fast the board turns about its own middle, in radians a minute. */
+  spin = 0;
+  /** How far down the picture that middle is, where the scene leans back. */
+  hub = 0.46;
   /** Leaves and arrives as one, like a camera coming closer. */
   dive = false;
   /** How long a mark takes to turn over, as a part of the scene. */

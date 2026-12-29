@@ -2,26 +2,39 @@
  * The film's words, one beat after another: which scene is behind them, from
  * when to when its clock runs, and what the card says. Every number is worked
  * out from the records (film.ts), so the words stay true when the data moves.
+ * The first half says how AI got better. The second says how we know: the
+ * eight chapters of Pulse studio, each with a way into its full version.
  */
 import {
   COMPANIES,
+  LIMITS,
   THIS_YEAR,
+  allBoxes,
   allRound,
+  attacks,
   bestAt,
+  boxes,
   endOf,
   exams,
+  filled,
   full,
   holders,
   lagOf,
   models,
   num,
   percent,
+  ranked,
+  reports,
   results,
   tally,
   taken,
   timeWords,
   timed,
+  twice,
+  versions,
+  within,
 } from "./film";
+import { followed } from "./proof";
 import { clockAt } from "./scenes";
 import type { Choice, SceneId } from "./scenes";
 
@@ -42,8 +55,10 @@ export interface Beat {
   note?: string;
   /** How long it takes to pass, in screens. */
   long?: number;
-  /** The exam can be chosen here. */
-  choose?: boolean;
+  /** What can be chosen here: the exam, or what the check says. */
+  choose?: "exam" | "check";
+  /** The chapter of Pulse studio that tells this at full length. */
+  chapter?: { act: string; say: string };
 }
 
 const words = "no one two three four five six seven eight nine ten".split(" ");
@@ -111,7 +126,139 @@ const reached = (exam: number) =>
     { month: "long", year: "numeric", timeZone: "UTC" },
   );
 
-export const beats: Beat[] = [
+const monthOf = (day: number) =>
+  new Date(day * 86_400_000).toLocaleDateString("en-GB", {
+    month: "long",
+    timeZone: "UTC",
+  });
+const moved = twice.rows[0];
+const [easy, hard] = [ranked(0), ranked(1)];
+const lasts = attacks.rows.slice(0, within(LIMITS[1]));
+
+/** How we know: one beat or two for each chapter of Pulse studio. */
+const proof: Beat[] = [
+  {
+    id: "field",
+    scene: "field",
+    clock: [0, 0],
+    title: `${num(boxes.length)} results in ${reports.length} reports`,
+    cell: "1 cell = 1 box in a report's table",
+    key: "none",
+    long: 1.8,
+    head: () => "How do we know?",
+    body: () =>
+      `Companies print their results in their own reports. We read ${reports.length} of them, table by table: ${num(boxes.length)} boxes. Each cell is one.`,
+    note: `The full chapter counts ${num(allBoxes)}: it also has the models only a few can use.`,
+    chapter: { act: "opening", say: "Turn the whole field" },
+  },
+  {
+    id: "origins",
+    scene: "origins",
+    clock: [0, 1],
+    title: "Where the results are printed",
+    cell: "1 cell = 1 box",
+    key: "companies",
+    long: 1.7,
+    head: () => "Every result has a report",
+    body: () =>
+      `Each line is one report. ${reports[0].maker} prints the most, ${num(reports[0].numbers + reports[0].without)} boxes about ${reports[0].name} and its rivals. A long report is not a better model.`,
+    chapter: { act: "origins", say: "Open any report" },
+  },
+  {
+    id: "absence",
+    scene: "absence",
+    clock: [0, 1],
+    title: "Printed, or left empty",
+    cell: "1 cell = 1 box",
+    key: "none",
+    long: 1.6,
+    head: () => "Empty is not zero",
+    body: () =>
+      `${num(boxes.length - filled)} boxes have no number: nobody ran the test, or nobody says how it went. We keep them empty: a zero would claim a result.`,
+    chapter: { act: "absence", say: "See who left what out" },
+  },
+  {
+    id: "twice",
+    scene: "twice",
+    clock: [0, 1],
+    title: "One result, printed twice",
+    cell: `Dim: ${monthOf(twice.reports[0].day!)}. Bright: ${monthOf(twice.reports[1].day!)}`,
+    key: "companies",
+    long: 1.8,
+    head: () => "Same model, same test, another number",
+    body: () =>
+      `OpenAI printed ${moved.name} in ${moved.test} at ${moved.was}% in ${monthOf(twice.reports[0].day!)} and at ${moved.now}% in ${monthOf(twice.reports[1].day!)}. The later table takes the best of several settings; the first does not say which it took.`,
+    chapter: { act: "context", say: "Read the small print" },
+  },
+  {
+    id: "easy-test",
+    scene: "version-1",
+    clock: [0, 1],
+    title: versions.tests[0],
+    cell: "1 cell = 1 point",
+    key: "companies",
+    head: () => "An easy test makes them look alike",
+    body: () =>
+      `${Count(easy.length)} models in one report. The first ${count(4)} stand within ${(easy[0].values[0] - easy[3].values[0]).toFixed(1)} points of each other.`,
+  },
+  {
+    id: "hard-test",
+    scene: "version-2",
+    clock: [0, 1],
+    title: versions.tests[1],
+    cell: "1 cell = 1 point",
+    key: "companies",
+    long: 1.6,
+    head: () => "A harder one pulls them apart",
+    body: () =>
+      `The same ${count(hard.length)} models in the newer version of the test. ${hard[0].name} keeps ${hard[0].values[1]}%, ${hard.at(-1)!.name} ${hard.at(-1)!.values[1]}%.`,
+    chapter: { act: "compare", say: "Compare any test" },
+  },
+  {
+    id: "path",
+    scene: "path",
+    clock: [0, 1],
+    title: "The way back to the page",
+    cell: "",
+    key: "none",
+    long: 1.8,
+    head: () => "Follow one number home",
+    body: () =>
+      `${followed.name} scores ${followed.values[0]}%. Behind it stands a test, behind the test a report, and behind that ${versions.report.maker}'s own page. Every number here has such a way back.`,
+    chapter: { act: "lineage", say: "Trace any number" },
+  },
+  {
+    id: "work",
+    scene: "work",
+    clock: [0, 1],
+    title: "A job with a check in it",
+    cell: "An example, not a measurement",
+    key: "none",
+    choose: "check",
+    long: 2.1,
+    head: () => "Then let it work, but check",
+    body: ({ refused }) =>
+      refused
+        ? "A good score is not a finished job. Here a check stands before the last step. It says no once, the work goes back, and only the second try leaves."
+        : "A good score is not a finished job. Here a check stands before the last step. It says yes, and the work leaves at the first try.",
+    chapter: { act: "workflow", say: "Run the job yourself" },
+  },
+  {
+    id: "limit",
+    scene: "limit",
+    clock: [0, 1],
+    title: "How often an attack gets through",
+    cell: "Lower is safer",
+    key: "companies",
+    long: 2.3,
+    head: () => "Last, set your own limit",
+    body: () =>
+      `Gray Swan hid orders in what the models read and tried up to 15 times. Allow ${LIMITS[0]}% and all ${attacks.rows.length} models stay. Allow ${LIMITS[1]}% and ${lasts.length === 1 ? `only ${lasts[0].name} is` : `${count(lasts.length)} are`} left.`,
+    chapter: { act: "horizon", say: "Set limits of your own" },
+  },
+];
+
+const better: Beat[] = [
   {
     id: "start",
     scene: "hero",
@@ -179,7 +326,7 @@ export const beats: Beat[] = [
     title: ({ exam }) => `${exams[exam].label}, every model`,
     cell: "1 cell = 1 model",
     key: "companies",
-    choose: true,
+    choose: "exam",
     long: 2,
     head: () => "Behind each record, everyone else",
     body: () =>
@@ -192,7 +339,7 @@ export const beats: Beat[] = [
     title: ({ exam }) => `${exams[exam].label}, open and closed`,
     cell: "1 cell = 1 model",
     key: "kinds",
-    choose: true,
+    choose: "exam",
     long: 1.7,
     head: ({ exam }) => {
       const lag = lagOf(exam)!;
@@ -275,6 +422,10 @@ export const beats: Beat[] = [
   },
 ];
 
+export const beats = [...better, ...proof];
+/** Where the second half begins. */
+export const HALF = better.length;
+
 /** The parts of the film, for the menu: a name and the beat it begins with. */
 export const chapters = [
   { name: "Start", beat: "start" },
@@ -287,6 +438,14 @@ export const chapters = [
   { name: "Full marks", beat: "full" },
   { name: "Time", beat: "time" },
   { name: "Since ChatGPT", beat: "since" },
+  { name: "The field", beat: "field" },
+  { name: "Reports", beat: "origins" },
+  { name: "Empty boxes", beat: "absence" },
+  { name: "Printed twice", beat: "twice" },
+  { name: "Easy and hard", beat: "easy-test" },
+  { name: "The way back", beat: "path" },
+  { name: "A job, checked", beat: "work" },
+  { name: "Your limit", beat: "limit" },
 ].map((chapter) => ({
   ...chapter,
   at: beats.findIndex(({ id }) => id === chapter.beat),

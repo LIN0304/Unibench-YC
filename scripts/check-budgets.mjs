@@ -41,8 +41,10 @@ const BUDGET = {
      is 4 kB of it. React is two thirds of the rest. */
   frontGz: 105 * KB,
   frontCssBytes: 50 * KB,
-  /* Frontier Pulse ("/pulse"): the same, with every release's name in it. */
-  filmGz: 125 * KB,
+  /* Frontier Pulse ("/pulse"): the same, with every release's name in it.
+     125 kB until the film got its second half (nine scenes on where a number
+     comes from, their words and their figures), which is 10 kB of it. */
+  filmGz: 136 * KB,
   filmCssBytes: 50 * KB,
   /* The app behind it (src/product.tsx), which was the entry until the front
      door got its own. Main JS: baseline + 40 kB gz (U0 itself stays within + 15). */
@@ -58,6 +60,10 @@ const BUDGET = {
     // file, fetched once, in place of a chart library.
     story: 48,
     space: 45,
+    // The film's solid cells, without three, which is its own chunk.
+    solid: 8,
+    // The Leaderboard: six pictures and their words; its cells are the film's.
+    Board: 16,
     "cosmic-field": 14,
     "cosmic-forge": 120,
   },

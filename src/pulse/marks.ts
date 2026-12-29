@@ -23,7 +23,7 @@ layout(location=9) in vec4 bOn;
 layout(location=10) in vec4 bOff;
 uniform vec2 size;
 uniform vec2 pivot;
-uniform float t, phase, lean, dive, dpr, rise, time;
+uniform float t, phase, lean, dive, dpr, rise, time, spin;
 uniform vec4 clock;
 out vec2 at;
 out vec2 place;
@@ -65,7 +65,7 @@ void main(){
   float tilt = lean * 1.02;
   squash = max(cos(tilt), .2);
   // Leaning back, what is lower on the screen is nearer.
-  vec2 d = c - pivot;
+  vec2 d = mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * (c - pivot);
   float depth = d.y * sin(tilt) / size.y;
   float near = 1. / max(1. - depth * .9, .25);
   c = pivot + vec2(d.x, d.y * squash) * near;
@@ -153,12 +153,21 @@ export interface Look extends Moment {
   /** How far the columns have grown, and the seconds they breathe by. */
   rise: number;
   time: number;
+  /** How far the board has turned on its own ground, in radians. */
+  spin: number;
+  /** The board turns and steps back with the camera (solid.ts only). */
+  swing?: { x: number; y: number; z: number };
+  /** The mark that is held, and how far it has been lifted. */
+  held?: number;
+  up?: number;
 }
 export interface Painter {
   /** The two ends of the move on show. */
   load(from: Float32Array, to: Float32Array): void;
   resize(w: number, h: number, ratio: number): void;
   draw(look: Look): void;
+  /** Without shadows, on a chip that cannot keep up. */
+  plain?(on: boolean): void;
   destroy(): void;
 }
 
@@ -185,7 +194,7 @@ function compile(gl: WebGL2RenderingContext) {
 
 const NAMES = [
   ...["size", "pivot", "t", "phase", "lean", "dive", "dpr", "clock"],
-  ...["light", "glint", "rise", "time"],
+  ...["light", "glint", "rise", "time", "spin"],
 ] as const;
 
 export function createPainter(canvas: HTMLCanvasElement): Painter {
@@ -270,6 +279,7 @@ function glPainter(
     gl.uniform1f(at.glint, look.glint);
     gl.uniform1f(at.rise, look.rise);
     gl.uniform1f(at.time, look.time);
+    gl.uniform1f(at.spin, look.spin);
     gl.uniform4f(at.clock, look.clockA, look.turnA, look.clockB, look.turnB);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, MARKS);
   };

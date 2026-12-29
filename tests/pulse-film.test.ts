@@ -1,21 +1,33 @@
 import "./clock";
 import { describe, expect, it } from "vitest";
 import { isFilm } from "../src/front/route";
+import { openObservations } from "../src/lib/modelScores";
 import { isHeld } from "../src/lib/publicModels";
+import { pulseChapters } from "../src/lib/pulse";
 import { withLive } from "../src/lib/sinceChatGPT";
-import { beats, chapters } from "../src/pulse/beats";
+import { HALF, beats, chapters } from "../src/pulse/beats";
 import data from "../src/pulse/data.json";
 import {
   LAST,
+  LIMITS,
   POINTS,
+  attacks,
+  boxes,
   exams,
+  filled,
   models,
+  ranked,
   records,
+  reports,
   results,
   taken,
   takers,
   tally,
+  twice,
+  versions,
+  within,
 } from "../src/pulse/film";
+import { limitAt, routeOf } from "../src/pulse/proof";
 import { buildScene } from "../src/pulse/scenes";
 import type { Room, SceneId } from "../src/pulse/scenes";
 import {
@@ -30,7 +42,7 @@ import type { Moment } from "../src/pulse/sheet";
 import { pulseData } from "../src/pulse/source";
 import { momentAt } from "../src/pulse/stage";
 
-const choice = { exam: 0, releases: withLive(undefined) };
+const choice = { exam: 0, refused: true, releases: withLive(undefined) };
 const room = (w: number, h: number): Room => {
   const wide = w >= 900;
   const x = wide ? 468 : 20;
@@ -94,10 +106,61 @@ describe("the film's facts", () => {
   });
 });
 
+describe("how we know", () => {
+  it("counts every box of every open report once", () => {
+    const numbers = openObservations.filter(({ value }) => value !== null);
+    expect(boxes).toHaveLength(openObservations.length);
+    expect(filled).toBe(numbers.length);
+    expect(boxes.filter((box) => box.filled)).toHaveLength(filled);
+    expect(boxes.length).toBeLessThanOrEqual(MARKS);
+    expect(reports).toHaveLength(
+      new Set(openObservations.map(({ sourceId }) => sourceId)).size,
+    );
+    for (const { url } of reports) expect(url).toMatch(/^https:\/\//);
+  });
+  it("names only models anyone can use", () => {
+    const names = [...twice.rows, ...versions.rows, ...attacks.rows].map(
+      ({ name }) => name,
+    );
+    expect(names.filter((name) => isHeld(name))).toEqual([]);
+    expect(reports.filter(({ name }) => isHeld(name))).toEqual([]);
+  });
+  it("shows results that did change, and tests in the order of their scores", () => {
+    for (const { was, now } of twice.rows) expect(now).not.toBe(was);
+    for (const version of [0, 1])
+      ranked(version)
+        .slice(1)
+        .forEach(({ values }, i) =>
+          expect(values[version]).toBeLessThanOrEqual(
+            ranked(version)[i].values[version],
+          ),
+        );
+  });
+  it("lets every model stay at the first limit and few at the last", () => {
+    expect([limitAt(0), limitAt(1)]).toEqual([...LIMITS]);
+    expect(within(LIMITS[0])).toBe(attacks.rows.length);
+    expect(within(LIMITS[1])).toBeGreaterThan(0);
+    expect(within(LIMITS[1])).toBeLessThan(4);
+  });
+  it("sends the work back once when the check says no, and never past it", () => {
+    for (const refused of [true, false]) {
+      const route = routeOf(refused);
+      expect(route.at(-2)).toBe(4);
+      expect(route.at(-1)).toBe(5);
+      expect(route.filter((at) => at === 4)).toHaveLength(refused ? 2 : 1);
+    }
+  });
+  it("leads from each of the eight chapters into its full version", () => {
+    const acts = beats.flatMap(({ chapter }) => chapter?.act ?? []);
+    expect(acts).toEqual(pulseChapters.map(({ id }) => id));
+    expect(beats.slice(0, HALF).every(({ chapter }) => !chapter)).toBe(true);
+  });
+});
+
 describe("the film's words", () => {
-  it("say every number, whatever exam is chosen", () => {
+  it("say every number, whatever is chosen", () => {
     exams.forEach((_, exam) => {
-      const own = { ...choice, exam };
+      const own = { ...choice, exam, refused: exam % 2 === 0 };
       for (const beat of beats.slice(1)) {
         const all = [
           typeof beat.title === "string" ? beat.title : beat.title(own),
@@ -164,8 +227,8 @@ describe("the marks", () => {
         for (let i = 0; i < MARKS; i += 1) {
           if (!sheet.has(i)) continue;
           n += 1;
-          // The landscape runs out of the window on purpose.
-          if (id === "hero") continue;
+          // The two landscapes run out of the window on purpose.
+          if (id === "hero" || id === "field") continue;
           const [x, y, r] = sheet.data.subarray(i * STRIDE);
           const where = `${id} at ${one.w}: ${i}`;
           expect(x - r, where).toBeGreaterThanOrEqual(0);
@@ -179,6 +242,8 @@ describe("the marks", () => {
           ...{ ten: results.length, one: exams.length },
           ...{ blocks: exams.length * POINTS, who: taken() },
           since: choice.releases.length,
+          ...{ field: boxes.length, origins: boxes.length },
+          absence: boxes.length,
         };
         expect(n, id).toBe(whole[id] ?? n);
         expect(n, id).toBeGreaterThan(5);

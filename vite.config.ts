@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import type { Connect, Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -39,7 +40,7 @@ const smallShaders: Plugin = {
   enforce: "pre",
   transform(code, id) {
     if (
-      !/\/src\/(space\/(gl|wall)|story\/solid|lib\/crystalGlsl|pulse\/marks)\.ts$/.test(
+      !/\/src\/(space\/(gl|wall)|story\/solid|lib\/crystalGlsl|pulse\/(marks|solid))\.ts$/.test(
         id,
       )
     )
@@ -53,6 +54,8 @@ const smallShaders: Plugin = {
               .replace(/ ?([=*?:,;{}()<>/&|]) ?/g, "$1")
               .replace(/ ([+-]) (?![+-])/g, "$1")
               .replace(/([;{}])\n(?!#)/g, "$1")
+              // three.js reads its own includes, and wants the space.
+              .replace(/#include</g, "#include <")
           : text,
       ),
       map: null,
@@ -122,6 +125,21 @@ const pageFiles: Plugin = {
   },
 };
 
+/** The icons src/front/Front.tsx names, by their files: "arrow-up-right". */
+const frontIcons = new Set(
+  /import \{([^}]*)\} from "lucide-react"/
+    .exec(
+      readFileSync(new URL("./src/front/Front.tsx", import.meta.url), "utf8"),
+    )![1]
+    .split(",")
+    .map((name) =>
+      name
+        .trim()
+        .replace(/(?<!^)[A-Z]/g, "-$&")
+        .toLowerCase(),
+    ),
+);
+
 export default defineConfig({
   plugins: [smallShaders, react(), localApi, pageFiles],
   server: {
@@ -189,6 +207,9 @@ export default defineConfig({
           )
             return "space";
           if (id.includes("/node_modules/three/")) return "three";
+          // The front page waits for its own few icons, not for the app's.
+          const icon = /lucide-react\/.*\/icons\/([\w-]+)\.js/.exec(id)?.[1];
+          if (icon && !frontIcons.has(icon)) return "icons";
           if (id.includes("/node_modules/")) return "vendor";
         },
       },

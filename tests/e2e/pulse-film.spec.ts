@@ -84,12 +84,19 @@ for (const [width, height] of [
         expect(seen.card.right, id).toBeLessThan(chart!.x);
       }
     }
-    await stand(page, "every-model", 1.2);
-    for (const button of await page
-      .locator(".film-title :is(button, select)")
-      .all()) {
-      const box = (await button.boundingBox())!;
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    for (const [id, group] of [
+      ["every-model", "Exam"],
+      ["work", "What the check says"],
+    ]) {
+      await stand(page, id, 1.2);
+      const controls = page
+        .getByRole("group", { name: group, exact: true })
+        .locator("button, select");
+      await expect(controls.first()).toBeVisible();
+      for (const control of await controls.all()) {
+        const box = (await control.boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      }
     }
     expect(errors).toEqual([]);
   });
@@ -138,13 +145,69 @@ test("the menu goes to each part, and Start to the first", async ({ page }) => {
   await page.evaluate(() => scrollBy({ top: -40, behavior: "instant" }));
   await page.locator(".film-where").click();
   const menu = page.getByRole("dialog", { name: "Parts of the film" });
-  await expect(menu.getByRole("button")).toHaveCount(11);
-  await menu.getByRole("button", { name: "Time" }).click();
+  await expect(menu.getByRole("button")).toHaveCount(19);
+  await expect(menu.getByRole("region")).toHaveCount(2);
+  await menu.getByRole("button", { name: "Time", exact: true }).click();
   await expect(menu).toBeHidden();
   await expect(title(page)).toHaveText("How long a job AI can finish");
   await expect(
     page.getByRole("heading", { name: "So measure time instead" }),
   ).toBeInViewport();
+});
+
+test("the second half says how we know, and opens each full chapter", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const errors = watch(page);
+  await page.setViewportSize({ width: 390, height: 780 });
+  await open(page);
+  await page.getByRole("button", { name: "How we know" }).click();
+  await expect(title(page)).toHaveText(/^[\d,]+ results in \d+ reports$/);
+  const chapters = page.locator(".film-more");
+  await expect(chapters).toHaveCount(8);
+  for (const [id, act] of [
+    ["path", "5"],
+    ["origins", "1"],
+  ]) {
+    await stand(page, id, 0.7);
+    const more = page.locator(`#${id} .film-more`);
+    await more.click();
+    const tool = page.locator(".film-tool");
+    // It opens at its own chapter, wherever the last one was left.
+    const full = tool.locator("iframe[data-ready]");
+    await expect(full).toBeVisible({ timeout: 30_000 });
+    await expect(
+      full.contentFrame().locator(`.side-index [data-go="${act}"]`),
+    ).toHaveAttribute("aria-current", "true");
+    await tool.getByRole("button", { name: "Back to the film" }).click();
+    await expect(tool).toHaveCount(0);
+    await expect(more).toBeInViewport();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("the check says yes or no, and the words follow", async ({ page }) => {
+  await open(page);
+  await stand(page, "work", 1.2);
+  const answers = page.getByRole("group", { name: "What the check says" });
+  await expect(
+    answers.getByRole("button", { name: "No, do it again" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#work p")).toContainText("the work goes back");
+  await answers.getByRole("button", { name: "Yes, send it" }).click();
+  await expect(page.locator("#work p")).toContainText("at the first try");
+});
+
+test("where the chip can carry it, the marks are solid", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/pulse?3d=on");
+  await expect(page.locator(".film-marks[data-engine]")).toHaveCount(1, {
+    timeout: 20_000,
+  });
+  await stand(page, "who", 1.1);
+  await expect(title(page)).toHaveText("Who got there first");
+  expect(errors).toEqual([]);
 });
 
 test("another exam moves the same marks to its own chart", async ({ page }) => {

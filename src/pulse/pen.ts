@@ -1,4 +1,6 @@
 /* Lines and words of the film, on a plain canvas over the marks. */
+import { iconOf } from "./icons";
+
 export const STRONG = "#faf7f4";
 export const TEXT = "#e6e0da";
 export const MUTED = "#a8a09a";
@@ -26,6 +28,8 @@ export interface Words {
 export class Pen {
   /** Everything drawn is this visible. */
   seen = 1;
+  /** The colour of the ground under the words. */
+  ground = "#050403";
   constructor(readonly g: CanvasRenderingContext2D) {}
 
   font({ size = 13, weight = 450, serif }: Words) {
@@ -49,7 +53,7 @@ export class Pen {
       const w = g.measureText(text).width + 8;
       const left =
         align === "right" ? x - w + 4 : align === "center" ? x - w / 2 : x - 4;
-      g.fillStyle = "#050403";
+      g.fillStyle = this.ground;
       g.fillRect(left, y - size * 0.86, w, size * 1.2);
     }
     if (words.edge) {
@@ -60,6 +64,37 @@ export class Pen {
     }
     g.fillStyle = ink;
     g.fillText(text, x, y);
+  }
+  /** A company's mark, `size` wide, from its left edge and its middle. */
+  icon(maker: string, x: number, y: number, size: number, alpha = 1) {
+    const mark = iconOf(maker);
+    if (this.seen * alpha < 0.01) return;
+    if (mark === "none") {
+      // A company without a mark has its first letter in a cell.
+      this.cell(x + size / 2, y, size * 0.48, SUBTLE, alpha);
+      this.say(maker[0], x + size / 2, y + size * 0.27, {
+        ...{ size: size * 0.74, weight: 700, align: "center" },
+        ...{ ink: "#0a0604", alpha },
+      });
+      return;
+    }
+    if (!mark) return;
+    this.g.globalAlpha = this.seen * alpha;
+    this.g.drawImage(mark, x, y - size / 2, size, size);
+  }
+  /** A small cell, flat, for what moves along a line. */
+  cell(x: number, y: number, r: number, ink: string, alpha = 1) {
+    const { g } = this;
+    if (this.seen * alpha < 0.01) return;
+    g.globalAlpha = this.seen * alpha;
+    g.fillStyle = ink;
+    g.beginPath();
+    for (let i = 0; i < 6; i += 1) {
+      const turn = (i * Math.PI) / 3 + Math.PI / 6;
+      g.lineTo(x + Math.cos(turn) * r * 1.155, y + Math.sin(turn) * r * 1.155);
+    }
+    g.closePath();
+    g.fill();
   }
   line(
     points: readonly (readonly [number, number])[],

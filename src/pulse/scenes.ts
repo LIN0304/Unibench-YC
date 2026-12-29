@@ -39,6 +39,8 @@ import {
 } from "./film";
 import type { Model, Result } from "./film";
 import { AXIS, CREAM, MUTED, Pen, RULE, STRONG, SUBTLE, TEXT } from "./pen";
+import { proofScene } from "./proof";
+import type { ProofId } from "./proof";
 import { Sheet, clamp, ease, lerp, luck, rgbOf, span } from "./sheet";
 import type { Rgb } from "./sheet";
 
@@ -78,7 +80,8 @@ export type SceneId =
   | "holders-3"
   | "full"
   | "time"
-  | "since";
+  | "since"
+  | ProofId;
 
 const INKS = COMPANIES.map(({ ink }) => rgbOf(ink));
 const DARK: Rgb = [92, 80, 70];
@@ -1192,6 +1195,8 @@ function since(room: Room, releases: readonly Release[]): Scene {
 
 export interface Choice {
   exam: number;
+  /** The check of the job says no the first time. */
+  refused: boolean;
   releases: readonly Release[];
 }
 export function buildScene(id: SceneId, room: Room, choice: Choice): Scene {
@@ -1222,5 +1227,7 @@ export function buildScene(id: SceneId, room: Room, choice: Choice): Scene {
       return time(room);
     case "since":
       return since(room, choice.releases);
+    default:
+      return proofScene(id, room, choice);
   }
 }

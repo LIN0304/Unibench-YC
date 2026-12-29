@@ -327,5 +327,79 @@
   "Muse Glimmer 1.5|Meta|2026-12-18|open||74.7|48.8|99.4|90.3|12.5||40|19||",
   "Claude Opus 5.6|Anthropic|2026-12-21|||||100||89.1||80|98|94.2|100",
   "Claude Sonnet 5.6|Anthropic|2026-12-21|||||100||72.4||57|86|87.5|80"
- ]
+ ],
+ "evidence": {
+  "all": 2022,
+  "reports": [
+   "Inkling-Small|Thinking Machines Lab|2026-07-30|https://thinkingmachines.ai/news/inkling-small/|308|61",
+   "GPT-5.6|OpenAI|2026-07-09|https://openai.com/index/gpt-5-6/|220|40",
+   "GPT-6 Astra|OpenAI|2026-09-03|https://openai.com/index/gpt-6-astra/|146|91",
+   "DeepSeek V4.1 Flash|DeepSeek|2026-09-10|https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash|179|31",
+   "Kimi K3|Moonshot AI||https://www.kimi.ai/blog/kimi-k3|192|18",
+   "Gemini 3.8 Flash|Google|2026-09-02|https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/|103|57",
+   "GLM-5.3|Z.ai||https://huggingface.co/zai-org/GLM-5.3|120|16",
+   "DeepSeek V4 Pro 0813|DeepSeek|2026-08-13|https://api-docs.deepseek.com/zh-cn/news/news260813|84|4",
+   "Muse Spark 1.3|Meta|2026-09-02|https://research.meta.ai/blog/introducing-muse-spark-1-3|46|2",
+   "Grok 4.6|SpaceXSI|2026-08-12|https://x.ai/news/grok-4-6|39|1",
+   "MiniMax M3|MiniMax|2026-06-01|https://www.minimax.io/blog/minimax-m3|40|0",
+   "Claude Fable 5.1|Anthropic||https://www.anthropic.com/claude-fable-and-mythos-5-1|32|4",
+   "GLM-5.3-Flash card|Z.ai||https://huggingface.co/zai-org/GLM-5.3-Flash|33|3",
+   "DeepSeek V4 Flash Vision Exp|DeepSeek|2026-08-21|https://api-docs.deepseek.com/news/news260821/|31|2",
+   "Nemotron 3 Ultra|NVIDIA|2026-06-04|https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/|26|2",
+   "GLM-5.3-Flash|Z.ai||https://autoclaw.z.ai/blog/model/glm-5.3-flash/|22|0",
+   "Mistral Medium 3.5|Mistral AI|2026-08-20|https://mistral.ai/news/agentic-search/|12|0"
+  ],
+  "twice": {
+   "reports": [
+    1,
+    2
+   ],
+   "rows": [
+    "Claude Fable 5|Anthropic|Agents' Last Exam|40.5|48.7",
+    "GPT-5.6 Sol|OpenAI|SEC-Bench Pro|71.2|79.1",
+    "GPT-5.6 Sol|OpenAI|ExploitBench|73.5|78.5",
+    "GPT-5.6 Sol|OpenAI|ExploitGym|33.7|30.3",
+    "Claude Fable 5|Anthropic|FrontierMath Tier 4 (v2)|87.8|90.2",
+    "GPT-5.6 Sol|OpenAI|Agents' Last Exam|52.7|53.6",
+    "GPT-5.6 Sol|OpenAI|MedChemBench (Internal)|48.3|47.4",
+    "Claude Fable 5|Anthropic|DeepSWE v1.1|69.7|69.9"
+   ]
+  },
+  "versions": {
+   "report": 5,
+   "tests": [
+    "Terminal-Bench 2.1",
+    "Terminal-Bench 4.0"
+   ],
+   "rows": [
+    "Claude Opus 5|Anthropic|89.1|51.8",
+    "Claude Sonnet 5|Anthropic|80.4|12.4",
+    "Gemini 3.7 Flash|Google|85.8|11.2",
+    "Gemini 3.8 Flash|Google|89.4|19.1",
+    "GPT-5.6 Sol|OpenAI|88.8|37.3",
+    "GPT-5.6 Terra|OpenAI|87.4|23.6"
+   ]
+  },
+  "attacks": {
+   "report": 5,
+   "test": "Gray Swan IPI attack success rate @15",
+   "rows": [
+    "Claude Fable 5|Anthropic|6.5",
+    "Claude Opus 4.8|Anthropic|8",
+    "Claude Opus 5|Anthropic|4.8",
+    "Claude Sonnet 5|Anthropic|6.7",
+    "DeepSeek V4 Pro|DeepSeek|60.1",
+    "Gemini 3.7 Flash|Google|9.2",
+    "Gemini 3.8 Flash|Google|5.5",
+    "GLM-5.3|Z.ai|31.5",
+    "GPT-5.6 Luna|OpenAI|50",
+    "GPT-5.6 Sol|OpenAI|27",
+    "GPT-5.6 Terra|OpenAI|37.3",
+    "Grok 4.6|SpaceXSI|51.8",
+    "Kimi K3|Moonshot AI|52.7",
+    "Muse Spark 1.2|Meta|24.2",
+    "Qwen3.8|Alibaba|28.6"
+   ]
+  }
+ }
 }

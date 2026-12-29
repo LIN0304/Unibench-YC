@@ -81,6 +81,75 @@ export const results: Result[] = models.flatMap((model) =>
   ),
 );
 
+/* ---- The companies' own reports ------------------------------------------- */
+export interface Report {
+  name: string;
+  maker: string;
+  /** When it came out; null where its page gives no day. */
+  day: number | null;
+  url: string;
+  /** Results with a number, and boxes that have none. */
+  numbers: number;
+  without: number;
+}
+const { evidence } = data;
+/** The largest first. */
+export const reports: Report[] = evidence.reports.map((line) => {
+  const [name, maker, date, url, numbers, without] = line.split("|");
+  return {
+    ...{ name, maker, url, day: date ? dayOf(date) : null },
+    ...{ numbers: Number(numbers), without: Number(without) },
+  };
+});
+/** Every box of every report, a report's numbers before its empty ones. */
+export const boxes = reports.flatMap((report) =>
+  Array.from({ length: report.numbers + report.without }, (_, i) => ({
+    report,
+    filled: i < report.numbers,
+  })),
+);
+export const allBoxes = evidence.all;
+export const filled = reports.reduce((sum, { numbers }) => sum + numbers, 0);
+
+export interface Row {
+  name: string;
+  maker: string;
+  values: number[];
+}
+const rowOf = (line: string): Row => {
+  const [name, maker, ...values] = line.split("|");
+  return { name, maker, values: values.map(Number) };
+};
+/** The same model in the same test, with another number two months later. */
+export const twice = {
+  reports: evidence.twice.reports.map((i) => reports[i]),
+  rows: evidence.twice.rows.map((line) => {
+    const [name, maker, test, was, now] = line.split("|");
+    return { name, maker, test, was: Number(was), now: Number(now) };
+  }),
+};
+/** The same models in the same report, in two versions of one test. */
+export const versions = {
+  ...evidence.versions,
+  report: reports[evidence.versions.report],
+  rows: evidence.versions.rows.map(rowOf),
+};
+/** The rows by one of the two versions, best first. */
+export const ranked = (version: number) =>
+  [...versions.rows].sort((a, b) => b.values[version] - a.values[version]);
+/** How often an attack got through, the safest first. */
+export const attacks = {
+  ...evidence.attacks,
+  report: reports[evidence.attacks.report],
+  rows: evidence.attacks.rows
+    .map(rowOf)
+    .sort((a, b) => a.values[0] - b.values[0]),
+};
+/** The limit the last scene begins with and the one it ends with. */
+export const LIMITS = [65, 5] as const;
+export const within = (limit: number) =>
+  attacks.rows.filter(({ values }) => values[0] <= limit).length;
+
 /** ChatGPT came out: day one of the film. */
 export const FIRST = dayOf("2022-11-30");
 export const LAST = models.at(-1)!.day;

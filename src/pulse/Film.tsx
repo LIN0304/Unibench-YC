@@ -3,8 +3,9 @@
  * that pass over one pinned picture (stage.ts), whose marks are always the
  * same ones: first every exam result, then the points of ten exams, then
  * models in charts. Everything the picture shows is said in the cards or in
- * the table at the end, so the page reads without it. The longer telling,
- * with the report behind every number, is Pulse studio (/pulse/studio).
+ * the table at the end, so the page reads without it. The second half says
+ * how we know, and each of its parts opens the chapter of Pulse studio it
+ * comes from, over the film.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
@@ -29,8 +30,9 @@ import {
   useMotionSetting,
   useReducedMotion,
 } from "../lib/motion";
+import { pulseChapters } from "../lib/pulse";
 import { withLive } from "../lib/sinceChatGPT";
-import { beats, chapters } from "./beats";
+import { HALF, beats, chapters } from "./beats";
 import type { Beat } from "./beats";
 import {
   CLOSED,
@@ -115,6 +117,73 @@ const Away = ({ href, children }: { href: string; children: ReactNode }) => (
   </a>
 );
 
+/**
+ * A chapter of Pulse studio over the film: the first telling, whole, with all
+ * its controls. It is a page of its own (public/continuum) and is asked for
+ * only here.
+ */
+function Chapter({
+  act,
+  say,
+  onClose,
+}: NonNullable<Beat["chapter"]> & { onClose(): void }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const page = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    box.current!.showModal();
+    // The film does not scroll under it.
+    const { style } = document.documentElement;
+    style.overflow = "hidden";
+    const hear = (event: MessageEvent) => {
+      if (
+        !page.current ||
+        event.source !== page.current.contentWindow ||
+        event.data?.type !== "unibench:pulse-ready"
+      )
+        return;
+      const own = page.current.contentWindow as Window & {
+        __CONTINUUM__?: {
+          go(act: number, share: number, glide: boolean): void;
+        };
+      };
+      // It remembers where it was left; here it is asked for one chapter.
+      own.__CONTINUUM__?.go(
+        pulseChapters.findIndex(({ id }) => id === act),
+        0,
+        false,
+      );
+      own.postMessage({ type: "unibench:intro-lift" }, window.location.origin);
+      setReady(true);
+    };
+    window.addEventListener("message", hear);
+    return () => {
+      style.overflow = "";
+      window.removeEventListener("message", hear);
+    };
+  }, [act]);
+  return (
+    <dialog ref={box} className="film-tool" aria-label={say} onClose={onClose}>
+      <header>
+        <p>{say}</p>
+        <button
+          className="front-button film-close"
+          aria-label="Back to the film"
+          onClick={() => box.current!.close()}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </header>
+      <iframe
+        ref={page}
+        title={say}
+        data-ready={ready || undefined}
+        src={`/continuum/pulse.html?mode=home#v=4&act=${act}`}
+      />
+    </dialog>
+  );
+}
+
 export default function Film() {
   const pin = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
@@ -127,18 +196,25 @@ export default function Film() {
   const reduced = useReducedMotion();
   const { reduced: less } = useMotionSetting();
   const [exam, setExam] = useState(0);
+  const [refused, setRefused] = useState(true);
   const [at, setAt] = useState(0);
   const [away, setAway] = useState(false);
   const [picked, setPicked] = useState<Picked | null>(null);
+  const [tool, setTool] = useState<Beat["chapter"] | null>(null);
   const choice: Choice = useMemo(
-    () => ({ exam, releases: withLive(feed?.models) }),
-    [exam, feed],
+    () => ({ exam, refused, releases: withLive(feed?.models) }),
+    [exam, refused, feed],
   );
   /** Another exam: the marks move, so nothing stays held. */
   const choose = (next: number) => {
     stage.current?.drop();
     setPicked(null);
     setExam((next + exams.length) % exams.length);
+  };
+  const answer = (no: boolean) => {
+    stage.current?.drop();
+    setPicked(null);
+    setRefused(no);
   };
   const beat = beats[at];
   // The plate stays inside the window; its line still ends at the cell.
@@ -294,21 +370,30 @@ export default function Film() {
           if (event.target === menu.current) menu.current.close();
         }}
       >
-        <ol>
-          {chapters.map((chapter) => (
-            <li key={chapter.beat}>
-              <button
-                aria-current={chapter === here ? "step" : undefined}
-                onClick={() => {
-                  menu.current!.close();
-                  go(chapter.at);
-                }}
-              >
-                {chapter.name}
-              </button>
-            </li>
+        <div className="film-halves">
+          {["How AI got better", "How we know"].map((half, second) => (
+            <section key={half} aria-label={half}>
+              <h2>{half}</h2>
+              <ol>
+                {chapters
+                  .filter((chapter) => chapter.at >= HALF === Boolean(second))
+                  .map((chapter) => (
+                    <li key={chapter.beat}>
+                      <button
+                        aria-current={chapter === here ? "step" : undefined}
+                        onClick={() => {
+                          menu.current!.close();
+                          go(chapter.at);
+                        }}
+                      >
+                        {chapter.name}
+                      </button>
+                    </li>
+                  ))}
+              </ol>
+            </section>
           ))}
-        </ol>
+        </div>
         <button
           className="front-button film-close"
           aria-label="Close"
@@ -318,13 +403,33 @@ export default function Film() {
         </button>
       </dialog>
 
+      {tool && <Chapter {...tool} onClose={() => setTool(null)} />}
+
       <main onClick={tap}>
         <div className="film-reel" ref={scroll}>
           <div className="film-pin" ref={pin}>
             <div className="film-title" data-on={title ? "" : undefined}>
               <p>{title}</p>
               <span className="film-date" ref={date} />
-              {beat.choose && (
+              {beat.choose === "check" && (
+                <div
+                  className="film-check"
+                  role="group"
+                  aria-label="What the check says"
+                >
+                  {[true, false].map((no) => (
+                    <button
+                      key={String(no)}
+                      className="front-button"
+                      aria-pressed={refused === no}
+                      onClick={() => answer(no)}
+                    >
+                      {no ? "No, do it again" : "Yes, send it"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {beat.choose === "exam" && (
                 <div className="film-exam" role="group" aria-label="Exam">
                   <button
                     className="front-button"
@@ -374,6 +479,11 @@ export default function Film() {
                 {picked.lines.map((text) => (
                   <span key={text}>{text}</span>
                 ))}
+                {picked.url && (
+                  <Away href={picked.url}>
+                    {new URL(picked.url).hostname.replace(/^www\./, "")}
+                  </Away>
+                )}
               </div>
             )}
             <div className="film-key">
@@ -411,6 +521,16 @@ export default function Film() {
                   <h2>{one.head!(choice)}</h2>
                   <p>{one.body!(choice)}</p>
                   {one.note && <small>{one.note}</small>}
+                  {one.chapter && (
+                    <button
+                      className="front-button film-more"
+                      aria-haspopup="dialog"
+                      onClick={() => setTool(one.chapter!)}
+                    >
+                      {one.chapter.say}
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="film-open">
@@ -423,13 +543,18 @@ export default function Film() {
                     results from {num(models.length)} public models. Each column
                     is one result, as tall as its score.
                   </p>
-                  <button
-                    className="front-button film-start"
-                    onClick={() => go(1)}
-                  >
-                    Start
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </button>
+                  <div className="film-ways">
+                    <button
+                      className="front-button film-start"
+                      onClick={() => go(1)}
+                    >
+                      Start
+                      <ChevronDown size={18} aria-hidden="true" />
+                    </button>
+                    <button className="front-button" onClick={() => go(HALF)}>
+                      How we know
+                    </button>
+                  </div>
                 </div>
               )}
             </section>
@@ -450,7 +575,7 @@ export default function Film() {
               Score, price and date in one room you can turn
             </Door>
             <Door href="/dashboard?view=continuum" title="Pulse studio">
-              The long version: eight chapters, every report open
+              The eight chapters behind “How we know”, beside your work
             </Door>
           </nav>
 
