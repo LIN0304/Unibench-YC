@@ -14,11 +14,13 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Menu,
   Waves,
   X,
 } from "lucide-react";
 import { BrandMark } from "../components/BrandMark";
 import { CompanyMark, markUrl } from "../components/CompanyMark";
+import { SiteNav } from "../components/SiteNav";
 import { PixelNumber } from "../cosmic/PixelNumber";
 import { useLiveModels } from "../lib/liveModels";
 import {
@@ -120,6 +122,7 @@ export default function Film() {
   const date = useRef<HTMLSpanElement>(null);
   const stage = useRef<Stage>(null);
   const menu = useRef<HTMLDialogElement>(null);
+  const drawer = useRef<HTMLDialogElement>(null);
   const { feed } = useLiveModels();
   const reduced = useReducedMotion();
   const { reduced: less } = useMotionSetting();
@@ -246,10 +249,23 @@ export default function Film() {
       <a className="film-skip" href="#film-end">
         Skip to the end
       </a>
+      <SiteNav drawer={drawer} />
       <header className="film-top" data-away={away || undefined}>
+        <button
+          className="front-button film-burger"
+          aria-label="Toggle navigation"
+          aria-haspopup="dialog"
+          aria-controls="site-drawer"
+          onClick={() => drawer.current!.showModal()}
+        >
+          <Menu size={18} aria-hidden="true" />
+        </button>
         <a className="film-brand" href="/" aria-label="UniBench home">
           <BrandMark />
         </a>
+        <p className="film-crumb">
+          Learn <i aria-hidden="true">/</i> <b>Frontier Pulse</b>
+        </p>
         <button
           className="front-button film-where"
           aria-haspopup="dialog"
@@ -259,9 +275,6 @@ export default function Film() {
           <span>{here.name}</span>
           <ChevronDown size={16} aria-hidden="true" />
         </button>
-        <a className="front-button film-dash" href="/dashboard">
-          Dashboard
-        </a>
         <button
           className="front-button film-motion"
           aria-label="Reduce motion"
@@ -436,7 +449,7 @@ export default function Film() {
             <Door href="/dashboard?view=space" title="Model space">
               Score, price and date in one room you can turn
             </Door>
-            <Door href="/pulse/studio" title="Pulse studio">
+            <Door href="/dashboard?view=continuum" title="Pulse studio">
               The long version: eight chapters, every report open
             </Door>
           </nav>

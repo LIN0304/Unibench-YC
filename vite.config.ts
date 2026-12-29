@@ -108,7 +108,7 @@ const pageFiles: Plugin = {
           tag: "script",
           injectTo: "head",
           children: `(function(front,film,product){
-  function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;if(!/css$/.test(file))l.crossOrigin="";document.head.append(l)}
+  function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;l.crossOrigin="";document.head.append(l)}
   function hint(files,js,css){files.js.forEach(function(f){add(js,f,js==="prefetch"&&"script")});files.css.forEach(function(f){add(css,f,"style")})}
   var on=document.documentElement.dataset,small="front" in on?front:"film" in on&&film;
   if(!small)return hint(product,"modulepreload","preload");

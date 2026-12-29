@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** Frontier Pulse at /pulse: one picture, and the scroll is its clock. */
 const watch = (page: Page) => {
@@ -36,6 +36,7 @@ for (const [width, height] of [
   [390, 780],
   [844, 390],
   [820, 1100],
+  [1120, 760],
   [1440, 900],
 ])
   test(`every card and control fits a window of ${width}px`, async ({
@@ -201,23 +202,35 @@ test("with motion reduced the scenes change without moving", async ({
 });
 
 test("a film at rest draws nothing", async ({ page }) => {
+  await page.addInitScript(() => {
+    const { prototype } = WebGL2RenderingContext;
+    const draw = prototype.drawArraysInstanced;
+    const count = window as unknown as { drawn: number };
+    count.drawn = 0;
+    prototype.drawArraysInstanced = function (...args) {
+      count.drawn += 1;
+      return draw.apply(this, args);
+    };
+  });
   await open(page);
   await stand(page, "who", 1.1);
   await expect(title(page)).toHaveText("Who got there first");
+  const drawn = () =>
+    page.evaluate(() => (window as unknown as { drawn: number }).drawn);
+  // The marks take a moment to come to rest; then not one picture more.
+  let before = 0;
+  await expect
+    .poll(
+      async () => {
+        const last = before;
+        before = await drawn();
+        return before > 0 && before === last;
+      },
+      { intervals: [500] },
+    )
+    .toBe(true);
   await page.waitForTimeout(1500);
-  const frames = await page.evaluate(async () => {
-    const { prototype } = WebGL2RenderingContext;
-    const draw = prototype.drawArraysInstanced;
-    let n = 0;
-    prototype.drawArraysInstanced = function (...args) {
-      n += 1;
-      return draw.apply(this, args);
-    };
-    await new Promise((done) => setTimeout(done, 700));
-    prototype.drawArraysInstanced = draw;
-    return n;
-  });
-  expect(frames).toBe(0);
+  expect(await drawn()).toBe(before);
 });
 
 test("without WebGL the same film plays on a plain canvas", async ({
@@ -267,10 +280,67 @@ test("the end leads on, and saved links still open Pulse studio", async ({
   ).toHaveAttribute("href", "https://metr.org/time-horizons/");
   await doors.getByRole("link", { name: /^Pulse studio/ }).click();
   await expect(page.locator(".continuum-frame")).toBeVisible();
-  await expect(page).toHaveURL(/\/pulse\/studio/);
+  await expect(page).toHaveURL(/view=continuum/);
   await page.goto("/pulse");
   await page.evaluate(() => {
     location.hash = "#v=4&act=compare";
   });
   await expect(page.locator(".continuum-frame")).toBeVisible();
+});
+
+test("the sidebar is the dashboard's: the same folders, pages and place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=journal");
+  const folders = (rail: Locator) => rail.locator(".topic-head");
+  const theirs = page.locator(".icon-rail");
+  await expect(folders(theirs).first()).toBeVisible();
+  const words = await folders(theirs).allTextContents();
+  await folders(theirs).first().click();
+  const pages = await theirs.locator(".rail-label").allTextContents();
+
+  await open(page);
+  const ours = page.getByRole("navigation", { name: "Workspace navigation" });
+  await expect(ours).toBeVisible();
+  expect(await folders(ours).allTextContents()).toEqual(words);
+  await expect(ours.locator("[aria-current=page]")).toHaveText(
+    "Frontier Pulse",
+  );
+  // The picture stands beside it, not under it.
+  const [rail, pin] = await Promise.all(
+    [ours, page.locator(".film-pin")].map((one) => one.boundingBox()),
+  );
+  expect(pin!.x).toBeGreaterThanOrEqual(rail!.x + rail!.width - 1);
+  await folders(ours).first().click();
+  const links = ours.locator(".topic-item a");
+  expect(await links.allTextContents()).toEqual(
+    pages.filter((name) => !name.startsWith("Help")),
+  );
+  await links.filter({ hasText: "Every release" }).click();
+  await expect(page).toHaveURL(/\/dashboard\?view=since/);
+});
+
+test("on a phone the menu button opens the same folders in a drawer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await open(page);
+  const burger = page.getByRole("button", { name: "Toggle navigation" });
+  await expect(burger).toBeInViewport({ ratio: 1 });
+  await burger.click();
+  const drawer = page.getByRole("dialog", { name: "Workspace menu" });
+  await expect(drawer.locator("[aria-current=page]")).toHaveText(
+    "Frontier Pulse",
+  );
+  await drawer.getByRole("button", { name: /^Discover/ }).click();
+  await expect(drawer.getByRole("link", { name: "Overview" })).toBeVisible();
+  await expect(drawer.locator("[aria-current=page]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(burger).toBeFocused();
+  // A press beside the drawer closes it too.
+  await burger.click();
+  await page.mouse.click(380, 500);
+  await expect(drawer).toBeHidden();
 });

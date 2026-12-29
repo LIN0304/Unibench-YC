@@ -1,16 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
-  Activity,
   ArrowDownToLine,
   ArrowRight,
   ArrowUpRight,
   Atom,
-  Box,
   Bookmark,
   BookOpenText,
   Braces,
-  CalendarRange,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -20,19 +17,14 @@ import {
   Fingerprint,
   GitCompareArrows,
   Globe2,
-  History,
   House,
-  Layers3,
-  LayoutDashboard,
   Menu,
   Newspaper,
   Orbit,
   Network,
   Radio,
   Workflow,
-  Scan,
   Search,
-  Share2,
   ShieldCheck,
   SlidersHorizontal,
   Waves,
@@ -100,6 +92,7 @@ import {
 import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
+import { navigationGroups, views } from "./lib/pages";
 import { viewIds } from "./lib/views";
 import type { View } from "./lib/views";
 import { Folder, TopicFolders } from "./components/TopicFolders";
@@ -155,48 +148,6 @@ const SpacePage = lazy(() => import("./space/SpacePage"));
 const EveryRelease = lazy(() => import("./since/EveryRelease"));
 
 type Sort = "name" | "mentions" | "source" | "evidence";
-const views: { id: View; label: string; icon: LucideIcon }[] = [
-  { id: "dashboard", label: "Overview", icon: LayoutDashboard },
-  { id: "continuum", label: "Pulse studio", icon: House },
-  { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
-  { id: "frontier", label: "Frontier lab", icon: Atom },
-  { id: "launches", label: "Model releases", icon: CalendarRange },
-  { id: "since", label: "Every release", icon: History },
-  { id: "live", label: "Fetch & pricing", icon: Radio },
-  { id: "observatory", label: "Observatory", icon: Scan },
-  { id: "space", label: "Model space", icon: Box },
-  { id: "models", label: "Model scores", icon: Orbit },
-  { id: "monitor", label: "Agent monitor", icon: Workflow },
-  { id: "explore", label: "Benchmark catalog", icon: Network },
-  { id: "lineage", label: "Benchmark graph", icon: Share2 },
-  { id: "ontology", label: "Ontology", icon: Layers3 },
-  { id: "releases", label: "Report coverage", icon: Activity },
-  { id: "sources", label: "Sources", icon: Database },
-  { id: "evidence", label: "Evidence", icon: ShieldCheck },
-  { id: "compare", label: "Comparison lab", icon: GitCompareArrows },
-  { id: "journal", label: "Journal", icon: BookOpenText },
-];
-const navigationGroups: { label: string; ids: View[] }[] = [
-  {
-    label: "Discover",
-    ids: [
-      "dashboard",
-      "continuum",
-      "frontier",
-      "launches",
-      "since",
-      "observatory",
-      "space",
-      "models",
-    ],
-  },
-  {
-    label: "Research",
-    ids: ["reviews", "explore", "lineage", "compare", "ontology", "releases"],
-  },
-  { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
-  { label: "Learn", ids: ["journal"] },
-];
 /** Rail order: moving further down it travels "forward", up it "back". */
 const navigationOrder = navigationGroups.flatMap((group) => group.ids);
 /** A Model Card sits just past Model scores: opening one goes deeper. */

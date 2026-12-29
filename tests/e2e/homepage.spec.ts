@@ -166,11 +166,9 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
       .first();
     await expect(back).toBeVisible();
     await back.click();
-    if (phone)
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "AI model scores you can check.",
-      );
-    else await expectHome(page);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      phone ? "AI model scores you can check." : "Watch AI get better.",
+    );
   });
 }
 

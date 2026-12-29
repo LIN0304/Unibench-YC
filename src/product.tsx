@@ -22,6 +22,7 @@ import "./cosmic/motion.css";
 import "./motion.css";
 // Per-page restyles, one file per page unit, last of all.
 import "./cosmic/pages/shell.css";
+import "./cosmic/topics.css";
 import "./cosmic/pages/palette.css";
 import "./cosmic/pages/overview.css";
 import "./cosmic/pages/models.css";

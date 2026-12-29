@@ -34,6 +34,8 @@ The picture has at most 1,400 marks, and they are the same ones from the first s
 | `src/pulse/stage.ts`               | The engine: scroll in, picture out.                                                                                                                 |
 | `src/pulse/Film.tsx`, `film.css`   | The page: cards, title, key, exam switch, menu, the plate of a touched cell, the end.                                                               |
 
+The sidebar is `src/components/SiteNav.tsx`: the dashboard's folders as plain links, a rail from 1,101 px and a drawer below that. Both menus read one list, `src/lib/pages.ts`, and share the folders' own sheet, `src/cosmic/topics.css`, so a page added there appears in both.
+
 ## Rules
 
 - **The scroll is the only clock.** Scrolling back plays the film backwards, and the same place always shows the same picture. Two scenes also move on their own, the landscape and the ribbons, and they rest after 30 seconds without a touch. A picture that does not change draws nothing.

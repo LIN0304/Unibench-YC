@@ -16,12 +16,15 @@ body:has(> #root > .film) {
 .film {
   --gutter: 20px;
   --head: 60px;
+  /* The sidebar's width, where there is room for one (site-nav.css). */
+  --rail: 0px;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   color: var(--text);
   font: 400 16px/1.5 var(--font-prose);
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  padding-left: var(--rail);
 }
 .film ::selection {
   background: var(--ember);
@@ -98,7 +101,7 @@ body:has(> #root > .film) {
 .film-top {
   position: fixed;
   z-index: 5;
-  inset: 0 0 auto;
+  inset: 0 0 auto var(--rail);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -128,7 +131,11 @@ body:has(> #root > .film) {
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: 0 auto 0 -10px;
+  margin-right: auto;
+}
+.film-crumb {
+  display: none;
+  margin-right: auto;
 }
 .film-brand svg {
   width: 24px;
@@ -146,14 +153,14 @@ body:has(> #root > .film) {
   padding: 0 15px;
   font-size: 14px;
 }
-.film .film-top .film-motion {
+.film .film-top :is(.film-motion, .film-burger) {
   width: 40px;
   padding: 0;
 }
 .film-line {
   position: fixed;
   z-index: 6;
-  inset: 0 0 auto;
+  inset: 0 0 auto var(--rail);
   height: 2px;
   background: var(--ember);
   transform: scaleX(var(--way, 0));
@@ -583,6 +590,35 @@ body:has(> #root > .film) {
       transform: translateY(-14px);
       opacity: 0;
     }
+  }
+}
+@media (min-width: 1101px) {
+  .film {
+    --rail: 220px;
+  }
+  .film-top :is(.film-burger, .film-brand) {
+    display: none;
+  }
+  .film .film-crumb {
+    display: block;
+    margin-right: auto;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .film-crumb i {
+    margin: 0 6px;
+    font-style: normal;
+  }
+  .film-crumb b {
+    color: var(--text-strong);
+    font-weight: 560;
+  }
+}
+/* The sidebar takes its part; the cards give some of theirs. */
+@media (min-width: 1101px) and (max-width: 1339px) and (min-height: 481px) {
+  .film {
+    --gutter: 32px;
+    --side: 340px;
   }
 }
 /* On its side: the name, the date and the exam share one line. */
