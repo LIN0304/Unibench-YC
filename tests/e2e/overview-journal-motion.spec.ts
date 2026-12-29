@@ -222,7 +222,12 @@ test("the contents marker follows the reader and figure cards grow from their ch
   await page.goto("/dashboard?view=journal&post=how-to-read-a-benchmark-score");
   await expect(page.locator(".app-shell")).toBeVisible();
   const contents = page.locator(".jr-toc ol");
-  await page.evaluate(() => window.scrollTo(0, 2600));
+  // An essay opens on its pictures; its text, with the contents, comes after.
+  await expect(page.locator('[id="2-which-benchmark-exactly"]')).toBeVisible();
+  await page.evaluate(() => {
+    const head = document.getElementById("2-which-benchmark-exactly")!;
+    window.scrollTo(0, head.getBoundingClientRect().top + scrollY - 100);
+  });
   await expect(contents).toHaveAttribute("data-indicator", /placed|ready/);
   await expect
     .poll(() => indicatorOffset(contents, 'a[aria-current="location"]'))

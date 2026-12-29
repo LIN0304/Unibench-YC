@@ -127,7 +127,7 @@ async function setTheme(page: Page, theme: "dark" | "light") {
 }
 
 /** The plot has room from here up; under it each report is a hive. */
-const PLOT_FROM = 1280;
+const PLOT_FROM = 1366;
 /** A new width without a reload: waits until the plot has re-laid itself out,
  *  or the hives have taken its place. */
 async function resizeTo(page: Page, width: number) {
@@ -446,11 +446,11 @@ test("every column stands on one baseline and the head counts layers in cells", 
     })),
   ).toEqual({ stacked: "5.2px", expanded: "7.2px" });
 
-  // The voxel grows with the plot: 10px at 1366, 11px at 1440, 16px at 1920.
+  // The voxel grows with the plot: 11px at 1366, 12px at 1440, 16px at 1920.
   // Under the plot's floor the hives stand in for it (tested below).
   for (const [width, unit] of [
-    [1366, 1.25],
-    [1440, 1.375],
+    [1366, 1.375],
+    [1440, 1.5],
     [1920, 2],
   ] as const)
     for (const expand of [false, true]) {

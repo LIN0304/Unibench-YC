@@ -301,16 +301,22 @@ test("a mark says what it is under the pointer and opens its source", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/dashboard?view=models");
-  // One test at a time: each name leads its stem to the mark with its result.
+  // One test at a time: a model's mark stands on the rule under its name, as
+  // far along as its result. The pointer goes back along the rule to it.
   await toStep(page, 1);
+  await arrived(page, 1);
   const value = current(page).locator(".story-labels li").nth(1);
   const box = (await value.boundingBox())!;
-  await page.mouse.move(box.x - 22, box.y + box.height / 2);
+  const y = box.y + box.height + 11;
   const tip = page.locator(".story-tip");
+  let x = box.x + box.width;
+  for (; x > box.x - 500 && !(await tip.isVisible()); x -= 8)
+    await page.mouse.move(x, y);
   await expect(tip).toBeVisible();
   await expect(tip.locator("strong")).not.toBeEmpty();
   await expect(tip.locator("span")).not.toBeEmpty();
-  await page.mouse.click(box.x - 22, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
   await expect(shell(page)).toHaveAttribute("data-depth", "full");
 });
 
@@ -397,7 +403,8 @@ test("the front page runs a test and then says the score", async ({ page }) => {
   const errors = await open(page);
   const step = frames(page).nth(1);
   const score = step.locator('[data-tone="score"]');
-  const said = score.locator(".sr-only");
+  // The number is drawn in pixel alloy and stays in the page as text.
+  const said = score.locator(".px-text");
   await expect(said).toHaveText(/^\d+(\.\d+)?%$/);
   await toStep(page, 1);
   // The questions go through first; the score waits for the last of them.
@@ -550,6 +557,8 @@ test("the picture stands still while the words pass", async ({ page }) => {
         };
       });
     const before = await at();
+    // Over the words: the menu beside them keeps the wheel to itself.
+    await page.mouse.move(viewport.width * 0.4, viewport.height / 2);
     await page.mouse.wheel(0, 120);
     await expect.poll(async () => (await at()).words).toBe(before.words - 120);
     expect((await at()).stage).toBeCloseTo(before.stage, 0);
