@@ -1057,6 +1057,18 @@ test.describe("the rate ladder compares listed rates within one currency on a la
       const line = page.getByTestId("price-model-filter");
       await expect(line).toBeFocused();
       await expect(line).toBeInViewport();
+      // The service's answer shortens the words above the line. The browser
+      // keeps the line in place and corrects the scroll, so measure after it.
+      await expect(page.getByTestId("live-sources")).toHaveAttribute(
+        "data-connected",
+        "true",
+      );
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+      );
       const landed = await page.evaluate(() => window.scrollY);
       expect(landed).toBeGreaterThan(0);
       // The next Tab stays where the reader landed: the line's own button.
