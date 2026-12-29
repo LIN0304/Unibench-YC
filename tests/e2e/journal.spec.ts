@@ -65,35 +65,17 @@ test("the front page shows every post once and filters by category and search", 
   expect(errors).toEqual([]);
 });
 
-test("the masthead counts every post, and its rain spells only category names", async ({
+test("the masthead is a title, a sentence and four real counts, with nothing drawn behind them", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=journal");
-  // The frame line is pseudo-content; the same count prints in words below.
-  await expect(page.locator(".jr-masthead-frame")).toHaveAttribute(
-    "data-frame",
-    `UNIBENCH JOURNAL :: ${posts} POSTS`,
-  );
   await expect(
     page.locator(".jr-issue > div").filter({ hasText: /^Posts/ }),
   ).toContainText(String(posts));
-  // Where the story backdrop is part of the build, the masthead's matter is
-  // the cipher rain (its words are the category names: journal.test.ts).
-  if (await page.locator(".jr-masthead .cs-backdrop").count()) {
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (
-              window as unknown as {
-                __cosmicBackdrop?: () => { layers: string };
-              }
-            ).__cosmicBackdrop?.().layers ?? "",
-        ),
-      )
-      .toContain("rain");
-    await expect(page.locator("canvas")).toHaveCount(1);
-  }
+  await expect(page.locator(".jr-issue > div")).toHaveCount(4);
+  await expect(
+    page.locator(".jr-masthead :is(canvas, .cs-backdrop, .cs-frame)"),
+  ).toHaveCount(0);
 });
 
 test("article prose is Inter at 17px on a 68ch measure; headings are Plex Mono", async ({
@@ -128,7 +110,7 @@ test("article prose is Inter at 17px on a 68ch measure; headings are Plex Mono",
       .locator(selector)
       .first()
       .evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(family, selector).toMatch(/^"IBM Plex Mono"/);
+    expect(family, selector).toMatch(/^"Inter Variable"/);
   }
   // Six sections, one fuel cell each, named by their headings.
   await expect(page.locator(".jr-prose h2")).toHaveCount(6);
@@ -283,6 +265,7 @@ test("help explains both searches and opens the five-minute guide", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  await expect(page.locator(".app-shell")).toBeVisible();
   await page.keyboard.press("?");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Help & shortcuts");

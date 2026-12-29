@@ -220,6 +220,7 @@ test("the contents marker follows the reader and figure cards grow from their ch
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard?view=journal&post=how-to-read-a-benchmark-score");
+  await expect(page.locator(".app-shell")).toBeVisible();
   const contents = page.locator(".jr-toc ol");
   await page.evaluate(() => window.scrollTo(0, 2600));
   await expect(contents).toHaveAttribute("data-indicator", /placed|ready/);

@@ -18,32 +18,33 @@ async function open(
   await page.addInitScript(() => {
     const w = window as any;
     const proto = CanvasRenderingContext2D.prototype;
-    const { fillText, fillRect, strokeRect, clearRect } = proto;
+    const { fillText, fillRect, fill, stroke, arc, clearRect } = proto;
     const is = (c: CanvasRenderingContext2D, name: string) =>
       (c.canvas as HTMLCanvasElement).className.split(" ").includes(name);
     const spot = (
       c: CanvasRenderingContext2D,
       x: number,
       y: number,
-      wide: number,
-      high: number,
+      radius: number,
     ) => {
       const { a, d, e, f } = c.getTransform();
       const s = Math.min(2, devicePixelRatio);
       return {
         color: String(c.fillStyle),
         alpha: c.globalAlpha,
-        left: (a * x + e) / s,
-        right: (a * (x + wide) + e) / s,
-        top: (d * y + f) / s,
-        bottom: (d * (y + high) + f) / s,
+        left: (a * (x - radius) + e) / s,
+        right: (a * (x + radius) + e) / s,
+        top: (d * (y - radius) + f) / s,
+        bottom: (d * (y + radius) + f) / s,
       };
     };
     w.__TEXT__ = [];
-    w.__RECTS__ = [];
+    w.__DOTS__ = [];
+    w.__BEAMS__ = 0; // light and lines: everything drawn as a box
     w.__CALLS__ = { full: 0, open: 0, said: "" };
     proto.clearRect = function (...a) {
-      if (is(this, "scene-canvas")) [w.__TEXT__, w.__RECTS__] = [[], []];
+      if (is(this, "scene-canvas"))
+        [w.__TEXT__, w.__DOTS__, w.__BEAMS__] = [[], [], 0];
       return clearRect.apply(this, a);
     };
     proto.fillText = function (t, x, y, ...rest) {
@@ -52,15 +53,22 @@ async function open(
       if (is(this, "pj-sc-calls")) w.__CALLS__.said = t;
       return fillText.call(this, t, x, y, ...rest);
     };
-    proto.fillRect = function (x, y, wide, high) {
-      if (is(this, "scene-canvas"))
-        w.__RECTS__.push(spot(this, x, y, wide, high));
-      if (is(this, "pj-sc-calls")) w.__CALLS__.full++;
-      return fillRect.call(this, x, y, wide, high);
+    proto.fillRect = function (...a) {
+      if (is(this, "scene-canvas")) w.__BEAMS__++;
+      return fillRect.apply(this, a);
     };
-    proto.strokeRect = function (...a) {
+    proto.arc = function (x, y, radius, ...rest) {
+      if (is(this, "scene-canvas")) w.__DOTS__.push(spot(this, x, y, radius));
+      return arc.call(this, x, y, radius, ...rest);
+    };
+    // A planned call is a filled cell, a retry the outline of one.
+    proto.fill = function (...a: any[]) {
+      if (is(this, "pj-sc-calls")) w.__CALLS__.full++;
+      return (fill as any).apply(this, a);
+    };
+    proto.stroke = function (...a: any[]) {
       if (is(this, "pj-sc-calls")) w.__CALLS__.open++;
-      return strokeRect.apply(this, a);
+      return (stroke as any).apply(this, a);
     };
     // Giving a canvas its size is how the plan starts a new drawing.
     const size = Object.getOwnPropertyDescriptor(
@@ -76,7 +84,7 @@ async function open(
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/pulse");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;
@@ -141,7 +149,8 @@ test("a chapter rests as the tool alone, plays while it is read, and rests again
           () =>
             frame.evaluate(
               () =>
-                (window as any).__RECTS__.length +
+                (window as any).__DOTS__.length +
+                (window as any).__BEAMS__ +
                 document.querySelectorAll("[data-sc-lit]").length,
             ),
           `chapter ${k} plays`,
@@ -285,7 +294,7 @@ test("the workflow follows the scroll until the reader picks a step", async ({
   expect(await step()).toBe("Route");
 });
 
-test("the plan draws one square for each call", async ({ page }) => {
+test("the plan draws one cell for each call", async ({ page }) => {
   const frame = await open(page);
   await chapter(frame, 7, 0);
   await expect(frame.locator("body")).toHaveAttribute("data-act", "7");
@@ -312,14 +321,14 @@ test("the plan draws one square for each call", async ({ page }) => {
     .toMatch(/^Call [\d,]+ of [\d,]+ · [\d,.]+ s · \$[\d.]+$/);
 });
 
-test("squares land on the boxes of the next chapter", async ({ page }) => {
+test("values land on the dots of the next chapter", async ({ page }) => {
   const frame = await open(page);
   await frame.evaluate(() => {
     const w = window as any;
     scrollTo(0, w.__PULSE_SCENES__.at(3, 0.8));
   });
   await page.waitForTimeout(400);
-  // The last of the landing: the squares are down and the panel comes up under them.
+  // The last of the landing: the dots are down and the panel comes up under them.
   await frame.evaluate(() => {
     const w = window as any;
     const end = w.__PULSE_SCENES__.at(3, 1);
@@ -336,19 +345,18 @@ test("squares land on the boxes of the next chapter", async ({ page }) => {
       );
       const far = bars.map((bar) => {
         const y = bar.top - base.top + bar.height / 2;
-        const row = w.__RECTS__.filter(
-          (r: any) =>
-            r.alpha > 0.5 &&
-            r.bottom > y - 6 &&
-            r.top < y + 6 &&
-            r.right - r.left < 20,
+        const row = w.__DOTS__.filter(
+          (r: any) => r.alpha > 0.5 && r.bottom > y - 6 && r.top < y + 6,
         );
-        if (!row.length) return 999;
+        if (row.length < 2) return 999;
+        // The line starts at the zero; the middle of its last dot is the value.
         const left = Math.min(...row.map((r: any) => r.left));
-        const right = Math.max(...row.map((r: any) => r.right));
+        const last = row.reduce((a: any, b: any) =>
+          b.right - b.left > a.right - a.left ? b : a,
+        );
         return Math.max(
           Math.abs(left - (bar.left - base.left)),
-          Math.abs(right - (bar.right - base.left)),
+          Math.abs((last.left + last.right) / 2 - (bar.right - base.left)),
         );
       });
       return Math.max(...far);

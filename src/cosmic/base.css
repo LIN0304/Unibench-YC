@@ -1,23 +1,13 @@
 /*
- * Cosmic base: the ground every view stands on (docs/COSMIC.md §2.6.1).
- * Warm black with the reference's fallback glows at 60%, a hairline grille
- * (a 6 x 8 lattice of the viewport) and a static CRT raster. Panels are
- * opaque, so data is never drawn on raster.
- *
- * All of it is one tiled background on the shell (.app-shell), attached to
- * the page and scrolled with it. The shell's background colour stays the
- * opaque ground, which sticky plates match (live-upgrade's rate ladder head
- * compares itself with it). Fixed or blended full-viewport layers (the
- * reference's recipe) made every scroll frame repaint the whole page under
- * them: in a software-rendered Chromium a scroll frame took about 130ms
- * instead of 20ms, and long interaction specs timed out. Tiled gradients
- * are painted once per tile and scroll for free.
+ * Cosmic base: the ground every view stands on (docs/COSMIC.md). One plain
+ * warm black, scrolled with the page. The shell's background colour stays
+ * the opaque ground, which sticky heads match.
  */
 
 html {
   background: var(--bg);
   color-scheme: dark;
-  scrollbar-color: rgba(255, 138, 34, 0.75) #140b06;
+  scrollbar-color: rgba(255, 138, 34, 0.75) #0f0c0b;
 }
 body {
   background-color: var(--bg);
@@ -25,43 +15,12 @@ body {
 }
 .app-shell {
   background-color: var(--bg);
-  background-image:
-    /* Grille: hairlines at a sixth of the width and an eighth of the
-       height of the viewport. */
-    linear-gradient(90deg, rgba(255, 122, 26, 0.06) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(255, 138, 34, 0.042) 1px, transparent 1px),
-    /* CRT raster: one 1px scan line every 4px. */
-    linear-gradient(180deg, rgba(255, 138, 34, 0.04) 0 1px, transparent 1px),
-    /* The reference's fallback glows, at 60%. */
-    radial-gradient(
-      circle at 84% 110px,
-      rgba(255, 138, 34, 0.23),
-      transparent 28rem
-    ),
-    radial-gradient(
-      circle at 12% 80vh,
-      rgba(255, 122, 26, 0.17),
-      transparent 30rem
-    ),
-    /* Molten base: a touch warmer at the top of the page. */
-    linear-gradient(180deg, #140b06, #0e0804 100vh);
-  background-size:
-    calc(100vw / 6) calc(100vh / 8),
-    calc(100vw / 6) calc(100vh / 8),
-    100% 4px,
-    auto,
-    auto,
-    auto;
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
 }
 
-/* Selection: the reference recipe. The text-fill reset matters because
-   display ink paints its glyphs with background-clip:text. 7.45:1. */
+/* Selection. 7.45:1. */
 ::selection {
   background: rgba(255, 122, 26, 0.92);
-  color: #140b06;
-  -webkit-text-fill-color: #140b06;
-  text-shadow: none;
+  color: #0f0c0b;
 }
 
 /* Scrollbars: an ember thumb on the ground, through the standard
@@ -70,34 +29,14 @@ body {
    on each style recalc, which multiplied recalc time about fifteenfold on
    the catalog map (CDP Performance metrics, 527 nodes). */
 
-/* Display ink: molten type with an in-glyph raster. h1.page-title, story
-   h1s and section h2s at 24px and more. Painted with background-clip:text,
-   which the cursor scan skips (audit.ts). */
+/* Display type: h1.page-title, story h1s and section h2s. */
 .cs-display {
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-family: var(--font-prose);
+  font-weight: 560;
   letter-spacing: var(--track-display);
   line-height: var(--lh-display);
-  background-image: var(--raster-glyph), var(--ink-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 30px rgba(255, 122, 26, 0.28);
+  color: var(--text-strong);
   text-wrap: balance;
-}
-/* No raster under 32px: the scan gaps would eat the strokes. */
-.cs-display.cs-h2 {
-  background-image: var(--ink-display);
-}
-@media (forced-colors: active) {
-  .cs-display {
-    -webkit-text-fill-color: CanvasText;
-    background: none;
-    text-shadow: none;
-  }
-  .app-shell {
-    background-image: none;
-  }
 }
 
 /* Running prose stays Inter (D-3): Journal bodies, Evidence prose, the

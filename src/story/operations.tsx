@@ -4,7 +4,6 @@ import { Pause, Play } from "lucide-react";
 import pricing from "../../data/pricing/models.json";
 import sourceRegistry from "../../data/live/source-registry.json";
 import {
-  categoryColors,
   categoryLabels,
   journalFront,
   journalPosts,
@@ -17,14 +16,14 @@ import {
   sinceWords,
   useLiveModels,
 } from "../lib/liveModels";
-import { providerColor } from "../lib/modelScores";
 import { prefersReducedMotion } from "../lib/motion";
 import { dayDate } from "../lib/overview";
 import { createTaskPlan } from "../lib/taskPlan";
-import { chain, columns, list, orbit, rows, swarm } from "./figures";
-import type { Draw } from "./figures";
-import { rivers } from "./scenes";
-import { groupBy, num, top, words } from "./cells";
+import { chain, columns, list, rows, swarm } from "./figures";
+import type { Draw, Group } from "./figures";
+import { numeral } from "./numerals";
+import { rivers, towers } from "./scenes";
+import { glow, groupBy, num, top, words } from "./cells";
 import type { Cell, Story, StoryGo } from "./types";
 
 const toScores = {
@@ -55,8 +54,51 @@ const dollarTicks = (values: number[]) => {
 };
 const MONTHS_SHOWN = 12;
 
+/** A model on either list: the live one, or the one we keep. */
+interface Listed {
+  name: string;
+  company: string;
+  since: string | null;
+  note: string;
+  /** Dollars for a million tokens written. */
+  output: number | null;
+  go: StoryGo;
+}
+
+/** The list we keep, read only while the live one has not answered. */
+function useStored(wanted: boolean) {
+  const [stored, setStored] = useState<{ models: Listed[]; readAt: string }>();
+  useEffect(() => {
+    if (!wanted) return;
+    let gone = false;
+    void import("../space/data").then(({ models, readAt }) => {
+      if (gone) return;
+      setStored({
+        readAt,
+        models: models
+          .map((m) => ({
+            name: m.name,
+            company: m.maker,
+            since: m.date,
+            note: `${m.maker}. ${dayDate(m.date)}. ${m.price ? `${money(m.price[0])} per million output tokens` : "No price on its maker's page"}`,
+            output: m.price?.[0] ?? null,
+            go: (m.id
+              ? { to: "model", id: m.id }
+              : { to: "page", view: "space" }) as StoryGo,
+          }))
+          .sort((a, b) => b.since.localeCompare(a.since)),
+      });
+    });
+    return () => {
+      gone = true;
+    };
+  }, [wanted]);
+  return stored;
+}
+
 export function useLaunches(): Story {
   const { feed, status } = useLiveModels();
+  const stored = useStored(!feed);
   return useMemo(() => {
     const next: Story["next"] = [
       toScores,
@@ -73,34 +115,36 @@ export function useLaunches(): Story {
     ];
     const everything =
       "Every model in a table, with search, filters and prices.";
-    if (!feed)
+    const quiet =
+      status === "failed"
+        ? "The live list is not answering. We keep trying."
+        : "Asking for the live list…";
+    const models: Listed[] | undefined = feed
+      ? feed.models.map((m) => ({
+          name: m.name,
+          company: m.company,
+          since: m.since,
+          note: `${m.company}. ${sinceWords(m.since)}. ${priceWords(m.price)}`,
+          output: (m.price?.unit === "tokens" && m.price.output) || null,
+          go: { to: "link", url: m.url },
+        }))
+      : stored?.models;
+    if (!models?.length)
       return {
         cells: [],
-        steps: [
-          {
-            title: "Every new AI model.",
-            line:
-              status === "failed"
-                ? "The live list did not answer. We keep trying."
-                : "Asking for the live list…",
-            draw: nothing,
-          },
-        ],
+        steps: [{ title: "Every new AI model.", line: quiet, draw: nothing }],
         asOf: "Checked every minute while this page is open.",
         everything,
         next,
       };
-    const models = feed.models;
     const cells: Cell[] = models.map((m) => ({
       name: m.name,
-      note: `${m.company}. ${sinceWords(m.since)}. ${priceWords(m.price)}`,
-      color: providerColor(m.company),
-      hollow: !m.price,
-      go: { to: "link", url: m.url },
+      note: m.note,
+      color: glow(m.company),
+      go: m.go,
     }));
     const newest = models[0];
-    const monthOf = (since: string | null) => since?.slice(0, 7) ?? null;
-    const months = groupBy(models, (m) => monthOf(m.since))
+    const months = groupBy(models, (m) => m.since?.slice(0, 7))
       .sort((a, b) => a.key.localeCompare(b.key))
       .slice(-MONTHS_SHOWN);
     const monthName = (key: string) =>
@@ -108,10 +152,12 @@ export function useLaunches(): Story {
         month: "short",
         timeZone: "UTC",
       });
+    const makers: Group[] = groupBy(models, (m) => m.company).map((g) => ({
+      label: g.key,
+      members: g.members,
+    }));
     const priced = models.flatMap((m, index) =>
-      m.price?.unit === "tokens" && m.price.output && m.price.output > 0
-        ? [{ index, at: m.price.output }]
-        : [],
+      m.output && m.output > 0 ? [{ index, at: m.output }] : [],
     );
     const dearest = priced.reduce((a, b) => (b.at > a.at ? b : a), priced[0]);
     const cheapest = priced.reduce((a, b) => (b.at < a.at ? b : a), priced[0]);
@@ -119,38 +165,42 @@ export function useLaunches(): Story {
       index,
       label: models[index].name,
       value: money(at),
-      go: { to: "link", url: models[index].url } as StoryGo,
+      go: models[index].go,
     });
     const steps: Story["steps"] = [
       {
         title: `New: ${newest.name}.`,
-        line: `The newest of ${num(models.length)} models. ${newest.company}, ${sinceWords(newest.since)}. ${priceWords(newest.price)}.`,
-        draw: orbit({ mark: 0 }),
-        link: { label: "Open its page", go: { to: "link", url: newest.url } },
+        line: feed
+          ? `The newest of ${num(models.length)} models. ${newest.note}.`
+          : `${quiet} Until then, the ${num(models.length)} models we keep, newest first.`,
+        draw: numeral(num(models.length), makers, {
+          cells: true,
+          call: {
+            index: 0,
+            text: newest.name,
+            value: newest.since
+              ? dayDate(newest.since.slice(0, 10))
+              : undefined,
+            go: newest.go,
+          },
+        }),
+        link: { label: "Open its page", go: newest.go },
       },
       {
         title: "Month by month.",
-        line: "When each model reached a public API. The last month is not over.",
+        line: feed
+          ? "When each model reached a public API. The last month is not over."
+          : "When each model came out. The last month is not over.",
         via: "rain",
         draw: columns(
           months.map((g) => ({ label: monthName(g.key), members: g.members })),
-          { solid: 0.42 },
         ),
       },
       {
         title: "Who ships the most.",
         line: "Models per company. A count, not a ranking of quality.",
         via: "wave",
-        draw: rows(
-          top(
-            groupBy(models, (m) => m.company).map((g) => ({
-              label: g.key,
-              members: g.members,
-            })),
-            12,
-            "Other companies",
-          ),
-        ),
+        draw: rows(top(makers, 12, "Other companies")),
       },
     ];
     if (priced.length > 1)
@@ -166,11 +216,13 @@ export function useLaunches(): Story {
     return {
       cells,
       steps,
-      asOf: `Last checked ${feed.checkedAt.slice(11, 16)} UTC. This page checks again every minute.`,
+      asOf: feed
+        ? `Last checked ${feed.checkedAt.slice(11, 16)} UTC. This page checks again every minute.`
+        : `Our own list, read ${dayDate(stored!.readAt)}: the models Epoch AI tested. The live list replaces it when it answers.`,
       everything,
       next,
     };
-  }, [feed, status]);
+  }, [feed, status, stored]);
 }
 
 const SOURCE_WORDS: Record<string, string> = {
@@ -190,7 +242,7 @@ export function useLive(): Story {
     const cells: Cell[] = priced.map((p) => ({
       name: `${p.modelName}: ${money(p.output)}`,
       note: `${p.provider}. ${money(p.input)} in, ${money(p.output)} out, per million tokens`,
-      color: providerColor(p.provider),
+      color: glow(p.provider),
       go: {
         to: "everything",
         view: "live",
@@ -202,40 +254,24 @@ export function useLive(): Story {
       ...sourceRegistry.sources.map((s) => ({
         name: s.name,
         note: s.host,
-        color: "#a9b7d0",
+        color: glow(s.kind),
         go: { to: "link", url: s.url } as StoryGo,
       })),
     );
-    // One name per price: the same model often has several set-ups.
-    const seen = new Set<string>();
-    const named = [...priced]
-      .sort((a, b) => b.output! - a.output!)
-      .filter((p) => {
-        const key = `${p.provider}${p.output}`;
-        return !seen.has(key) && Boolean(seen.add(key));
-      });
-    const shown = [
-      named[0],
-      named[Math.floor(named.length / 2)],
-      named[named.length - 1],
-    ];
     return {
       cells,
       steps: [
         {
           title: "What AI costs.",
-          line: "Dollars per million output tokens. Each mark on the line is ten times more.",
-          draw: swarm(
-            priced.map((p, index) => ({ index, at: p.output! })),
-            {
-              ticks: dollarTicks(priced.map((p) => p.output!)),
-              named: shown.map((p) => ({
-                index: priced.indexOf(p),
-                label: p.modelName,
-                value: money(p.output),
-                go: cells[priced.indexOf(p)].go,
-              })),
-            },
+          line: "One cell is one dollar, for a million tokens the model writes.",
+          draw: towers(
+            priced.map((p, index) => ({
+              index,
+              label: p.modelName,
+              value: money(p.output),
+              at: p.output!,
+              go: cells[index].go,
+            })),
           ),
           link: {
             label: "Newest models and prices",
@@ -385,12 +421,13 @@ export function useJournal(): Story {
     const cells: Cell[] = journalPosts.map((post) => ({
       name: post.title,
       note: `${categoryLabels[post.category]}. ${postDate(post)}`,
-      color: categoryColors[post.category],
+      color: glow(post.category),
       go: go(post),
     }));
     const item = (post: JournalPost) => ({
       index: journalPosts.indexOf(post),
       label: post.title,
+      more: `${categoryLabels[post.category]}. ${postDate(post)}`,
       go: go(post),
     });
     return {

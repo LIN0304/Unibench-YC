@@ -19,7 +19,7 @@ async function frameOf(page: Page): Promise<Frame> {
 async function boot(page: Page, suffix = hash()) {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`/${suffix}`);
+  await page.goto(`/pulse${suffix}`);
   return frameOf(page);
 }
 async function click(control: Locator) {
@@ -89,7 +89,7 @@ test("an in-place shared hash updates exact evidence while retaining the current
   let frame = await boot(page);
   await click(frame.locator("#lab-show-scanner"));
   await frame.locator('#protocol-inline [data-scan-side="B"]').selectOption(other.id);
-  await page.goto(`/${hash(other.id, "lineage")}`);
+  await page.goto(`/pulse${hash(other.id, "lineage")}`);
   frame = await frameOf(page);
   await expect.poll(async () => (await state(frame)).cell).toBe(other.id);
   expect((await state(frame)).report).toBe(other.sourceId);

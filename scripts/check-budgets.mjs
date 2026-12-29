@@ -36,7 +36,13 @@ const BASELINE = {
 
 const KB = 1000;
 const BUDGET = {
-  /* Main entry JS: baseline + 40 kB gz (U0 itself stays within + 15). */
+  /* The front door ("/"): everything it loads before it can be used.
+     100 kB until its picture got a lens (glow, depth of field, film), which
+     is 4 kB of it. React is two thirds of the rest. */
+  frontGz: 105 * KB,
+  frontCssBytes: 50 * KB,
+  /* The app behind it (src/product.tsx), which was the entry until the front
+     door got its own. Main JS: baseline + 40 kB gz (U0 itself stays within + 15). */
   entryGz: BASELINE.entryGz + 40 * KB,
   /* Entry plus every chunk it imports statically. */
   initialGz: BASELINE.initialGz + 60 * KB,
@@ -45,7 +51,10 @@ const BUDGET = {
   chunks: {
     lineage: 70,
     launches: 60,
-    story: 40,
+    // Every simple page and essay, and the WebGL stage they are drawn on: one
+    // file, fetched once, in place of a chart library.
+    story: 48,
+    space: 45,
     "cosmic-field": 14,
     "cosmic-forge": 120,
   },
@@ -57,6 +66,7 @@ const BUDGET = {
     "data/benchmarks/record-families.json": 25,
     "data/availability/status.json": 60,
     "data/availability/models.json": 300,
+    "data/independent/models.json": 80,
   },
   cosmicCssLines: 2400,
   /* CSS every page loads: the entry's sheets and those of the chunks it
@@ -68,6 +78,7 @@ const BUDGET = {
     lineage: 20,
     launches: 20,
     story: 20,
+    space: 20,
   },
 };
 
@@ -105,10 +116,39 @@ function measure(dir) {
   };
   const entryKey = entries.find(([, chunk]) => chunk === entry)[0];
   visit(entryKey);
-  const initialGz = [...seen]
-    .map((key) => manifest[key].file)
-    .filter((file) => file.endsWith(".js"))
-    .reduce((sum, file) => sum + gz(join(dir, file)), 0);
+  const jsOf = (keys) =>
+    [...keys]
+      .map((key) => manifest[key].file)
+      .filter((file) => file.endsWith(".js"))
+      .reduce((sum, file) => sum + gz(join(dir, file)), 0);
+  const cssOf = (keys) =>
+    [...new Set([...keys].flatMap((key) => manifest[key].css ?? []))].reduce(
+      (sum, file) => sum + statSync(join(dir, file)).size,
+      0,
+    );
+  // Each address loads the entry and then its own page (src/main.tsx).
+  // (Lazy views import from the product too, so the manifest may list a page
+  // as a shared chunk: it is found by its name.)
+  const pageOf = (name) => {
+    const [key] =
+      entries.find(
+        ([, chunk]) => chunk.name === name && chunk.file.endsWith(".js"),
+      ) ?? [];
+    if (!key) throw new Error(`the manifest has no ${name} chunk`);
+    return key;
+  };
+  const front = new Set(seen);
+  const walkFront = (key) => {
+    if (front.has(key)) return;
+    front.add(key);
+    for (const next of manifest[key]?.imports ?? []) walkFront(next);
+  };
+  walkFront(pageOf("Front"));
+  const frontGz = jsOf(front);
+  const frontCssBytes = cssOf(front);
+  const app = manifest[pageOf("product")];
+  visit(pageOf("product"));
+  const initialGz = jsOf(seen);
   const chunks = {};
   for (const [, chunk] of entries)
     if (chunk.name && chunk.file.endsWith(".js"))
@@ -139,7 +179,9 @@ function measure(dir) {
     .filter((file) => /ibm-plex-mono-.*\.woff2$/.test(file))
     .map((file) => relative(dir, file));
   return {
-    entryGz: gz(join(dir, entry.file)),
+    frontGz,
+    frontCssBytes,
+    entryGz: gz(join(dir, app.file)),
     initialGz,
     chunks,
     cssBytes,
@@ -198,7 +240,9 @@ const check = (name, value, limit, show = kb) =>
 const skip = (name, why) =>
   rows.push({ name, value: why, limit: "", ok: true });
 
-check("Main entry JS (gz)", m.entryGz, BUDGET.entryGz);
+check("Front door JS: entry + static imports (gz)", m.frontGz, BUDGET.frontGz);
+check("Front door CSS (raw)", m.frontCssBytes, BUDGET.frontCssBytes);
+check("App JS (gz)", m.entryGz, BUDGET.entryGz);
 check("Initial JS: entry + static imports (gz)", m.initialGz, BUDGET.initialGz);
 for (const [name, limit] of Object.entries(BUDGET.chunks))
   if (name in m.chunks)

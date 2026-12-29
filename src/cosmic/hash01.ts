@@ -1,5 +1,5 @@
 // Ported from LIN0304/ray-blog app/cosmic-scale/fx/pixelGrammar.ts and
-// app/cosmic-scale/interactions/scramble.ts @42a3fb2 (same owner).
+// app/cosmic-scale (its glyph-text helper) @42a3fb2 (same owner).
 //
 // The cosmic layers' only noise sources. Layouts, backdrops and glyph
 // effects must look the same on every load and in every test, so nothing
@@ -11,7 +11,7 @@ export { hash01 } from "./pixelGrammar";
 
 /**
  * Stable hash of an integer index (Knuth multiplicative on 32 bits), the
- * one scramble.ts uses for its per-glyph stagger. Unlike hash01 it never
+ * one the original used for its per-glyph stagger. Unlike hash01 it never
  * touches floating-point trigonometry, so it is identical on every engine.
  */
 export function hashIndex01(index: number): number {

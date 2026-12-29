@@ -1,12 +1,6 @@
 /* Frontier Pulse · system tokens. Mirrors src/polish.css §1 (motion, breaking
    the frame, planes) and the dashboard's token names, so the evidence
    primitives and the motion grammar apply here unchanged. Orchestrator-owned. */
-/* Two faces only, as on the dashboard. The regular one also answers the
-   sheets' in-between weights, so a 540 label is not drawn bold. */
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-display: swap; font-weight: 100 599;
-  src: url("/continuum/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-display: swap; font-weight: 600 900;
-  src: url("/continuum/fonts/ibm-plex-mono-latin-700-normal.woff2") format("woff2"); }
 :root, body {
   --text: var(--fg);
   --text-strong: var(--mp-strong);
@@ -20,7 +14,7 @@
   --negative: var(--mp-negative);
   --warning: #f2c35b;
   --warning-soft: #2c2415;
-  --code-font: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --code-font: "Inter Variable", "Inter", system-ui, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --motion-ack: 110ms;

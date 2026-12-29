@@ -13,6 +13,7 @@ const VIEWS = [
   "frontier",
   "launches",
   "observatory",
+  "space",
   "models",
   "reviews",
   "explore",
@@ -53,7 +54,7 @@ test("the stored light theme is ignored and left alone; there is no theme switch
     await expect(page.getByRole("button", { name })).toHaveCount(0);
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(14, 8, 4)",
+    "rgb(5, 4, 3)",
   );
 });
 
@@ -69,27 +70,32 @@ test("no light-theme rule is left in the dashboard's theme sheet or shell", asyn
 });
 
 for (const view of VIEWS)
-  test(`${view.split("&")[0]}: warm black ground, square corners, Plex Mono 700 and Inter loaded`, async ({
+  test(`${view.split("&")[0]}: near-black ground, round corners, one typeface`, async ({
     page,
   }) => {
     await open(page, view);
     await expect(page.locator("body")).toHaveCSS(
       "background-color",
-      "rgb(14, 8, 4)",
+      "rgb(5, 4, 3)",
     );
-    // The idle warm-up loads Plex Mono 400 and 700; Inter carries prose.
+    // Inter carries everything: the title, the buttons and the words.
     await expect
       .poll(
         () =>
-          page.evaluate(() => [
-            document.fonts.check('700 16px "IBM Plex Mono"'),
-            document.fonts.check('400 16px "IBM Plex Mono"'),
-            document.fonts.check('400 16px "Inter Variable"'),
-          ]),
+          page.evaluate(() =>
+            document.fonts.check('600 16px "Inter Variable"'),
+          ),
         { timeout: 8000 },
       )
-      .toEqual([true, true, true]);
-    const round = await page.evaluate(() =>
+      .toBe(true);
+    const faces = await page
+      .locator("body, h1, .button")
+      .evaluateAll((els) =>
+        els.map((el) => getComputedStyle(el).fontFamily.split(",")[0]),
+      );
+    expect(new Set(faces)).toEqual(new Set(['"Inter Variable"']));
+    // A button is a pill and a panel or a field is round; none is square.
+    const square = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
           '.panel, .button, input:not([type="radio"], [type="range"], [type="hidden"]), select, textarea',
@@ -98,11 +104,14 @@ for (const view of VIEWS)
         .filter((el) => el.getClientRects().length > 0)
         .map((el) => ({
           el: `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")}`,
-          radius: getComputedStyle(el).borderTopLeftRadius,
+          radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
+          least: el.matches(".button")
+            ? el.getBoundingClientRect().height / 2
+            : 1,
         }))
-        .filter(({ radius }) => radius !== "0px"),
+        .filter(({ radius, least }) => radius < least),
     );
-    expect(round).toEqual([]);
+    expect(square).toEqual([]);
   });
 
 test("Benchmark graph and Model releases are registered: titles, crumbs and their places in the rail", async ({
@@ -144,6 +153,7 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
     "Frontier lab",
     "Model releases",
     "Observatory",
+    "Model space",
     "Model scores",
   ]);
   expect(groups.find((g) => g.label === "Research")!.items).toEqual([
@@ -208,11 +218,11 @@ test("the new views' header actions: export events and their destinations", asyn
   );
 });
 
-test("an unknown view still falls back to Frontier Pulse", async ({ page }) => {
+test("an unknown view still falls back to the home page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?view=graph-of-everything");
   await expect(page.locator(".app-shell")).toHaveCount(0);
-  await expect(page).toHaveTitle("Frontier Pulse — UniBench");
+  await expect(page).toHaveTitle("UniBench: AI model scores you can check");
 });
 
 for (const path of ["system", "switch"] as const)
@@ -258,7 +268,7 @@ test("the focus ring is the cursor: polish's --focus-ring follows --accent to LO
     const el = document.activeElement as HTMLElement;
     return [getComputedStyle(el).boxShadow, getComputedStyle(el).outlineColor];
   });
-  expect(shadows.join(" ")).toContain("255, 208, 138");
+  expect(shadows.join(" ")).toContain("255, 224, 196");
   // The ring itself is polish §1's, untouched: a ground gap, then the
   // accent, which now resolves to the cursor.
   expect(
@@ -268,5 +278,5 @@ test("the focus ring is the cursor: polish's --focus-ring follows --accent to LO
         .trim()
         .toLowerCase(),
     ),
-  ).toBe("0 0 0 2px #0e0804, 0 0 0 4px #ffd08a");
+  ).toBe("0 0 0 2px #050403, 0 0 0 4px #ffe0c4");
 });

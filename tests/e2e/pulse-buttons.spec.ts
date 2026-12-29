@@ -71,7 +71,7 @@ const lab = (frame: Frame): Promise<any> =>
 async function boot(page: Page, hash = ""): Promise<Frame> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`/${hash}`);
+  await page.goto(`/pulse${hash}`);
   const iframe = page.locator('iframe[title="Frontier Pulse"]');
   await expect(iframe).toBeVisible();
   const frame = await iframe
@@ -1097,7 +1097,7 @@ test("original evidence inspector opens exact dashboard evidence and official pr
   );
   expect(new URL(page.url()).searchParams.get("observation")).toBe(selected);
   await expect(page.getByRole("dialog")).toContainText(selected);
-  await page.goto("/");
+  await page.goto("/pulse");
   frame = (await page
     .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
@@ -1126,7 +1126,7 @@ for (const width of [375, 705, 768]) {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 818 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/pulse");
     const frame = (await page
       .locator('iframe[title="Frontier Pulse"]')
       .elementHandle()
@@ -1185,6 +1185,14 @@ test("share view and fullscreen controls retain the selected evidence and expose
   expect(params.get("report")).toBe(original.report);
   expect(params.has("notes")).toBe(false);
   await click(frame.locator("#fullscreen-toggle"), info);
+  // The browser answers a moment later: full screen, or a word that says no.
+  await frame.waitForFunction(
+    () =>
+      document.fullscreenElement ||
+      document
+        .querySelector("#toast")
+        ?.textContent?.includes("Fullscreen is unavailable"),
+  );
   const full = await frame.evaluate(() => Boolean(document.fullscreenElement));
   await info.attach("fullscreen-outcome", {
     body: JSON.stringify({ entered: full }),
@@ -1216,7 +1224,10 @@ test("remaining story entry buttons, report guides, modal launchers and keyboard
     );
     expect((await state(frame)).report).toBe(source.id);
   }
-  await click(frame.locator(".brand"), info);
+  // The mark leads to the front door; the first chapter's own button leads back.
+  await expect(frame.locator(".brand")).toHaveAttribute("href", "/");
+  await expect(frame.locator(".brand")).toHaveAttribute("target", "_top");
+  await click(frame.locator('.side-index [data-go="0"]'), info);
   await expect(frame.locator("body")).toHaveAttribute("data-act", "0");
   await click(frame.locator(".nav-scenario"), info);
   await expect(frame.locator("body")).toHaveAttribute("data-act", "7");

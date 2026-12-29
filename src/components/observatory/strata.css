@@ -22,24 +22,20 @@
   /* The ground every voxel face is mixed with, so faces stay opaque and a
      face never shows the one behind it through itself. */
   --strata-ground: var(--surface-muted);
-  --strata-face-top: color-mix(in srgb, var(--text) 82%, var(--strata-ground));
-  --strata-face-left: color-mix(in srgb, var(--text) 62%, var(--strata-ground));
-  --strata-face-right: color-mix(
-    in srgb,
-    var(--text) 48%,
-    var(--strata-ground)
-  );
+  --strata-face-top: #ff9a45;
+  --strata-face-left: var(--ember);
+  --strata-face-right: color-mix(in srgb, var(--ember) 62%, var(--strata-ground));
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--strata-ground);
-  border-radius: 5px;
-  overflow: hidden;
+  overflow: clip;
   /* The workspace's layout follows the section's own width, not the
      viewport's: the app's side rail takes a different share at each width. */
   container: strata / inline-size;
+  border-radius: var(--panel-radius);
 }
 /* The light theme's text ink is dark, so its faces use their own measured
-   mixes: 78/62/50%, each at least 3.1:1 on #fff and #eef0f4. */
+   mixes: 78/62/50%, each at least 3.1:1 on #fff and #f3efec. */
 /* Every stop on the section's keyboard path, not only the report list,
    scrolls clear of the sticky top bar when focus brings it into view: the
    list is long, so the stop after it (the inspector's Previous, or the
@@ -236,7 +232,7 @@
    the cells behind it and never reads as a see-through gap. */
 :is(.strata-voxel, .strata-glyph):not([data-state="numeric"]) path {
   fill: var(--strata-ground);
-  stroke: var(--muted);
+  stroke: #a08872;
   stroke-width: 1;
 }
 :is(.strata-voxel, .strata-glyph):not([data-state="numeric"]) .voxel-top {
@@ -332,8 +328,9 @@
   font-weight: 600;
 }
 .strata-outline {
-  fill: none;
-  stroke: var(--accent);
+  fill: rgba(255, 246, 238, 0.05);
+  stroke: var(--lock);
+  stroke-opacity: 0.6;
   stroke-width: 2;
   pointer-events: none;
 }
@@ -399,7 +396,7 @@
   height: 24px;
   margin: 0;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: 0;
   background: linear-gradient(
       to right,
       var(--muted) 0 var(--fill, 100%),
@@ -418,7 +415,7 @@
   margin-top: 4px;
   border-radius: 50%;
   border: 2px solid var(--strata-ground);
-  background: var(--accent);
+  background: var(--ember);
 }
 .strata-scrubber input::-moz-range-track {
   background: transparent;
@@ -428,7 +425,7 @@
   height: 12px;
   border-radius: 50%;
   border: 2px solid var(--strata-ground);
-  background: var(--accent);
+  background: var(--ember);
 }
 
 /* ---- 6. Report list ------------------------------------------------------- */
@@ -458,7 +455,7 @@
   padding: 10px 0;
   border: 0;
   border-bottom: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: none;
   color: var(--text);
   text-align: left;
@@ -523,11 +520,11 @@
   align-items: center;
   min-height: 24px;
   padding: 0 10px;
-  border: 1px solid var(--line-mark);
-  border-radius: 999px;
+  border: 1px solid var(--field-line);
   font-size: 12px;
   color: var(--text);
   white-space: nowrap;
+  border-radius: 8px;
 }
 .strata-inspector h3 {
   font-size: 23px;
@@ -662,6 +659,7 @@
   border: 1px solid transparent;
   font-size: 14px;
   color: var(--text);
+  border-radius: var(--round);
 }
 .evidence-strata .strata-publication-nav button:first-child {
   justify-content: flex-start;

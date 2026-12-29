@@ -11,7 +11,6 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
-import { hierarchy, treemap } from "d3-hierarchy";
 import type { Benchmark, Filters } from "../lib/catalog";
 import {
   benchmarks as catalog,
@@ -25,6 +24,7 @@ import {
 import { domains } from "../data/ontology";
 import { motionMs, useReducedMotion, useSlidingIndicator } from "../lib/motion";
 import { SETTLING_ROWS, useFlip } from "../lib/flip";
+import type { honeycombMap } from "../lib/honeycombMap";
 import { CountValue } from "./CountValue";
 import "./capability-map.css";
 import { VisualPanelBoundary } from "./VisualPanelBoundary";
@@ -82,7 +82,7 @@ const anchors: Record<string, [number, number]> = {
 const UNRESOLVED = "unresolved";
 const NO_SAVED: string[] = [];
 /** Unresolved records have no capability, so no ontology colour: a cool grey. */
-const UNRESOLVED_INK = "#bcc9d8";
+const UNRESOLVED_INK = "#847f7a";
 /**
  * A capability's one colour, straight from the ontology. It is a raw
  * colour: every mark draws it through `.ev-ink` (`--ev-ink`, then
@@ -630,7 +630,7 @@ export function treemapLabelFit(
   )
     return "full";
   // A tall, narrow tile still names itself: its name and count may sit 6k
-  // from the edges (treemapTextPad) rather than 12k.
+  // from the edges rather than 12k.
   if (
     w >= Math.max(text.nameWidth, text.countWidth) + 12 * k &&
     h >= 70 * k &&
@@ -640,21 +640,6 @@ export function treemapLabelFit(
   if (w >= text.keyWidth + 12 * k && h >= 34 * k && h >= name + 8 * k)
     return "key";
   return "none";
-}
-
-/** The inset of a tile's words: 12k where they have the room, else 6k. */
-export function treemapTextPad(
-  w: number,
-  text: TreemapText,
-  fit: TreemapFit,
-  k: number,
-) {
-  const widest = Math.max(
-    text.nameWidth,
-    text.countWidth,
-    fit === "full" ? text.unitWidth : 0,
-  );
-  return w >= widest + 24 * k ? 12 * k : 6 * k;
 }
 
 /* ---- Inspector hand-off ------------------------------------------------- */
@@ -773,7 +758,7 @@ export function CapabilityMap({
             aria-pressed={mode === "treemap"}
             onClick={() => choose("treemap")}
           >
-            Treemap
+            Honeycomb
           </button>
         </div>
       </div>
@@ -1321,43 +1306,40 @@ function MapFigure({
       : items[0]?.id;
   const preview = byId.get(hover) ?? byId.get(keyboardRecord);
 
-  const tree = useMemo(() => {
-    const present = groups.filter((g) => g.count > 0);
-    if (!present.length) return [];
-    const root = hierarchy<{
-      name: string;
-      value?: number;
-      children?: { name: string; value: number }[];
-    }>({
-      name: "atlas",
-      children: present.map((g) => ({ name: g.id, value: g.count })),
-    })
-      .sum((d) => d.value || 0)
-      .sort((a, b) => (b.value || 0) - (a.value || 0));
-    return treemap<{
-      name: string;
-      value?: number;
-      children?: { name: string; value: number }[];
-    }>()
-      .size([VIEW_W, VIEW_H])
-      .padding(5)
-      .round(true)(root)
-      .leaves();
-  }, [groups]);
+  // The honeycomb's own code loads with the first look at it.
+  const [arrange, setArrange] = useState<typeof honeycombMap | null>(null);
+  useEffect(() => {
+    if (mode !== "treemap") return;
+    let left = false;
+    void import("../lib/honeycombMap").then((hive) => {
+      if (!left) setArrange(() => hive.honeycombMap);
+    });
+    return () => {
+      left = true;
+    };
+  }, [mode]);
+  const most = Math.max(1, ...groups.map((g) => g.count));
+  const map = useMemo(
+    () =>
+      arrange?.(
+        groups.filter((g) => g.count > 0),
+        VIEW_W,
+        VIEW_H,
+        30 * k,
+      ),
+    [arrange, groups, k],
+  );
   const tiles = useMemo(
     () =>
-      tree.map((n) => {
-        const g = groupById.get(n.data.name)!;
-        const w = n.x1 - n.x0;
-        const h = n.y1 - n.y0;
-        const text = tileText.get(g.id);
+      (map?.regions ?? []).map(({ id, x, y, w, h }) => {
+        const g = groupById.get(id)!;
+        const text = tileText.get(id);
         const fit: TreemapFit = text
           ? treemapLabelFit({ w, h }, text, k)
           : "none";
-        const pad = text ? treemapTextPad(w, text, fit, k) : 12 * k;
-        return { g, x: n.x0, y: n.y0, w, h, fit, pad };
+        return { g, x, y, w, h, fit };
       }),
-    [tree, groupById, tileText, k],
+    [map, groupById, tileText, k],
   );
   const treeTargets = useMemo(
     () =>
@@ -1484,7 +1466,7 @@ function MapFigure({
         <span className="map-kicker-words">
           {empty
             ? "No records in view"
-            : `${items.length === 1 ? "record" : "records"}${inView ? " in view" : ""} · grouped by primary capability · ${mode === "network" ? "label" : "tile"} numbers count primary records`}
+            : `${items.length === 1 ? "record" : "records"}${inView ? " in view" : ""} · grouped by primary capability · ${mode === "network" ? "label numbers" : "one cell each, numbers"} count primary records`}
         </span>
       </p>
       <div
@@ -1503,7 +1485,7 @@ function MapFigure({
           aria-label={
             mode === "network"
               ? `${plural(items.length, "catalog record", "catalog records")} grouped by primary capability. Select a capability label to filter, or a dot to inspect a record.`
-              : `${plural(items.length, "catalog record", "catalog records")} as tiles by primary capability. Select a tile to filter the catalog.`
+              : `${plural(items.length, "catalog record", "catalog records")} as honeycomb cells, grouped by primary capability. Select a group to filter the catalog.`
           }
           style={{ "--map-k": k } as CSSProperties}
         >
@@ -1695,13 +1677,25 @@ function MapFigure({
             </>
           ) : (
             <g className="map-tiles">
-              {tiles.map(({ g, x, y, w, h, fit, pad }) => {
+              {tiles.map(({ g, fit }) => {
+                const hive = map?.hives.get(g.id);
+                if (!hive) return null;
                 const name = TYPE.tileName * k;
                 const count = TYPE.tileCount * k;
                 const unit = TYPE.tileUnit * k;
-                // 4k above the first box; treemapLabelFit keeps 4k below the last.
-                const top = y + 4 * k;
-                const nameBase = top + ASCENT * name;
+                const mid = (axis: "x" | "y") =>
+                  round2(
+                    hive.cells.reduce((sum, cell) => sum + cell[axis], 0) /
+                      hive.cells.length,
+                  );
+                const x = mid("x");
+                // The words stand round the middle of the group's cells.
+                const tall =
+                  (ASCENT + DESCENT) *
+                  (fit === "key"
+                    ? name
+                    : name + count + (fit === "full" ? unit : 0));
+                const nameBase = mid("y") - tall / 2 + ASCENT * name;
                 const countBase = nameBase + DESCENT * name + ASCENT * count;
                 const unitBase = countBase + DESCENT * count + ASCENT * unit;
                 return (
@@ -1730,26 +1724,21 @@ function MapFigure({
                       } else moveFocus(e, g.id, treeTargets, "domain");
                     }}
                   >
-                    <rect
-                      className={`treemap-tile ev-ink${g.id === UNRESOLVED ? " is-unresolved" : ""}`}
-                      style={inkStyle(g.id)}
-                      x={x}
-                      y={y}
-                      width={w}
-                      height={h}
-                      rx="3"
+                    {/* One cell per record, and the outline of them all. */}
+                    <path className="treemap-hit" d={hive.hit} />
+                    <path
+                      className={`treemap-tile${g.id === UNRESOLVED ? " is-unresolved" : ""}`}
+                      style={{ "--heat": g.count / most } as CSSProperties}
+                      d={hive.fill}
                     />
-                    <rect
-                      className="focus-ring"
-                      x={x + 3}
-                      y={y + 3}
-                      width={Math.max(0, w - 6)}
-                      height={Math.max(0, h - 6)}
-                      rx="2"
+                    <path
+                      className={`treemap-edge${g.id === UNRESOLVED ? " is-unresolved" : ""}`}
+                      d={hive.edge}
                     />
+                    <path className="focus-ring" d={hive.edge} />
                     {fit === "key" && (
                       <text
-                        x={x + 6 * k}
+                        x={x}
                         y={round2(nameBase)}
                         className="treemap-label treemap-key"
                       >
@@ -1759,14 +1748,14 @@ function MapFigure({
                     {(fit === "full" || fit === "count") && (
                       <>
                         <text
-                          x={round2(x + pad)}
+                          x={x}
                           y={round2(nameBase)}
                           className="treemap-label"
                         >
                           {g.shortLabel}
                         </text>
                         <text
-                          x={round2(x + pad)}
+                          x={x}
                           y={round2(countBase)}
                           className="treemap-count"
                         >
@@ -1776,7 +1765,7 @@ function MapFigure({
                     )}
                     {fit === "full" && (
                       <text
-                        x={round2(x + pad)}
+                        x={x}
                         y={round2(unitBase)}
                         className="treemap-unit"
                       >
@@ -1845,24 +1834,24 @@ function MapFigure({
                 ? `${preview.name} · ${preview.kind}`
                 : mode === "network"
                   ? "Point at a dot or use the arrow keys to preview a record"
-                  : "Choose a tile to show its capability in the catalog"}
+                  : "Choose a group to show its capability in the catalog"}
             </p>
             <p className="map-caveat">
               {mode === "network"
                 ? "Position is schematic: distance does not measure similarity."
-                : "Area counts primary records; tile position carries no meaning."}
+                : "One cell is one record; its position carries no meaning."}
             </p>
             <p className="map-legend">
               {mode === "network"
                 ? "1 dot = 1 catalog record · ring = report-only record · dashed line = also assigned to another capability"
-                : "1 tile = 1 primary capability · the unresolved tile holds records with no capability assigned"}
+                : "1 cell = 1 catalog record, in its primary capability · unresolved holds records with no capability assigned"}
             </p>
             <ZeroPrimary items={items} className="map-zero" />
           </div>
         )}
         {mode === "treemap" && indexedTiles.length > 0 && (
           <div className="treemap-index-block">
-            <p className="treemap-index-title">Tiles too small to name</p>
+            <p className="treemap-index-title">Too small to name</p>
             <ol className="treemap-index">
               {indexedTiles.map(({ g }) => (
                 <li key={g.id}>
@@ -1892,8 +1881,8 @@ function MapFigure({
           Report-only record: no public reference established.
         </p>
         <p id={helpId} className="sr-only">
-          Use arrow keys to move between records, capability labels or treemap
-          tiles. Home and End move to the first and last. Enter or Space opens
+          Use arrow keys to move between records, capability labels or
+          capabilities. Home and End move to the first and last. Enter or Space opens
           the focused record or capability. Tab moves from the records to the
           capability labels and on. Focus previews a record without changing the
           selection. The dots are small; every record is also a row in the

@@ -7,19 +7,14 @@
 
 /* 1. One gutter on a phone: every chapter's text, frames and folio start and
    end on the same two lines. ------------------------------------------------ */
+/* A headline's second line starts where its first does. */
+.pulse-enhanced .lineage-title .outline { margin-left: 0; }
+.pulse-enhanced .absence-title > span:nth-child(2) { padding-left: 0; }
 @media (max-width: 760px) {
   :root, body { --pj-edge: 20px; --pj-edge-end: 20px; }
   .pulse-enhanced { --pj-frame-pad: 20px; }
   .pulse-enhanced.cinematic:not(.read-mode) .panel {
     padding-inline: var(--pj-edge) var(--pj-edge-end);
-  }
-  /* A headline's second line starts where its first does: an indent this
-     small reads as a slip, not as a step. */
-  .pulse-enhanced .absence-title > span:nth-child(2) {
-    padding-left: 0;
-  }
-  .pulse-enhanced .lineage-title .outline {
-    margin-left: 0;
   }
   /* Leads run the full measure. */
   .pulse-enhanced .panel.pj-frame .section-heading > p {
@@ -46,11 +41,9 @@
   --pj-sc-ground: var(--surface);
   --pj-sc-reach: 0px;
   padding: 18px 20px 20px;
-  border: solid;
-  border-width: 1px 0;
-  border-color: var(--rule-hi) transparent var(--rule-lo);
-  background: var(--brackets), var(--surface);
-  background-origin: border-box;
+  border: 1px solid var(--rule-lo);
+  border-radius: var(--mp-radius);
+  background: var(--surface);
 }
 /* The cutoff is stated once, over its scale: its value strong, then what it
    lets through. */
@@ -102,7 +95,7 @@
 /* The largest amounts still clear the divider on the narrowest card. */
 @container pj-sc-out (max-width: 330px) {
   .pulse-enhanced .panel.horizon .policy-stat > b {
-    font-size: 22px;
+    font-size: 21px;
   }
 }
 .pulse-enhanced .panel.horizon :is(.policy-stat, .scenario-estimates > span) {
@@ -147,7 +140,8 @@
   align-content: center;
   min-width: 0;
   padding: 10px 6px;
-  border-color: var(--rule-lo);
+  border: 0;
+  background: none;
 }
 .pulse-enhanced .panel.horizon .policy-flow > div + div::before,
 .pulse-enhanced .panel.horizon .policy-flow > div + div::after {
@@ -158,16 +152,15 @@
 }
 .pulse-enhanced .panel.horizon .policy-flow > div + div::before {
   width: 28px;
-  height: 2px;
-  margin-top: -1px;
-  background: repeating-linear-gradient(90deg, var(--line-mark) 0 4px, transparent 4px 8px);
+  height: 1px;
+  background: var(--line-mark);
 }
 .pulse-enhanced .panel.horizon .policy-flow > div + div::after {
   width: 6px;
   height: 10px;
   margin-top: -5px;
   background: var(--ember);
-  clip-path: polygon(0 0, 33% 0, 33% 20%, 67% 20%, 67% 40%, 100% 40%, 100% 60%, 67% 60%, 67% 80%, 33% 80%, 33% 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .pulse-enhanced .panel.horizon .pj-sc-flow-note {
   margin-top: 12px;
@@ -220,15 +213,15 @@
   display: none;
 }
 
-/* The preset in use wears the pressed tab's dashes, in cream once the reader
-   has picked one, and says its mix. */
+/* The preset in use is lit, and brightly once the reader has picked one. */
 .pulse-enhanced .panel.horizon .policy-presets button[aria-pressed="true"] {
-  background: repeating-linear-gradient(90deg, var(--cp-pressed, var(--ember)) 0 5px, transparent 5px 11px) 8px calc(100% - 3px) / calc(100% - 16px) 2px no-repeat, var(--surface-raised);
-  color: var(--mp-strong);
+  background: var(--cp-pressed, var(--fill-hot));
+  color: var(--cp-ink, var(--mp-strong));
 }
 .pulse-enhanced .panel.horizon [data-pj-picked] .policy-presets button[aria-pressed="true"],
 .pulse-enhanced .panel.horizon[data-pj-picked] .policy-presets button[aria-pressed="true"] {
-  --cp-pressed: var(--lock);
+  --cp-pressed: var(--mp-strong);
+  --cp-ink: var(--lock-ink);
 }
 .pulse-enhanced .panel.horizon .policy-presets {
   margin-bottom: 8px;
@@ -236,7 +229,7 @@
 .pulse-enhanced .panel.horizon .pj-sc-mix {
   margin: 0 0 4px;
   color: var(--muted);
-  font: 400 12px/1.5 var(--font-mono);
+  font: 400 12px/1.5 var(--face);
 }
 .pulse-enhanced .panel.horizon .pj-sc-live {
   display: none;
@@ -281,7 +274,7 @@
     border-bottom: 1px solid var(--rule-hi);
     background: var(--plate);
     color: var(--muted);
-    font: 400 12px/1.35 var(--font-mono);
+    font: 400 12px/1.35 var(--face);
   }
   .pulse-enhanced .panel.horizon .pj-sc-live > span {
     display: grid;
@@ -308,8 +301,173 @@
 }
 
 /* 4. Hero -------------------------------------------------------------------- */
-.pulse-enhanced .panel.hero .hero-note .text-link {
-  gap: 8px;
+/* The note on the cells stands in the figures' own row on a wide frame. */
+.pulse-enhanced .pj-figures-note {
+  align-self: end;
+  max-width: 34ch;
+  margin: 0 0 1px;
+  color: var(--muted);
+  font: 400 13px/1.45 var(--face);
+  text-wrap: balance;
+}
+.pulse-enhanced.read-mode .pj-figures-note {
+  display: none;
+}
+@media (max-width: 760px) {
+  /* The first screen holds the claim, its actions and the three figures. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
+    padding-top: 108px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero > .hero-title {
+    margin-top: 12px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero > .hero-coordinate {
+    row-gap: 6px;
+    padding-block: 6px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero > .hero-stats {
+    padding-top: 6px;
+  }
+  /* Three figures side by side, their labels on two lines. */
+  .pulse-enhanced .panel.hero .hero-stats {
+    grid-template-columns: repeat(3, max-content);
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px 14px;
+  }
+  .pulse-enhanced .panel.hero .hero-stats > div:nth-of-type(3) {
+    grid-column: auto;
+  }
+  .pulse-enhanced .panel.hero .hero-stats > div > span:not(.sr-only) {
+    display: block;
+    width: min-content;
+    margin-top: 2px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .pulse-enhanced .panel.hero .pj-figures-note {
+    display: block;
+    grid-column: 1 / -1;
+    /* It fills the row the figures make and never widens it. */
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    white-space: normal;
+    color: var(--muted);
+    font: 400 13px/1.45 var(--face);
+  }
+  .pulse-enhanced .panel.hero .hero-stats .round-action {
+    padding-inline: 0;
+  }
+}
+
+/* 4b. The bars on a phone ------------------------------------------------------ */
+/* The strip names every chapter; what does not fit is one swipe away, and
+   the fade at its end says so. */
+@media (max-width: 760px) {
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index {
+    gap: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: 48px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index::-webkit-scrollbar {
+    display: none;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index::after {
+    content: "";
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    right: calc(-1 * var(--pj-edge-end));
+    bottom: auto;
+    left: auto;
+    flex: none;
+    width: 40px;
+    height: 100%;
+    margin-left: -20px;
+    background: linear-gradient(90deg, transparent, var(--bg));
+    pointer-events: none;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button,
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button[aria-current="true"] {
+    flex: none;
+    min-width: 0;
+    padding: 0 10px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button .pulse-index-name {
+    position: static;
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: 400 13px/1 var(--face);
+    letter-spacing: 0;
+    opacity: 1;
+    transform: none;
+    translate: none;
+  }
+  /* The tools stand on the screen's foot from edge to edge, in the text's own
+     column: five controls of one height, none across the frame. */
+  .pulse-enhanced .transport.transport {
+    left: 0;
+    right: 0;
+    gap: 6px;
+    width: auto;
+    height: calc(61px + env(safe-area-inset-bottom));
+    padding: 0 var(--pj-edge-end) env(safe-area-inset-bottom) var(--pj-edge);
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: var(--glass);
+  }
+  .pulse-enhanced .transport.transport :is(#previous-act, #next-act, #semantic-legend, #inspect-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+  }
+  .pulse-enhanced .transport.transport :is(#previous-act, #next-act, #semantic-legend) {
+    flex: none;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+  .pulse-enhanced .transport.transport #inspect-button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 350px) {
+  .pulse-enhanced .transport.transport {
+    gap: 4px;
+  }
+  .pulse-enhanced .transport.transport .pulse-scrub {
+    min-width: 60px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .masthead nav {
+    gap: 4px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .masthead nav > #legacy-link {
+    margin-left: 0;
+    padding: 0 9px;
+  }
+}
+/* The chapters mark the scrubber as a ruler does, over and under its track,
+   and the thumb stands in front of them. */
+.pulse-enhanced .transport .pulse-scrub-ticks {
+  z-index: 0;
+}
+.pulse-enhanced .transport .pulse-scrub-ticks i {
+  height: 18px;
+  background: var(--rule-hi);
+}
+.pulse-enhanced .transport #story-scrub {
+  position: relative;
+  z-index: 1;
 }
 
 /* 5. Context: the views in one row, the table's own actions beside the range
@@ -349,11 +507,6 @@
   .pulse-enhanced .panel.context .pj-cx-key-marks {
     gap: 2px 12px;
   }
-  .pulse-enhanced .panel.context #matrix-summary {
-    max-width: none;
-    margin: 0;
-    text-align: left;
-  }
   .pulse-enhanced .panel.context .pj-cx-key-more {
     display: none;
   }
@@ -370,33 +523,6 @@
 }
 
 /* 7. Motion: marks light in place, on an event, once ------------------------- */
-/* A chapter opens as a line being typed: its frame line draws dash by dash,
-   and the cursor lands after the last word, blinks once and stays. */
-@keyframes cp-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-@keyframes cp-cursor {
-  0%, 60%, 79% {
-    opacity: 1;
-  }
-  61%, 78% {
-    opacity: 0;
-  }
-}
-body[data-pj-motion="on"] .panel.pj-frame.pulse-enter > .eyebrow::after {
-  animation: cp-draw var(--motion-settle) steps(24) 120ms backwards;
-}
-body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > span[data-kinetic]:nth-of-type(2)::after,
-body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > em::after {
-  animation: cp-cursor var(--motion-continuity) steps(1) 420ms;
-}
-/* The one primary action is a key with a shadow under it: it goes down. */
-.pulse-enhanced :is(.pj-cta, button.primary):not(:disabled):active {
-  translate: 4px 4px;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 1px var(--bg), 0 0 0 2px var(--lock);
-}
 body[data-pj-motion="on"] :is(.pj-cta, button.primary):not(:disabled) {
-  transition: translate var(--motion-ack) steps(2), box-shadow var(--motion-ack) steps(2), background-color var(--motion-ack) var(--ease-standard);
+  transition: background-color var(--motion-ack) var(--ease-standard), scale var(--motion-disclose) var(--ease-out);
 }

@@ -7,16 +7,16 @@ import { subscribeScroll } from "./motion/scrollEngine";
 const LANDING = 76;
 
 /**
- * <SectionRail> (docs/COSMIC.md §2.6.17): a nav of numbered fuel cells, one
- * per section, each filled with that section's real scroll progress (its
+ * <SectionRail> (docs/COSMIC.md §2.6.17): a nav of numbered honeycomb
+ * cells, one per section, each filled from below with that section's real scroll progress (its
  * top at mid-viewport is empty, its bottom there is full). At 1,240px and
- * wider it stands in the right gutter; narrower, it is a row of 20 x 5px
+ * wider it stands in the right gutter; narrower, it is a row of
  * cells under the header. A cell moves focus to its section's heading
  * (tabindex -1, preventScroll) and then scrolls it below the top bar, so
  * keyboard and screen-reader users land where sighted users look.
  *
  * The section the reader is in is aria-current="location" and wears the
- * cursor's ring; the fills are ember LCD (a single-series count of read
+ * cursor's ring; the fills are ember (a single-series count of read
  * progress), and the cell's name is the section's own heading text.
  */
 export function SectionRail({

@@ -1,0 +1,46 @@
+{
+  "ground": {
+    "hex": "#050403",
+    "use": "The page. Always dark."
+  },
+  "surface": {
+    "hex": "#151210",
+    "use": "A plate that lies on the page."
+  },
+  "ember": {
+    "hex": "#ff7a1a",
+    "use": "The company colour: the tiles, the bars, the one main button."
+  },
+  "flare": {
+    "hex": "#ff8a22",
+    "use": "Ember's hotter end, in the light round a mark."
+  },
+  "hot": {
+    "hex": "#fff6e8",
+    "use": "White heat: the one tile that counts."
+  },
+  "cream": {
+    "hex": "#ffe0c4",
+    "use": "Only for focus: the ring round what the keyboard is on."
+  },
+  "text": {
+    "hex": "#faf7f4",
+    "use": "Headlines and names."
+  },
+  "muted": {
+    "hex": "#a8a09a",
+    "use": "Second-rank text."
+  },
+  "quiet": {
+    "hex": "#968e87",
+    "use": "The headline's second line, and small notes."
+  },
+  "ember-on-light": {
+    "hex": "#c94f06",
+    "use": "The mark's tiles on white or paper."
+  },
+  "hot-on-light": {
+    "hex": "#7a2f03",
+    "use": "The mark's picked tile on white or paper."
+  }
+}

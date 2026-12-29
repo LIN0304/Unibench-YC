@@ -36,6 +36,11 @@ class PulseReferenceTests(unittest.TestCase):
         self.assertEqual(self.files["reference.html"], pulse.REFERENCE.read_bytes())
         self.assertEqual(pulse.digest(self.files["reference.html"]), pulse.REFERENCE_SHA256)
 
+    def test_the_committed_page_is_the_generated_page(self):
+        # The build writes this file again, so an edit made only there is lost.
+        generated, _ = pulse.build_payload()
+        self.assertEqual((pulse.OUTPUT / "pulse.html").read_bytes(), generated["pulse.html"])
+
     def test_every_original_observation_is_preserved_exactly(self):
         self.assertEqual(len(self.original["observations"]), 1812)
         by_id = {row["id"]: row for row in self.snapshot["observations"]}

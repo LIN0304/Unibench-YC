@@ -5,6 +5,7 @@ const destinations = [
   ["Pulse studio", "continuum"],
   ["Frontier lab", "frontier"],
   ["Observatory", "observatory"],
+  ["Model space", "space"],
   ["Model scores", "models"],
   ["Benchmark intelligence", "reviews"],
   ["Benchmark catalog", "explore"],
@@ -39,7 +40,9 @@ for (const [label, view] of destinations) {
     await clickVisible(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true }), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true })).toHaveAttribute("aria-current", "page");
-    if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
+    // The model space is one picture with its own title, not a page under the shared one.
+    if (view === "space") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
       const bounds = await page.locator(".continuum-frame").boundingBox();
@@ -60,7 +63,9 @@ for (const [label, view] of destinations) {
     await expect(dialog).toBeHidden();
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(page.getByRole("button", { name: "Toggle navigation", exact: true })).toHaveAttribute("aria-expanded", "false");
-    if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
+    // The model space is one picture with its own title, not a page under the shared one.
+    if (view === "space") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
       const bounds = await page.locator(".continuum-frame").boundingBox();
@@ -135,7 +140,12 @@ for (const width of [1440, 375]) {
     await clickVisible(tray.getByRole("button", { name: "Compare selected", exact: true }), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "compare");
     await expect(tray).toBeHidden();
-    await clickVisible(page.getByRole("button", { name: "Add benchmarks", exact: true }), page);
+    // The lab adds tests in place; the catalog is still one step away.
+    await clickVisible(page.locator(".cx").getByRole("button", { name: "Add a test", exact: true }).first(), page);
+    await expect(page.locator("dialog.cx-picker")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog.cx-picker")).toBeHidden();
+    await page.goBack();
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "explore");
     await expect(tray).toBeVisible();
     await tray.getByRole("button", { name: "Clear", exact: true }).click();

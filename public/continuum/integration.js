@@ -238,6 +238,9 @@
         return rise ? new DOMRect(r.left, r.top - rise, r.width, r.height) : r;
       })
       .filter((r) => r.width && r.height);
+    // On a phone the first chapter's words and its field share one column: a
+    // name printed there is struck through by the arcs around it, so none is.
+    if (panel?.matches(".hero") && innerWidth <= 760) quiet.push(new DOMRect(0, 0, innerWidth, innerHeight));
     measureWords(panel, dy);
     const key = [...quiet, ...words].map((r) => `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`).join(" ");
     if (key === quietKey) return;
@@ -245,16 +248,16 @@
     window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
   };
   // Words come before marks. Where the field is ground and not the chapter's
-  // chart (every act but 1 and 2), a mark on its way under a word sinks to a
-  // glimmer, over a soft edge, so no dot runs through a letter and no word
-  // needs a halo. Only its ink sinks: `lit` keeps the alpha it had, by which
+  // chart (every act but 1 and 2), a mark on its way under a word sinks out of
+  // sight, over a soft edge, so no dot runs through a letter and no word
+  // needs a halo: marks overlap in a ring, and a glimmer each still drew a line. Only its ink sinks: `lit` keeps the alpha it had, by which
   // the pointer still finds the cell and a chosen one keeps its crosshair.
   // When the chapter's words change, the marks rise and sink over HANDOVER ms.
   const WORDS = {
-    0: ".eyebrow > *, .type-line, .hero-note p, .pj-hero-actions > *, .lens-switch, .pj-lens-caption, .hero-stats > *, .provider-orbit, .pj-legend-pager, .frontier-rail, .reactor-node.selected span",
+    0: ".eyebrow > *, .type-line, .hero-note p, .pj-hero-actions > *, .lens-switch, .pj-lens-caption, .hero-stats > *, .provider-orbit, .frontier-rail, .reactor-node.selected span",
     rest: ".eyebrow > *, h2, p, button, a, select, label, .pj-cmp-frame, .matrix-shell, .workflow-node, .pj-lw-lane > span, .trace-node, .workflow-details, .event-console, .scenario-output, .policy-panel",
   };
-  const SINK = 0.08, SHORE = 14, HANDOVER = 240;
+  const SINK = 0.015, SHORE = 14, HANDOVER = 240;
   let words = [], wordsWere = [], wordsAct = null, wordsAt = -HANDOVER;
   function measureWords(panel, dy) {
     const act = $$(".panel").indexOf(panel);
@@ -812,33 +815,6 @@
     out[2] = fit(layouts[2], a, field?.none ? null : field);
     return out;
   };
-  // Act 2's band for the story's frame around its two fields (hook H23):
-  // a story y (a fraction of the height) to where it is drawn, in px, so
-  // the frame follows the fields it frames; null where the fields stand in
-  // the story's own place (the frame is then the story's own).
-  // Its .missing is the foot of the field of cells without a number (a
-  // story y): the story's frame around that field ran down to the numeric
-  // field's foot, the height both fields once shared, and in a fitted band
-  // that is where Absence sets its claim, under the shorter field (900 x
-  // 500: the frame's corner crossed "Unknown"). There the frame closes on
-  // the field's own last row instead.
-  // Beside the title on a phone held sideways, .x maps a story x (a
-  // fraction of the width) to where it is drawn, in px, as the fields' x
-  // map does (null elsewhere: x is the story's own). .keep is how much of
-  // the fields is drawn while Absence's scrolled region gives way over
-  // them (1 at rest; 0 where they give way for want of ground, bandMap's
-  // none), so the frame goes with its fields.
-  globalThis.__PULSE_FIELD_BAND__ = () => {
-    const map = fieldLayout && bandMap(2, fieldLayout);
-    if (!map) return null;
-    const H = innerHeight, W = innerWidth;
-    const fy = bands[2]?.drawn ? (v) => 0.6 * (map.a + map.b * v) * H + 0.19 * H : (v) => (map.a + map.b * v) * H;
-    const m1 = extents.get(fieldLayout)?.m1;
-    fy.missing = Number.isFinite(m1) ? m1 : null;
-    fy.x = map.bx !== undefined ? (v) => (map.ax + map.bx * v) * W : null;
-    fy.keep = fieldKeep;
-    return fy;
-  };
   on("modules", () => queueMicrotask(() => { measureLane(); measureBands(); }));
   on("motion", () => { measureLane(); measureBands(); }); // reading mode can take the rail away
   on("arrive", ({ act }) => { if (act === 1 || act === 2) measureBands(); });
@@ -954,6 +930,22 @@
     cohort: () => globalThis.__UB_COHORT__ || null,
     ink: (next) => globalThis.__PULSE_INK_SET__?.(next),
     provide: (extra) => Object.assign(kit, extra),
+  };
+  // One cell of evidence, as the dashboard draws it (components/evidence/EvidenceMark.tsx):
+  // filled = a number, hollow = not reported, dashed = plotted without a number, slashed =
+  // not applicable, dotted = no captured cell. The outline differs, not only the colour,
+  // and the words beside it carry the meaning.
+  kit.evidenceMark = (state, size = 12, name = "ev-mark ev-ink") => {
+    const stroke = size === 8 ? 1.25 : size === 48 ? 2 : 1.5, wide = (size - stroke) / 2, high = wide * Math.sqrt(3) / 2, mid = size / 2;
+    const dash = state === "unlabeled-chart-point" ? (size === 8 ? "2.4 1.6" : "3 2") : state === "absent" ? (size === 8 ? "0.01 2.4" : "0.01 3") : "";
+    const at = (x, y) => `${(mid + x * wide).toFixed(2)} ${(mid + y * high).toFixed(2)}`;
+    return (
+      `<svg class="${name}" data-state="${state}" data-size="${size}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">` +
+      `<path d="M${[at(1, 0), at(0.5, 1), at(-0.5, 1), at(-1, 0), at(-0.5, -1), at(0.5, -1)].join("L")}Z" stroke-linejoin="round" stroke-width="${state === "absent" ? stroke + 0.25 : stroke}"` +
+      `${dash ? ` stroke-dasharray="${dash}"` : ""}${state === "absent" ? ' stroke-linecap="round"' : ""}/>` +
+      (state === "not-applicable" ? `<path d="M${at(-0.5, 1)}L${at(0.5, -1)}" stroke-width="${stroke}" stroke-linecap="round"/>` : "") +
+      "</svg>"
+    );
   };
   globalThis.__PULSE_KIT__ = kit;
 })();
@@ -1248,7 +1240,7 @@
   shareButton.setAttribute("aria-label", "Copy a link to this exact view");
   shareButton.addEventListener("click", async () => {
     const top = window.parent !== window ? window.parent.location : location;
-    const url = `${top.origin}${top.pathname === "/dashboard" ? "/" : top.pathname}${location.hash}`;
+    const url = `${top.origin}${top.pathname === "/dashboard" ? "/pulse" : top.pathname}${location.hash}`;
     try {
       await navigator.clipboard.writeText(url);
       toast("Link to this view copied.");
@@ -1482,6 +1474,11 @@
     brand.prepend(glyph);
     const edition = $(".edition", brand);
     if (edition) edition.textContent = "Frontier Pulse";
+    // The mark leads to the front door, as on every page; the strip's first
+    // chapter is the way back to the beginning.
+    brand.href = "/";
+    brand.target = "_top";
+    brand.setAttribute("aria-label", "UniBench home");
   }
 
   // Labels in sentence case, like every dashboard label. Only all-caps label
@@ -1866,18 +1863,20 @@
     eyebrow.append(a);
     deepLinks.push([a, spec]);
   });
-  // The field's own call to action, beside the scroll cue.
+  // The way in, then the door to the dashboard beside it.
   const scrollCue = $(".hero-note .text-link");
   if (scrollCue) {
+    scrollCue.classList.add("pj-cta");
+    scrollCue.replaceChildren("Start the story ", Object.assign(document.createElement("span"), { textContent: "↓" }));
     const cta = document.createElement("a");
-    cta.className = "pj-cta";
+    cta.className = "pj-door";
     cta.href = route("dashboard");
     cta.target = "_top";
     cta.innerHTML = `<span>Explore the dashboard</span>${icon(ICON.arrowRight, 16)}`;
     const row = document.createElement("div");
     row.className = "pj-hero-actions";
     scrollCue.before(row);
-    row.append(cta, scrollCue);
+    row.append(scrollCue, cta);
   }
   // The story ends in the dashboard: one card per workspace it drew from.
   const DOCK = [
@@ -1925,13 +1924,13 @@
 
   // Provider colours shared with the dashboard's charts.
   const PROVIDER = {
-    OpenAI: "#99eab5", Anthropic: "#fec7ba", Google: "#8ebaf3", DeepSeek: "#9aa8f5", "Moonshot AI": "#c2b0f2",
-    Moonshot: "#c2b0f2", Meta: "#80bcd3", Alibaba: "#d5abd8", Zhipu: "#c1d394", "Z.ai": "#c1d394", NVIDIA: "#b1d788",
-    Mistral: "#f5a3c7", "Mistral AI": "#f5a3c7", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
-    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#6fd4d4", Tencent: "#6aa5e0",
+    OpenAI: "#f8f0ed", Anthropic: "#bb6a51", Google: "#b5853f", DeepSeek: "#c4ad93", "Moonshot AI": "#dbb8ab",
+    Moonshot: "#dbb8ab", Meta: "#aca4a2", Alibaba: "#bd6c01", Zhipu: "#b47a53", "Z.ai": "#b47a53", NVIDIA: "#a27c71",
+    Mistral: "#d5cdca", "Mistral AI": "#d5cdca", xAI: "#efdac2", SpaceXAI: "#efdac2", MiniMax: "#bb8271",
+    "Thinking Machines Lab": "#847f7a", Xiaomi: "#b49873", Tencent: "#98918d",
   };
   const providerColor = (provider = "") =>
-    PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+    PROVIDER[provider] || ["#b49873", "#beb8b3", "#ddc7ab", "#9d7b4d"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
   const modelOf = (observationId) => app.index.maps.models.get(app.index.maps.observations.get(observationId)?.modelId);
   const modelByName = new Map([...app.index.maps.models.values()].map((m) => [m.name, m]));
   globalThis.__PULSE_KIT__?.provide({ route, icon, ICON, PROVIDER, providerColor, modelOf,
@@ -2041,7 +2040,7 @@
   // A figure the reader has already seen never counts: a chapter reached by
   // scrolling was on screen during the handoff, so its figures stay exact
   // (they would otherwise step back to 10). Only counts count: the field's
-  // "2,022" is the numeral the landing's marks leave, exact from its first
+  // "2,022" is what the first screen has already said, exact from its first
   // frame (spec §1.5 point 6, §4.3).
   const counted = new WeakSet();
   const painted = new WeakSet();
@@ -2230,12 +2229,13 @@
   // arrival, a hover, a selection) run from then on. This comes first in
   // each sync, before any module hears of the frame, and a panel that goes
   // back to skipping its rendering goes back to sleep.
+  let readying = -1;
   function wakePanels(read, at, local) {
     let woken = null;
     panels.forEach((panel, i) => {
       const active = panel.classList.contains("active");
       const live = !read && !active &&
-        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78));
+        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78) || i === readying);
       if (live !== panel.hasAttribute("data-pj-live")) panel.toggleAttribute("data-pj-live", live);
       const shown = read || active || live;
       if (shown === panel.hasAttribute("data-pj-awake")) return;
@@ -2321,6 +2321,27 @@
   };
   for (const type of ["scroll", "popstate", "hashchange", "resize"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
+  // The two chapters after the first have the most to lay out, and did it in
+  // the frame they came into view: a visible catch in the scroll. Each is
+  // drawn once ahead of time instead, unseen (it has no opacity) and still
+  // inert, while the reader rests on the first chapter and nothing scrolls;
+  // its own modules lay it out then, and find it ready later.
+  const ahead = [1, 2];
+  let scrolledAt = 0;
+  addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
+  function readyNext() {
+    if (!ahead.length || app.getState().act !== 0) return;
+    const busy = document.hidden || document.body.classList.contains("read-mode") || performance.now() - scrolledAt < 400;
+    if (busy) return void setTimeout(readyNext, 500);
+    readying = ahead.shift();
+    schedule();
+    setTimeout(() => {
+      readying = -1;
+      schedule();
+      setTimeout(readyNext, 200);
+    }, 120);
+  }
+  kit?.on("lift", () => setTimeout(readyNext, 900));
   // Every chapter the story draws is synced, whatever moved it. A Home or
   // End key on the scrub asks for this layer's frame first; the story draws
   // the new chapter after it, and the scroll that move causes arrives while
@@ -2690,7 +2711,7 @@
     // H17); its own re-measure waits 80 ms after a resize.
     window.__CONTINUUM__?.measureType?.();
   }, { once: true });
-  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes", "chapters"];
+  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes", "chapters", "galaxy"];
   // When the last of them has run (or failed to load), the time is noted for
   // the early script's fail-safe: from then on only load itself is awaited,
   // and a load held up by something else does not keep the page hidden.

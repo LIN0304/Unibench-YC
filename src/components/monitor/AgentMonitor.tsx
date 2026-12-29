@@ -163,7 +163,7 @@ export default function AgentMonitor() {
   const started = run.some((s) => s.attempts > 0);
   const stepCost = (id: string) => routes[id].routed?.cost ?? null;
   // Steps that carry a scenario cost: a count, so the footer can show it as
-  // an LCD meter beside the dollar words (a cost itself is never a meter).
+  // a meter beside the dollar words (a cost itself is never a meter).
   const priced = plan.steps.filter((s) => stepCost(s.id) !== null).length;
   const totalCost = plan.steps.every((s) => stepCost(s.id) !== null)
     ? plan.steps.reduce((sum, s) => sum + stepCost(s.id)!, 0)

@@ -22,8 +22,8 @@
   min-height: 24px;
   box-sizing: border-box;
   padding: 3px 8px;
-  border: 1px solid var(--line-mark);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   background-color: var(--plate);
   background-image:
     linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm)),
@@ -41,12 +41,11 @@
   background-clip: border-box;
   background-repeat: no-repeat;
   color: var(--text-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   vertical-align: baseline;
@@ -90,29 +89,29 @@
 }
 
 /*
- * Under 30 days to an exact retirement: a fuel strip of 4px cells (3px lit on
- * a 1px gutter, the reference LCD grammar) with one cell per three days left.
+ * Under 30 days to an exact retirement: a fuel strip of honeycomb cells, with
+ * one cell per three days left.
  * It sits on the tag's bottom edge so it never takes a line of its own.
  */
 .cs-availability__fuel {
-  --cs-fuel-lit: calc(var(--fuel) * 4px);
+  --cs-fuel-lit: calc(var(--fuel) * 9px);
   flex: none;
   align-self: center;
-  width: calc(var(--fuel-cells) * 4px);
-  height: 6px;
+  width: calc(var(--fuel-cells) * 9px);
+  height: 8px;
   background-image:
-    repeating-linear-gradient(90deg, var(--text-strong) 0 3px, transparent 3px 4px),
-    repeating-linear-gradient(90deg, var(--line-mark) 0 3px, transparent 3px 4px);
-  background-size: var(--cs-fuel-lit) 100%, 100% 2px;
-  background-position: left top, left center;
+    linear-gradient(var(--text-strong), var(--text-strong)),
+    linear-gradient(var(--line-mark), var(--line-mark));
+  background-size: var(--cs-fuel-lit) 100%, 100% 100%;
   background-repeat: no-repeat;
+  mask: var(--cell-full) 0 50% / 9px 100% repeat-x;
   animation: cs-availability-fuel var(--cs-dither, 480ms) steps(10, end) both;
 }
 
 /* The cells fill once, in whole cells, when the tag first appears; nothing loops. */
 @keyframes cs-availability-fuel {
   from {
-    background-size: 0 100%, 100% 2px;
+    background-size: 0 100%, 100% 100%;
   }
 }
 
@@ -135,7 +134,7 @@
   max-width: 100%;
   padding: 8px 0 8px 12px;
   border-left: 1px solid var(--line-mark);
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: 12px;
   line-height: 1.5;
   color: var(--text);
@@ -183,7 +182,6 @@
   min-height: 24px;
   font-size: 12px;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* ------------------------------------------------------- unavailable rows -- */

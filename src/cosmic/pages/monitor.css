@@ -4,15 +4,3 @@
  * at equal specificity; no !important (the reduced-motion net and the
  * plain-case rule are the only exceptions, and they live elsewhere).
  */
-
-/* Mono is the view's voice (D-3 staging: U19 moves this to :root). The
-   monitor's own skin lives with its components (the cosmic section of
-   src/components/monitor/monitor.css), so the shared src/cosmic line
-   budget carries only the alias. */
-.design-v2 .main-content[data-workspace="monitor"] {
-  --sans: var(--font-mono);
-  --mono: var(--font-mono);
-  --code-font: var(--font-mono);
-  font-family: var(--font-mono);
-  font-synthesis: none;
-}

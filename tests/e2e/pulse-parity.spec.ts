@@ -1,18 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 // Frontier Pulse and the dashboard are one design system (docs/COSMIC.md): the
-// same warm ground, text, cream primary action and terminal type, in one dark
+// same ground, text, ember primary action and typeface, in one dark
 // theme. Both sides are held to the same values, so neither can drift
 // unnoticed. The reference file itself stays byte-identical (Python tests).
 
-/** The cosmic system: ground, text and the cursor's fill. */
+/** The cosmic system: ground, text and the primary action. */
 const COSMIC = {
   theme: "dark",
-  background: "rgb(14, 8, 4)",
-  text: "rgb(243, 233, 220)",
-  // The primary action is the cursor: a solid LOCK fill.
-  accent: "rgb(255, 208, 138)",
-  // Running prose stays Inter (D-3).
+  background: "rgb(5, 4, 3)",
+  text: "rgb(230, 224, 218)",
+  // The one primary action: an ember fill.
+  accent: "rgb(255, 122, 26)",
+  // One typeface for everything.
   font: '"Inter Variable"',
 };
 
@@ -67,11 +67,9 @@ for (const stored of ["dark", "light"] as const) {
             ".eyebrow > span",
           ].map(face),
           prose: face(".hero-note p"),
-          fonts: [
-            '400 14px "IBM Plex Mono"',
-            '700 64px "IBM Plex Mono"',
-            '400 18px "Inter Variable"',
-          ].map((font) => document.fonts.check(font)),
+          fonts: ['400 18px "Inter Variable"', '600 64px "Inter Variable"'].map(
+            (font) => document.fonts.check(font),
+          ),
           accent: getComputedStyle(document.querySelector(".pj-cta")!)
             .backgroundColor,
         };
@@ -83,9 +81,9 @@ for (const stored of ["dark", "light"] as const) {
         accent: pulse.accent,
         font: pulse.font,
       }).toEqual(dashboard);
-      expect(new Set(pulse.faces)).toEqual(new Set(['"IBM Plex Mono"']));
+      expect(new Set(pulse.faces)).toEqual(new Set([COSMIC.font]));
       expect(pulse.prose).toBe(COSMIC.font);
-      expect(pulse.fonts).toEqual([true, true, true]);
+      expect(pulse.fonts).toEqual([true, true]);
 
       const layout = await page.evaluate(() => {
         const box = (selector: string) =>
@@ -93,13 +91,13 @@ for (const stored of ["dark", "light"] as const) {
         const title = box(".hero-title"),
           rail = box(".frontier-rail");
         return {
-          titleRight: title.right,
-          railLeft: rail.left,
+          titleBottom: title.bottom,
+          railTop: rail.top,
           scroll: document.documentElement.scrollWidth,
           width: innerWidth,
         };
       });
-      expect(layout.titleRight).toBeLessThan(layout.railLeft);
+      expect(layout.titleBottom).toBeLessThan(layout.railTop);
       expect(layout.scroll).toBeLessThanOrEqual(layout.width);
     });
   }

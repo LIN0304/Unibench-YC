@@ -74,7 +74,9 @@ const setTheme = (page: Page, theme: "dark" | "light") =>
 
 const inspector = (page: Page) => page.getByTestId("research-inspector");
 
-test("the review workspace uses the shared surface tokens", async ({ page }) => {
+test("the review workspace uses the shared surface tokens", async ({
+  page,
+}) => {
   const errors = await open(page);
   for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
@@ -146,7 +148,7 @@ test("the review workspace uses the shared surface tokens", async ({ page }) => 
         ).toEqual([]);
     }
     await page.getByRole("tab", { name: "Review scope", exact: true }).click();
-    // The pressed trail's label is the on-accent ink over the accent slab.
+    // The pressed trail's label is dark ink over the light slab.
     const trail = await page.evaluate(() => {
       const bar = document.querySelector(".rv-featured")!;
       const pressed = bar.querySelector('button[aria-pressed="true"]')!;
@@ -155,14 +157,14 @@ test("the review workspace uses the shared surface tokens", async ({ page }) => 
         ink: getComputedStyle(pressed).color,
         onAccent: doc.getPropertyValue("--on-accent").trim(),
         slab: getComputedStyle(bar, "::after").backgroundColor,
-        accent: doc.getPropertyValue("--accent").trim(),
+        light: doc.getPropertyValue("--text-strong").trim(),
       };
     });
     expect(await toSrgb(page, trail.ink)).toEqual(
       await toSrgb(page, trail.onAccent),
     );
     expect(await toSrgb(page, trail.slab)).toEqual(
-      await toSrgb(page, trail.accent),
+      await toSrgb(page, trail.light),
     );
   }
   expect(errors).toEqual([]);
@@ -855,7 +857,7 @@ test("the verdict ledger selects each review's record by keyboard", async ({
   expect(errors).toEqual([]);
 });
 
-test("the dossier name crosses its plate without covering a control", async ({
+test("the dossier name rests on its plate without covering a control", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -878,7 +880,6 @@ test("the dossier name crosses its plate without covering a control", async ({
         const border = parseFloat(getComputedStyle(plate).borderBottomWidth);
         return {
           seam: p.bottom - border,
-          cross: -parseFloat(getComputedStyle(h3).marginBottom),
           size: parseFloat(getComputedStyle(h3).fontSize),
           cover: parseFloat(
             getComputedStyle(document.querySelector(".rv-intro h2")!).fontSize,
@@ -898,22 +899,13 @@ test("the dossier name crosses its plate without covering a control", async ({
         };
       });
       const where = `${id} at ${width}px`;
-      // Crosses by --cross (18–40px), at kicker size, and never deeper than
-      // a third of the name, so the seam runs through the letters' lower
-      // part rather than through their middle like a strikethrough.
-      expect(m.cross, where).toBeGreaterThanOrEqual(18);
-      expect(m.cross, where).toBeLessThanOrEqual(40);
-      expect(m.cross, where).toBeLessThanOrEqual(
-        Math.max(18, 0.33 * m.size) + 0.5,
-      );
+      // The name rests above the seam, at kicker size: no line runs
+      // through its letters.
+      expect(m.seam - m.nameBottom, where).toBeGreaterThanOrEqual(12);
+      expect(m.seam - m.nameBottom, where).toBeLessThanOrEqual(40);
       expect(m.size, where).toBeGreaterThanOrEqual(m.floor);
       // A poster head on the view's scale: well above the cover's title.
       if (width >= 1024) expect(m.size, where).toBeGreaterThan(1.3 * m.cover);
-      expect(
-        Math.abs(m.nameBottom - m.seam - m.cross),
-        where,
-      ).toBeLessThanOrEqual(1);
-      // The block below reserves the crossing plus 8px.
       expect(m.nextTop - m.nameBottom, where).toBeGreaterThanOrEqual(7.5);
       expect(m.exportInPlate, where).toBe(true);
       expect(m.exportClear, where).toBe(true);

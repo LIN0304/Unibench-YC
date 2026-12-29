@@ -74,11 +74,9 @@ const depth = (page: Page, name: "Simple" | "Everything") =>
   page
     .getByRole("group", { name: "How much to show" })
     .getByRole("button", { name, exact: true });
-/** Every square's place, once nothing moves. */
-const picture = (page: Page) =>
-  page
-    .locator(".story-stage canvas")
-    .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+/** What the reader sees of the stage: every layer of it, on one picture. */
+const picture = async (page: Page) =>
+  (await page.locator(".story-stage").screenshot()).toString("base64");
 
 const HALVES = [VIEWS.slice(0, 9), VIEWS.slice(9)];
 const SWEEPS = SCREENS.flatMap((screen) =>
@@ -245,12 +243,20 @@ test("a name in the picture opens what it names", async ({ page }) => {
   await expect(page).toHaveURL(/view=models/);
 });
 
-test("a square says what it is under the pointer and opens its source", async ({
+test("a mark says what it is under the pointer and opens its source", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/dashboard?view=models");
-  // The first model's name leads its stem to the square with its result.
+  // One test at a time: each name leads its stem to the mark with its result.
+  await page
+    .locator(".story-dots button")
+    .nth(1)
+    .evaluate((dot: HTMLElement) => dot.click());
+  await expect(page.locator(".story-step").nth(1)).toHaveAttribute(
+    "data-on",
+    "",
+  );
   const value = page.locator(".story-step[data-on] .story-labels li").nth(1);
   const box = (await value.boundingBox())!;
   await page.mouse.move(box.x - 22, box.y + box.height / 2);
@@ -312,14 +318,34 @@ test("with reduced motion nothing moves by itself", async ({ page }) => {
   expect(await picture(page)).toBe(still);
 });
 
-/** Whether the picture is moving right now. */
+/** Counts every time a canvas is wiped to be drawn anew. */
+const countDraws = (page: Page) =>
+  page.addInitScript(() => {
+    const count = window as unknown as { draws: number };
+    count.draws = 0;
+    for (const [pen, wipe] of [
+      [WebGL2RenderingContext.prototype, "clear"],
+      [CanvasRenderingContext2D.prototype, "clearRect"],
+    ] as [Record<string, (...all: number[]) => void>, string][]) {
+      const own = pen[wipe];
+      pen[wipe] = function (...all) {
+        count.draws += 1;
+        return own.apply(this, all);
+      };
+    }
+  });
+/** Whether the picture is being drawn right now. */
 const moves = async (page: Page) => {
-  const before = await picture(page);
-  await page.waitForTimeout(120);
-  return (await picture(page)) !== before;
+  const draws = () =>
+    page.evaluate(() => (window as unknown as { draws: number }).draws);
+  const before = await draws();
+  expect(before, "countDraws comes before the page opens").toBeGreaterThan(0);
+  await page.waitForTimeout(300);
+  return (await draws()) > before;
 };
 
 test("the front page runs a test and then says the score", async ({ page }) => {
+  await countDraws(page);
   const errors = await open(page);
   const step = page.locator(".story-step").nth(1);
   const score = step.locator('[data-tone="score"]');
@@ -347,6 +373,7 @@ test("the front page runs a test and then says the score", async ({ page }) => {
 });
 
 test("without motion the run is already over", async ({ page }) => {
+  await countDraws(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
   const step = page.locator(".story-step").nth(1);
@@ -358,6 +385,37 @@ test("without motion the run is already over", async ({ page }) => {
     0,
   );
   expect(await moves(page)).toBe(false);
+});
+
+test("a reader who stops as the words arrive still sees the bars fill", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 440, height: 764 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/dashboard");
+  const steps = page.locator(".story-step");
+  await expect(page.locator(".story canvas").first()).toBeVisible();
+  const last = steps.last();
+  // 5% of a screen short of its place: every word is there.
+  await expect
+    .poll(async () => {
+      await last.evaluate((step) => {
+        const stage = document
+          .querySelector(".story canvas")!
+          .getBoundingClientRect();
+        const early = 0.34 * stage.height;
+        const top = step.getBoundingClientRect().top - stage.top;
+        scrollBy({
+          top: top + early - 0.05 * stage.height,
+          behavior: "instant",
+        });
+      });
+      return last.getAttribute("data-seen");
+    })
+    .toBe("1.00");
+  const scores = last.locator("[data-at]");
+  await expect(scores.first()).toBeAttached();
+  await expect(last.locator("[data-wait]")).toHaveCount(0, { timeout: 12_000 });
 });
 
 test("a picture comes to rest, and every name arrives", async ({ page }) => {
@@ -379,25 +437,74 @@ test("a picture comes to rest, and every name arrives", async ({ page }) => {
   }
 });
 
-test("the next page grows out of the last one's squares", async ({ page }) => {
+test("no name lies over the company mark while a page opens", async ({
+  page,
+}) => {
+  // Every frame of the opening is watched from inside the page.
+  await page.addInitScript(() => {
+    const seen = { opening: 0, early: 0 };
+    Object.assign(window, { seen });
+    const watch = () => {
+      if (document.querySelector("[data-opening]")) {
+        seen.opening += 1;
+        for (const name of document.querySelectorAll(".story-labels li"))
+          if (+getComputedStyle(name).opacity > 0.3) seen.early += 1;
+      }
+      requestAnimationFrame(watch);
+    };
+    watch();
+  });
+  await open(page, pathOf("sources"));
+  const name = page.locator(".story-step[data-on] .story-labels li").first();
+  await expect(name).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-opening]")).toHaveCount(0);
+  const seen = await page.evaluate(
+    () =>
+      (window as unknown as { seen: { opening: number; early: number } }).seen,
+  );
+  expect(seen.opening).toBeGreaterThan(0);
+  expect(seen.early).toBe(0);
+});
+
+test("the next page grows out of the last one's marks", async ({ page }) => {
+  // The page's own clock, so that its first moments can be made to last.
+  await page.addInitScript(() => {
+    const now = performance.now.bind(performance);
+    const frame = window.requestAnimationFrame.bind(window);
+    let [since, shown, speed] = [now(), now(), 1];
+    const time = (t: number) => shown + (t - since) * speed;
+    performance.now = () => time(now());
+    window.requestAnimationFrame = (run) => frame((t) => run(time(t)));
+    Object.assign(window, {
+      slow: () => {
+        const t = now();
+        [shown, since, speed] = [time(t), t, 0.02];
+      },
+    });
+  });
   const errors = await open(page, "/dashboard?view=observatory");
   await page.waitForTimeout(2800);
+  await page.evaluate(() => (window as unknown as { slow: () => void }).slow());
   const rail = page.getByRole("navigation", { name: "Workspace navigation" });
   await rail.getByRole("button", { name: "Model scores", exact: true }).click();
   await expect(shell(page)).toHaveAttribute("data-workspace", "models");
-  // In the first moments the canvas already holds the squares of before.
-  const lit = await page
-    .locator(".story-stage canvas")
-    .evaluate(async (canvas: HTMLCanvasElement) => {
-      for (let i = 0; i < 4; i += 1)
-        await new Promise((done) => requestAnimationFrame(done));
-      const { data } = canvas
-        .getContext("2d")!
-        .getImageData(0, 0, canvas.width, canvas.height);
-      let n = 0;
-      for (let i = 3; i < data.length; i += 4) if (data[i] > 40) n += 1;
-      return n / (data.length / 4);
-    });
+  // In the first moments the stage already holds the marks of before.
+  const shot = await page.locator(".story-stage").screenshot();
+  const lit = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const pen = canvas.getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const { data: ink } = pen.getImageData(0, 0, image.width, image.height);
+    let n = 0;
+    // Ember: far more red than the ground or its wall ever is.
+    for (let i = 0; i < ink.length; i += 4)
+      if (ink[i] > 150 && ink[i] > ink[i + 2] * 1.8) n += 1;
+    return n / (ink.length / 4);
+  }, shot.toString("base64"));
   expect(lit).toBeGreaterThan(0.02);
   expect(errors).toEqual([]);
 });
@@ -405,17 +512,18 @@ test("the next page grows out of the last one's squares", async ({ page }) => {
 test("a page left alone comes to rest, and wakes at a touch", async ({
   page,
 }) => {
+  await countDraws(page);
   await page.clock.install();
   await open(page, "/dashboard?view=observatory");
-  await page.clock.runFor(4000);
-  expect(await moves(page)).toBe(true);
-  await page.clock.runFor(34_000);
+  await expect.poll(() => moves(page)).toBe(true);
+  await page.clock.fastForward(34_000);
   await expect.poll(() => moves(page)).toBe(false);
   await page.mouse.move(600, 500);
   await expect.poll(() => moves(page)).toBe(true);
 });
 
 test("the pictures rest when they are out of sight", async ({ page }) => {
+  await countDraws(page);
   await open(page, "/dashboard?view=observatory");
   await page.waitForTimeout(2800);
   expect(await moves(page)).toBe(true);
@@ -443,7 +551,7 @@ test("scrolling back plays the picture back", async ({ page }) => {
   await expect.poll(() => picture(page)).toBe(first);
 });
 
-test("the words stand still while the squares travel", async ({ page }) => {
+test("the words stand still while the marks travel", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/dashboard?view=models");
   const dots = page.locator(".story-dots button");
@@ -497,7 +605,7 @@ test("the menu opens one group at a time and leads to simple pages", async ({
   await expect(shell(page)).not.toHaveAttribute("data-workspace", "dashboard");
 });
 
-test("a finger reads a square first and opens it with a second tap", async ({
+test("a finger reads a mark first and opens it with a second tap", async ({
   browser,
   baseURL,
 }) => {
@@ -534,6 +642,13 @@ test("the newest models say so when the list does not answer", async ({
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".story-words").first()).toContainText(
     /not answer|try again|could not/i,
+  );
+  // The list we keep stands in, and the page says which day it was read.
+  await expect(page.locator(".story-words").first()).toContainText(
+    /the \d+ models we keep/,
+  );
+  await expect(page.locator(".story-end")).toContainText(
+    /\d{1,2} \w{3} 20\d\d/,
   );
   await expect(
     page.getByRole("button", { name: /^See everything/ }),

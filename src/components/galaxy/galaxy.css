@@ -3,19 +3,19 @@
    the dark theme's surfaces, lines and inks, fixed. Amber marks only the
    current selection (the planet ring, a pressed control) and focus. */
 .benchmark-galaxy {
-  --gx-field: #06080c;
-  --gx-bg: #0b0d12;
-  --gx-surface: #12151c;
-  --gx-surface-strong: #171b23;
-  --gx-surface-hover: #1b1f28;
-  --gx-line: #222632;
-  --gx-line-strong: #323846;
+  --gx-field: #0b0705;
+  --gx-bg: #0e0d0b;
+  --gx-surface: #171513;
+  --gx-surface-strong: #1d1a18;
+  --gx-surface-hover: #211e1c;
+  --gx-line: #292522;
+  --gx-line-strong: #3b3835;
   /* Informative hairlines and form boundaries: ≥3.7:1 on every surface here. */
-  --gx-line-mark: #6a7180;
-  --gx-text: #e6e8ee;
+  --gx-line-mark: #7b6e64;
+  --gx-text: #ece7e3;
   --gx-strong: #f7f8fa;
-  --gx-muted: #a0a6b3;
-  --gx-accent: #ffa24c;
+  --gx-muted: #b0a39a;
+  --gx-accent: var(--ember-text);
   position: relative;
   width: 100%;
   min-width: 0;
@@ -134,7 +134,7 @@
   flex-direction: column;
   container: galaxy-field / inline-size;
   background:
-    radial-gradient(ellipse at 50% 54%, #10141c, transparent 62%),
+    radial-gradient(ellipse at 50% 54%, #161311, transparent 62%),
     var(--gx-field);
 }
 .galaxy-stage {
@@ -208,7 +208,7 @@
   min-height: 26px;
   padding: 2px 5px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--round);
   background: transparent;
   color: var(--gx-strong);
   font-size: 14px;
@@ -562,9 +562,9 @@
   min-height: 38px;
   padding: 8px 12px;
   color: var(--gx-text);
-  border: 1px solid var(--gx-line-strong);
-  border-radius: 8px;
-  background: var(--gx-surface);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   font-size: 14px;
   font-weight: 500;
   line-height: 18px;
@@ -657,7 +657,7 @@
   min-height: 36px;
   padding: 8px 8px 8px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: transparent;
   color: var(--gx-text);
   font-size: 14px;
@@ -737,7 +737,7 @@
   color: var(--gx-muted);
 }
 .benchmark-galaxy .galaxy-systems-index button[data-empty] > i {
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .benchmark-galaxy .galaxy-systems-index button:hover {
   background: var(--gx-surface-hover);
@@ -780,9 +780,9 @@
   min-width: 0;
   min-height: 42px;
   border: 1px solid var(--gx-line-mark);
-  border-radius: 8px;
+  border-radius: var(--round);
   color: var(--gx-strong);
-  background: var(--gx-surface);
+  background-color: var(--gx-surface);
   font-size: 14px;
   padding: 10px 12px;
   line-height: 20px;
@@ -834,12 +834,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 28%,
-    color-mix(in srgb, var(--planet-color) 45%, #ffffff),
-    var(--planet-color) 45%,
-    color-mix(in srgb, var(--planet-color) 35%, #0b0d12) 95%
-  );
+  background: var(--planet-color);
 }
 .galaxy-selected-icon > i {
   position: absolute;
@@ -906,7 +901,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 28%, #e8eef6, #8b95a6 60%, #3a404c);
+  background: radial-gradient(circle at 30% 28%, #f4ece5, #9f9287 60%, #433f3c);
   flex-shrink: 0;
 }
 .galaxy-legend-ring {

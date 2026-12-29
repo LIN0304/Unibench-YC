@@ -307,7 +307,7 @@ export function SourceProfiles({
             />
           ))}
           <text x="24" y="24" className="profile-scale">
-            BEST REPORTED RANK
+            Best reported rank
           </text>
           <rect
             x="-16"
@@ -448,7 +448,7 @@ export function SourceProfiles({
         <span>Not a time series or a universal capability score</span>
       </div>
       <div className="profile-matrix-title">
-        <span className="model-eyebrow">EXACT SOURCE VALUES</span>
+        <span className="model-eyebrow">Exact source values</span>
         <span>Original labels · select a value for evidence</span>
       </div>
       <div

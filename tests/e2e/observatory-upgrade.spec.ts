@@ -245,9 +245,9 @@ async function selectedNameInPlace(page: Page) {
     let painted = 0;
     for (let i = 0; i < data.length; i += 4)
       if (
-        Math.abs(data[i] - 12) > 1 ||
+        Math.abs(data[i] - 15) > 1 ||
         Math.abs(data[i + 1] - 14) > 1 ||
-        Math.abs(data[i + 2] - 19) > 1
+        Math.abs(data[i + 2] - 12) > 1
       )
         painted += 1;
     if (painted) problems.push(`${name}: ${painted} painted pixels under it`);
@@ -366,7 +366,7 @@ test("a capability keeps one colour across the observatory and the catalog", asy
     expect(drawn).toBe(`rgb(${r}, ${g}, ${b})`);
   }
   expect(layout.groups.find((group) => group.id === "unresolved")?.color).toBe(
-    "#bcc9d8",
+    "#847f7a",
   );
   // The canvas draws each capability's records in that colour, mixed only
   // toward the ground by depth.
@@ -383,6 +383,7 @@ test("a capability keeps one colour across the observatory and the catalog", asy
   );
   // The catalog's rail draws the same colours (through the shared ink).
   await page.goto("/?view=explore");
+  await expect(page.locator(".domain-nav").first()).toBeVisible();
   const rail = await page
     .locator(".domain-nav")
     .evaluateAll((buttons) =>
@@ -503,9 +504,9 @@ for (const width of [1280, 1440, 1920]) {
             let painted = 0;
             for (let i = 0; i < data.length; i += 4)
               if (
-                Math.abs(data[i] - 12) > 1 ||
+                Math.abs(data[i] - 15) > 1 ||
                 Math.abs(data[i + 1] - 14) > 1 ||
-                Math.abs(data[i + 2] - 19) > 1
+                Math.abs(data[i + 2] - 12) > 1
               )
                 painted += 1;
             if (painted)
@@ -995,9 +996,9 @@ test("matrix labels state exact counts without lower-bound marks or padding", as
         ).data;
         for (let i = 0; i < data.length; i += 4)
           if (
-            Math.abs(data[i] - 12) > 1 ||
+            Math.abs(data[i] - 15) > 1 ||
             Math.abs(data[i + 1] - 14) > 1 ||
-            Math.abs(data[i + 2] - 19) > 1
+            Math.abs(data[i + 2] - 12) > 1
           ) {
             problems.push(`${label.dataset.key} over a painted pixel`);
             break;
@@ -1192,9 +1193,9 @@ test("matrix labels state exact counts without lower-bound marks or padding", as
       ).data;
       for (let k = 0; k < data.length; k += 4)
         if (
-          Math.abs(data[k] - 12) > 1 ||
+          Math.abs(data[k] - 15) > 1 ||
           Math.abs(data[k + 1] - 14) > 1 ||
-          Math.abs(data[k + 2] - 19) > 1
+          Math.abs(data[k + 2] - 12) > 1
         ) {
           problems.push(`${name} over a painted pixel`);
           break;
@@ -1356,6 +1357,7 @@ test("layout changes move all points together and reduced motion snaps", async (
   const layoutTab = (name: string) =>
     page.locator(".obs-layout-tabs").getByRole("button", { name, exact: true });
   await layoutTab("Helix").click();
+  await expect(canvas).toHaveAttribute("data-layout", "helix");
   await expect(canvas).toHaveAttribute("data-blend", "1");
   await layoutTab("Matrix").click();
   await page.mouse.move(1, 1);
@@ -1411,6 +1413,8 @@ test("layout changes move all points together and reduced motion snaps", async (
   await page.mouse.move(1, 1);
   for (const from of ["Helix", "Atlas"] as const) {
     await layoutTab(from).click();
+    // The new layout first: until it starts, the old one still reads 1.
+    await expect(canvas).toHaveAttribute("data-layout", from.toLowerCase());
     await expect(canvas).toHaveAttribute("data-blend", "1");
     await expect(canvas).toHaveAttribute("data-camera-moving", "false");
     await selectedJustRight(from === "Helix" ? "helix" : "atlas");
@@ -1432,6 +1436,9 @@ test("layout changes move all points together and reduced motion snaps", async (
       await page.goto("/?view=observatory");
       await canvas.scrollIntoViewIfNeeded();
       await expect(canvas).toHaveAttribute("data-motion", "paused");
+      // The names are placed once more when their typeface arrives.
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
       await checkpoint("load");
       for (const name of ["Helix", "Matrix", "Evidence", "Atlas"]) {
         const before = Number(await canvas.getAttribute("data-frame"));
@@ -1508,7 +1515,7 @@ test("amber marks only the selected record and the pressed layout, and the ring 
     // On the canvas only the selection ring and its leader are.
     const leader = Number(await canvas.getAttribute("data-leader-length"));
     expect(leader).toBeGreaterThan(0);
-    const amber = await amberPixels(page, canvas);
+    const amber = await amberPixels(page, canvas, "--ember-text");
     expect(amber).toBeLessThanOrEqual(Math.PI * (12 ** 2 - 8 ** 2) + leader);
     if (theme === "dark") expect(amber).toBeGreaterThan(40);
     // Neutral roles still read in either theme: labels and controls at

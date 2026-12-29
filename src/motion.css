@@ -219,14 +219,22 @@
 /* Shared grow keyframes. The hidden state lives only here: with
    animation-fill-mode backwards, a figure whose animation is removed (reduced
    motion, a block already grown, print) rests at its final length. */
+/* A bar is uncovered from its baseline, not stretched: what it is cut from
+   (cosmic/comb.css) stands still while more of it shows. */
 @keyframes mo-grow-x {
   from {
-    scale: 0 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 @keyframes mo-grow-y {
   from {
-    scale: 1 0;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 
@@ -248,9 +256,8 @@
 }
 
 /* ---- 3. Scroll-linked motion ------------------------------------------ */
-/* The page fuse (docs/COSMIC.md §2.6.2): a 4px LCD fuse under the top bar,
-   ember cells to a hot head, clipped in whole 4px cells to the page's real
-   scroll progress (the engine's --scroll, else useScrollProgress's
+/* The page fuse (docs/COSMIC.md §2.6.2): a 4px fuse under the top bar,
+   ember to a hot head, clipped to the page's real scroll progress (the engine's --scroll, else useScrollProgress's
    --scroll-progress). A readout of where the reader is, so it follows the
    scroll under reduced motion too; it only fades in once the page scrolls. */
 .scroll-progress {
@@ -271,11 +278,10 @@
   --fuse: var(--scroll, var(--scroll-progress, 0));
   display: block;
   height: 100%;
-  clip-path: inset(0 round(up, calc((1 - var(--fuse)) * 100%), 4px) 0 0);
+  clip-path: inset(0 calc((1 - var(--fuse)) * 100%) 0 0 round 0 2px 2px 0);
   background:
-    var(--lcd),
-    linear-gradient(270deg, var(--hot) 0 4px, transparent 4px) 0 0 /
-      round(down, calc(var(--fuse) * 100%), 4px) 100% no-repeat,
+    linear-gradient(270deg, var(--hot), transparent 24px) 0 0 /
+      calc(var(--fuse) * 100%) 100% no-repeat,
     var(--bar-fill);
 }
 /* The page title recedes as the reader moves into the content. It is a
@@ -311,7 +317,7 @@
   width: var(--indicator-w, 0);
   height: var(--indicator-h, 0);
   transform: translate(var(--indicator-x, 0), var(--indicator-y, 0));
-  border-radius: 10px;
+  border-radius: var(--round);
   background: var(--accent-soft);
   opacity: 0;
   pointer-events: none;
@@ -329,8 +335,8 @@
 .has-sliding-indicator[data-indicator-style="underline"]::after {
   z-index: 1;
   height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
+  border-radius: 0;
+  background: var(--ember);
   transform: translate(
     var(--indicator-x, 0),
     calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 2px)
@@ -341,10 +347,8 @@
    Each button keeps its own selected look until the indicator is placed,
    so the rail reads correctly without JS or before layout. */
 .design-v2 .rail-navigation.has-sliding-indicator::after {
-  left: 0;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 0 var(--accent);
+  border-radius: var(--control-radius);
+  background: var(--fill);
 }
 .design-v2
   .rail-navigation.has-sliding-indicator:is(

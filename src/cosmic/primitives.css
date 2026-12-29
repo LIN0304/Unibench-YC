@@ -1,129 +1,94 @@
 /*
  * Cosmic primitives (docs/COSMIC.md). Classes the page units and the U1 kit
- * put on their own markup: brackets, frame lines, meters, LCD cells, pixel
- * numerals, dither masks, and the cs- control, table, tooltip, panel and
- * empty-state skins. Two rules reach existing markup directly: square
- * corners on panels, buttons and fields (radius 0 everywhere, §2.3), and
- * the plain-case regions, which come last.
+ * put on their own markup: brackets, frame lines, meters, dotted
+ * numerals, and the cs- control, table, tooltip, panel and
+ * empty-state skins. Two rules reach existing markup directly: round
+ * corners on panels, buttons and fields (§2.3), and the plain-case regions,
+ * which come last.
  */
 
-/* Square corners. Every panel, button and field is cut square; true
-   circles in charts, the rail end cap and CompanyMark keep their own. The
-   :root prefix outranks the views' own ".design-v2 .workspace .panel"
-   radii, which load earlier; their page units remove those later. */
-:root .design-v2 :is(.panel, .button, .icon-button, .command-button, .status-pill, dialog),
-:root .design-v2 :is(input:not([type="radio"], [type="range"]), select, textarea),
-:is(.cs-button, .cs-input, .cs-panel, .cs-tip, .cs-chip, .cs-empty) {
-  border-radius: 0;
+/* Corners. What is pressed or typed into is a pill, what holds things is a
+   softly rounded card, and a mark of data keeps the shape its chart gives
+   it. The :root prefix outranks the views' own ".design-v2 .workspace
+   .panel" radii, which load earlier. */
+:root .design-v2 :is(.panel, dialog),
+:is(.cs-panel, .cs-empty) {
+  border-radius: var(--panel-radius);
+}
+:root .design-v2 :is(.button, .icon-button, .command-button, .status-pill),
+:root
+  .design-v2
+  :is(input:not([type="radio"], [type="range"], [type="checkbox"]), select),
+:is(.cs-button, .cs-input, .cs-chip) {
+  border-radius: var(--round);
+}
+:root .design-v2 textarea,
+.cs-tip {
+  border-radius: var(--control-radius);
+}
+/* A count beside a tab's name, and a record's state in a table. */
+:root .design-v2 :is(.evidence-badge, .domain-badge),
+:root .design-v2 :is(.model-workspace-tabs, .live-tabs) button > span,
+:root .design-v2 .live-workspace dd > span {
+  border-radius: var(--round);
+}
+/* A check box: quiet glass, and ember with a dark tick once it is on. */
+:root .design-v2 input[type="checkbox"] {
+  appearance: none;
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--fill) center / 78% no-repeat;
+  color: var(--on-accent);
+  transition:
+    background-color 160ms var(--out),
+    border-color 160ms var(--out),
+    scale 160ms var(--out);
+}
+:root .design-v2 input[type="checkbox"]:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+:root .design-v2 input[type="checkbox"]:active:not(:disabled) {
+  scale: 0.92;
+}
+:root .design-v2 input[type="checkbox"]:checked {
+  border-color: var(--ember);
+  background-color: var(--ember);
+  background-image: var(--tick);
 }
 
-/* Registered so the bracket colour can glide to --bracket-hot on hover;
-   an unregistered custom property would snap. */
-@property --bracket-c {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
-/* Corner brackets: eight 1px strips plus an optional cursor-follow spot,
-   the reference recipe. --panel-skin adds a layer under them. */
+/* A plate: its surface, plus a soft light that follows the pointer.
+   --panel-skin adds a layer under it. */
 .cs-bracketed {
-  --bracket-c: var(--bracket);
-  --bracket-run: 14px;
   background-image:
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
     radial-gradient(
       240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
       rgba(255, 138, 34, calc(var(--spot-a, 0) * 0.12)),
       transparent 72%
     ),
     var(--panel-skin, none);
-  background-position:
-    left top, left top, right top, right top,
-    left bottom, left bottom, right bottom, right bottom,
-    0 0, 0 0;
-  background-size:
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    100% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  transition: --bracket-c 150ms linear;
-}
-.cs-bracketed:hover {
-  --bracket-c: var(--bracket-hot);
-}
-.cs-bracketed[data-run="chip"] {
-  --bracket-run: 12px;
-}
-.cs-bracketed[data-run="inspector"] {
-  --bracket-run: 16px;
-}
-.cs-bracketed[data-run="article"] {
-  --bracket-run: 20px;
-}
-.cs-bracketed[data-run="empty"] {
-  --bracket-run: 22px;
-}
-/* LOCK arms: the cursor's own brackets, 2px thick on a 10px run. Only a
-   STATE selector (current, selected, pressed, primary, focus) adds it. */
-.cs-lock {
-  --bracket-c: var(--lock);
-  --bracket-run: 10px;
-  background-image:
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c));
-  background-position:
-    left top, left top, right top, right top,
-    left bottom, left bottom, right bottom, right bottom;
-  background-size:
-    var(--bracket-run) 2px, 2px var(--bracket-run),
-    var(--bracket-run) 2px, 2px var(--bracket-run),
-    var(--bracket-run) 2px, 2px var(--bracket-run),
-    var(--bracket-run) 2px, 2px var(--bracket-run);
   background-repeat: no-repeat;
 }
 
-/* Type roles. Uppercase comes from CSS, so source text and accessible
-   names stay sentence case (N4). */
+/* Type roles, all in sentence case. */
 .cs-label,
 .cs-kicker {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: var(--type-label);
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 .cs-kicker {
   color: var(--ember-text);
 }
 .cs-group-head {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: var(--type-label);
   letter-spacing: var(--track-group);
-  text-transform: uppercase;
   color: var(--ember-text);
 }
-.cs-group-head::before {
-  content: ":: " / "";
-}
 .cs-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-synthesis: none;
 }
 .cs-num {
@@ -133,94 +98,28 @@
   font-feature-settings: "zero";
 }
 
-/* ASCII frame line (D-25): "+--[ LABEL ]-------+" drawn as pseudo-content
-   with empty alternative text, so it never enters textContent or an
-   accessible name. The label must also be real text nearby. It never
-   wraps; a long label clips at the container edge, under the closing "+",
-   which stays pinned to the right end. */
-.cs-frame {
-  position: relative;
-  display: block;
-  /* A frame line always runs the full width of its container, also in a
-     grid or flex column that would otherwise shrink it to its label. */
-  justify-self: stretch;
-  align-self: stretch;
-  /* overflow: clip is not a scroll container, so without this a grid or
-     flex item would keep its nowrap label as its minimum width and push
-     the whole column past a phone's edge. */
-  min-width: 0;
-  height: 1.45em;
-  overflow: clip;
-  white-space: nowrap;
-  font: var(--type-label) / 1.45 var(--font-mono);
-  color: var(--ember-text);
-  letter-spacing: 0;
-  text-transform: uppercase;
-  background: repeating-linear-gradient(
-      90deg,
-      var(--rule-hi) 0 0.5ch,
-      transparent 0.5ch 1ch
-    )
-    0 50% / 100% 1px no-repeat;
-}
-.cs-frame::before {
-  content: "+--[ " attr(data-frame) " ]" / "";
-  background: var(--bg-under, var(--surface));
-  padding-right: 1ch;
-}
-.cs-frame::after {
-  content: "+" / "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  background: var(--bg-under, var(--surface));
-}
-/* A trace row: VIEW[09]::CATALOG  SOURCE::DATA/RAW/ATLAS.JSON. */
-.cs-trace {
-  display: block;
-  overflow: clip;
-  white-space: nowrap;
-  font: var(--type-label) / 1.45 var(--font-mono);
-  letter-spacing: var(--track-data);
-  text-transform: uppercase;
-  color: var(--subtle);
-}
-.cs-trace::before {
-  content: attr(data-trace) / "";
-}
-
-/* ASCII meter "[#####------]": a real count ratio only (T-3), built by
-   asciiMeter() into data-meter, always followed by visible words. */
-.cs-meter {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  color: var(--ember-text);
-  white-space: nowrap;
-}
-.cs-meter::before {
-  content: attr(data-meter) / "";
-}
 /* Prompt glyph. */
 .cs-prompt::before {
   content: "> " / "";
   color: var(--flare);
 }
 
-/* LCD count meter (<LcdMeter>, U1): 3px lit cells on 1px gutters with a
-   hot head, width snapped to whole 4px cells. Counts only, inside
-   [data-count][data-single-series]; the words print outside it. */
+/* Count meter (<LcdStrip>): lit to its exact share, inside
+   [data-count][data-single-series]; the words print outside it. comb.css
+   cuts it from the honeycomb. */
 .cs-lcd {
   display: block;
   height: 12px;
-  background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--rule-lo);
 }
 .cs-lcd > i {
   display: block;
   height: 100%;
-  width: calc(round(down, var(--fill, 0) * 100%, 4px));
-  background-image: var(--lcd), var(--lcd-ramp);
+  width: calc(var(--fill, 0) * 100%);
+  min-width: 2px;
+  background: var(--ember);
+}
+.cs-lcd:not([data-full]) > i {
+  max-width: calc(100% - 2px);
 }
 .cs-lcd[data-zero] > i {
   width: 3px;
@@ -256,7 +155,7 @@
 /* Glyph art: 8px characters from the glyph ramp only, never letters or
    digits, and always aria-hidden (textFloor exempts exactly this). */
 [data-glyph-art][aria-hidden="true"] {
-  font-family: var(--font-mono);
+  font-family: var(--font-prose);
   font-size: var(--type-glyph-art);
   line-height: 1;
   letter-spacing: 0;
@@ -281,29 +180,27 @@
   align-items: center;
   gap: var(--s-2);
   min-height: 40px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 122, 26, 0.46);
-  background-color: rgba(10, 5, 2, 0.68);
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  background-color: var(--fill);
   color: var(--text-strong);
-  font: var(--type-control) / 1.2 var(--font-mono);
+  font: var(--type-control) / 1.2 var(--font-prose);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   cursor: pointer;
 }
 .cs-button:hover:not(:disabled) {
-  border-color: var(--bracket-hot);
+  background-color: var(--fill-hot);
 }
 .cs-button:disabled {
   color: var(--subtle);
   border-style: dashed;
   cursor: not-allowed;
 }
-/* The one primary action per view is the cursor: a lock fill with ink. */
+/* The one primary action per view burns. */
 .cs-button.primary {
-  background-color: var(--lock);
-  border-color: var(--lock);
-  color: var(--lock-ink);
-  font-weight: 700;
+  background-color: var(--ember);
+  color: #0d0907;
+  font-weight: 560;
 }
 @media (pointer: coarse) {
   .cs-button {
@@ -316,36 +213,40 @@
   border: 0;
   background: none;
   color: var(--muted);
-  font: var(--type-control) / 1.2 var(--font-mono);
+  font: var(--type-control) / 1.2 var(--font-prose);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   cursor: pointer;
 }
-.cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+.cs-tab:is(
+  [aria-selected="true"],
+  [aria-current]:not([aria-current="false"]),
+  [aria-pressed="true"]
+) {
   color: var(--text-strong);
 }
-/* The selected tab: a dashed 2px cream underline (a shape, not a hue). */
-.cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"])::after {
+/* The selected tab: an underline, so its colour is not the only sign. */
+.cs-tab:is(
+    [aria-selected="true"],
+    [aria-current]:not([aria-current="false"]),
+    [aria-pressed="true"]
+  )::after {
   content: "";
   position: absolute;
   left: 10px;
   right: 10px;
   bottom: 0;
   height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--lock) 0 5px,
-    transparent 5px 11px
-  );
+  border-radius: 2px;
+  background: var(--ember);
 }
 .cs-input {
   min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--rule-hi);
-  background: var(--surface-sunken);
+  padding: 8px 16px;
+  border: 1px solid var(--rule-lo);
+  background: var(--fill);
   color: var(--text-strong);
   caret-color: var(--lock);
-  font: var(--type-control) / 1.3 var(--font-mono);
+  font: var(--type-control) / 1.3 var(--font-prose);
 }
 .cs-input::placeholder {
   color: var(--subtle);
@@ -365,7 +266,7 @@
 .cs-table {
   width: 100%;
   border-collapse: collapse;
-  font: var(--type-data) / var(--lh-data) var(--font-mono);
+  font: var(--type-data) / var(--lh-data) var(--font-prose);
   font-variant-numeric: tabular-nums;
 }
 .cs-table th {
@@ -376,7 +277,6 @@
   font-weight: 400;
   letter-spacing: var(--track-label);
   text-align: left;
-  text-transform: uppercase;
   padding: 8px 10px;
 }
 .cs-table td {
@@ -407,41 +307,27 @@
 /* Tooltips and live-figure cards: a plate with a hot border. */
 .cs-tip {
   background: var(--plate);
-  border: 1px solid rgba(255, 122, 26, 0.6);
+  border: 1px solid var(--rule-hi);
   color: var(--text);
-  font: var(--type-label) / 1.45 var(--font-mono);
+  font: var(--type-label) / 1.45 var(--font-prose);
   padding: 8px 10px;
 }
 
-/* Panels: opaque surface, an upper and lower rule, no side borders. */
+/* Panels: one step up from the ground, and no lines around them. */
 .cs-panel {
   background-color: var(--surface);
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
 }
-/* Ops-module skin, for shortcut cards and KPI tiles only. */
-.cs-ops {
-  --panel-skin: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.04) 0 1px,
-    transparent 1px 18px
-  );
-}
-
-/* Empty state: a bracketed plate, a prompt sentence that names the reason,
+/* Empty state: a plate, a prompt sentence that names the reason,
    one action. */
 .cs-empty {
-  --bracket-run: 22px;
   display: grid;
-  /* One column no wider than the plate: its words wrap and its frame line
-     clips instead of widening the track at 320px. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   justify-items: start;
   padding: var(--s-6) clamp(var(--s-3), 4vw, var(--s-5));
   background-color: var(--surface);
   color: var(--text);
-  font: var(--type-body) / var(--lh-body) var(--font-mono);
+  font: var(--type-body) / var(--lh-body) var(--font-prose);
 }
 .cs-empty > p {
   margin: 0;
@@ -451,74 +337,10 @@
   max-width: 100%;
 }
 
-/* Ordered-dither levels (pixelDither.ts). A block at level L shows the
-   cells of each 4 x 4 Bayer tile whose threshold is below L; 16 is solid
-   with no mask, 0 is invisible but stays focusable. Generated by
-   levelMask(); tests/pixel-dither.test.ts checks every URI below. */
-[data-px] {
-  mask-size: 16px 16px;
-  mask-repeat: repeat;
-}
-[data-px="0"] {
-  opacity: 0;
-}
-[data-px="1"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="2"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="3"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="4"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="5"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="6"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="7"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="8"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="9"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v4h-12zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="10"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v4h-12zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h8v4h-8zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="11"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h8v4h-8zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="12"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h16v4h-16zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="13"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM0 4h8v4h-8zM12 4h4v4h-4zM0 8h16v4h-16zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-}
-[data-px="14"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM0 4h8v4h-8zM12 4h4v4h-4zM0 8h16v4h-16zM4 12h12v4h-12z'/%3E%3C/svg%3E");
-}
-[data-px="15"] {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM0 4h16v4h-16zM0 8h16v4h-16zM4 12h12v4h-12z'/%3E%3C/svg%3E");
-}
-
-/* Focus cancels a mask: nothing is focused inside half-drawn content. */
-[data-px]:focus-within {
-  mask-image: none;
-  opacity: 1;
-}
-
 /* Plain-case regions (D-3). These regions are read with innerText by the
    specs named beside them, and innerText applies text-transform, so the
    uppercase rules above must never reach inside them. Kept last.
      aside.inspector ............ inspector-upgrade.spec.ts:790, :808, :920
-     .comparison-view ........... compare-lab-upgrade.spec.ts:788 (LAB)
      [data-testid^="frontier-observation"]
                                   button-contracts.spec.ts:321,
                                   frontier-quality.spec.ts:142,
@@ -537,25 +359,23 @@
                                   galaxy-upgrade.spec.ts:322 (galaxy labels)
      .timeline-v2-month-label ... timeline-upgrade.spec.ts:745 */
 :is(
-    aside.inspector,
-    .comparison-view,
-    [data-testid^="frontier-observation"],
-    [data-testid="frontier-release-dossier"] h4,
-    .fl-harness-value,
-    [data-price-model],
-    .live-metric-figure,
-    .score-bar-axis,
-    .stage-key,
-    .galaxy-field-tag,
-    .galaxy-camera-place,
-    .galaxy-hint,
-    .galaxy-hover,
-    .galaxy-selected-echo,
-    .timeline-v2-month-label
-  ),
+  aside.inspector,
+  [data-testid^="frontier-observation"],
+  [data-testid="frontier-release-dossier"] h4,
+  .fl-harness-value,
+  [data-price-model],
+  .live-metric-figure,
+  .score-bar-axis,
+  .stage-key,
+  .galaxy-field-tag,
+  .galaxy-camera-place,
+  .galaxy-hint,
+  .galaxy-hover,
+  .galaxy-selected-echo,
+  .timeline-v2-month-label
+),
 :is(
     aside.inspector,
-    .comparison-view,
     [data-testid^="frontier-observation"],
     [data-testid="frontier-release-dossier"] h4,
     .fl-harness-value,

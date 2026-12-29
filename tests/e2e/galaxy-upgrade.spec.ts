@@ -1306,7 +1306,11 @@ for (const theme of ["dark"] as const) {
     const ring = JSON.parse(
       (await scene.getAttribute("data-selected-ring"))!,
     ) as { area: number; r: number };
-    const withRing = await amberPixels(page, scene.locator("canvas"));
+    const withRing = await amberPixels(
+      page,
+      scene.locator("canvas"),
+      "--ember-text",
+    );
     expect(withRing).toBeLessThanOrEqual(ring.area);
     if (theme === "dark") expect(withRing).toBeGreaterThan(ring.area * 0.25);
 
@@ -1323,7 +1327,11 @@ for (const theme of ["dark"] as const) {
     // Focusing the search field scrolled the page; bring the field back
     // below the sticky top bar before photographing the canvas.
     await showField(page);
-    expect(await amberPixels(page, scene.locator("canvas"))).toBe(0);
+    // Data is warm too, so a lit planet's edge may hold a pixel or two of
+    // it: far fewer than the smallest ring.
+    expect(
+      await amberPixels(page, scene.locator("canvas"), "--ember-text"),
+    ).toBeLessThan(12);
 
     // Text and form boundaries hold their contrast on the dark field.
     const text = await contrastOf(
@@ -1386,7 +1394,11 @@ test("the ring's lock-on frame stays within its own annulus", async ({
   ) as {
     area: number;
   };
-  const pixels = await amberPixels(page, scene.locator("canvas"));
+  const pixels = await amberPixels(
+    page,
+    scene.locator("canvas"),
+    "--ember-text",
+  );
   expect(pixels).toBeGreaterThan(0);
   expect(pixels).toBeLessThanOrEqual(during.area);
   // Back to the real token, the lock-on ends on the next frame, and the
@@ -1451,7 +1463,7 @@ test("galaxy chrome reads in sentence case", async ({ page }) => {
     expect(chrome.offenders).toEqual([]);
     expect(chrome.kicker).toEqual([
       "12px",
-      "rgb(160, 166, 179)",
+      "rgb(176, 163, 154)",
       '"Inter Variable"',
     ]);
     expect(chrome.tag).toEqual(chrome.kicker);

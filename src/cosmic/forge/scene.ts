@@ -35,7 +35,7 @@ import {
 } from "three";
 import { BACKDROP_GLYPH } from "../../lib/inks";
 import { hash01 } from "../pixelGrammar";
-import { ATOM_RADIUS, ELECTRONS_MAX, RINGS_MAX, WORLD_STEPS, drawnAtom } from "./shared";
+import { ATOM_RADIUS, CELL_H, CELL_W, ELECTRONS_MAX, RINGS_MAX, WORLD_STEPS, drawnAtom } from "./shared";
 import type { AtomCounts, ForgeView } from "./shared";
 
 const NEBULA = 2400;
@@ -264,7 +264,7 @@ export function buildForgeScene(atom: AtomCounts): ForgeScene {
     camera,
     view({ cols, rows, compact, centerY, atomRows }) {
       nebulaGeo.setDrawRange(0, compact ? NEBULA_COMPACT : NEBULA);
-      camera.aspect = (cols * 8) / Math.max(1, rows * 14);
+      camera.aspect = (cols * CELL_W) / Math.max(1, rows * CELL_H);
       // Far enough that the outermost ring spans `atomRows` cell rows: the
       // focal length in rows over the wanted radius in rows.
       const focalRows = rows / 2 / Math.tan(((FOV / 2) * Math.PI) / 180);

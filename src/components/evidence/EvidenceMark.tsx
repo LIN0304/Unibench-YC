@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { CellState } from "../../lib/modelCard.types";
+import { hexPath } from "../../space/comb";
 import "./evidence.css";
 
 // Stroke and dash per size: at 8px a dash or dot must still read as one.
@@ -29,11 +30,11 @@ export function EvidenceMark({
   title?: string;
 }) {
   const stroke = STROKE[size];
-  const inset = stroke / 2;
-  const edge = size - stroke;
-  const radius = size === 48 ? 4 : 1;
-  // The slash meets a rounded corner where the 45° diagonal crosses its arc.
-  const corner = inset + radius * (1 - Math.SQRT1_2);
+  // As wide as its box, so a little lower than it is wide.
+  const half = ((size - stroke) / 2) * (Math.sqrt(3) / 2);
+  const middle = size / 2;
+  // The slash runs from corner to corner.
+  const run = half / Math.sqrt(3);
   return (
     <svg
       className="ev-mark ev-ink"
@@ -47,12 +48,9 @@ export function EvidenceMark({
       focusable="false"
     >
       {title && <title>{title}</title>}
-      <rect
-        x={inset}
-        y={inset}
-        width={edge}
-        height={edge}
-        rx={radius}
+      <path
+        d={hexPath(middle, middle, half)}
+        strokeLinejoin="round"
         strokeWidth={state === "absent" ? stroke + 0.25 : stroke}
         strokeDasharray={
           state === "unlabeled-chart-point"
@@ -65,10 +63,10 @@ export function EvidenceMark({
       />
       {state === "not-applicable" && (
         <line
-          x1={corner}
-          y1={size - corner}
-          x2={size - corner}
-          y2={corner}
+          x1={middle - run}
+          y1={middle + half}
+          x2={middle + run}
+          y2={middle - half}
           strokeWidth={stroke}
           strokeLinecap="round"
         />

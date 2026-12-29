@@ -8,11 +8,8 @@ import type { AtomCounts } from "../field/types";
 
 export type { AtomCounts } from "../field/types";
 
-/** The glyph ramp, dimmest first (the space draws nothing). */
-export const RAMP = " .':-~=+*#%@";
-/** One world texel per character cell of this many CSS px. */
-export const CELL_W = 8;
-export const CELL_H = 14;
+/** One world texel per honeycomb cell: the steps between them, in CSS px. */
+export { CELL_H, CELL_W } from "../field/cells";
 /**
  * The world turns in instrument steps: it is rendered and read back only
  * when the flow clock crosses a 1/WORLD_STEPS s step (3 a second at rest,

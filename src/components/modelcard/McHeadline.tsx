@@ -6,7 +6,6 @@ import type {
   ModelCard,
   ScaleSpec,
 } from "../../lib/modelCard.types";
-import { providerColor } from "../../lib/modelScores";
 import { EvidenceMark } from "../evidence/EvidenceMark";
 import { CohortChart } from "../evidence/CohortChart";
 import { RankMark } from "../evidence/RankMark";
@@ -210,7 +209,6 @@ function Figure({
               scale={result.scale}
               value={result.value}
               ghosts={ghosts}
-              ink={providerColor(card.identity.provider)}
               selected={selected}
               trueZero={result.isTrueZero}
               animate

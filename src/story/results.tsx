@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
+import frontData from "../front/data.json";
 import releaseRegistry from "../../data/frontier/registry.json";
 import pricing from "../../data/pricing/models.json";
 import {
@@ -18,16 +19,26 @@ import {
 } from "../lib/overview";
 import { byId } from "../lib/catalog";
 import {
+  frontierModelById,
   frontierModels,
-  providerColor,
   scoreBenchmarkById,
   scoreObservations,
   scoreSourceById,
 } from "../lib/modelScores";
+import type { ScoreObservation } from "../lib/modelScores";
 import { cohortPeers, getModelCard, identityName } from "../lib/modelCardData";
 import { valueWithUnit } from "../lib/frontierLab";
 import { MISSING } from "../lib/inks";
 import { useReducedMotion } from "../lib/motion";
+import { niceTicks } from "../lib/cohort";
+import { marksIn, modelsIn, recordsOf, skillsIn } from "../lib/capability";
+import {
+  PRESETS,
+  presetRange,
+  rangeWords,
+  recentWords,
+} from "../lib/modelRange";
+import type { Preset } from "../lib/modelRange";
 import { priceLabel } from "../lib/liveSources";
 import {
   alone,
@@ -36,14 +47,18 @@ import {
   list,
   matrix,
   orbit,
+  overTime,
   rows,
   skyline,
   stems,
 } from "./figures";
 import type { Group } from "./figures";
+import { numeral } from "./numerals";
+import { slopes } from "./scenes";
 import { run } from "./scenes";
 import {
   domainLabel,
+  glow,
   groupBy,
   num,
   reportGo,
@@ -54,8 +69,8 @@ import {
 } from "./cells";
 import type { Cell, Story, StoryGo } from "./types";
 
-const asOf = `Results collected through ${dayDate(snapshotThrough)}. Every square opens its source.`;
-/** Numbers only: a gap has a square of its own but is not a result. */
+const asOf = `Results collected through ${dayDate(snapshotThrough)}. Every mark opens its source.`;
+/** Numbers only: a gap has a mark of its own but is not a result. */
 const filled = (members: readonly number[]) =>
   num(members.filter((i) => scoreObservations[i]?.value !== null).length);
 const position = new Map(scoreObservations.map((o, i) => [o.id, i]));
@@ -82,7 +97,13 @@ export function Pick({
   );
 }
 
-/** One test in one report, each model's square standing at its own number. */
+/** "Score" says nothing a scale does not already say. */
+const withUnit = (o: ScoreObservation) => {
+  const unit = scoreBenchmarkById.get(o.benchmarkId)?.unit ?? "";
+  return valueWithUnit(o.displayValue, unit === "score" ? "" : unit);
+};
+
+/** One test in one report, each model's dot standing at its own number. */
 function standings(
   sourceId: string,
   testId: string,
@@ -106,7 +127,7 @@ function standings(
         index: index(r.observation.id)!,
         label: r.model?.name ?? r.observation.modelId,
         at: r.value,
-        value: valueWithUnit(r.observation.displayValue, unit),
+        value: withUnit(r.observation),
         go: reportGo(r.observation),
       })),
       {
@@ -130,6 +151,36 @@ const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
   }),
 );
 
+/** Report by report: the numbers, and the cells they left empty. */
+const byReport: Group[] = groupBy(scoreObservations, (o) => o.sourceId).map(
+  ({ key, members }) => ({
+    label: scoreSourceById.get(key)?.name ?? key,
+    members: members.filter((i) => scoreObservations[i].value !== null),
+  }),
+);
+const emptyCells = scoreObservations.flatMap((o, i) =>
+  o.value === null ? [i] : [],
+);
+/** A real dot with its name on: the front door's own first row. */
+const example = (() => {
+  const [board] = frontData.boards;
+  const [row] = board.rows;
+  const o = scoreObservations.find(
+    (item) =>
+      item.sourceId === board.reportId &&
+      item.benchmarkId === board.testId &&
+      item.modelId === row.modelId,
+  );
+  return (
+    o && {
+      index: position.get(o.id)!,
+      text: `${row.model}, ${board.test}`,
+      value: row.value,
+      go: reportGo(o),
+    }
+  );
+})();
+
 export function useOverview(): Story {
   const [taker, setTaker] = useState(0);
   // Pressing the button is enough to tell the picture to start over.
@@ -145,15 +196,27 @@ export function useOverview(): Story {
       cells: resultCells,
       steps: [
         {
-          title: "Every result has a source.",
-          line: `${num(collectionTotals.numeric)} AI test results from ${collectionTotals.sources} reports. An empty square is a gap in the report.`,
-          draw: orbit(),
+          title: "AI test scores, with their sources.",
+          line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each dot is one result. Tap it to see its source.`,
+          draw: numeral(num(collectionTotals.numeric), byReport, {
+            call: example,
+            without: {
+              label: "Left empty by the reports:",
+              value: num(emptyCells.length),
+              members: emptyCells,
+            },
+          }),
+          link: {
+            label: "See the scores",
+            go: { to: "page", view: "models" },
+            primary: true,
+          },
         },
         ...(exam && model
           ? [
               {
                 title: "How a score is made.",
-                line: "A published score as 100 tiles. One tile is one point, not one question.",
+                line: "A published score as 100 cells. One cell is one point, not one question.",
                 via: "vortex" as const,
                 draw: run({
                   index: position.get(model.observation.id)!,
@@ -206,7 +269,7 @@ export function useOverview(): Story {
         },
         {
           title: "What they measure.",
-          line: "The same squares, grouped by the skill each test looks at.",
+          line: "The same results, grouped by the skill each test looks at.",
           via: "vortex",
           draw: clouds(byCapability),
           link: {
@@ -219,12 +282,21 @@ export function useOverview(): Story {
           line: `${newest.set.benchmark?.name}, as reported by ${scoreSourceById.get(report)?.name}.`,
           via: "gather",
           draw: newest.draw,
-          link: { label: "Compare models", go: { to: "page", view: "models" } },
+          link: {
+            label: "See the models in 3D",
+            go: { to: "page", view: "space" },
+            primary: true,
+          },
         },
       ],
       asOf,
       everything: "The full overview, with every report, chart and gap.",
       next: [
+        {
+          label: "Model space",
+          line: "Score, price and date at once, in one 3D room.",
+          go: { to: "page", view: "space" },
+        },
         {
           label: "Newest models",
           line: "Every model on a public API, checked each minute.",
@@ -234,11 +306,6 @@ export function useOverview(): Story {
           label: "Can you trust a test?",
           line: "What independent reviewers found.",
           go: { to: "page", view: "reviews" },
-        },
-        {
-          label: "Plan a task",
-          line: "Eight steps, from question to handoff.",
-          go: { to: "page", view: "monitor" },
         },
       ],
     };
@@ -291,11 +358,75 @@ const chartable = sourceSummaries.flatMap(({ source }) =>
     })),
 );
 
+/** One skill of the range's models, on its fullest test, by release date. */
+function skillOverTime(preset: Preset, wanted: string) {
+  const range = presetRange(preset);
+  const skills = skillsIn(range);
+  const skill = skills.find((s) => s.id === wanted) ?? skills[0];
+  const [pair] = skill.pairs;
+  const marks = marksIn(pair, range);
+  const values = marks.map((m) => m.value);
+  let [low, high] = [Math.min(...values), Math.max(...values)];
+  if (low === high) [low, high] = [low - 1, high + 1];
+  const [one, two] = niceTicks(low, high, 4);
+  const step = two === undefined ? high - low : two - one;
+  low = Math.floor(low / step + 1e-6) * step;
+  high = Math.ceil(high / step - 1e-6) * step;
+  const unit = pair.test.unit === "%" ? "%" : "";
+  const steps = recordsOf(marks, pair.test.direction).map((s) => ({
+    day: s.day,
+    at: s.value,
+  }));
+  const months: { at: number; label: string }[] = [];
+  const cursor = new Date(range.from * 86_400_000);
+  cursor.setUTCDate(1);
+  cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  for (; day(cursor.toISOString()) <= range.to; ) {
+    months.push({
+      at: day(cursor.toISOString()),
+      label: month.format(cursor),
+    });
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+  return {
+    skills,
+    skill,
+    pair,
+    count: modelsIn(range).length,
+    words: preset === "recent" ? `the last ${recentWords}` : rangeWords(range),
+    draw: overTime(
+      marks.map((m) => ({
+        index: position.get(m.observation.id)!,
+        label: m.name,
+        value: unit ? valueWithUnit(m.text, unit) : m.text,
+        day: m.day,
+        at: m.value,
+        go: reportGo(m.observation),
+      })),
+      {
+        from: range.from,
+        to: range.to,
+        low,
+        high,
+        ticks: niceTicks(low, high, 5).map((at) => ({
+          at,
+          label: `${at.toLocaleString("en-US")}${unit}`,
+        })),
+        months: months.filter((_, i) => i % Math.ceil(months.length / 6) === 0),
+        steps,
+      },
+    ),
+  };
+}
+
 export function useModels(): Story {
   const [key, setKey] = useState(
     () => `${headToHead.report}|${headToHead.test}`,
   );
+  const [preset, setPreset] = useState<Preset>("recent");
+  const [skill, setSkill] = useState("coding");
   return useMemo(() => {
+    const fresh = skillOverTime(preset, skill);
     const [sourceId, testId] = key.split("|");
     const now = standings(sourceId, testId, (id) => position.get(id));
     const rowsOf = (id: string) =>
@@ -313,6 +444,38 @@ export function useModels(): Story {
     return {
       cells: resultCells,
       steps: [
+        {
+          title: `What ${preset === "recent" ? "new" : "these"} models can do.`,
+          line: `${words(fresh.count, "model")} from ${fresh.words}. The test: ${fresh.pair.test.name}. ${fresh.pair.test.direction === "lower" ? "Lower" : "Higher"} is better.`,
+          draw: fresh.draw,
+          control: (
+            <>
+              <Pick
+                label="Released"
+                value={preset}
+                onChange={(value) => setPreset(value as Preset)}
+              >
+                {PRESETS.map(({ id, label }) => (
+                  <option key={id} value={id}>
+                    {id === "all" ? "All dates" : `Last ${label}`}
+                  </option>
+                ))}
+              </Pick>
+              <Pick label="Skill" value={fresh.skill.id} onChange={setSkill}>
+                {fresh.skills.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </Pick>
+            </>
+          ),
+          link: {
+            label: "Choose any dates",
+            go: { to: "everything" },
+            primary: true,
+          },
+        },
         {
           title: "One test at a time.",
           line: `${better} is better. All numbers come from the same report.`,
@@ -339,7 +502,7 @@ export function useModels(): Story {
         },
         {
           title: "How much we know.",
-          line: "Results per model. More squares mean more evidence, not a better model.",
+          line: "Results per model. More cells mean more evidence, not a better model.",
           via: "wave",
           draw: rows(
             modelDepth.slice(0, 14).map(({ model, numeric }) => ({
@@ -361,14 +524,14 @@ export function useModels(): Story {
       everything: "All reports, tests, filters, gaps and side-by-side scores.",
       next: [
         {
+          label: "Model space",
+          line: "The same question in 3D, with prices.",
+          go: { to: "page", view: "space" },
+        },
+        {
           label: "Newest models",
           line: "Out now, with prices.",
           go: { to: "page", view: "launches" },
-        },
-        {
-          label: "Releases",
-          line: "Which launches came with proof.",
-          go: { to: "page", view: "frontier" },
         },
         {
           label: "Can you trust a test?",
@@ -377,7 +540,7 @@ export function useModels(): Story {
         },
       ],
     };
-  }, [key]);
+  }, [key, preset, skill]);
 }
 
 const releases = [...releaseRegistry.models].sort((a, b) =>
@@ -416,11 +579,11 @@ export function useFrontier(): Story {
         at: Math.max(first, day(cursor.toISOString())),
         label: month.format(cursor),
       });
-    // Squares: the releases, then every number published for one of them.
+    // Marks: the releases, then every number published for one of them.
     const cells: Cell[] = releases.map((release, i) => ({
       name: release.name,
       note: `${release.provider}. ${release.releasedAt ? dayDate(release.releasedAt) : "No day given"}. ${words(results[i].length, "result")}`,
-      color: providerColor(release.provider),
+      color: glow(release.provider),
       hollow: !results[i].length,
       go: go(release),
     }));
@@ -441,7 +604,7 @@ export function useFrontier(): Story {
       steps: [
         {
           title: "The latest releases.",
-          line: `${words(releases.length, "release")} we checked at the source. A filled square has published results.`,
+          line: `${words(releases.length, "release")} we checked at the source. A solid dot came with published results.`,
           draw: lanes(
             groupBy(releases, (r) => (r.releasedAt ? r.provider : null)).map(
               ({ key, members: own }) => ({
@@ -459,7 +622,7 @@ export function useFrontier(): Story {
         },
         {
           title: "Launched with proof.",
-          line: `${words(proven.length, "release")} have numbers you can check. One square is one result.`,
+          line: `${words(proven.length, "release")} have numbers you can check. One cell is one result.`,
           via: "rain",
           draw: skyline(proven, { cap: 20 }),
         },
@@ -592,7 +755,7 @@ export function useModelCard(id: string): Story {
     if (own.length)
       steps.push({
         title: "Where it was tested.",
-        line: "Results by skill. An empty square is a gap in the report.",
+        line: "Results by skill. An empty cell is a gap in the report.",
         via: "tunnel",
         draw: rows(
           groupBy(own, resultDomain).map(({ key, members }) => ({
@@ -637,6 +800,48 @@ const reported = [...byId.values()]
   .filter((r) => new Set(r.results.map((o) => o.sourceId)).size > 1)
   .sort((a, b) => b.results.length - a.results.length);
 
+/** A model's own name, without the set-up it ran in. */
+const plainName = (o: ScoreObservation) =>
+  (frontierModelById.get(o.modelId)?.name ?? o.modelId).split(" · ")[0];
+type Both = [ScoreObservation, ScoreObservation][];
+const variety = (pairs: Both) => new Set(pairs.map(([o]) => plainName(o))).size;
+/**
+ * The report that scored the most different models on both: only its own pairs
+ * make a line, because two reports may have run the same test differently.
+ */
+function inBoth(
+  one: readonly ScoreObservation[],
+  two: readonly ScoreObservation[],
+) {
+  const sets = new Map<string, Both>();
+  for (const a of one)
+    for (const b of two) {
+      if (a.value === null || b.value === null) continue;
+      if (a.sourceId !== b.sourceId || a.modelId !== b.modelId) continue;
+      const key = [a.sourceId, a.benchmarkId, b.benchmarkId].join("|");
+      const pairs = sets.get(key) ?? [];
+      if (!sets.has(key)) sets.set(key, pairs);
+      if (!pairs.some(([known]) => known.modelId === a.modelId))
+        pairs.push([a, b]);
+    }
+  return (
+    [...sets.values()].sort(
+      (a, b) => variety(b) - variety(a) || b.length - a.length,
+    )[0] ?? []
+  );
+}
+/** How far up its own test's scale each result stands, best at the top. */
+function heights(results: readonly ScoreObservation[]) {
+  const values = results.map((o) => o.value!);
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const lower =
+    scoreBenchmarkById.get(results[0].benchmarkId)?.direction === "lower";
+  return values.map((v) => {
+    const at = high > low ? (v - low) / (high - low) : 0.5;
+    return lower ? 1 - at : at;
+  });
+}
+
 export function useCompare(chosen: readonly string[]): Story {
   const [pair, setPair] = useState(() =>
     [0, 1].map((i) => {
@@ -660,6 +865,31 @@ export function useCompare(chosen: readonly string[]): Story {
       members: results.map((_, k) => starts[i] + k),
     }));
     const inReport = (o: { sourceId: string }) => o.sourceId;
+    const pairs = inBoth(two[0].results, two[1].results);
+    const where = pairs.length
+      ? scoreSourceById.get(pairs[0][0].sourceId)?.name
+      : undefined;
+    const different = variety(pairs);
+    const took =
+      different === pairs.length
+        ? words(different, "model")
+        : `${words(pairs.length, "set-up")} of ${words(different, "model")}`;
+    const lines = () => {
+      const up = [0, 1].map((s) => heights(pairs.map((p) => p[s])));
+      return slopes(
+        [two[0].record.name, two[1].record.name],
+        pairs.map((ends, i) => ({
+          label:
+            frontierModelById.get(ends[0].modelId)?.name ?? ends[0].modelId,
+          go: reportGo(ends[1]),
+          ends: ends.map((o, s) => ({
+            index: starts[s] + two[s].results.indexOf(o),
+            at: up[s][i],
+            value: withUnit(o),
+          })),
+        })),
+      );
+    };
     const shared = groupBy(
       two.flatMap((t) => t.results),
       inReport,
@@ -695,8 +925,11 @@ export function useCompare(chosen: readonly string[]): Story {
       steps: [
         {
           title: "Two tests, side by side.",
-          line: "Each square is one published result, in its company's colour.",
-          draw: clouds(groups),
+          line:
+            pairs.length > 1
+              ? `${took} took both, in one report: ${where}. Where lines cross, the tests disagree.`
+              : "No report gives several models both tests, so there is no line to draw. Each cell is one result.",
+          draw: pairs.length > 1 ? lines() : clouds(groups),
           control,
         },
         {

@@ -56,7 +56,7 @@ function groupCount(verdict: ReviewVerdict, count: number) {
   return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
 
-/** The reviews a record's ledger squares press, as one stable key. */
+/** The reviews a record's ledger dots press, as one stable key. */
 export const pressedReviews = (researchRecordId: string) =>
   benchmarkReviews
     .filter((review) => review.researchRecordIds.includes(researchRecordId))
@@ -147,14 +147,14 @@ export function KeepDates({ text }: { text: string }) {
 }
 
 /**
- * The verdict ledger: one square per scoped review, grouped Verified |
+ * The verdict ledger: one dot per scoped review, grouped Verified |
  * Flawed | Not enough information, on one plate that rides the cover's
  * bottom seam (B5). The seam runs through the plate's middle at any width:
  * on one row it crosses every group, and where the groups wrap the plate
- * still crosses as one object. Each square is a button that opens the
+ * still crosses as one object. Each dot is a button that opens the
  * record its review applies to; the reviews of the selected record are
- * pressed. A readout above the plate names the square under the pointer or
- * focus, so the squares never need a tooltip; assistive technology hears
+ * pressed. A readout above the plate names the dot under the pointer or
+ * focus, so the dots never need a tooltip; assistive technology hears
  * the same words as the button's name.
  */
 export const VerdictLedger = memo(function VerdictLedger({
@@ -191,7 +191,7 @@ export const VerdictLedger = memo(function VerdictLedger({
             // On phones the two clauses take the two lines a long readout
             // needs, so the reserved space is never an empty band.
             <>
-              <span>One square per scoped review</span>
+              <span>One dot per scoped review</span>
               <span className="rv-ledger-hint-sep"> · </span>
               <span className="rv-ledger-hint-next">
                 choose one to open its record

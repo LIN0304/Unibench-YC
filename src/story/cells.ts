@@ -1,11 +1,11 @@
-/* The site's records as squares: one maker for each kind, shared by pages. */
+/* The site's records as marks: one maker for each kind, shared by pages. */
 import { benchmarks, byId, evidenceLabels } from "../lib/catalog";
 import type { RawBenchmark } from "../lib/catalog";
 import { domains } from "../data/ontology";
-import { MISSING } from "../lib/inks";
+import type { ReviewVerdict } from "../lib/benchmarkReviews";
+import { EMBER_RAMP, GLOW, MISSING } from "../lib/inks";
 import {
   frontierModelById,
-  providerColor,
   scoreBenchmarkById,
   scoreObservations,
   scoreSourceById,
@@ -22,8 +22,23 @@ export const words = (n: number, one: string, many = `${one}s`) =>
 
 export const domainLabel = (id: string) =>
   domains.find((d) => d.id === id)?.shortLabel ?? "Unresolved";
-export const domainInk = (id: string) =>
-  domains.find((d) => d.id === id)?.color ?? MISSING;
+const shades = new Map<string, string>();
+/** One shade per name, handed out in turn: the first ones seen all differ. */
+export const glow = (name: string) => {
+  let own = shades.get(name);
+  if (!own) shades.set(name, (own = GLOW[shades.size % GLOW.length]));
+  return own;
+};
+/** Passed is brightest, flawed darkest; the tick and the crack say which. */
+export const VERDICT_INK: Record<ReviewVerdict, string> = {
+  verified: EMBER_RAMP[0],
+  flawed: EMBER_RAMP[2],
+  "not-enough-information": MISSING,
+};
+export const domainInk = (id: string) => {
+  const at = domains.findIndex((d) => d.id === id);
+  return at < 0 ? MISSING : GLOW[at % GLOW.length];
+};
 
 /** Members by key, largest group first; the key names the group. */
 export function groupBy<T>(
@@ -47,7 +62,7 @@ export function groupBy<T>(
     );
 }
 
-/** The largest groups by name, and one square block for all the others. */
+/** The largest groups by name, and one group for all the others. */
 export function top(groups: Group[], most: number, rest = "Others"): Group[] {
   if (groups.length <= most + 1) return groups;
   return [
@@ -80,7 +95,7 @@ export const resultCell = (o: ScoreObservation, color?: string): Cell => {
   return {
     name: `${model?.name ?? o.modelId}: ${resultText(o)}`,
     note: `${scoreBenchmarkById.get(o.benchmarkId)?.name}, in ${scoreSourceById.get(o.sourceId)?.name}`,
-    color: color ?? providerColor(provider),
+    color: color ?? glow(provider),
     hollow: o.value === null,
     go: reportGo(o),
   };

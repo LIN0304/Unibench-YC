@@ -63,13 +63,14 @@
   padding: 26px;
   border: 1px solid var(--line);
   background: var(--surface-muted);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-connection svg {
   color: var(--muted);
 }
 .live-connection strong {
-  font: 500 12px/1.7 var(--mono);
-  letter-spacing: 0.045em;
+  font: 560 14px/1.6 var(--sans);
 }
 .live-connection span {
   color: var(--muted);
@@ -83,6 +84,8 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   padding: 24px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-control-heading {
   display: flex;
@@ -128,7 +131,7 @@
   min-height: 44px;
   padding: 9px 28px 9px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 2px;
+  border-radius: var(--round);
   text-overflow: ellipsis;
 }
 .live-button {
@@ -138,10 +141,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border: 1px solid transparent;
+  background: var(--fill);
   color: var(--text);
-  border-radius: 2px;
+  border-radius: var(--round);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -160,7 +163,7 @@
   filter: brightness(1.05);
 }
 .live-button[aria-pressed="true"] {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   background: var(--surface-hover);
   color: var(--text-strong);
 }
@@ -315,6 +318,7 @@
   border: 1px solid var(--line-strong);
   max-width: 560px;
   min-width: 0;
+  border-radius: var(--round);
 }
 .live-search input {
   border: 0;
@@ -473,7 +477,6 @@
   font: 12px/1.7 var(--mono);
   color: var(--muted);
   padding-top: 2px;
-  text-transform: uppercase;
 }
 .live-source-main h3 {
   font-size: 17px;
@@ -526,6 +529,8 @@
   border: 1px solid var(--line);
   margin-top: 17px;
   padding: 20px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-source-detail p,
 .live-source-detail code {
@@ -730,7 +735,6 @@
   grid-template-columns: 20px 1fr;
   gap: 5px 10px;
   padding: 16px 19px;
-  border-top: 2px solid var(--line-mark);
 }
 .live-connection > svg {
   width: 19px;
@@ -789,7 +793,7 @@
   min-width: 26px;
   justify-content: center;
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--surface-muted);
 }
 /* The selected tab's underline is the selection; its count stays neutral. */
@@ -902,6 +906,8 @@
 .live-empty {
   border: 1px dashed var(--line);
   margin-top: 16px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-workspace :where(button, a, select, summary):focus-visible {
   outline: 2px solid var(--accent-dark);
@@ -1050,6 +1056,8 @@
   background: var(--surface-muted);
   border: 1px solid var(--line);
   border-left: 2px solid var(--line-mark);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .live-price-proof > details[open] :is(p, code) {
   max-width: 1000px;
@@ -1183,7 +1191,7 @@
   appearance: none;
   -webkit-appearance: none;
   border: 0;
-  border-radius: 3px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--line);
 }
@@ -1801,14 +1809,14 @@
   min-height: 24px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   color: var(--muted);
   font: 12px/1 var(--mono);
   text-decoration: none;
   white-space: nowrap;
 }
 .rate-ladder-tiers:hover {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
   color: var(--text);
 }
 /* A rate of zero prints as recorded; a log scale has no place for it, and

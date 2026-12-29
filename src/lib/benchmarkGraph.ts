@@ -751,7 +751,7 @@ export function deriveGraph(inputs: GraphInputs): LineageGraph {
       id: domain,
       nodeId,
       label: meta?.label ?? "No domain rule",
-      color: meta?.color ?? "#bcc9d8",
+      color: meta?.color ?? "#847f7a",
       families: families.map((f) => f.id),
       counts: tally.counts(),
     });

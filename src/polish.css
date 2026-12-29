@@ -285,7 +285,7 @@ html {
   :is(button, a, [role="button"], select, input, summary):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: 0;
+  border-radius: var(--control-radius);
 }
 .design-v2 .obs-canvas:focus-visible,
 .design-v2 .strata-scroll:focus-visible {

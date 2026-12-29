@@ -30,7 +30,6 @@ import {
   identityName,
   identitySummaries,
 } from "../../lib/modelCardData";
-import { providerColor } from "../../lib/modelScores";
 import { useReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { findCapability } from "../../data/ontology";
 import { CohortChart } from "../evidence/CohortChart";
@@ -562,7 +561,6 @@ export function McChapters(p: {
     () => new Map(card.sources.map((s) => [s.number, s])),
     [card],
   );
-  const ink = providerColor(card.identity.provider);
   const specimen = card.density === "specimen";
 
   // Specimen cards show every number as a promoted chart under "At a
@@ -1021,7 +1019,6 @@ export function McChapters(p: {
       ref={rootRef}
       data-phone={phone || undefined}
       data-density={card.density}
-      style={{ "--mcr-ink": ink } as CSSProperties}
     >
       <header className="mc-results-head">
         <h2
@@ -1069,7 +1066,6 @@ export function McChapters(p: {
           next={shownPlans[i + 1] ?? null}
           card={card}
           sources={sources}
-          ink={ink}
           selectedId={selectedId}
           leaving={leaving}
           onRetired={onRetired}
@@ -1106,7 +1102,6 @@ interface BandProps {
   next: BandPlan | null;
   card: ModelCard;
   sources: Map<number, CardSource>;
-  ink: string;
   selectedId: string | null;
   /** Rows whose promotion is retiring. */
   leaving: ReadonlySet<string>;
@@ -1129,7 +1124,6 @@ const Band = memo(function Band({
   next,
   card,
   sources,
-  ink,
   selectedId,
   leaving,
   onRetired,
@@ -1371,7 +1365,6 @@ const Band = memo(function Band({
                           row={row}
                           card={card}
                           source={source}
-                          ink={ink}
                           expanded={selectedId === row.r.observationId}
                           leaving={leaving.has(row.r.observationId)}
                           afterRetire={
@@ -1455,7 +1448,6 @@ const Row = memo(function Row({
   row,
   card,
   source,
-  ink,
   expanded,
   leaving,
   afterRetire,
@@ -1466,7 +1458,6 @@ const Row = memo(function Row({
   row: RowPlan;
   card: ModelCard;
   source: CardSource | undefined;
-  ink: string;
   expanded: boolean;
   leaving: boolean;
   afterRetire: boolean;
@@ -1545,7 +1536,6 @@ const Row = memo(function Row({
               scale={track.scale}
               value={numeric ? r.value : null}
               ghosts={track.ghosts}
-              ink={ink}
               joinTop={joint}
               selected={expanded}
               trueZero={r.isTrueZero}
@@ -1591,7 +1581,6 @@ const Row = memo(function Row({
         <Promotion
           r={r}
           card={card}
-          ink={ink}
           id={promoId}
           summaryId={summaryId}
           state={leaving && !expanded ? "leaving" : "open"}
@@ -1613,7 +1602,6 @@ const Row = memo(function Row({
 function Promotion({
   r,
   card,
-  ink,
   id,
   summaryId,
   state,
@@ -1622,7 +1610,6 @@ function Promotion({
 }: {
   r: CardResult;
   card: ModelCard;
-  ink: string;
   id: string;
   summaryId: string;
   state: "open" | "leaving";
@@ -1674,7 +1661,6 @@ function Promotion({
       role="group"
       aria-label={`Every model in report ${r.sourceNumber} for ${evaluationName(r)}`}
       aria-hidden={state === "leaving" || undefined}
-      style={{ "--ev-cohort-current-ink": ink } as CSSProperties}
     >
       <div className="mc-promo-inner">
         {cohort ? (

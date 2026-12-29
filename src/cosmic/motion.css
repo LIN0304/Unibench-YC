@@ -2,93 +2,32 @@
  * Cosmic motion: keyframes for the cosmic grammar (docs/COSMIC.md §2.4) and
  * the reduced-motion net. Loaded before motion.css.
  *
- * Steps law: instrument state changes (meters, numerals, frame type-on,
- * flashes) move in steps, flashing stays under 3 per second, and values
- * never overshoot. Nothing here loops in chrome (N9): a [data-ambient]
+ * Everything moves on one ease-out curve; flashing stays under 3 per second,
+ * and values never overshoot. Nothing here loops in chrome (N9): a [data-ambient]
  * effect plays a fixed number of times and stops. The only loops are the
  * ASCII spinner, which shows progress during a real load.
  */
 
-/* Dither reveal ("dither" in CHOREOGRAPHY, lib/motion.ts): a block arrives
-   through the 16 Bayer levels in 480ms of steps, ending with no mask at
-   all. The keyframes repeat levelMask(1..15) (tests/pixel-dither.test.ts
-   checks them). The extra :root raises the rule over motion.css's
-   generic .reveal-in timing, which loads later. */
+/* A block comes into focus as it arrives ("dither" in CHOREOGRAPHY,
+   lib/motion.ts): it rises a little out of a soft blur. One smooth curve, no
+   steps. The extra :root raises the rule over motion.css's generic .reveal-in
+   timing, which loads later. */
 :root .reveal-in[data-reveal="dither"] {
   animation-name: cs-dither-in;
-  animation-duration: var(--cs-dither);
-  animation-timing-function: steps(1, end);
-  mask-size: 16px 16px;
-  mask-repeat: repeat;
+  animation-duration: 620ms;
+  animation-timing-function: var(--out);
 }
 @keyframes cs-dither-in {
-  0% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  6.25% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  12.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  18.75% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  25% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  31.25% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  37.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  43.75% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  50% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v4h-12zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  56.25% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v4h-12zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h8v4h-8zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  62.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h8v4h-8zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  68.75% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h16v4h-16zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  75% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM0 4h8v4h-8zM12 4h4v4h-4zM0 8h16v4h-16zM4 12h4v4h-4zM12 12h4v4h-4z'/%3E%3C/svg%3E");
-  }
-  81.25% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM0 4h8v4h-8zM12 4h4v4h-4zM0 8h16v4h-16zM4 12h12v4h-12z'/%3E%3C/svg%3E");
-  }
-  87.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v4h-16zM0 4h16v4h-16zM0 8h16v4h-16zM4 12h12v4h-12z'/%3E%3C/svg%3E");
-  }
-  100% {
-    mask-image: none;
-  }
-}
-
-/* Frame lines and ASCII meters type on once: a clip that opens in whole
-   glyph steps (--glyphs is the label's length). */
-.cs-type-on {
-  animation: cs-type-on var(--cs-type-on) steps(var(--glyphs, 24), end) both;
-}
-@keyframes cs-type-on {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(18px);
   }
 }
 
-/* Selection ignition: hot, then the cursor, then rest, in four steps. */
+/* Selection ignition: hot, then the cursor, then rest. */
 .cs-lock-flash {
-  animation: cs-lock-flash var(--cs-lock-flash) steps(4, end) 1;
+  animation: cs-lock-flash var(--cs-lock-flash) ease-out 1;
 }
 @keyframes cs-lock-flash {
   0% {
@@ -102,30 +41,20 @@
   }
 }
 
-/* CRT power-on for the palette and dialogs. */
+/* The palette and dialogs settle into place. */
 .cs-power-on {
   animation: cs-power-on var(--cs-power) var(--cs-ease-cp) both;
 }
 @keyframes cs-power-on {
   from {
     opacity: 0;
-    transform: scaleY(0.04);
-    filter: brightness(2.2);
-  }
-  60% {
-    opacity: 1;
-    transform: scaleY(1.01);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
+    transform: translateY(10px) scale(0.985);
   }
 }
 
-/* Tooltips and live-figure cards flicker on in three steps; no blur. */
+/* Tooltips and live-figure cards fade in; no blur. */
 .cs-flicker-on {
-  animation: cs-flicker-on 120ms steps(3, end) both;
+  animation: cs-flicker-on 120ms ease-out both;
 }
 @keyframes cs-flicker-on {
   from {
@@ -136,64 +65,20 @@
   }
 }
 
-/* Docked title cursor: three blinks, then it holds lit (D-4). */
-.cs-title-cursor {
+/* One cell that breathes while a lazy view really loads: an allowed loop
+   (progress during a real load). A still cell under reduced motion. */
+.cs-spinner {
   display: inline-block;
-  width: 0.55em;
-  height: 0.9em;
-  margin-left: 0.12em;
-  vertical-align: -0.05em;
+  width: 14px;
+  height: 12px;
   background: var(--ember);
-}
-.cs-title-cursor[data-ambient] {
-  animation: cs-blink 1.6s steps(1, end) 3;
-}
-@keyframes cs-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* navScan: a 220 x 2px flare sheen along the top bar's rule, two passes
-   per arrival. */
-.cs-nav-scan[data-ambient]::after {
-  content: "" / "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 220px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--flare), transparent);
-  animation: cs-nav-scan 6.5s linear 2 both;
-  pointer-events: none;
-}
-@keyframes cs-nav-scan {
-  from {
-    translate: -220px 0;
-  }
-  to {
-    translate: 100vw 0;
-  }
-}
-
-/* ASCII spinner "| / - \" while a lazy view really loads: an allowed loop
-   (progress during a real load). Static text under reduced motion. */
-.cs-spinner::before {
-  content: "|" / "";
-  animation: cs-spinner 480ms steps(1, end) infinite;
+  mask: var(--cell-full) center / contain no-repeat;
+  animation: cs-spinner 640ms ease-in-out infinite alternate;
 }
 @keyframes cs-spinner {
-  0% {
-    content: "|" / "";
-  }
-  25% {
-    content: "/" / "";
-  }
-  50% {
-    content: "-" / "";
-  }
-  75% {
-    content: "\\" / "";
+  from {
+    opacity: 0.35;
+    scale: 0.7;
   }
 }
 
@@ -205,22 +90,18 @@
    nor on a class-substring selector such as [class*="cs-"], which would
    make every class change anywhere re-match it. readability.css already
    stops every animation and transition on every element under both
-   triggers; this net adds the cosmic layers by name and drops their dither
-   masks, so nothing waits half-drawn. The defaults are the settled frame,
+   triggers; this net adds the cosmic layers by name. An opening block wears
+   its mask only while its animation runs, so nothing waits half-drawn. The defaults are the settled frame,
    so stopping motion hides nothing. */
 @media (prefers-reduced-motion: reduce) {
   :is(
       [data-ambient],
       [data-reveal],
-      [data-px],
       [data-cs-scene] *,
       .cs-dither,
-      .cs-type-on,
       .cs-lock-flash,
       .cs-power-on,
       .cs-flicker-on,
-      .cs-title-cursor,
-      .cs-nav-scan,
       .cs-spinner,
       .cs-bracketed
     ),
@@ -228,19 +109,11 @@
       [data-ambient],
       [data-reveal],
       [data-cs-scene] *,
-      .cs-title-cursor,
-      .cs-nav-scan,
       .cs-spinner
     )::before,
-  :is([data-ambient], [data-reveal], [data-cs-scene] *, .cs-nav-scan)::after {
+  :is([data-ambient], [data-reveal], [data-cs-scene] *)::after {
     animation: none !important;
     transition: none !important;
-    mask-image: none !important;
-  }
-  /* A block parked at dither level 0 is drawn whole: content never waits
-     for motion that will not come. */
-  [data-px="0"] {
-    opacity: 1 !important;
   }
   html {
     scroll-behavior: auto;
@@ -250,15 +123,11 @@
   :is(
     [data-ambient],
     [data-reveal],
-    [data-px],
     [data-cs-scene] *,
     .cs-dither,
-    .cs-type-on,
     .cs-lock-flash,
     .cs-power-on,
     .cs-flicker-on,
-    .cs-title-cursor,
-    .cs-nav-scan,
     .cs-spinner,
     .cs-bracketed
   ),
@@ -267,18 +136,12 @@
     [data-ambient],
     [data-reveal],
     [data-cs-scene] *,
-    .cs-title-cursor,
-    .cs-nav-scan,
     .cs-spinner
   )::before,
 :root.motion-reduced
-  :is([data-ambient], [data-reveal], [data-cs-scene] *, .cs-nav-scan)::after {
+  :is([data-ambient], [data-reveal], [data-cs-scene] *)::after {
   animation: none !important;
   transition: none !important;
-  mask-image: none !important;
-}
-:root.motion-reduced [data-px="0"] {
-  opacity: 1 !important;
 }
 :root.motion-reduced {
   scroll-behavior: auto;

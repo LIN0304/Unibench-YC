@@ -515,8 +515,7 @@ test("a filtered cohort is named by a figure above the chart and in every bar's 
   await expect(page.locator(".rc-dl-words")).toHaveText(
     "captured records in the whole catalog · a count, not a ranking",
   );
-  // A8: the numeral's baseline sits under the frame's top rule, so the rule
-  // runs into it; the words sit above the rule.
+  // The numeral and its words both rest above the frame's top rule.
   const crossing = await page.evaluate(() => {
     const rule = document
       .querySelector(".release-chart-header")!
@@ -534,8 +533,7 @@ test("a filtered cohort is named by a figure above the chart and in every bar's 
       words: words.bottom,
     };
   });
-  expect(crossing.top).toBeLessThan(crossing.rule);
-  expect(crossing.bottom).toBeGreaterThan(crossing.rule + 4);
+  expect(crossing.bottom).toBeLessThanOrEqual(crossing.rule - 2);
   expect(crossing.words).toBeLessThanOrEqual(crossing.rule - 2);
   expect(
     await overlaps(page, PANEL, {
@@ -990,13 +988,14 @@ test("series colours and bar targets meet their floors in both themes", async ({
         `${selector} ${theme}: ${JSON.stringify(items.slice(0, 3))}`,
       ).toBeGreaterThanOrEqual(3);
     }
-    // The domain rings beside the row names are drawn in the domain's ink
-    // (a border, so it is measured as its own ink too): 3:1 as marks.
+    // The hollow cells beside the row names are drawn in the domain's ink (a
+    // background cut to an outline, so measured as its own ink too): 3:1.
     const rings = ".release-domain-label > i";
     const ringCount = await page.locator(rings).count();
     await page.evaluate((selector) => {
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
-        el.style.color = getComputedStyle(el).borderTopColor;
+        el.style.color = getComputedStyle(el).backgroundColor;
+        el.style.background = "transparent";
         el.textContent = "\u25cf";
       }
     }, rings);
@@ -1004,6 +1003,7 @@ test("series colours and bar targets meet their floors in both themes", async ({
     await page.evaluate((selector) => {
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
         el.style.removeProperty("color");
+        el.style.removeProperty("background");
         el.textContent = "";
       }
     }, rings);
@@ -1071,8 +1071,11 @@ test("toggling a report grows only its own bars in a reserved slot and no row mo
       '.release-bar-track[aria-label^="Muse Spark 1.3, Software"] .release-bar-fill',
     );
     if (!fill) return null;
-    const scale = getComputedStyle(fill).scale;
-    return scale === "none" ? 1 : Number(scale.split(" ")[0]);
+    // A bar is uncovered from its foot: how much of it shows.
+    const cut = getComputedStyle(fill).clipPath;
+    if (cut === "none") return 1;
+    const [, right = "0"] = cut.slice(6, -1).split(" ");
+    return 1 - parseFloat(right) / 100;
   };
   const toggle = () =>
     [...document.querySelectorAll<HTMLButtonElement>(".release-option")]
@@ -1121,7 +1124,7 @@ test("toggling a report grows only its own bars in a reserved slot and no row mo
     ].map((track) => {
       const fill = track.querySelector<HTMLElement>(".release-bar-fill")!;
       const cs = getComputedStyle(fill);
-      return `${track.getAttribute("aria-label")}|${cs.width}|${cs.transform}|${cs.scale}|${track.querySelector("strong")!.textContent}`;
+      return `${track.getAttribute("aria-label")}|${cs.width}|${cs.transform}|${cs.clipPath}|${track.querySelector("strong")!.textContent}`;
     });
     const fills = [
       ...document.querySelectorAll<HTMLElement>(
@@ -1132,7 +1135,7 @@ test("toggling a report grows only its own bars in a reserved slot and no row mo
     return {
       rows,
       others,
-      entering: fills.map((fill) => getComputedStyle(fill).scale),
+      entering: fills.map((fill) => getComputedStyle(fill).clipPath),
       // Grows still pending or running. "Whole by 400ms" is read on the
       // grow's own clock, not the click's: on a loaded machine the first
       // frame after a click can land late, and a grow waits, pending on its
@@ -1181,13 +1184,13 @@ test("toggling a report grows only its own bars in a reserved slot and no row mo
   expect(grown.length).toBeGreaterThan(0);
   for (const frame of grown) {
     expect(frame.value.entering).toHaveLength(15);
-    for (const scale of frame.value.entering)
-      expect(["none", "1", "1 1"]).toContain(scale);
+    for (const cut of frame.value.entering)
+      expect(["none", "inset(0px)"]).toContain(cut);
   }
   expect(
     on.some((frame) =>
       frame.value.entering.some(
-        (scale) => !["none", "1", "1 1"].includes(scale),
+        (cut) => !["none", "inset(0px)"].includes(cut),
       ),
     ),
     "the entering fills grow",
@@ -1623,7 +1626,8 @@ test("reduced motion shows every bar at its final length and removes deselected 
           ].every((fill) => {
             const cs = getComputedStyle(fill);
             return (
-              (cs.scale === "none" || cs.scale === "1") &&
+              cs.clipPath === "none" &&
+              cs.scale === "none" &&
               cs.transform === "none" &&
               fill.getAnimations().length === 0
             );

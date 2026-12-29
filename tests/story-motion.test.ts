@@ -12,7 +12,7 @@ import { flight, mark } from "../src/story/flight";
 import type { Spot, Way } from "../src/story/flight";
 import { useMonitor } from "../src/story/operations";
 import { useFrontier, useModels, useOverview } from "../src/story/results";
-import { run } from "../src/story/scenes";
+import { PART, run } from "../src/story/scenes";
 import type { Story } from "../src/story/types";
 
 const WAYS: Way[] = [
@@ -49,34 +49,51 @@ const room = { W: desktop.W, H: desktop.H };
 const exam = (score: number, area = desktop) =>
   run({ index: 3, score, value: `${score}%`, model: "A", test: "B" })(area, 8);
 
-/** Draws a figure on paper that only remembers what was painted on it. */
+/** One filled cell: how high it is, and how much of that is filled. */
+interface Filled {
+  fill: string;
+  side: number;
+  share: number;
+  alpha: number;
+}
+
+/** Draws a figure on a stage that only remembers which cells were set there. */
 function painted(figure: Figure, t: number, color = "#abcdef") {
-  const rects: { fill: string; w: number; h: number; alpha: number }[] = [];
+  const cells: Filled[] = [];
   const outlines: string[] = [];
-  const ink = {
-    globalAlpha: 1,
-    fillStyle: "",
-    strokeStyle: "",
-    fillRect(_x: number, _y: number, w: number, h: number) {
-      rects.push({ fill: ink.fillStyle, w, h, alpha: ink.globalAlpha });
-    },
-    strokeRect() {
-      outlines.push(ink.strokeStyle);
-    },
-  };
-  const paper = new Proxy(ink, {
-    get: (own, key) => Reflect.get(own, key) ?? (() => undefined),
-  }) as unknown as CanvasRenderingContext2D;
+  const places: number[][] = [];
+  const paper = new Proxy(
+    {},
+    { get: () => () => undefined, set: () => true },
+  ) as unknown as CanvasRenderingContext2D;
   const view: View = {
     t,
     seconds: 1,
     moves: t < 1,
     spots: figure.spots,
     color: () => color,
-    fade: (alpha) => void (ink.globalAlpha = alpha),
+    fade: () => undefined,
+    strength: () => 1,
+    glow: () => undefined,
+    solid: (x, y, side, fill, { alpha = 1, hollow } = {}) => {
+      if (hollow) {
+        outlines.push(fill);
+        places.push([x, y, side]);
+        return;
+      }
+      // A cell inside an outline is a part: as much of it as its ground.
+      const round = places.at(-1);
+      const part = round?.[0] === x && round[1] === y;
+      cells.push({
+        fill,
+        side: part ? round[2] : side,
+        share: part ? (side / (round[2] * PART)) ** 2 : 1,
+        alpha,
+      });
+    },
   };
   figure.under?.(paper, view);
-  return { rects, outlines };
+  return { cells, outlines };
 }
 
 function tell(hook: () => Story): Story {
@@ -89,7 +106,7 @@ function tell(hook: () => Story): Story {
   return story!;
 }
 
-describe("how squares travel", () => {
+describe("how marks travel", () => {
   const n = 90;
   const a = new Float32Array(n * 4);
   const b = new Float32Array(n * 4);
@@ -99,7 +116,17 @@ describe("how squares travel", () => {
   }
   // Two that have no way to go.
   b.set(a.subarray(0, 8), 0);
-  const q: Spot = { x: 0, y: 0, side: 0, alpha: 0, wide: 1, high: 1 };
+  const q: Spot = {
+    x: 0,
+    y: 0,
+    side: 0,
+    alpha: 0,
+    wide: 1,
+    high: 1,
+    tile: 0,
+    spin: 0,
+    near: 0,
+  };
   const at = (way: Way, i: number, p: number) => {
     flight(way, q, i, p, a, b, room);
     return { ...q };
@@ -112,7 +139,17 @@ describe("how squares travel", () => {
         [1, b],
       ] as const) {
         const [x, y, side, alpha] = there.subarray(i * 4, i * 4 + 4);
-        expect(at(way, i, p)).toEqual({ x, y, side, alpha, wide: 1, high: 1 });
+        expect(at(way, i, p)).toEqual({
+          x,
+          y,
+          side,
+          alpha,
+          wide: 1,
+          high: 1,
+          tile: 0,
+          spin: 0,
+          near: 0,
+        });
       }
   });
 
@@ -129,7 +166,7 @@ describe("how squares travel", () => {
       }
   });
 
-  it.each(WAYS)("%s leaves a square alone that has nowhere to go", (way) => {
+  it.each(WAYS)("%s leaves a mark alone that has nowhere to go", (way) => {
     const rest = at(way, 0, 0);
     for (let p = 0; p <= 1; p += 0.1) expect(at(way, 0, p)).toEqual(rest);
   });
@@ -150,16 +187,16 @@ describe("the test run on the front page", () => {
   const INK = "#abcdef";
 
   it.each([0, 12.5, 57.9, 59.3, 74, 100])(
-    "ends with exactly %s of 100 tiles filled",
+    "ends with exactly %s of 100 cells filled",
     (score) => {
       for (const area of [desktop, phone]) {
-        const { rects, outlines } = painted(exam(score, area), 1, INK);
-        const won = rects.filter((r) => r.fill === INK);
-        const high = won[0]?.h ?? 1;
-        const filled = won.reduce((sum, r) => sum + r.w / high, 0);
-        expect(filled).toBeCloseTo(score, 6);
-        // Every point not won is an outline: nothing is left out.
-        const whole = won.filter((r) => r.w === r.h).length;
+        const { cells, outlines } = painted(exam(score, area), 1, INK);
+        const won = cells.filter((c) => c.fill === INK);
+        // All of one size, so their shares add up to the score.
+        for (const c of won) expect(c.side).toBeCloseTo(won[0].side, 6);
+        expect(won.reduce((sum, c) => sum + c.share, 0)).toBeCloseTo(score, 6);
+        // Every point not won in full is an outline: nothing is left out.
+        const whole = won.filter((c) => c.share === 1).length;
         expect(whole + outlines.length).toBe(100);
       }
     },
@@ -170,10 +207,8 @@ describe("the test run on the front page", () => {
     const score = figure.labels.find((label) => label.tone === "score")!;
     expect(score.value).toBe("57.9%");
     for (let t = 0; t < 1; t += 0.05) {
-      const { rects, outlines } = painted(figure, t, INK);
-      const waiting = rects.filter(
-        (r) => r.w === r.h && r.alpha === 0.9 && r.fill !== INK,
-      ).length;
+      const { cells, outlines } = painted(figure, t, INK);
+      const waiting = cells.filter((c) => c.fill !== INK).length;
       if (waiting) expect(t).toBeLessThan(score.at!);
       expect(outlines.length).toBeLessThanOrEqual(43);
     }
@@ -184,9 +219,9 @@ describe("the test run on the front page", () => {
     const figure = step.draw(desktop, 5000);
     const shown = figure.labels.map((label) => label.value ?? label.text);
     expect(shown.at(-1)).toMatch(/^\d+(\.\d+)?%$/);
-    const { rects } = painted(figure, 1, INK);
-    const won = rects.filter((r) => r.fill === INK);
-    expect(won.reduce((sum, r) => sum + r.w / won[0].h, 0)).toBeCloseTo(
+    const { cells } = painted(figure, 1, INK);
+    const won = cells.filter((c) => c.fill === INK);
+    expect(won.reduce((sum, c) => sum + c.share, 0)).toBeCloseTo(
       Number.parseFloat(shown.at(-1)!),
       6,
     );

@@ -100,7 +100,7 @@ function Harness({ mode, backdrop, release }: { mode: Mode; backdrop: boolean; r
     zIndex: 1,
     maxWidth: "min(560px, 100%)",
     padding: "40px clamp(16px, 4vw, 56px) 0",
-    fontFamily: "var(--font-mono)",
+    fontFamily: "var(--font-prose)",
   };
   const words =
     mode === "rain"
@@ -120,13 +120,13 @@ function Harness({ mode, backdrop, release }: { mode: Mode; backdrop: boolean; r
         />
       ) : null}
       <div style={copy}>
-        <p data-fx-exclude="" data-testid="harness-kicker" style={{ margin: 0, color: "var(--ember-text)", font: "var(--type-label) var(--font-mono)", textTransform: "uppercase", letterSpacing: ".06em" }}>
+        <p data-fx-exclude="" data-testid="harness-kicker" style={{ margin: 0, color: "var(--ember-text)", font: "var(--type-label) var(--font-prose)", textTransform: "uppercase", letterSpacing: ".06em" }}>
           Dev harness :: {mode}
         </p>
-        <h2 data-fx-exclude="" data-testid="harness-title" style={{ margin: "16px 0", font: "700 clamp(34px, 5vw, 64px)/0.94 var(--font-mono)", color: "var(--text-strong)" }}>
+        <h2 data-fx-exclude="" data-testid="harness-title" style={{ margin: "16px 0", font: "700 clamp(34px, 5vw, 64px)/0.94 var(--font-prose)", color: "var(--text-strong)" }}>
           Cosmic backdrop
         </h2>
-        <p data-fx-exclude="" data-testid="harness-deck" style={{ margin: 0, color: "var(--text)", font: "400 15px/1.6 var(--font-mono)", maxWidth: "46ch" }}>
+        <p data-fx-exclude="" data-testid="harness-deck" style={{ margin: 0, color: "var(--text)", font: "400 15px/1.6 var(--font-prose)", maxWidth: "46ch" }}>
           {words} It settles 8 seconds after the last scroll or pointer input.
         </p>
       </div>

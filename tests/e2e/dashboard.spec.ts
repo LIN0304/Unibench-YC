@@ -11,15 +11,22 @@ async function openAtlas(page: Page, query = "?view=explore") {
 
 async function chooseView(page: Page, name: string) {
   if ((page.viewportSize()?.width || 1440) <= 1100) {
-    const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
+    const toggle = page.getByRole("button", {
+      name: "Toggle navigation",
+      exact: true,
+    });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await page.getByRole("navigation", { name: "Mobile workspaces", exact: true })
-      .getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Mobile workspaces", exact: true })
+      .getByRole("button", { name, exact: true })
+      .click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   } else {
-    await page.getByRole("navigation", { name: "Workspace navigation", exact: true })
-      .getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Workspace navigation", exact: true })
+      .getByRole("button", { name, exact: true })
+      .click();
   }
 }
 
@@ -160,7 +167,7 @@ test("empty treemap results recover after clearing the query", async ({
   page,
 }) => {
   const errors = await openAtlas(page);
-  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByRole("button", { name: "Honeycomb", exact: true }).click();
   await expect(page.locator(".treemap-group").first()).toBeVisible();
   await searchCatalog(page, "unibench-no-such-benchmark-987654321");
   await expect(
@@ -213,26 +220,20 @@ test("comparison keeps record identity and exposes source-backed report counts",
   await page
     .getByRole("button", { name: "Compare selected", exact: true })
     .click();
-  await expect(
-    page.locator(".comparison-membership-table thead th"),
-  ).toHaveCount(3);
-  await expect(page.locator(".comparison-membership-table")).toContainText(
+  const tests = page.locator(".cx thead th[data-column] .cx-name");
+  await expect(tests).toHaveText([
     "Terminal-Bench 4.0",
-  );
-  await expect(page.locator(".comparison-membership-table")).toContainText(
     "SWE-bench Pro — Public",
-  );
-  await expect(page.locator(".comparison-view .data-notice")).toContainText(
-    "Numeric model scores were not included",
-  );
-  await expect(page.locator(".mention-chart-row")).toHaveCount(2);
-  await page
-    .getByRole("checkbox", { name: "All domains", exact: true })
-    .check();
+  ]);
+  // Every column's scores name the report they came from.
   await expect(
-    page.locator(
-      ".comparison-membership-table tbody tr:not(.comparison-metadata-row)",
-    ),
+    page.locator('.cx td[data-column="B0125"] .cx-report a'),
+  ).toHaveAttribute("href", /^https:/);
+  await page
+    .getByRole("button", { name: "All 14 skills", exact: true })
+    .click();
+  await expect(
+    page.locator(".cx tbody").nth(1).locator("tr:not(.cx-group)"),
   ).toHaveCount(14);
   await page.screenshot({
     path: "test-results/atlas-comparison.png",
@@ -240,9 +241,7 @@ test("comparison keeps record identity and exposes source-backed report counts",
     animations: "disabled",
   });
   const downloadPromise = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Export comparison", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Export", exact: true }).click();
   const download = await downloadPromise;
   const content = await readFile((await download.path())!, "utf8");
   expect(content).toContain('"inferred_membership"');
@@ -255,13 +254,9 @@ test("comparison keeps record identity and exposes source-backed report counts",
       exact: true,
     })
     .click();
-  await expect(
-    page.locator(".comparison-membership-table thead th"),
-  ).toHaveCount(2);
+  await expect(tests).toHaveText(["Terminal-Bench 4.0"]);
   await page.reload();
-  await expect(
-    page.locator(".comparison-membership-table thead th"),
-  ).toHaveCount(2);
+  await expect(tests).toHaveText(["Terminal-Bench 4.0"]);
   expect(errors).toEqual([]);
 });
 
@@ -446,7 +441,9 @@ test("source and evidence views preserve catalog provenance", async ({
     "separate collection of primary publisher reports",
   );
   await expect(page.locator(".limitation").first()).toBeVisible();
-  const limitationSummaries = await page.locator(".limitation summary").allTextContents();
+  const limitationSummaries = await page
+    .locator(".limitation summary")
+    .allTextContents();
   expect(limitationSummaries.join(" ")).toContain("Claude Fable/Mythos 5.1");
   expect(limitationSummaries.join(" ")).toContain("Gemini 3.8");
   await page.locator(".limitation summary").first().click();
@@ -522,7 +519,7 @@ test("all secondary views and a two-record comparison fit a mobile screen", asyn
   await page
     .getByRole("button", { name: "Compare selected", exact: true })
     .click();
-  await expect(page.locator(".comparison-membership-table")).toBeVisible();
+  await expect(page.locator(".cx")).toBeVisible();
   for (const label of [
     "Comparison",
     "Ontology",
@@ -699,7 +696,7 @@ test("treemap keyboard navigation reaches unresolved records without inventing a
   page,
 }) => {
   const errors = await openAtlas(page);
-  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByRole("button", { name: "Honeycomb", exact: true }).click();
   await expect(page.locator('.treemap-group[tabindex="0"]')).toHaveCount(1);
   await page.locator('.treemap-group[tabindex="0"]').focus();
   await page.keyboard.press("End");

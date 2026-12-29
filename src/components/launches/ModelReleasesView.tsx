@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { EmptyPanel, FrameLine, LoadingPanel } from "../../cosmic";
+import { EmptyPanel, LoadingPanel } from "../../cosmic";
 import { downloadFile } from "../../lib/catalog";
 import {
   KIND_WORDS,
@@ -20,6 +20,7 @@ import {
 } from "../../lib/liveModels";
 import { CompanyMark } from "../CompanyMark";
 import "./launches.css";
+import { onExportAsked } from "../../lib/exportRequest";
 
 const PAGE = 50;
 const NO_FILTERS: Filters = {
@@ -149,8 +150,9 @@ export default function ModelReleasesView() {
   // The header's "Export models (CSV)" dispatches this event: the rows the
   // filters leave, all of them, not just the ones drawn so far.
   useEffect(() => {
-    const onExport = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== "launches") return;
+    // A press before the list has answered waits for it.
+    if (!feed && status !== "failed") return;
+    return onExportAsked("launches", () => {
       if (!feed || !rows.length) {
         setNotice("Nothing to export yet: no models are listed.");
         return;
@@ -161,15 +163,12 @@ export default function ModelReleasesView() {
         "text/csv;charset=utf-8",
       );
       setNotice(`Exported ${rows.length} models.`);
-    };
-    window.addEventListener("unibench:export", onExport);
-    return () => window.removeEventListener("unibench:export", onExport);
-  }, [feed, rows]);
+    });
+  }, [feed, rows, status]);
 
   if (!feed || !models)
     return status === "failed" ? (
       <EmptyPanel
-        frame="NO ANSWER"
         reason="The live model lists cannot be reached right now."
         role="status"
       >
@@ -192,9 +191,6 @@ export default function ModelReleasesView() {
 
   return (
     <section className="lm" aria-labelledby="lm-title">
-      <FrameLine
-        label={`LIVE :: ${models.length} MODELS :: ${companies.length} COMPANIES`}
-      />
       <h2 id="lm-title" className="cs-display cs-h2">
         {recent
           ? `${recent} new in the last 3 days`
@@ -323,7 +319,6 @@ export default function ModelReleasesView() {
         </table>
       ) : (
         <EmptyPanel
-          frame="NO MATCH"
           reason="No model matches these filters."
           action={{ label: "Clear filters", onClick: () => set(NO_FILTERS) }}
         />

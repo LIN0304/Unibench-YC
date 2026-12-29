@@ -589,7 +589,8 @@ body.pulse-enhanced .side-index.pj-ind-jump::before {
     font: 620 14px/1 var(--sans);
   }
 }
-@media (max-width: 419px) {
+/* The name shows whole or not at all. */
+@media (max-width: 519px) {
   body[data-pj-chrome="home"] .masthead .pj-crumb {
     display: none;
   }

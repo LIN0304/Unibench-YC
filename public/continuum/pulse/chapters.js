@@ -12,15 +12,15 @@
   "use strict";
   const kit = globalThis.__PULSE_KIT__, scenes = globalThis.__PULSE_SCENES__;
   if (!kit || !scenes?.paint) return;
-  const { app, $, $$, on, make } = kit;
-  const { square, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui } = scenes.paint;
+  const { app, $, $$, on, make } = kit, { view } = scenes;
+  const { cell, dot, hive, hexed, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui } = scenes.paint;
   const N = cells.length;
   const at = new Map(cells.map((o, i) => [o.id, i]));
 
   /* ---- Boxes: where the tool's own parts stand, read once until they move -- */
   let stamp = 0, held = { key: "" };
   const stale = () => { stamp++; };
-  const boxes = (k, read) => { const key = `${k}|${stamp}|${scenes.risen()}|${innerWidth}|${innerHeight}`; if (held.key !== key) held = { key, v: read() }; return held.v; };
+  const boxes = (k, read) => { const key = `${k}|${stamp}|${scenes.risen()}|${view.w}|${view.h}`; if (held.key !== key) held = { key, v: read() }; return held.v; };
   for (const id of ["#matrix", "#comparison-chart", "#lineage-graph", "#workflow-graph"]) { const node = $(id); if (node) new MutationObserver(stale).observe(node, { childList: true, subtree: true }); }
   // A chapter that has just opened is still settling into its place: read again until it has.
   for (const name of ["anchors", "arrive", "motion"]) on(name, () => { stale(); for (const ms of [150, 400, 950]) setTimeout(() => { stale(); scenes.kick(); }, ms); });
@@ -39,37 +39,52 @@
   const lit = new Set();
   const light = (nodes) => { for (const n of lit) if (!nodes.includes(n)) { lit.delete(n); n.removeAttribute("data-sc-lit"); } for (const n of nodes) if (n && !lit.has(n)) { lit.add(n); n.setAttribute("data-sc-lit", ""); } };
 
-  /* ---- The field, chapters 00 to 02 --------------------------------------
+  /* ---- The field, chapters 01 and 02 (00 is pulse/galaxy.js) ---------------
      The marks themselves move or change their light. Their place in the
      chapter comes from the same scroll as everything else. ---------------- */
-  const spot = () => { const p = globalThis.__PULSE_PLACE__?.(scrollY, app.getOffsets()); return p?.field ? { act: p.field.act, t: p.field.act === p.act ? p.read : 0 } : null; };
+  const spot = () => { const p = scenes.placed(); return p?.field ? { act: p.field.act, t: p.field.act === p.act ? p.read : 0 } : null; };
   let place = null;
   const lanes = globalThis.__PULSE_LANES__;
-  // 00: each lens turns in its own space and comes closer, until the reader is inside it.
-  const turned = (points, lens, t) => {
-    const a = t * 0.85, c = Math.cos(a), s = Math.sin(a), near = 1 + 0.55 * t * t, flat = lens !== "sphere" && lens !== "helix", [cx, cy] = flat ? [0.5, 0.59] : [0.5, lens === "sphere" ? 0.58 : 0.52], [rx, ry] = flat ? [1.55, 0.72] : lens === "sphere" ? [0.36, 0.4] : [0.3, 0.33];
-    return points.map((p) => {
-      const u = (p.x - cx) / rx, v = (flat ? p.y - cy : p.z) / ry, u2 = u * c - v * s, v2 = u * s + v * c;
-      return flat ? { ...p, x: cx + u2 * rx * near, y: cy + v2 * ry * near, z: p.z + (0.22 * (v2 - v)) / Math.max(0.05, Math.hypot(u, v)) } : { ...p, x: cx + u2 * rx * near, y: cy + (p.y - cy) * near, z: v2 * ry };
-    });
-  };
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
-    const next = lanes?.(layouts, landscape) || layouts; place = spot();
-    if (!place || place.act || !place.t) return next;
-    const all = [...next]; all[0] = turned(next[0], app.getState().lens, place.t); return all;
+    place = spot(); const next = [...(lanes?.(layouts, landscape) || layouts)]; if (!document.body.classList.contains("read-mode")) { if (!landscape) next[1] = columns(next[1]); next[2] = fields(next[2]); } return next;
   };
-  // 01 and 02: marks are as large as their grid lets them be, in the same ink as the squares of the scenes.
-  const big = sources.map((_, s) => s).sort((a, b) => totals[b] - totals[a])[0], pairs = { 1: [], 2: [] };
-  cells.forEach((_, i) => { if (slot[i] === big && [0, 1, 8].includes(nth[i])) pairs[1][nth[i]] = i; });
-  const numeric = cells.map((_, i) => i).filter((i) => !kind[i]); pairs[2] = Object.assign([], { 0: numeric[0], 1: numeric[1], 8: numeric[50] });
+  // 02: the cells with a number and the cells without one, each a honeycomb of cells of one size, so an area is a count.
+  const numeric = cells.map((_, i) => i).filter((i) => !kind[i]), empties = cells.map((_, i) => i).filter((i) => kind[i]);
+  const comb = { from: null, key: "", out: null, r: 0 };
+  function fields(layout) {
+    const key = `${view.w}x${view.h}`; if (comb.from === layout && comb.key === key) return comb.out;
+    const sx = view.w, sy = view.h * (view.w < 760 ? 0.6 : 1), span = (ids, k) => { let a = Infinity, b = -Infinity; for (const i of ids) { a = Math.min(a, layout[i][k]); b = Math.max(b, layout[i][k]); } return [a, b]; };
+    const boxes = [numeric, empties].map((ids) => ({ ids, x: span(ids, "x"), y: span(ids, "y") })), [n] = boxes, wide = (n.x[1] - n.x[0]) * sx, high = (n.y[1] - n.y[0]) * sy;
+    const r = Math.sqrt((wide * high) / (numeric.length * 2.598)), dx = (1.5 * r) / sx, dy = (1.732 * r) / sy, out = layout.slice();
+    for (const { ids, x, y } of boxes) { const cols = Math.max(1, Math.floor((x[1] - x[0]) / dx)); ids.forEach((i, n) => { const c = n % cols; out[i] = { ...layout[i], x: x[0] + c * dx, y: y[0] + (Math.floor(n / cols) + (c & 1 ? 0.5 : 0)) * dy }; }); }
+    Object.assign(comb, { from: layout, key, out, r: r * 0.92 }); return out;
+  }
+  // 01: marks are as large as their grid lets them be, in the same ink as the cells of the scenes. Every other column stands half a cell higher: a honeycomb.
+  const big = sources.map((_, s) => s).sort((a, b) => totals[b] - totals[a])[0], pair = [];
+  cells.forEach((_, i) => { if (slot[i] === big && [0, 1, 8].includes(nth[i])) pair[nth[i]] = i; });
+  // On a phone eight cells across are loose dots: there each column takes the room beside it and as many cells across as
+  // stand closest, so it is the same tight honeycomb. Its foot, its middle and the tallest one's head stay where they were.
+  const tight = { from: null, key: "", out: null, r: 0 };
+  function columns(layout) {
+    if (view.w >= 760 || pair[8] === undefined) { tight.r = 0; return layout; }
+    // (The story draws a phone's columns lower and flatter by `flat`.)
+    const flat = Math.min(0.6, Math.max(0.05, (view.h * 0.702 - (globalThis.__PULSE_ORIGINS_TOP__ || 396)) / (view.h * 0.368))), sx = view.w, sy = view.h * flat, key = `${view.w}x${view.h}x${flat}`;
+    if (tight.from === layout && tight.key === key) return tight.out;
+    const [a, b, c] = [layout[pair[0]], layout[pair[1]], layout[pair[8]]], dx = b.x - a.x, dy = a.y - c.y, middle = (i) => layout[i].x - ((nth[i] % 8) - 3.5) * dx, most = totals[big], high = (Math.ceil(most / 8) - 1) * dy * sy;
+    const spots = sources.map((_, n) => cells.findIndex((_, i) => slot[i] === n)).filter((i) => i >= 0).map(middle).sort((p, q) => p - q), room = Math.min(...spots.slice(1).map((x, n) => x - spots[n])) * sx * 0.82;
+    let best = { r: 0 };
+    for (let across = 4; across <= 8; across++) { const rise = high / (Math.ceil(most / across) - 0.5), step = Math.min(room / across, rise / 1.155), size = Math.min(step / 1.5, rise / 1.732); if (size > best.r) best = { across, rise, step, r: size }; }
+    const { across, rise, step } = best, out = layout.map((p, i) => { const n = nth[i] % across, off = n - (across - 1) / 2; return { ...p, x: middle(i) + (off * step) / sx, y: p.y + Math.floor(nth[i] / 8) * dy - ((Math.floor(nth[i] / across) + (n & 1 ? 0.5 : 0)) * rise) / sy, z: off * 0.017 }; });
+    Object.assign(tight, { from: layout, key, out, r: best.r * 0.94 }); return out;
+  }
   const marksDrawn = globalThis.__PULSE_MARKS_DRAWN__;
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
-    const three = pairs[s.act], chart = s.act === 2 || (s.act === 1 && s.originView !== "landscape");
-    if (chart && three?.[8] !== undefined) {
-      const [a, b, c] = [points[three[0]], points[three[1]], points[three[8]]], r = Math.min(Math.abs(b.x - a.x), Math.abs(c.y - a.y)) * 0.4;
-      if (r > 0) for (const p of points) p.r = Math.max(p.r, Math.min(5, r));
+    if (s.act === 2) for (const p of points) p.r = Math.max(p.r, comb.r);
+    if (s.act === 1 && s.originView !== "landscape" && tight.r) for (const p of points) p.r = Math.max(p.r, tight.r);
+    else if (s.act === 1 && s.originView !== "landscape" && pair[8] !== undefined) {
+      const [a, b, c] = [points[pair[0]], points[pair[1]], points[pair[8]]], dy = c.y - a.y, r = Math.min(Math.abs(b.x - a.x) / 1.5, Math.abs(dy) / 1.732) * 0.92;
+      if (r > 0) for (const p of points) { p.r = Math.max(p.r, Math.min(8, r)); p.y += (nth[p.index] & 1 ? -0.25 : 0.25) * dy; }
     }
-    if (!s.act) for (const p of points) p.r *= innerWidth < 760 ? 1.4 : 1.8;
     marksDrawn?.(points, s);
   };
   const INK = RAMP.map((v) => v.replace("rgb(", "").replace(")", "").split(" ").join(",")), was = globalThis.__PULSE_INK__?.() ?? {}, inkFor = was.markFor, emptyFor = was.missingFor;
@@ -112,8 +127,8 @@
     }
     if (!m.best || m.best.room < 96) return;
     const size = Math.min(76, m.best.room * 0.42), y = m.roof + size * 0.62, x = m.best.x, name = sources[s].name;
-    label(count.format(read), x, y, { size, weight: 700, alpha: seen }); label(`of ${count.format(N)} cells read`, x, y + size * 0.5 + 16, { size: 14, color: "#b8a690", alpha: seen });
-    label(`[${String(s + 1).padStart(2, "0")}] ${name.length > 34 ? `${name.slice(0, 33)}…` : name}`, x, y + size * 0.5 + 38, { size: 14, weight: 700, color: "#ff8f3a", alpha: seen });
+    label(count.format(read), x, y, { size, weight: 700, alpha: seen }); label(`of ${count.format(N)} cells read`, x, y + size * 0.5 + 16, { size: 14, color: "#a8a09a", alpha: seen });
+    label(`[${String(s + 1).padStart(2, "0")}] ${name.length > 34 ? `${name.slice(0, 33)}…` : name}`, x, y + size * 0.5 + 38, { size: 14, weight: 700, color: "#a8a09a", alpha: seen });
   }
 
   /* ---- 02: each kind is named by the page's own line while it is lit ------ */
@@ -125,7 +140,7 @@
   /* ---- 03: every value runs along its own row ----------------------------- */
   function context(t) {
     const m = boxes(3, () => {
-      const rows = $$("#matrix tbody tr", panels[3]).map((tr) => ({ box: boxOf(tr), runs: $$(".pj-cx-track", tr).map((n) => { const b = boxOf(n), o = maps.observations.get(n.closest("[data-ob]")?.dataset.ob); return b && o && { b, dot: n.dataset.kind === "range", o }; }).filter(Boolean) })).filter((r) => r.box);
+      const rows = $$("#matrix tbody tr", panels[3]).map((tr) => ({ box: boxOf(tr), runs: $$(".pj-cx-track", tr).map((n) => { const b = boxOf(n), o = maps.observations.get(n.closest("[data-ob]")?.dataset.ob); return b && o && { b, range: n.dataset.kind === "range", o }; }).filter(Boolean) })).filter((r) => r.box);
       return { rows, clip: pane($("#matrix")) };
     });
     if (!m?.rows.length) return;
@@ -133,9 +148,9 @@
     inside(m.clip, () => m.rows.forEach((row, n) => {
       const k = clamp(head - n), here = head >= n && head < n + 1 && t < 0.92; if (k <= 0 && !here) return; const { box } = row;
       if (here) { ctx.globalAlpha = seen * 0.12; ctx.fillStyle = EMBER; ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2 + 1, box.w, box.h - 2); ctx.globalAlpha = seen; ctx.fillStyle = LOCK; ctx.fillRect(Math.max(m.clip.l, box.x - box.w / 2), box.y - box.h / 2 + 1, 4, box.h - 2); }
-      for (const { b, dot, o } of row.runs) {
-        const left = b.x - b.w / 2, y = b.y + b.h / 2 - 5, long = b.w * out(k); if (dot) { square(left + long, y, 9, HOT, seen); continue; }
-        const cols = Math.max(1, Math.round(long / 6)); ctx.globalAlpha = seen; for (let c = 0; c < cols; c++) { ctx.fillStyle = c >= cols - 1 ? HOT : RAMP[Math.round(mix(4, Math.max(6, tint[at.get(o.id)]), c / cols))]; ctx.fillRect(left + c * 6, y, 5, 5); }
+      for (const { b, range, o } of row.runs) {
+        const left = b.x - b.w / 2, y = b.y + b.h / 2 - 5, long = b.w * out(k); if (range) { dot(left + long, y, 4.5, HOT, seen); continue; }
+        const cols = Math.max(1, Math.round(long / 6)); for (let c = 0; c < cols; c++) dot(left + c * 6 + 3, y, c >= cols - 1 ? 3 : 2, c >= cols - 1 ? HOT : RAMP[Math.round(mix(4, Math.max(6, tint[at.get(o.id)]), c / cols))], seen);
       }
     }));
   }
@@ -145,13 +160,13 @@
   function compare(t) {
     const { m, clip } = boxes(4, () => ({ clip: pane($("#comparison-chart")), m: $$("#comparison-chart .bar-row[data-ob]", panels[4]).map((row) => { const o = maps.observations.get(row.dataset.ob), bar = boxOf($(".bar-fill", row)), rail = boxOf($(".bar-rail", row)); return o && isNumber(o) && bar && rail && { o, bar, rail }; }).filter(Boolean) }));
     if (m.length < 2) return;
-    const test = maps.benchmarks.get(m[0].o.benchmarkId), low = test.direction === "lower", best = m.reduce((a, b) => ((low ? b.o.value < a.o.value : b.o.value > a.o.value) ? b : a)), dot = best.bar.w <= 14, end = (r) => (dot ? r.bar.x : r.o.value < 0 ? r.bar.x - r.bar.w / 2 : r.bar.x + r.bar.w / 2), bx = end(best), top = m[0].bar.y - 16, foot = m.at(-1).bar.y + 16, head = part(t, 0.05, 0.85) * m.length, seen = part(t, 0.03, 0.1);
+    const test = maps.benchmarks.get(m[0].o.benchmarkId), low = test.direction === "lower", best = m.reduce((a, b) => ((low ? b.o.value < a.o.value : b.o.value > a.o.value) ? b : a)), round = best.bar.w <= 14, end = (r) => (round ? r.bar.x : r.o.value < 0 ? r.bar.x - r.bar.w / 2 : r.bar.x + r.bar.w / 2), bx = end(best), top = m[0].bar.y - 16, foot = m.at(-1).bar.y + 16, head = part(t, 0.05, 0.85) * m.length, seen = part(t, 0.03, 0.1);
     inside(clip, () => {
-    ctx.globalAlpha = seen * 0.9; ctx.fillStyle = HOT; const reach = mix(top, foot, part(t, 0.05, 0.85)); for (let y = top; y < reach; y += 6) ctx.fillRect(bx - 1, y, 2, 3);
+    const reach = mix(top, foot, part(t, 0.05, 0.85)); for (let y = top; y < reach; y += 7) dot(bx, y, 1.3, HOT, seen * 0.9);
     m.forEach((r, n) => {
       const k = out(clamp(head - n)), x = end(r), gap = bx - x, d = r.o.value - best.o.value; if (k <= 0 || r === best || !d) return;
-      const s = Math.max(4, Math.min(22, r.bar.h) / 2 - 1), cols = Math.floor(Math.abs(gap) / (s + 2)), dir = Math.sign(gap);
-      ctx.globalAlpha = seen; ctx.strokeStyle = low ? "#0e0804" : "#a35a22"; ctx.lineWidth = 1; for (let c = 0; c < cols * k; c++) for (let q = 0; q < 2; q++) ctx.strokeRect(x + dir * ((c + 0.5) * (s + 2) + 1) - s / 2, r.bar.y + (q - 0.5) * (s + 2) - s / 2, s, s);
+      const far = Math.abs(gap) - 14, dir = Math.sign(gap); // from the edge of its dot to the line of the best one
+      for (let d = 4; d < far * k; d += 6) dot(x + dir * (10 + d), r.bar.y, 1.5, low ? "#050403" : "#c46a25", seen);
       const text = `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(Math.max(places(r.o), places(best.o)))}${test.unit === "%" ? " pts" : ""}`, size = innerWidth < 760 ? 13 : 15 * ui(), wide = text.length * size * 0.6;
       label(text, clamp(bx + 8, r.rail.x - r.rail.w / 2, r.rail.x + r.rail.w / 2 - wide), r.bar.y, { size, weight: 700, color: HOT, alpha: seen * part(k, 0.4, 0.9) });
     });
@@ -164,8 +179,8 @@
   const TRACE = ["source", "model", "evaluation", "observation"];
   function lineage(t) {
     const m = boxes(5, () => {
-      const cards = TRACE.map((n) => $(`[data-trace="${n}"]`, panels[5])), links = $$("#lineage-graph > svg:first-of-type path", panels[5]).map((path) => { const to = path.getScreenCTM(), long = path.getTotalLength(), n = Math.max(2, Math.ceil(long / 7)); return to && Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength((long * i) / n).matrixTransform(to); return [q.x, q.y]; }); }).filter(Boolean);
-      const spots = cards.map((n) => boxOf(n, true)), down = spots.every(Boolean) && spots[1].y - spots[0].y > spots[0].h * 0.8 && Math.abs(spots[1].x - spots[0].x) < spots[0].w / 2;
+      const cards = TRACE.map((n) => $(`[data-trace="${n}"]`, panels[5])), links = $$("#lineage-graph > svg:first-of-type path", panels[5]).map((path) => { const to = path.getScreenCTM(), long = path.getTotalLength(), n = Math.max(2, Math.ceil(long / 7)); return to && long > 0 && Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength((long * i) / n).matrixTransform(to); return [q.x, q.y]; }); }).filter(Boolean);
+      const spots = cards.map((n) => { const c = $(":scope > .pj-lw-count", n), b = boxOf(c ?? n, true); return b && { ...b, six: Boolean(c) }; }), down = spots.every(Boolean) && spots[1].y - spots[0].y > spots[0].h * 0.8 && Math.abs(spots[1].x - spots[0].x) < spots[0].w / 2;
       return { cards, spots, links, down, clip: pane(panels[5]) };
     });
     if (!m || t < 0.02) return light([]);
@@ -174,12 +189,13 @@
     inside(m.clip, () => {
     for (let hop = 0; hop < 3; hop++) { // each link is walked from the card on its right to the card on its left
       const link = m.links[m.down ? hop : 2 - hop], k = clamp(head - hop); if (!link || k <= 0) continue; const n = link.length, reach = Math.ceil(n * clamp(k * 1.6));
-      for (let i = 0; i < reach; i++) { const [x, y] = link[m.down ? i : n - 1 - i]; square(x, y, 5, i > reach - 3 && k < 0.63 ? HOT : EMBER, 1); }
+      for (let i = 0; i < reach; i++) { const [x, y] = link[m.down ? i : n - 1 - i]; dot(x, y, 2.5, i > reach - 3 && k < 0.63 ? HOT : EMBER); }
     }
-    // It goes once around each card, so the walk is seen on a wide card too.
+    // It goes once around each cell and around the number's plate.
     const b = m.spots[m.down ? here : 3 - here], turn = clamp((head - here) * 1.5 - 0.1); if (!b || turn <= 0 || turn >= 1) return;
-    const edge = 2 * (b.w + b.h), n = Math.ceil((edge * 0.2) / 8), L = b.x - b.w / 2, T = b.y - b.h / 2;
-    for (let i = 0; i < n; i++) { let d = edge * turn - i * 8; if (d < 0) break; const [x, y] = d < b.w ? [L + b.w - d, T] : (d -= b.w) < b.h ? [L, T + d] : (d -= b.h) < b.w ? [L + d, T + b.h] : [L + b.w, T + b.h - (d - b.w)]; square(x, y, 6 - (i * 4) / n, HOT, 1 - i / n); }
+    const w = b.w / 2 + 4, h = b.h / 2 + 4, rim = b.six ? [[w, 0], [w / 2, -h], [-w / 2, -h], [-w, 0], [-w / 2, h], [w / 2, h]] : [[w, -h], [-w, -h], [-w, h], [w, h]];
+    const sides = rim.map(([x, y], i) => { const [u, v] = rim[(i + 1) % rim.length]; return { x, y, u, v, long: Math.hypot(u - x, v - y) }; }), edge = sides.reduce((sum, s) => sum + s.long, 0), n = Math.ceil((edge * 0.2) / 8);
+    for (let i = 0; i < n; i++) { let d = edge * turn - i * 8; if (d < 0) break; const s = sides.find((s) => d < s.long || (d -= s.long, false)) ?? sides.at(-1), k = d / s.long; dot(b.x + mix(s.x, s.u, k), b.y + mix(s.y, s.v, k), 3 - (i * 2) / n, HOT, 1 - i / n); }
     });
   }
 
@@ -199,21 +215,24 @@
     const m = boxes(6, () => {
       const s = steps(true), lane = boxOf($(".workflow-node[data-step='4']", flow), true); if (!lane || s.some((b) => !b)) return null; const tall = Math.abs(s[1].x - s[0].x) < 4, up = lane.x + lane.w / 2, spots = s.map((b) => [b.x, b.y]);
       // On a wide page Verify has its own lane: the work goes down into it, and back up to Commit.
-      const roof = boxOf($(".workflow-controls", panels[6]));
-      return { tall, clip: pane(flow), size: tall ? 5 : clamp((s[0].y - (roof ? roof.y + roof.h / 2 : 0) - 16) / 4, 5, 12), legs: tall ? spots.slice(1).map((b, n) => [spots[n], [spots[n][0], b[1]], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
+      return { tall, clip: pane(flow), size: s[0].w, spots, legs: tall ? spots.slice(1).map((b, n) => [spots[n], [spots[n][0], b[1]], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
     });
     if (!m) return;
-    const seen = part(t, 0.02, 0.06); inside(m.clip, () => { for (let n = 0; n <= i; n++) { const long = length(m.legs[n]) * (n < i ? 1 : k); for (let d = 0; d < long; d += 8) { const [x, y] = along(m.legs[n], d); square(x, y, 4, EMBER, seen); } }
-    // On a phone the steps stack, and the work goes down the free edge beside them.
-    const [x, y] = along(m.legs[i], length(m.legs[i]) * k), size = m.size, built = Math.min(16, 1 + (i + k) * 3.9), cx = m.tall ? innerWidth - 46 : x + size * 1.5, cy = m.tall ? y + 18 : y - size * 2 - 7;
-    for (let q = 0; q < 16; q++) square(cx + (q % 4 - 1.5) * size, cy + (1.5 - Math.floor(q / 4)) * size, size - 1.5, q < built ? (i + k > 4.5 ? HOT : RAMP[8 + (q % 4)]) : null, seen * (q < built ? clamp(built - q) : 0.35), 1); });
+    // The way behind the work is lit, and so is every step it has been through; the work itself grows inside the step it is at.
+    const seen = part(t, 0.02, 0.06), r = m.size / 2, small = r < 12, [x, y] = along(m.legs[i], length(m.legs[i]) * k), built = Math.min(19, 1 + (i + k) * 3.6), done = i + k > 4.5;
+    inside(m.clip, () => {
+      const near = ([px, py], q) => Math.abs(px - q[0]) < r * 0.9 && Math.abs(py - q[1]) < r * 0.9;
+      for (let n = 0; n <= i; n++) { const long = length(m.legs[n]) * (n < i ? 1 : k); for (let d = 0; d < long; d += 8) { const at = along(m.legs[n], d); if (!near(at, m.spots[n]) && !near(at, m.spots[n + 1]) && !near(at, [x, y])) dot(at[0], at[1], 2, EMBER, seen); } }
+      m.spots.forEach(([px, py], n) => { const lit = n <= i ? 1 : n === i + 1 ? k : 0; if (lit) { hexed(px, py, m.size, m.size * 0.866); ctx.globalAlpha = seen * lit * 0.2; ctx.fillStyle = EMBER; ctx.fill(); ctx.globalAlpha = seen * lit; ctx.strokeStyle = EMBER; ctx.lineWidth = 2; ctx.stroke(); } });
+      const s = small ? 6 : r * 0.29; hive(x, y, s, (cx, cy, w, q) => cell(cx, cy, w, q < built ? (done ? HOT : RAMP[8 + (q % 4)]) : null, seen * (q < built ? clamp(built - q) : 0.35), 1));
+    });
   }
 
-  /* ---- 07: the plan, one square a call -------------------------------------
+  /* ---- 07: the plan, one cell a call ---------------------------------------
      A block is one work item: its calls side by side, its retries under them.
      The scroll runs the planned calls one after another, with the reader's own
      time and price per call: the page's, or where the plan lies under the fold,
-     the scroll that brings it up. At rest every square is there. ------------ */
+     the scroll that brings it up. At rest every cell is there.  ------------ */
   const calls = kit.own(make("canvas", "pj-sc-calls")), pen = calls.getContext("2d"); calls.setAttribute("aria-hidden", "true");
   let read7 = 0;
   function played() {
@@ -230,10 +249,11 @@
     const now = t < 0 ? r.baseCalls : Math.ceil(part(t, 0.04, 0.92) * r.baseCalls); pen.lineWidth = 1;
     for (let i = 0; i < items; i++) for (let c = 0; c < per; c++) for (let q = 0; q < tall; q++) {
       const x = (i % line) * (per + 0.6) * s + c * s, y = Math.floor(i / line) * (tall + 0.6) * s + q * s, n = i * per + c, check = c >= r.fanout;
-      if (q) { pen.strokeStyle = "#7a3c16"; pen.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1); } else { pen.fillStyle = n >= now ? RAMP[2] : check ? HOT : EMBER; pen.fillRect(x, y, side, side); }
+      hexed(x + side / 2, y + side / 2, side - (q ? 1 : 0), (side - (q ? 1 : 0)) * 0.866, 1, pen);
+      if (q) { pen.strokeStyle = "#7a3c16"; pen.stroke(); } else { pen.fillStyle = n >= now ? RAMP[2] : check ? HOT : EMBER; pen.fill(); }
     }
-    pen.textBaseline = "alphabetic"; pen.font = '500 12px "IBM Plex Mono", monospace'; pen.fillStyle = "#b8a690";
-    pen.fillText(t < 0 || !now ? (W > 560 ? `One square = one call. Orange: a model. White: a check.${retries ? " Outline: only on a retry." : ""}` : `One square = one call.${retries ? " Outline: a retry." : ""}`) : `Call ${count.format(now)} of ${count.format(r.baseCalls)} · ${count.format(Math.round(now * seconds * 10) / 10)} s · ${money(now * usd)}`, 0, foot);
+    pen.textBaseline = "alphabetic"; pen.font = '500 12px "Inter Variable", Inter, system-ui, sans-serif'; pen.fillStyle = "#a8a09a";
+    pen.fillText(t < 0 || !now ? (W > 560 ? `One cell = one call. Orange: a model. White: a check.${retries ? " Outline: only on a retry." : ""}` : `One cell = one call.${retries ? " Outline: a retry." : ""}`) : `Call ${count.format(now)} of ${count.format(r.baseCalls)} · ${count.format(Math.round(now * seconds * 10) / 10)} s · ${money(now * usd)}`, 0, foot);
   }
   const place7 = ({ note } = {}) => { if (note?.isConnected && note.nextElementSibling !== calls) note.after(calls); plan(); };
   on("plan", place7); if (globalThis.__PULSE_PLAN__) place7(globalThis.__PULSE_PLAN__); new ResizeObserver(() => plan()).observe(calls); document.fonts?.ready.then(plan); on("motion", () => plan());

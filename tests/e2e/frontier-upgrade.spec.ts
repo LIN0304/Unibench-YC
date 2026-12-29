@@ -243,8 +243,8 @@ test("the hero shows the selected release's own dateline and states each configu
       return {
         scroll: document.documentElement.scrollWidth,
         viewport: innerWidth,
-        // A9: the plate's top rule runs through the name's first line.
-        crosses: first.top < plate.top && first.bottom > plate.top + 1,
+        // No line runs through the name: it rests under the plate's top rule.
+        rests: first.top >= plate.top,
         clearOfKicker: kicker.bottom <= first.top + 1,
         inHero: plate.left >= hero.left - 1 && plate.right <= hero.right + 1,
         regplateShown: getComputedStyle(regplate).display !== "none",
@@ -254,7 +254,7 @@ test("the hero shows the selected release's own dateline and states each configu
     expect(geometry.scroll, `${width}`).toBeLessThanOrEqual(
       geometry.viewport + 1,
     );
-    expect(geometry.crosses, `${width}`).toBe(true);
+    expect(geometry.rests, `${width}`).toBe(true);
     expect(geometry.clearOfKicker, `${width}`).toBe(true);
     expect(geometry.inHero, `${width}`).toBe(true);
     if (width > 700) {
@@ -1197,10 +1197,16 @@ test("amber marks only the selected release, the B choice and the primary action
         '[data-testid="frontier-release-deepseek-v4-1-flash"]',
         '.fl-harness-grid button[aria-pressed="true"]',
       ]) {
-        const shadow = await page
-          .locator(selector)
-          .evaluate((el) => getComputedStyle(el).boxShadow);
-        expect(shadow, selector).not.toBe("none");
+        // A ring of its own, or the light that stands on the chosen card.
+        const mark = await page.locator(selector).evaluate((el) => {
+          const dot = getComputedStyle(el, "::after");
+          return (
+            getComputedStyle(el).boxShadow !== "none" ||
+            (dot.content !== "none" &&
+              dot.backgroundColor === "rgb(255, 122, 26)")
+          );
+        });
+        expect(mark, selector).toBe(true);
       }
       // Contrast: values and names 4.5:1, marks and informative lines 3:1.
       const text = await contrastOf(
@@ -1221,7 +1227,7 @@ test("amber marks only the selected release, the B choice and the primary action
       expect(lines.min, `${theme} ${width} bracket`).toBeGreaterThanOrEqual(3);
       const marks = await contrastOf(
         page,
-        ".fl-evidence-totals .ev-mark rect",
+        ".fl-evidence-totals .ev-mark path",
         {
           part: "stroke",
         },

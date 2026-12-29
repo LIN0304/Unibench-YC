@@ -3,21 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0e0804" />
+    <meta name="theme-color" content="#050403" />
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="Discover verified frontier releases, inspect source-reported model scores, compare evaluation conditions, and explore an interactive atlas of benchmark evidence."
+      content="Compare AI models by their published test results. Every score links to the report it came from, and a missing score stays empty."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="UniBench" />
-    <meta property="og:title" content="Frontier Pulse — UniBench" />
+    <meta property="og:title" content="UniBench: AI model scores you can check" />
     <meta
       property="og:description"
-      content="Not a score. A system. Frontier model benchmark results, kept with their source, version, configuration and gaps."
+      content="Published test results for AI models. Every one links to the report it came from."
     />
     <meta name="twitter:card" content="summary" />
-    <title>Frontier Pulse — UniBench</title>
+    <title>UniBench: AI model scores you can check</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -31,10 +31,40 @@
           document.documentElement.classList.add("motion-reduced");
         }
       } catch {}
+      // The front door's words stand in the page itself, so they show before
+      // any script. Every other address starts empty (src/front/route.ts).
+      if (
+        location.pathname === "/" &&
+        !location.hash.startsWith("#v=4&") &&
+        !new URLSearchParams(location.search).has("view")
+      )
+        document.documentElement.dataset.front = "";
     </script>
+    <style>
+      html {
+        background: #050403;
+      }
+      html:not([data-front]) .front[data-shell] {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="front" data-shell>
+        <main class="front-film">
+          <section class="scene scene-scores">
+            <div class="scene-frame">
+              <div class="scene-words">
+                <h1><span>AI model scores </span><span>you can check.</span></h1>
+                <p>See who scores best, what it costs and where each number comes from.</p>
+              </div>
+              <div class="front-go"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

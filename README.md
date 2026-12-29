@@ -1,6 +1,6 @@
 # UniBench — evidence workspace for frontier AI benchmarks
 
-An editorial blog and a local research workbench for frontier models and the benchmarks used to evaluate them. The blog is the site home; the dashboard is a separate product page. The September 12, 2026 integration contains **75 named model/configuration identities, 1,664 numeric observations, 2,022 retained score observations, 316 evaluation variants, and 18 source reports**. A separate **26-entry frontier release registry** makes current releases discoverable even when their scores have not been imported. These figures describe retained source coverage, not every model or benchmark in the world.
+An editorial blog and a local research workbench for frontier models and the benchmarks used to evaluate them. The front door at `/` says what the site does and leads into the blog’s story and the dashboard, which have their own pages. The September 12, 2026 integration contains **75 named model/configuration identities, 1,664 numeric observations, 2,022 retained score observations, 316 evaluation variants, and 18 source reports**. A separate **26-entry frontier release registry** makes current releases discoverable even when their scores have not been imported. These figures describe retained source coverage, not every model or benchmark in the world.
 
 The September 20 upgrade adds 190 preserved research records, 15 scoped benchmark reviews and local advisory inspection. See the [current production validation](docs/upgrade/VALIDATION_2026-09-20.md) and [78-criterion implementation state](docs/upgrade/IMPLEMENTATION_STATE.md) for verified behavior and unfinished deployment/provider capabilities.
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the [UniBench blog home](http://127.0.0.1:4317/) or go directly to the [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). `npm run dev` starts Vite on `127.0.0.1:4317` and the Python API on `127.0.0.1:4318`; Vite proxies `/api` to that service. Both ports must be free. The servers bind to loopback, and Vite uses a strict port. No model API key or account configuration is required to browse evidence or fetch public source pages.
+Open the [front door](http://127.0.0.1:4317/) or go directly to the [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). `npm run dev` starts Vite on `127.0.0.1:4317` and the Python API on `127.0.0.1:4318`; Vite proxies `/api` to that service. Both ports must be free. The servers bind to loopback, and Vite uses a strict port. No model API key or account configuration is required to browse evidence or fetch public source pages.
 
 For the complete production application, stop the development server, then run:
 
@@ -30,14 +30,26 @@ npm run serve
 
 | Page | URL | Purpose |
 | --- | --- | --- |
-| **Blog home** | [`/`](http://127.0.0.1:4317/) | A standalone editorial page with its own reading and scroll experience, leading into the research product. |
+| **Front door** | [`/`](http://127.0.0.1:4317/) | What UniBench does in one look: 255 models as dots in 3D, as high as they score, on four tests that Epoch AI ran. The scroll moves the same dots to their price, their source and an empty honeycomb cell where nobody measured. With a 34-second intro film. |
+| **Frontier Pulse** | [`/pulse`](http://127.0.0.1:4317/pulse) | A standalone interactive story in eight chapters, leading into the research product. Places in it saved as `/#v=4&…` still open. |
 | **Benchmark intelligence** | [`/dashboard?view=reviews&review=weirdml-v3`](http://127.0.0.1:4317/dashboard?view=reviews&review=weirdml-v3) | Browse 190 preserved research records, inspect 15 dated Epoch reviews with exact applicability, and check a local advisory review plan. |
-| **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the homepage session: scanner, scenario, notebook and selected evidence. |
+| **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the story’s session: scanner, scenario, notebook and selected evidence. |
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
 | **Model releases** | [`/dashboard?view=launches`](http://127.0.0.1:4317/dashboard?view=launches) | Every model on a public API right now, from every company, newest first, with its price. The page checks for new ones every minute; see [the live model list](supabase/README.md). |
+| **Model space** | [`/dashboard?view=space`](http://127.0.0.1:4317/dashboard?view=space) | 255 models in one 3D room: independent test scores, prices and release dates at once. The scroll turns the same marks from a honeycomb city into charts and threads; see [the design system](docs/DESIGN.md#the-model-space). |
 | **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
 | **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
+
+### The front door
+
+`src/front/` is its own small page: `main.tsx` loads it alone and leaves the dashboard and the story to their own addresses (`src/front/route.ts`). Its figures come from `src/front/data.json`, which `npm run data:front` writes from the imported reports and the model space's records, and `npm run check:data` compares with them. The words and links are HTML. `blocks.ts` says where every mark stands in each of the five scenes and which shape it has there, as pure functions of the data; `stage.ts` moves them with the scroll, using the model space's painter (`src/space/gl.ts`) and honeycomb (`src/space/comb.ts`). With motion reduced the picture changes from scene to scene without moving, and without WebGL a list of the best scores takes its place.
+
+The intro film in `public/intro/` is 34 seconds of flat colour, large type and music, without a voice. `node scripts/build-intro.mjs` makes it, tall and wide, with its words as a caption file. `scripts/intro/film.ts` draws every picture from its time alone, with names and numbers from `src/front/data.json`; `pen.ts` holds the shapes, the rising letters and the solids, and `fall.ts` the small physics that lets the names fall and pile up. Where something moves, one frame is the mean of up to twelve moments, as in a camera. It needs `ffmpeg` and a Python with `numpy` and `soundfile` (`PYTHON=` names it). The words and the cuts are in `scripts/intro/timeline.json`. The music, `music.ogg`, is written by `scripts/intro/score.py`; `sound.py` adds a sound for everything that lands, locks or is pressed, at the moment it does so in the picture. `tests/intro.test.ts` holds every claim in the film to the data: film it again when that test fails or a score or price in it changes.
+
+The icon, the logo, their animations, the icon set and the colours are in the [company folder](company/README.md).
+
+### Frontier Pulse
 
 The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's cosmic design system: a warm black ground, ember chrome and terminal type, in one dark theme (see [COSMIC.md](docs/COSMIC.md)). Its background canvas draws with the same colour tokens.
 
@@ -72,7 +84,7 @@ The dashboard uses the **Midnight Pro** design system (graphite surfaces, one am
 | **Frontier lab** (`/dashboard?view=frontier`)            | Search current releases and inspect their fixed official source; compare exact A/B observations, pin A, switch among eight DeepSeek harness configurations, export recorded protocol fields, and explore transparent Scenario Studio assumptions. Selecting a release without imported observations clears B and blocks the workload.         |
 | **Fetch & pricing** (`/dashboard?view=live`)             | Inspect 75 model pricing entries, select documented billing tiers, fetch registered sources manually or enable periodic monitoring, inspect source fingerprints and errors, and export pricing or the current source-ledger page.                                                                                                             |
 | **Observatory** (`/dashboard?view=observatory`)          | Morph all 527 catalog records between Atlas, Helix, Matrix and Evidence Layers; search above the field, focus a domain, select a point and inspect its evidence. The four evidence categories preserve 375 / 80 / 6 / 66 records. They describe acquisition status, not confidence or measured capability.                                    |
-| **Publication strata** (below the point field) | Each of the 2,022 retained observations has one voxel; 358 nonnumeric observations are hollow. Replay acquisition evidence in publication order, expand layers, select any of the 18 source reports and open or export all its exact cells. Stack height measures observation count.                                                          |
+| **Publication strata** (below the point field) | Each of the 2,022 retained observations has one honeycomb cell; 358 nonnumeric observations are hollow. Replay acquisition evidence in publication order, expand layers, select any of the 18 source reports and open or export all its exact cells. Stack height measures observation count.                                                          |
 | **Model scores** (`/dashboard?view=models`)              | Source-specific bars, 3D score stage and a complete source matrix linked to the profile weave. Selecting any cell synchronizes model, evaluation, dossier and exact table; horizontal views follow the selected axis. Company marks, original values, conditions and missingness remain inspectable.                                          |
 | **Agent monitor** (`/dashboard?view=monitor`)            | A compact mission bar, complete eight-step dependency graph, and fixed Step / Routing / Evidence inspector. Edit mission opens the setup dialog; mobile uses a fork/join ladder and detail sheet. Rehearse with pause, failure and retry; follow execution is explicit. Capability and Value modes separate model ranking from scenario cost. |
 
@@ -132,7 +144,7 @@ The operational cache is `.unibench-cache/live-sources/`, separate from checked-
 
 | Workspace             | What it does                                                                                                                                                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Benchmark catalog** | Search and combine filters across the original catalog. Explore the 3D benchmark galaxy, or switch to the 2D constellation and treemap. Select a planet to inspect its original evidence.                          |
+| **Benchmark catalog** | Search and combine filters across the original catalog. Explore the 3D benchmark galaxy, or switch to the 2D constellation and honeycomb map. Select a planet to inspect its original evidence.                          |
 | **Ontology**          | Follow domains into detailed capabilities such as front end, back end, UI design, repository engineering, tools, planning, and computer use. Explore independent facets without collapsing them into one category. |
 | **Report coverage**   | Compare up to four release/report groups in grouped bars or an exact-count matrix. Select a bar or cell to open its supporting catalog slice. These are coverage counts, not scores.                               |
 | **Sources**           | Browse benchmark platforms and source collections, including their captured scope and qualifications.                                                                                                              |
@@ -173,6 +185,14 @@ npm run test:e2e
 
 `verify` runs TypeScript tests, all Python tests, four read-only data reconstruction checks, TypeScript compilation, and the production build. It does not run browser tests. Unit/integration tests cover source parity, all original catalog IDs, ontology identities, representative classifications, composed filtering, coverage semantics, score units and directions, missing values, safe links, identity conflicts, pricing parsers, source-service boundaries, and export behavior. Playwright uses the local application at port 4317; its configuration uses installed Google Chrome on macOS when available. Otherwise install its Chromium runtime with `npx playwright install chromium`.
 
+Before a release, run the tests of the 3D pages on the built site too. The development server starts every effect twice, which once hid a picture that never started in production. Tests that import from `/src` or open the kit pages need the development server.
+
+```sh
+npm run build
+npx vite preview --port 4390 &
+ATLAS_TEST_BASE_URL=http://127.0.0.1:4390 npx playwright test front story space.spec visual-recovery
+```
+
 See [the validation record](docs/VALIDATION.md) and the dated reports linked below for checks actually executed and their results. Earlier Kinetic/Taste test counts describe their respective historical builds. Current Frontier and backend checks are documented separately; no aggregate historical total implies a current full-suite pass. Data validation does not by itself establish browser behavior or visual quality.
 
 ## Data flow
@@ -197,6 +217,9 @@ data/scores/*.json (including metadata-only identity additions)
 Frontier scanner + scenario + observatory + exact ledger
 
 Reviewed releases → data/frontier/registry.json → Frontier discovery
+
+Epoch AI runs + METR task lengths + data/independent/prices.json
+                   → build-independent.mjs → data/independent/models.json → Model space
 
 Catalog/report/release/pricing source mappings → backend/sources.py
                            ↓

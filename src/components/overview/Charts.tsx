@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
-import { FrameLine } from "../../cosmic";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { evidenceLabels } from "../../lib/catalog";
 import { providerColor } from "../../lib/modelScores";
@@ -42,10 +41,6 @@ export function CoverageChart({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`04 :: CAPABILITY COVERAGE :: ${catalogCoverage.length} GROUPS`}
-          />
           <h2
             id="ov-coverage-title"
             className="cs-display cs-h2"
@@ -60,7 +55,8 @@ export function CoverageChart({
           <small>records · a count, not a ranking</small>
         </span>
       </header>
-      <ul className="ov-hbars">
+      {/* One count for every row, so one ink; the row says whose it is. */}
+      <ul className="ov-hbars" data-single-series="" data-count="">
         {catalogCoverage.map((d, i) => {
           const breakdown = evidenceOrder
             .filter((e) => d.evidence[e])
@@ -75,14 +71,12 @@ export function CoverageChart({
                 data-tip={breakdown}
                 style={
                   {
-                    "--bar": d.color,
                     "--share": d.count / max,
                     "--lag": rowLag(i),
                   } as CSSProperties
                 }
               >
                 <span className="ov-hbar-label">
-                  <i aria-hidden="true" />
                   {d.label}
                 </span>
                 <span className="ov-hbar-track" aria-hidden="true">
@@ -101,7 +95,7 @@ export function CoverageChart({
 /**
  * Evidence over time: one column per report, in publication order, its
  * height the report's score cells. A single series of counts, so it is
- * drawn in ember LCD ([data-single-series][data-count]); the missing part of
+ * drawn in ember cells ([data-single-series][data-count]); the missing part of
  * a column is a dashed outline, never a lit cell, so a gap is never read as
  * a number. A dashed probe line marks the level of the column in focus or
  * under the pointer (the newest report at rest) and its readout names that
@@ -136,10 +130,6 @@ export function PublicationVolume({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`EVIDENCE :: ${ordered.length} REPORTS :: ${collectionTotals.cells} CELLS`}
-          />
           <h2 id="ov-volume-title" className="cs-display cs-h2">
             Evidence over time
           </h2>
@@ -159,7 +149,7 @@ export function PublicationVolume({
       </header>
       {probed && (
         <p className="ov-probe-readout" aria-hidden="true">
-          {shortDate(probed.source.publishedAt, true)} ::{" "}
+          {shortDate(probed.source.publishedAt, true)} ·{" "}
           {probed.cells.toLocaleString("en")} cells ·{" "}
           {probed.numeric.toLocaleString("en")} numeric
         </p>
@@ -187,7 +177,7 @@ export function PublicationVolume({
           // exact dates live in each column's tooltip and accessible name.
           const label = date
             ? month !== previous?.source.publishedAt?.slice(0, 7)
-              ? shortDate(date).split(" ")[0]
+              ? shortDate(date).split(" ")[1]
               : ""
             : undatedStart
               ? "Undated"
@@ -252,10 +242,6 @@ export function ModelDepthChart({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`05 :: MOST-REPORTED MODELS :: ${top.length} OF ${modelDepth.length}`}
-          />
           <h2
             id="ov-depth-title"
             className="cs-display cs-h2"
@@ -268,19 +254,15 @@ export function ModelDepthChart({
       </header>
       {/* Each row keeps its button into Model scores; the card link beside
           it is a sibling, never nested, so both stay one control each. */}
-      <ol className="ov-depth-list">
+      <ol className="ov-depth-list" data-single-series="" data-count="">
         {top.map((d, i) => (
-          <li
-            key={d.model.id}
-            style={{ "--lag": rowLag(i) } as CSSProperties}
-          >
+          <li key={d.model.id} style={{ "--lag": rowLag(i) } as CSSProperties}>
             <button
               className="ov-depth-item"
               onClick={() => onOpenModel(d.model.id)}
               aria-label={`${d.model.name}: ${d.numeric} numeric results across ${d.reports} reports. Open in Model scores`}
               style={
                 {
-                  "--bar": providerColor(d.model.provider),
                   "--share": d.numeric / max,
                 } as CSSProperties
               }
@@ -316,9 +298,8 @@ export function ModelDepthChart({
         ))}
       </ol>
       <p className="ov-card-note">
-        Counts of numbers publishers printed for each model, across every
-        report and unit. More results means more evidence, not a better
-        model.
+        Counts of numbers publishers printed for each model, across every report
+        and unit. More results means more evidence, not a better model.
       </p>
     </section>
   );

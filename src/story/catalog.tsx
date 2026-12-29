@@ -15,6 +15,7 @@ import { globe, petals, rivers } from "./scenes";
 import {
   domainInk,
   domainLabel,
+  glow,
   groupBy,
   num,
   recordCells,
@@ -22,11 +23,12 @@ import {
   recordsByDomain,
   top,
   words,
+  VERDICT_INK,
 } from "./cells";
 import { Pick } from "./results";
 import type { Cell, Story, StoryGo } from "./types";
 
-export const asOf = `Catalog as of ${dayDate(collectionTotals.catalogSnapshot)}. Every square opens its record.`;
+export const asOf = `Catalog as of ${dayDate(collectionTotals.catalogSnapshot)}. Every mark opens its record.`;
 export const total = benchmarks.length;
 const grouped = (
   key: (b: (typeof benchmarks)[number]) => string | null,
@@ -62,7 +64,7 @@ export function useObservatory(): Story {
       steps: [
         {
           title: "Every AI test we know.",
-          line: `${num(total)} records on one globe, a belt for each skill. Choose a square to see its name.`,
+          line: `${num(total)} records on one globe, a belt for each skill. Choose a dot to see its name.`,
           draw: globe(recordsByDomain.flatMap((group) => group.members)),
         },
         {
@@ -181,7 +183,7 @@ export function useOntology(): Story {
       steps: [
         {
           title: "One map of AI skills.",
-          line: `${domains.length} skills, split into ${capabilityCount} finer ones. A name without squares has no test yet.`,
+          line: `${domains.length} skills, split into ${capabilityCount} finer ones. A name without cells has no test yet.`,
           draw: petals([
             ...recordsByDomain,
             ...domains
@@ -237,7 +239,7 @@ export function useSources(): Story {
         },
         {
           title: "Follow it to the page.",
-          line: "Most tests link to a public page. An empty square has none.",
+          line: "Most tests link to a public page. An empty cell has none.",
           via: "gather",
           draw: clouds(
             linked.map((g) => ({ label: g.key, members: g.members })),
@@ -287,7 +289,6 @@ export function useEvidence(): Story {
               label: PROOF[g.key] ?? evidenceLabels[g.key] ?? g.key,
               members: g.members,
             })),
-            { solid: 0.42 },
           ),
         },
         {
@@ -320,15 +321,10 @@ export function useEvidence(): Story {
 
 export function useReviews(): Story {
   return useMemo(() => {
-    const ink: Record<ReviewVerdict, string> = {
-      verified: "#99eab5",
-      flawed: "#f07f8a",
-      "not-enough-information": "#928474",
-    };
     const cells: Cell[] = benchmarkReviews.map((r) => ({
       name: r.benchmarkName,
       note: `${reviewVerdictLabels[r.verdict]}. ${r.summary}`,
-      color: ink[r.verdict],
+      color: VERDICT_INK[r.verdict],
       sign:
         r.verdict === "verified"
           ? "checked"
@@ -343,7 +339,7 @@ export function useReviews(): Story {
       ...researchRecords.map((r) => ({
         name: r.name,
         note: r.category,
-        color: "#a9b7d0",
+        color: glow(r.category),
         go: { to: "everything", view: "reviews" } as StoryGo,
       })),
     );
@@ -426,7 +422,7 @@ export function useReleases(): Story {
       steps: [
         {
           title: "What each report tests.",
-          line: "One square is one test named in a company's model report.",
+          line: "One cell is one test named in a company's model report.",
           draw: rows(
             reports.map((g) => ({ label: g.key, members: g.members, go })),
           ),

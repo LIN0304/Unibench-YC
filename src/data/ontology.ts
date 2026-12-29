@@ -37,7 +37,7 @@ export const domains: OntologyDomain[] = [
     id: "coding",
     label: "Software engineering",
     shortLabel: "Coding",
-    color: "#8fa3ff",
+    color: "#f8f0ed",
     description:
       "Create, understand, repair, and operate software, from individual functions to complete repositories and interfaces.",
     children: [
@@ -107,7 +107,7 @@ export const domains: OntologyDomain[] = [
     id: "agents",
     label: "Agentic execution",
     shortLabel: "Agents",
-    color: "#c69bff",
+    color: "#bd6c01",
     description:
       "Complete goals through actions, tools, feedback, and stateful interaction with an environment.",
     children: [
@@ -177,7 +177,7 @@ export const domains: OntologyDomain[] = [
     id: "reasoning",
     label: "General reasoning",
     shortLabel: "Reasoning",
-    color: "#83b6ff",
+    color: "#efdac2",
     description:
       "Derive conclusions, recognize structure, and solve unfamiliar problems beyond direct factual recall.",
     children: [
@@ -235,7 +235,7 @@ export const domains: OntologyDomain[] = [
     id: "knowledge",
     label: "Knowledge & understanding",
     shortLabel: "Knowledge",
-    color: "#62c5df",
+    color: "#c4ad93",
     description:
       "Recall and apply factual, academic, cultural, and specialist knowledge under a stated access policy.",
     children: [
@@ -293,7 +293,7 @@ export const domains: OntologyDomain[] = [
     id: "science",
     label: "Science & discovery",
     shortLabel: "Science",
-    color: "#75d8b0",
+    color: "#b5853f",
     description:
       "Understand scientific disciplines and carry out scientific analysis, experimentation, and discovery.",
     children: [
@@ -358,7 +358,7 @@ export const domains: OntologyDomain[] = [
     label: "Multimodal perception",
     shortLabel: "Multimodal",
     // Green, not amber: amber means the current place or selection.
-    color: "#53bd7a",
+    color: "#bb8271",
     description:
       "Understand and connect non-text signals including images, documents, audio, video, and spatial data.",
     children: [
@@ -428,7 +428,7 @@ export const domains: OntologyDomain[] = [
     id: "language",
     label: "Language & communication",
     shortLabel: "Language",
-    color: "#a7cd80",
+    color: "#ddc7ab",
     description:
       "Understand and produce language that follows instructions and communicates effectively across contexts.",
     children: [
@@ -486,7 +486,7 @@ export const domains: OntologyDomain[] = [
     id: "safety",
     label: "Safety & trustworthiness",
     shortLabel: "Safety",
-    color: "#e88795",
+    color: "#bb6a51",
     description:
       "Evaluate risks, robustness, honesty, fairness, and protection of boundaries under defined threat models.",
     children: [
@@ -556,7 +556,7 @@ export const domains: OntologyDomain[] = [
     id: "professional",
     label: "Professional work",
     shortLabel: "Professional",
-    color: "#90beb7",
+    color: "#9d7b4d",
     description:
       "Perform occupation-specific work where outcomes depend on domain practice, artifacts, and context.",
     children: [
@@ -620,7 +620,7 @@ export const domains: OntologyDomain[] = [
     id: "retrieval",
     label: "Retrieval & context",
     shortLabel: "Retrieval",
-    color: "#a5b8df",
+    color: "#aca4a2",
     description:
       "Find, select, retain, and ground answers in relevant information from supplied or external sources.",
     children: [
@@ -678,7 +678,7 @@ export const domains: OntologyDomain[] = [
     id: "efficiency",
     label: "Efficiency & systems",
     shortLabel: "Efficiency",
-    color: "#c6c78d",
+    color: "#a58a66",
     description:
       "Measure resource consumption and serving behavior under controlled workloads and quality constraints.",
     children: [
@@ -736,7 +736,7 @@ export const domains: OntologyDomain[] = [
     id: "robotics",
     label: "Robotics & embodiment",
     shortLabel: "Robotics",
-    color: "#d9a3bd",
+    color: "#a27c71",
     description:
       "Perceive and act in physical or simulated embodied environments with measurable task outcomes.",
     children: [
@@ -794,7 +794,7 @@ export const domains: OntologyDomain[] = [
     id: "mathematics",
     label: "Mathematics",
     shortLabel: "Math",
-    color: "#6ecad0",
+    color: "#b47a53",
     description:
       "Solve quantitative, symbolic, and proof-oriented mathematical problems at clearly identified difficulty levels.",
     children: [
@@ -854,7 +854,7 @@ export const domains: OntologyDomain[] = [
     shortLabel: "Creative",
     // Orchid, not tan: tan sat in amber's hue family. Deep enough to keep
     // 3:1 where a light view mixes it with its own surface (the Overview key).
-    color: "#e8a8ee",
+    color: "#dbb8ab",
     description:
       "Generate and edit expressive or designed artifacts judged for adherence, craft, utility, and preference.",
     children: [

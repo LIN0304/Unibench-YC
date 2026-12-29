@@ -187,7 +187,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
         ),
     ).toBe(true);
 
-    // A8: the frame's top rule runs through the count numeral.
+    // The count rests above the frame's top rule.
     const cross = await page.evaluate(() => {
       const glyphs = document
         .querySelector(".ev-status-total [aria-hidden]")!
@@ -201,8 +201,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
         text: document.querySelector(".ev-status-kicker")!.textContent,
       };
     });
-    expect(cross.top).toBeLessThan(cross.rule);
-    expect(cross.bottom).toBeGreaterThan(cross.rule + 4);
+    expect(cross.bottom).toBeLessThanOrEqual(cross.rule - 4);
     expect(cross.text).toContain("527");
     // Figures are set at figure size, digits included (never a 12px digit
     // inside a large box).
@@ -869,6 +868,9 @@ test("the discovery partition accounts for all 527 records on a scale that conta
       const panel = document
         .querySelector(".ref-sources-head")!
         .getBoundingClientRect();
+      const legend = document
+        .querySelector(".discovery-legend")!
+        .getBoundingClientRect();
       const scale = head
         .querySelector(".ev-head-scale")!
         .getBoundingClientRect();
@@ -884,6 +886,8 @@ test("the discovery partition accounts for all 527 records on a scale that conta
         bar: { left: bar.left, right: bar.right },
         scale: { left: scale.left, width: scale.width },
         border: panel.bottom - 0.5,
+        legendTop: legend.top,
+        legendBottom: legend.bottom,
       };
     });
     expect(geometry.max).toBe(600);
@@ -904,12 +908,9 @@ test("the discovery partition accounts for all 527 records on a scale that conta
     expect(
       Math.abs(geometry.scale.width - geometry.lane.width),
     ).toBeLessThanOrEqual(1);
-    // B5: the strip rides the header's bottom border, half in the gap below.
-    expect(
-      Math.abs(
-        (geometry.lane.top + geometry.lane.bottom) / 2 - geometry.border,
-      ),
-    ).toBeLessThanOrEqual(1);
+    // The strip stands inside the card, with its names and legend under it.
+    expect(geometry.lane.bottom).toBeLessThan(geometry.legendTop);
+    expect(geometry.legendBottom).toBeLessThan(geometry.border - 10);
 
     // Segments named in place: each printed label starts at its segment's
     // left edge and ends inside it, says its segment's name and count, and
@@ -1040,9 +1041,8 @@ test("the discovery partition accounts for all 527 records on a scale that conta
   const card = page.locator(".source-card").first();
   await card.hover({ position: { x: 10, y: 10 } });
   await page.waitForTimeout(400);
-  expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe(
-    "none",
-  );
+  // On a busy machine its entrance can still be ending here; a lift would stay.
+  await expect(card).toHaveCSS("transform", "none");
 
   for (const theme of ["dark"] as const) {
     await open(page, "sources", { theme });
@@ -1060,17 +1060,13 @@ test("the discovery partition accounts for all 527 records on a scale that conta
       part: "border",
     });
     expect(boundaries.min, `${theme} boundaries`).toBeGreaterThanOrEqual(3);
-    // The strip's lower half lies on the page ground below the header, in
-    // the cover's shadow: read the painted pixels there, each segment
-    // against the ground just beside the bar's end at the same height.
+    // The painted pixels themselves: each segment against the card just
+    // beside the bar's end at the same height.
     const probe = await page.evaluate(() => {
-      const border = document
-        .querySelector(".ref-sources-head")!
-        .getBoundingClientRect().bottom;
       const bar = document
         .querySelector(".discovery-bar")!
         .getBoundingClientRect();
-      const y = border + 1.5;
+      const y = bar.top + bar.height / 2;
       return {
         y,
         ground: [bar.right + 3, y],

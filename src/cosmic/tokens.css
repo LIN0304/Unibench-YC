@@ -24,7 +24,8 @@
 @font-face {
   font-family: "IBM Plex Mono fallback";
   font-weight: 400;
-  src: local("Menlo"), local("DejaVu Sans Mono"), local("Liberation Mono"),
+  src:
+    local("Menlo"), local("DejaVu Sans Mono"), local("Liberation Mono"),
     local("Courier New");
   size-adjust: 99.7%;
   ascent-override: 102.8%;
@@ -34,7 +35,8 @@
 @font-face {
   font-family: "IBM Plex Mono fallback";
   font-weight: 700;
-  src: local("Menlo Bold"), local("DejaVu Sans Mono Bold"),
+  src:
+    local("Menlo Bold"), local("DejaVu Sans Mono Bold"),
     local("Liberation Mono Bold"), local("Courier New Bold");
   size-adjust: 99.7%;
   ascent-override: 102.8%;
@@ -47,22 +49,22 @@
   color-scheme: dark;
 
   /* 2.1.1 Ground and surfaces: opaque, warm black. */
-  --bg: #0e0804;
-  --surface: #140b06;
-  --surface-raised: #1c1008;
-  --surface-sunken: #0a0502;
-  --plate: #21130a;
-  --glass: rgba(13, 7, 3, 0.9);
-  --scrim: rgba(10, 5, 2, 0.72);
+  --bg: #050403;
+  --surface: #0d0b0a;
+  --surface-raised: #151210;
+  --surface-sunken: #030202;
+  --plate: #1a1613;
+  --glass: rgba(12, 10, 8, 0.72);
+  --scrim: rgba(3, 2, 2, 0.72);
 
   /* 2.1.2 Text tiers. Every tier clears 4.5:1 on all five surfaces. */
-  --text-strong: #fbf5ee;
-  --text: #f3e9dc;
-  --muted: #b8a690;
-  --subtle: #a08f7b;
-  --missing: #928474;
+  --text-strong: #faf7f4;
+  --text: #e6e0da;
+  --muted: #a8a09a;
+  --subtle: #968e87;
+  --missing: #8f867f;
   /* Ember for type (kickers, frame labels, group heads): ΔE 15 from the
-     cursor, where the reference's #ffa14f sat at 11, inside the scan. */
+     cursor and more, so a label never reads as a selection. */
   --ember-text: #ff8f3a;
 
   /* 2.1.3 Chrome (the ember ramp) and the cursor. */
@@ -75,44 +77,39 @@
   --hot: #fff6e8;
   /* LOCK: the cursor. The current place, the selection, the primary
      action, focus and the hover reticle, always with a shape as well. */
-  --lock: #ffd08a;
-  --lock-ink: #140b06;
-  --lock-soft: rgba(255, 208, 138, 0.14);
-  --lock-glow: 0 0 0 3px rgba(255, 208, 138, 0.18),
-    0 0 22px rgba(255, 208, 138, 0.22);
+  /* One cell of the honeycomb, lying on a side (src/space/comb.ts). */
+  --cell: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  /* The honeycomb as stencils (combMask.ts): a strip of it, the strip with
+     hollow cells, and one cell whole, hollow and dashed. Used in comb.css. */
+  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10.39' height='12' viewBox='0 0 10.39 12'%3E%3Cpath d='M5.2 0.6l4.68 2.7v5.4l-4.68 2.7l-4.68 -2.7v-5.4z'/%3E%3C/svg%3E");
+  --comb-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M4.16 6l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-6.24 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-6.24 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM14.55 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM14.55 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24z'/%3E%3C/svg%3E");
+  --comb-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M4.66 6l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM-5.74 0l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM-5.74 12l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM15.05 0l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM15.05 12l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  --cell-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M0.35 6l3.29 -5.7h6.58l3.29 5.7l-3.29 5.7h-6.58z'/%3E%3C/svg%3E");
+  --cell-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
+  --cell-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a8a09a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.4l2.4 2.4 4.6-5.2' fill='none' stroke='%23140700' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --lock: #ffe0c4;
+  --lock-ink: #140a04;
+  --lock-soft: rgba(255, 224, 196, 0.12);
+  --lock-glow:
+    0 0 0 3px rgba(255, 224, 196, 0.16), 0 0 22px rgba(255, 224, 196, 0.18);
 
   --ink-display: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
-  --raster-glyph: repeating-linear-gradient(
-    180deg,
-    transparent 0 2px,
-    rgba(20, 11, 6, 0.55) 2px 3px
-  );
-  --lcd: repeating-linear-gradient(
-    90deg,
-    transparent 0 3px,
-    rgba(14, 8, 4, 0.9) 3px 4px
-  );
-  --lcd-ramp: linear-gradient(
-    270deg,
-    var(--hot) 0 4px,
-    var(--flare) 4px 16px,
-    var(--ember) 16px
-  );
+  /* Quiet fills for buttons, chips and the selected place. */
+  --fill: rgba(255, 246, 238, 0.07);
+  --fill-hot: rgba(255, 246, 238, 0.13);
   --bar-fill: linear-gradient(90deg, var(--ember), var(--flare));
-  --underline-progress: linear-gradient(
-    90deg,
-    var(--ember),
-    var(--flare),
-    rgba(255, 138, 34, 0)
-  );
+  --underline-progress: linear-gradient(var(--ember), var(--ember));
 
   /* 2.1.4 Lines. Ember below .55 alpha is decoration; anything a reader
      must see to read data uses --line-mark (3.5:1 or more on every
      surface) or a data ink. */
-  --rule-hi: rgba(255, 122, 26, 0.5);
-  --rule-lo: rgba(255, 138, 34, 0.3);
-  --bracket: rgba(255, 122, 26, 0.46);
-  --bracket-hot: rgba(255, 138, 34, 0.78);
+  --rule-hi: rgba(255, 246, 238, 0.17);
+  --rule-lo: rgba(255, 246, 238, 0.085);
+  --bracket-hot: rgba(255, 246, 238, 0.36);
+  /* The edge of a field or a box that waits to be filled: 3:1 and up. */
+  --field-line: #6f6862;
   --line-mark: #a35a22;
 
   /* Legacy names, so every existing var() follows without an edit. */
@@ -123,8 +120,8 @@
   --line-strong: var(--rule-hi);
   --accent: var(--lock);
   --accent-dark: var(--lock);
-  --accent-button: var(--lock);
-  --on-accent: var(--lock-ink);
+  --accent-button: var(--ember);
+  --on-accent: #140700;
   --accent-soft: var(--lock-soft);
   /* States are words and glyphs, never ember or cream (D-10). */
   --positive: var(--hot);
@@ -133,17 +130,22 @@
   --warning-soft: rgba(251, 245, 238, 0.08);
   --negative: var(--text-strong);
   --map-label-bg: var(--plate);
-  --shadow: 0 1px 0 rgba(255, 138, 34, 0.06) inset,
-    0 18px 48px -18px rgba(0, 0, 0, 0.8);
-  --panel-radius: 0px;
-  --control-radius: 0px;
+  --shadow:
+    0 1px 0 rgba(255, 138, 34, 0.06) inset, 0 18px 48px -18px rgba(0, 0, 0, 0.8);
+  /* A title rests above its line and never crosses it. */
+  --cross: -16px;
+  --cross-figure: -0.5em;
+  --panel-radius: 18px;
+  --control-radius: 12px;
+  --round: 99px;
 
-  /* 2.2 Type. The legacy --sans / --mono / --code-font stay Inter until a
-     page unit points them at --font-mono on its own view root (D-3). */
-  --font-mono: "IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace,
-    SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --font-prose: "Inter Variable", "Inter", "Inter fallback", system-ui,
-    sans-serif;
+  /* 2.2 Type. One face for everything, Inter: large and light for titles,
+     quiet for the rest. --font-mono is for text that is code. */
+  --font-mono:
+    "IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, "Liberation Mono", monospace;
+  --font-prose:
+    "Inter Variable", "Inter", "Inter fallback", system-ui, sans-serif;
   --type-display-xl: clamp(56px, 10vw, 152px);
   --type-display-lg: clamp(34px, 5vw, 72px);
   --type-display-md: clamp(24px, 3.2vw, 44px);
@@ -164,10 +166,10 @@
   --lh-prose: 1.7;
   --lh-data: 1.45;
   --track-display: -0.02em;
-  --track-data: 0.04em;
-  --track-label: 0.06em;
-  --track-caps: 0.08em;
-  --track-group: 0.18em;
+  --track-data: 0em;
+  --track-label: 0em;
+  --track-caps: 0em;
+  --track-group: 0em;
 
   /* 2.3 Space and shape. */
   --px: 4px;
@@ -188,12 +190,12 @@
 
   /* 2.4.2 Motion. The shared --motion-* durations are polish §1's. */
   --cs-dither: 480ms;
-  --cs-decode: 640ms;
-  --cs-scramble: 360ms;
   --cs-type-on: 600ms;
   --cs-lock-flash: 420ms;
   --cs-power: 200ms;
   --cs-ease-cp: cubic-bezier(0.16, 0.84, 0.3, 1);
+  /* Quick to answer, slow to settle. */
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
 
   background: var(--bg);
   color: var(--text);

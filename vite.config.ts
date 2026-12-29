@@ -32,15 +32,103 @@ const localApi: Plugin = {
   },
 };
 
+/** Shaders are text to the bundler: their notes and indents would be sent too. */
+const smallShaders: Plugin = {
+  name: "unibench-small-shaders",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    if (!/\/src\/(space\/(gl|wall)|story\/solid)\.ts$/.test(id)) return;
+    return {
+      code: code.replace(/`[^`]*`/g, (text) =>
+        text.includes(";")
+          ? text.replace(/[ \t]*\/\/[^\n]*/g, "").replace(/\n\s+/g, "\n")
+          : text,
+      ),
+      map: null,
+    };
+  },
+};
+
+/**
+ * The entry only tells the front door from the product (src/main.tsx). The
+ * page's head names the files of whichever it is, so nothing waits for the
+ * entry to ask for them: the front door's sheet is there before its words
+ * paint, and once it is idle it fetches the product, so the next page opens
+ * at once.
+ */
+const pageFiles: Plugin = {
+  name: "unibench-page-files",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(_html, { bundle }) {
+      const chunks = Object.values(bundle ?? {}).flatMap((file) =>
+        file.type === "chunk" ? [file] : [],
+      );
+      const closure = (name: string, seen = new Set<string>()) => {
+        if (!seen.has(name)) {
+          seen.add(name);
+          chunks
+            .find((c) => c.fileName === name)
+            ?.imports.forEach((next) => closure(next, seen));
+        }
+        return seen;
+      };
+      const entry = closure(chunks.find((c) => c.isEntry)!.fileName);
+      const filesOf = (module: string) => {
+        const chunk = chunks.find((c) =>
+          c.moduleIds.some((id) => id.endsWith(module)),
+        );
+        if (!chunk) throw new Error(`no chunk holds ${module}`);
+        const js = [...closure(chunk.fileName)].filter((f) => !entry.has(f));
+        const css = js.flatMap((name) => [
+          ...(chunks.find((c) => c.fileName === name)?.viteMetadata
+            ?.importedCss ?? []),
+        ]);
+        return { js: js.map((f) => `/${f}`), css: css.map((f) => `/${f}`) };
+      };
+      const [front, product] = [
+        filesOf("/src/front/Front.tsx"),
+        filesOf("/src/product.tsx"),
+      ].map((files) => JSON.stringify(files));
+      return [
+        {
+          tag: "script",
+          injectTo: "head",
+          children: `(function(front,product){
+  function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;if(!/css$/.test(file))l.crossOrigin="";document.head.append(l)}
+  function hint(files,js,css){files.js.forEach(function(f){add(js,f,js==="prefetch"&&"script")});files.css.forEach(function(f){add(css,f,"style")})}
+  if(!("front" in document.documentElement.dataset))return hint(product,"modulepreload","preload");
+  front.css.forEach(function(f){document.write('<link rel="stylesheet" crossorigin href="'+f+'">')});
+  front.js.forEach(function(f){add("modulepreload",f)});
+  if(!(navigator.connection||{}).saveData)addEventListener("load",function(){setTimeout(hint,2500,product,"prefetch","prefetch")});
+})(${front},${product})`,
+        },
+      ];
+    },
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), localApi],
+  plugins: [smallShaders, react(), localApi, pageFiles],
   server: {
     watch: {
       // Browser traces contain HTML; they must not reload the app under test.
-      ignored: ["**/artifacts/**", "**/test-results*/**", "**/playwright-report/**", "**/research/**", "**/data/**/raw/**", "**/.cache/**"],
+      ignored: [
+        "**/artifacts/**",
+        "**/test-results*/**",
+        "**/playwright-report/**",
+        "**/research/**",
+        "**/data/**/raw/**",
+        "**/.cache/**",
+      ],
     },
     proxy: {
-      "/api": { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false },
+      "/api": {
+        target: `http://127.0.0.1:${backendPort}`,
+        changeOrigin: false,
+      },
     },
   },
   build: {
@@ -62,7 +150,8 @@ export default defineConfig({
             return "scores-frontier";
           // Cosmic data and views load only where they are used, each in a
           // chunk of its own name so the budgets can find it.
-          if (id.includes("/data/releases/ledger.json")) return "release-ledger";
+          if (id.includes("/data/releases/ledger.json"))
+            return "release-ledger";
           if (id.includes("/data/releases/ledger-index.json"))
             return "release-index";
           if (id.includes("/data/benchmarks/families.json")) return "families";
@@ -77,6 +166,15 @@ export default defineConfig({
             return "lineage";
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
+          // One small file every picture shares, on every page.
+          if (/\/src\/space\/(comb|pace)\.ts/.test(id)) return "comb";
+          // The front page draws with these and nothing else of the space.
+          if (/\/src\/space\/(gl|lens|words)\.ts/.test(id)) return "painter";
+          if (
+            id.includes("/src/space/") ||
+            id.includes("/data/independent/models.json")
+          )
+            return "space";
           if (id.includes("/node_modules/three/")) return "three";
           if (id.includes("/node_modules/")) return "vendor";
         },

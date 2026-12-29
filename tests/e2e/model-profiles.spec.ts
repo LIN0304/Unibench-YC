@@ -111,14 +111,12 @@ async function renderedProfileContrast(page: Page) {
       });
     const matrix = [...document.querySelectorAll(".source-map-cell > i")].map(
       (node) => {
-        const style = getComputedStyle(node);
-        const cell = node.parentElement!;
-        const color = cell.classList.contains("numeric")
-          ? style.boxShadow.match(/(?:rgba?|color)\([^)]*\)/)![0]
-          : cell.classList.contains("nonnumeric")
-            ? style.borderTopColor
-            : style.backgroundColor;
-        return { kind: cell.className, contrast: measure(node, color) };
+        // Each is a honeycomb cell cut from one colour, whole or as its outline.
+        const color = getComputedStyle(node).backgroundColor;
+        return {
+          kind: node.parentElement!.className,
+          contrast: measure(node, color),
+        };
       },
     );
     return { marks, matrix };
@@ -315,8 +313,17 @@ for (const width of [320, 375])
     await page.goto(`/?view=models&scoreSource=${source}`);
     await page.getByRole("button", { name: "Profiles", exact: true }).click();
     const first = page.locator(".source-map-cell[data-observation-id]").first();
-    const bounds = await first.boundingBox();
-    expect(bounds!.y + bounds!.height).toBeLessThan(800);
+    await expect(first).toBeVisible();
+    // Counted from the panel's own heading: the page above it has grown, and
+    // where the browser stops scrolling for the button is chance.
+    const heading = page.getByRole("heading", { name: "Source profiles" });
+    const [top, bottom] = [
+      await heading.evaluate((el) => el.getBoundingClientRect().top + scrollY),
+      await first.evaluate((el) => el.getBoundingClientRect().bottom + scrollY),
+    ];
+    const bar = 62;
+    expect(bottom - top).toBeGreaterThan(0);
+    expect(bottom - top).toBeLessThan(800 - bar);
     expect(
       await first
         .locator("i")
@@ -512,7 +519,7 @@ test("company filters link acquired marks to exact provider selections", async (
   const labels = await page.locator(".model-card-provider").allTextContents();
   expect(labels.every((label) => label.trim() === "OpenAI")).toBe(true);
   await expect(page.locator(".model-release-facts")).toContainText(
-    "2026-09-03",
+    "3 Sep 2026",
   );
   await page
     .getByRole("button", { name: "Filter provider OpenAI", exact: true })

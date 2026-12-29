@@ -4,7 +4,6 @@ import { ArrowUpRight, Info } from "lucide-react";
 import type { Block, Inline } from "../../lib/markdown";
 import { destinationForHref, postBySlug, postForFile } from "../../lib/journal";
 import { safeUrl } from "../../lib/catalog";
-import { FrameLine } from "../../cosmic";
 import { FigureChip, hrefFor, inApp } from "./FigureChip";
 import type { OpenDestination } from "./FigureChip";
 
@@ -150,7 +149,9 @@ export function Markdown({ blocks, ...nav }: Navigation & { blocks: Block[] }) {
               </aside>
             ) : (
               <blockquote key={i} className="jr-pull">
-                <p>{renderInline(block.children, nav)}</p>
+                <p>
+                  <span>{renderInline(block.children, nav)}</span>
+                </p>
               </blockquote>
             );
           case "list": {
@@ -167,10 +168,6 @@ export function Markdown({ blocks, ...nav }: Navigation & { blocks: Block[] }) {
             return (
               <figure key={i} className="jr-code">
                 {/* The frame names the language the caption names in words. */}
-                <FrameLine
-                  className="jr-code-frame"
-                  label={block.lang ? `CODE :: ${block.lang}` : "CODE"}
-                />
                 {block.lang && <figcaption>{block.lang}</figcaption>}
                 <pre tabIndex={0}>
                   <code>{block.text}</code>

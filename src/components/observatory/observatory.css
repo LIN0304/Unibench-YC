@@ -9,15 +9,15 @@
    ========================================================================== */
 
 .kinetic-observatory {
-  --obs-bg: #0c0e13;
-  --obs-panel: #101319;
-  --obs-line: #252a35;
+  --obs-bg: #0f0e0c;
+  --obs-panel: #141311;
+  --obs-line: #2d2926;
   /* Informative hairlines (pressed and focused edges): >=3:1 on the field. */
-  --obs-line-mark: #6a7180;
-  --obs-text: #e6e8ee;
+  --obs-line-mark: #7b6e64;
+  --obs-text: #ece7e3;
   --obs-strong: #f6f7f9;
-  --obs-muted: #a0a6b3;
-  --obs-acid: #ffa24c;
+  --obs-muted: #b0a39a;
+  --obs-acid: var(--ember-text);
   --obs-lane: 132px;
   color: var(--obs-text);
   width: 100%;
@@ -35,7 +35,7 @@
 .kinetic-observatory button {
   min-height: 36px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--round);
   cursor: pointer;
   background: none;
   color: inherit;
@@ -138,7 +138,7 @@
   width: 100%;
   min-height: 39px;
   border: 1px solid var(--obs-line);
-  border-radius: 0;
+  border-radius: var(--round);
   padding: 0 32px 0 11px;
   background: var(--obs-panel);
   color: var(--obs-text);
@@ -174,7 +174,7 @@
     var(--ease-standard, ease);
 }
 .obs-ledger-actions button:hover {
-  background: #1c1f26;
+  background: #211f1d;
 }
 /* Hover is not a state: the light theme's page row keeps its text ink
    (polish.css would turn it amber). */
@@ -188,8 +188,8 @@
   font-variant-numeric: tabular-nums;
   color: var(--obs-text);
   background: color-mix(in srgb, var(--obs-text) 12%, transparent);
-  padding: 2px 6px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: 99px;
 }
 .obs-ledger-actions button:nth-child(2) {
   border-left: 1px solid var(--obs-line);
@@ -202,6 +202,8 @@
 .obs-instrument {
   border: 1px solid var(--obs-line);
   background: var(--obs-bg);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .obs-toolbar {
   display: flex;
@@ -221,20 +223,19 @@
   align-items: center;
   gap: 8px;
   padding: 0 15px;
-  color: #b3b8c3;
+  color: #c0b6ae;
   transition:
     background-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
 }
-/* The pressed layout is the view's current place: its ink and fill are
-   the only amber in the chrome. */
+/* The pressed layout is the view's current place: light, with dark words. */
 .obs-layout-tabs button[aria-pressed="true"] {
-  background: #24272f;
-  color: var(--obs-acid);
+  background: var(--text-strong);
+  color: var(--bg);
 }
 .obs-layout-tabs button:not([aria-pressed="true"]):hover {
   color: var(--obs-strong);
-  background: #1c1f25;
+  background: #201f1d;
 }
 .obs-toolbar-right {
   display: flex;
@@ -243,7 +244,7 @@
 }
 .obs-point-key {
   font-size: 12px;
-  color: #a6a9b0;
+  color: #aea8a2;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -252,7 +253,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #dddfe5;
+  background: #e3deda;
 }
 .kinetic-observatory .obs-pause {
   display: flex;
@@ -276,7 +277,7 @@
   padding: 12px 18px;
   border-bottom: 1px solid var(--obs-line);
   font-size: 12px;
-  color: #b8bcc6;
+  color: #c3bab3;
 }
 .obs-evidence-key > span {
   display: flex;
@@ -288,12 +289,11 @@
    letter reads "Categories, not confidence"). */
 .obs-evidence-key > .obs-evidence-note {
   display: block;
-  color: #cfd2da;
+  color: #d8d1cb;
   margin-right: auto;
   text-transform: lowercase;
 }
 .obs-evidence-key > .obs-evidence-note::first-letter {
-  text-transform: uppercase;
 }
 .obs-evidence-key b {
   font-weight: 550;
@@ -301,7 +301,7 @@
   color: var(--obs-strong);
 }
 .obs-evidence-key .obs-key-none {
-  color: #c3c8d2;
+  color: #cfc6be;
 }
 /* From a 700px stage the plane labels in the left lane name each plane with
    its count and mark, and the stage header carries the note: the whole key
@@ -327,7 +327,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #c3c8d2;
+  background: #cfc6be;
 }
 
 /* ---- Stage: the field, its frame and its lanes -------------------------- */
@@ -366,7 +366,7 @@
 }
 .obs-stage-header {
   top: 21px;
-  color: #b3b8c3;
+  color: #c0b6ae;
   font-size: 12px;
   line-height: 18px;
 }
@@ -378,7 +378,7 @@
   bottom: 20px;
   align-items: flex-end;
   font-size: 12px;
-  color: #aeb3bd;
+  color: #bab1a9;
   line-height: 1.8;
 }
 .obs-stage-bottom > span {
@@ -386,7 +386,7 @@
   max-width: 50%;
 }
 .obs-axis-label {
-  color: #9aa0ac;
+  color: #a99e94;
 }
 /* "Scroll sideways" only on a stage that scrolls (set by the canvas). */
 .obs-hint-scroll {
@@ -456,7 +456,7 @@
 .obs-lane-label .obs-count,
 .obs-row-label .obs-count {
   white-space: nowrap;
-  color: #c3c8d2;
+  color: #cfc6be;
 }
 .obs-lane-label i,
 .obs-plane-label i {
@@ -465,7 +465,7 @@
   height: 6px;
   margin-top: 5px;
   border-radius: 50%;
-  background: #c3c8d2;
+  background: #cfc6be;
 }
 /* An evidence plane: its name, and its count on the line below. */
 .obs-plane-text {
@@ -475,13 +475,13 @@
 .obs-lane-label i.obs-plane-hollow,
 .obs-plane-label i.obs-plane-hollow {
   background: none;
-  border: 1px solid #c3c8d2;
+  border: 1px solid #cfc6be;
   width: 7px;
   height: 7px;
 }
 .obs-row-label {
   left: 0;
-  color: #d5d9e1;
+  color: #dfd7d1;
 }
 /* Below 700px an evidence plane's name sits in its own lane at the field's
    left, on two lines, its mark toward the plane (as in the left lane). */
@@ -541,12 +541,13 @@
   gap: 6px;
   min-height: 34px;
   padding: 0 8px;
-  border: 1px solid #2b2f38;
-  background: #0a0e11ed;
-  color: #c3c8d2;
+  border: 1px solid #312e2c;
+  background: #100d09ed;
+  color: #cfc6be;
   transition:
     border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
+  border-radius: var(--round);
 }
 .kinetic-observatory .obs-camera-action:not(:disabled):hover {
   color: var(--obs-strong);
@@ -556,7 +557,7 @@
    outlined control in neutral ink. */
 .kinetic-observatory .obs-camera-action[aria-pressed="true"] {
   color: var(--obs-strong);
-  background: #20242c;
+  background: #262321;
   border-color: var(--obs-line-mark);
 }
 /* One bordered group holds out, the readout and in. */
@@ -564,8 +565,9 @@
   display: flex;
   pointer-events: auto;
   align-items: center;
-  border: 1px solid #2b2f38;
-  background: #0a0e11e6;
+  border: 1px solid #312e2c;
+  background: #100d09e6;
+  border-radius: var(--round);
 }
 .kinetic-observatory .obs-zoom button {
   display: grid;
@@ -573,17 +575,17 @@
   min-width: 32px;
   padding: 0;
   min-height: 32px;
-  color: #c3c8d2;
+  color: #cfc6be;
 }
 .kinetic-observatory .obs-zoom button:not(:disabled):hover {
   color: var(--obs-strong);
-  background: #1c1e24;
+  background: #1f1e1c;
 }
 .kinetic-observatory .obs-zoom .obs-zoom-reset {
   min-width: 52px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  border-inline: 1px solid #2b2f38;
+  border-inline: 1px solid #312e2c;
 }
 
 /* ---- Inspector ---------------------------------------------------------- */
@@ -597,7 +599,7 @@
   max-height: 650px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #353942 transparent;
+  scrollbar-color: #3b3836 transparent;
   scrollbar-gutter: stable;
 }
 /* The inspector scrolls; its parts never squeeze (a squeezed note would
@@ -638,7 +640,7 @@
 }
 .obs-record-id {
   font-size: 12px;
-  color: #a2a7b2;
+  color: #afa59d;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -663,7 +665,7 @@
   flex: 0 0 auto;
 }
 .obs-record-facts dd {
-  color: #d3d6dd;
+  color: #dbd5cf;
   margin: 0;
   text-align: right;
   display: flex;
@@ -683,7 +685,7 @@
 }
 .obs-hollow {
   display: inline-block;
-  border: 1px solid #bfc3ce;
+  border: 1px solid #cbc1b9;
   border-radius: 50%;
   width: 7px;
   height: 7px;
@@ -695,7 +697,7 @@
 }
 .obs-record-note {
   font-size: 12px;
-  color: #b3b7c0;
+  color: #beb5ae;
   margin: 20px 0 19px;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -757,7 +759,7 @@
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
-  color: #c3c8d2;
+  color: #cfc6be;
   list-style: none;
   min-height: 28px;
 }
@@ -772,10 +774,10 @@
 }
 .obs-details dl > div {
   padding: 8px 0;
-  border-bottom: 1px solid #252931;
+  border-bottom: 1px solid #2b2826;
 }
 .obs-details dt {
-  color: #a2a7b2;
+  color: #afa59d;
   margin-bottom: 4px;
   font-size: 12px;
 }
@@ -786,7 +788,7 @@
 }
 .obs-details p {
   font-size: 12px;
-  color: #b8bcc6;
+  color: #c3bab3;
   overflow-wrap: anywhere;
 }
 .obs-details h4 {
@@ -805,7 +807,7 @@
 }
 .obs-selection-nav > span {
   font-size: 12px;
-  color: #aeb3bd;
+  color: #bab1a9;
   font-variant-numeric: tabular-nums;
 }
 .obs-selection-nav > div {
@@ -818,13 +820,13 @@
   place-items: center;
 }
 .obs-selection-nav button:hover {
-  background: #23262e;
+  background: #282624;
 }
 .obs-outside {
   padding: 9px 11px;
   border-left: 2px solid var(--obs-line-mark);
   font-size: 12px;
-  background: #171a21;
+  background: #1c1a18;
 }
 .kinetic-observatory .obs-outside button {
   display: inline;
@@ -849,13 +851,14 @@
   gap: 6px;
   min-height: 31px;
   padding: 0 9px;
-  color: #b3b8c3;
+  color: #c0b6ae;
   font-size: 14px;
   border: 1px solid transparent;
   transition:
     background-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
+  border-radius: var(--round);
 }
 .obs-domain-band button i {
   width: 6px;
@@ -866,12 +869,12 @@
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: #a6aab3;
+  color: #b1a8a1;
   padding-left: 4px;
 }
 /* A filter choice reads by its outline and ink, not by amber. */
 .kinetic-observatory .obs-domain-band button.is-active {
-  background: #20242c;
+  background: #262321;
   border-color: var(--obs-line-mark);
   color: var(--obs-strong);
 }
@@ -879,7 +882,7 @@
   color: var(--obs-text);
 }
 .kinetic-observatory .obs-domain-band button:not(.is-active):hover {
-  background: #1d2027;
+  background: #22201e;
   color: var(--obs-strong);
 }
 
@@ -890,7 +893,7 @@
   gap: 25px;
   padding: 15px 23px;
   border-top: 1px solid var(--obs-line);
-  color: #a6abb5;
+  color: #b2a9a1;
   font-size: 12px;
   line-height: 1.75;
 }
@@ -899,7 +902,7 @@
 }
 .obs-caption b {
   font-weight: 600;
-  color: #d0d3da;
+  color: #d8d2cc;
   margin-right: 9px;
 }
 .obs-caption > span:last-child {
@@ -953,6 +956,7 @@
   max-height: 540px;
   margin-top: 20px;
   border: 1px solid var(--obs-line);
+  border-radius: var(--panel-radius);
 }
 /* The ledger follows the page (polish.css remaps the --obs-* tokens in the
    light theme), so its table does too. */
@@ -1020,7 +1024,7 @@
 /* ---- Footnote, empty state, fallbacks ----------------------------------- */
 /* The footnote sits on the page, not on the field: page tokens. */
 .obs-footnote {
-  color: var(--muted, #a0a6b3);
+  color: var(--muted, #b0a39a);
   font-size: 12px;
   line-height: 1.6;
   padding: 18px 0 12px;
@@ -1029,12 +1033,12 @@
   gap: 20px;
 }
 .obs-footnote-symbol {
-  color: var(--muted, #a0a6b3);
+  color: var(--muted, #b0a39a);
   margin-right: 8px;
 }
 .kinetic-observatory .obs-footnote > button {
   font-size: 14px;
-  color: var(--text, #e6e8ee);
+  color: var(--text, #ece7e3);
   display: flex;
   gap: 7px;
   align-items: center;
@@ -1052,20 +1056,23 @@
   width: calc(100% - 40px);
   padding: 25px;
   text-align: center;
-  background: #121317f5;
-  border: 1px solid #333843;
+  background: #161210f5;
+  border: 1px solid #3b3734;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .obs-empty h3 {
   font-weight: 500;
 }
 .obs-empty p {
   font-size: 13px;
-  color: #b7bcc8;
+  color: #c5bab1;
 }
 .kinetic-observatory .obs-empty button {
   border: 1px solid var(--obs-line-mark);
   color: var(--obs-strong);
   padding: 0 15px;
+  border-radius: var(--round);
 }
 .obs-sr-only {
   position: absolute;
@@ -1228,7 +1235,7 @@
   }
   .obs-compact-evidence {
     display: inline;
-    color: #b3b8c3;
+    color: #c0b6ae;
     font-size: 12px;
     font-weight: 400;
   }
@@ -1547,11 +1554,10 @@
 /* ---- Motion --------------------------------------------------------------
    Select: one fill travels between the four layouts (useSlidingIndicator).
    Each tab keeps its own fill until the indicator is placed, so the choice
-   reads without JS; the label turns amber at once while the fill follows. */
+   reads without JS. */
 .obs-layout-tabs.has-sliding-indicator::after {
-  border-radius: 0;
-  background: #24272f;
-  box-shadow: inset 0 -2px 0 var(--obs-acid);
+  border-radius: var(--round);
+  background: var(--text-strong);
 }
 .obs-layout-tabs:is([data-indicator="placed"], [data-indicator="ready"])
   button[aria-pressed="true"] {

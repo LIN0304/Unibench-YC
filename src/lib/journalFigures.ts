@@ -45,6 +45,7 @@ export const evidenceDay = (date: string | null | undefined) =>
 export type FigureView =
   | "dashboard"
   | "observatory"
+  | "space"
   | "models"
   | "model"
   | "explore"

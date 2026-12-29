@@ -89,7 +89,7 @@ export const chapterGuides: ChapterGuide[] = [
   {
     act: 1,
     summary:
-      "One column per source report, one tile per original cell. Every value starts in a publication, so the story starts with the publications.",
+      "One column per source report, one honeycomb cell per original score. Every value starts in a publication, so the story starts with the publications.",
     read: [
       "A column’s height is the number of original cells captured from its report.",
       "Choose a report to follow its cells through the rest of the story.",

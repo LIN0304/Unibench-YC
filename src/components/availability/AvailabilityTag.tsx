@@ -50,7 +50,7 @@ export function AvailabilityTag({
   if (dense && words.status === "available" && words.qualifiers.length === 0 && words.overlays.length === 0)
     return null;
   const marked = words.overlays.length > 0;
-  // Under 30 days to an exact retirement, a strip of 4px cells shows the days
+  // Under 30 days to an exact retirement, a strip of cells shows the days
   // left in threes (the countdown words say the same, so it is aria-hidden).
   // A whole-day count, like the words: it never ticks.
   const days = words.soon && row?.retirementDate ? daysUntil(row.retirementDate, today) : null;

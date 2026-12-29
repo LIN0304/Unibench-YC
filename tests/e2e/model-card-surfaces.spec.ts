@@ -367,10 +367,18 @@ test.describe("Compare ranks", () => {
     return 1 + cohort.filter((o) => o.value! > own.value!).length;
   };
 
+  /** The page opens on the newest models; these reports hold older ones. */
+  const allDates = (page: Page) =>
+    page
+      .getByRole("group", { name: "Release dates" })
+      .getByRole("button", { name: "All", exact: true })
+      .click();
+
   test("Gemini 3.8 Flash ranks 02 on DeepSWE among six bars", async ({
     page,
   }) => {
     await openModels(page);
+    await allDates(page);
     await bars(page);
     await expect(page.getByLabel("Score source report")).toHaveValue(
       "openai-gpt-6-astra-2026-09-03",
@@ -394,6 +402,7 @@ test.describe("Compare ranks", () => {
 
   test("a tie shares its rank, is marked = and says tied", async ({ page }) => {
     await openModels(page);
+    await allDates(page);
     await bars(page);
     await page
       .getByLabel("Score source report")

@@ -12,7 +12,7 @@ async function open(
   page: Page,
   size = DESK,
   motion: "reduce" | "no-preference" = "no-preference",
-  path = "/",
+  path = "/pulse",
 ) {
   await page.setViewportSize(size);
   await page.emulateMedia({ reducedMotion: motion });
@@ -27,7 +27,7 @@ async function open(
     w.__LABELS__ = [];
     w.__LINES__ = []; // the cream upright line of the cutoff scene
     CanvasRenderingContext2D.prototype.fillRect = function (x, y, wide, high) {
-      if (ours(this) && this.fillStyle === "#ffd08a" && wide === 3) {
+      if (ours(this) && this.fillStyle === "#ffe0c4" && wide === 3) {
         const { a, d, e, f } = this.getTransform();
         const s = Math.min(2, devicePixelRatio);
         w.__LINES__.push({
@@ -135,7 +135,7 @@ const clashes = (frame: Frame) =>
       }
     }
     const { scene, p } = (window as any).__PULSE_SCENES__.state();
-    // On the way into one square the wall of numbers runs on behind it all.
+    // On the way into one cell the wall of numbers runs on behind it all.
     if (scene !== 2 || p > 0.42) boxes.push(...(window as any).__LABELS__);
     const out: string[] = [];
     boxes.forEach((a, i) => {
@@ -338,7 +338,7 @@ test("without motion, and in the article, there are no scenes", async ({
   // Motion comes back: the scenes come in and the reader keeps the chapter.
   await frame.evaluate(() => (window as any).__CONTINUUM__.go(3));
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(heights).toEqual({ scenes: 7, act: 125 });
+  await expect.poll(heights).toEqual({ scenes: 7, act: 160 });
   await expect(frame.locator("body")).toHaveAttribute("data-act", "3");
 
   // The article is the page without them; back in the story they return.
@@ -371,6 +371,58 @@ for (const size of [
       for (const share of [0.14, 0.36, 0.62, 0.86, 0.96]) {
         await scene(frame, k, share);
         expect(await clashes(frame), `scene ${k} at ${share}`).toEqual([]);
+      }
+  });
+
+// Words stand on quiet ground: where a wall of cells passes behind a
+// sentence, the cells go out under it, so nothing lit runs through it.
+for (const size of [DESK, PHONE, { width: 320, height: 640 }])
+  test(`no cell runs through the words at ${size.width}×${size.height}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const frame = await open(page, size);
+    for (const [k, shares] of [
+      [0, [0.25, 0.38, 0.56, 0.62, 0.8]],
+      [1, [0.25, 0.38, 0.56, 0.62, 0.8, 0.92]],
+      [2, [0.14, 0.18, 0.38, 0.56, 0.92]],
+    ] as const)
+      for (const share of shares) {
+        await scene(frame, k, share);
+        const lit = await frame.evaluate(() => {
+          const canvas =
+            document.querySelector<HTMLCanvasElement>(".scene-canvas")!;
+          const s = canvas.width / innerWidth;
+          const out: [string, number][] = [];
+          for (const n of document.querySelectorAll(
+            ".scene.on .scene-stage > :is(.sc-title, .sc-big, .sc-read, .sc-note)",
+          )) {
+            if (getComputedStyle(n).visibility !== "visible") continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            const b = range.getBoundingClientRect();
+            const [x, y] = [Math.max(0, b.left) * s, Math.max(0, b.top) * s];
+            const wide = Math.floor(Math.min(innerWidth, b.right) * s - x);
+            const high = Math.floor(Math.min(innerHeight, b.bottom) * s - y);
+            if (wide < 2 || high < 2) continue;
+            const { data } = canvas
+              .getContext("2d")!
+              .getImageData(Math.floor(x), Math.floor(y), wide, high);
+            let count = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              const light =
+                0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+              if ((light * data[i + 3]) / 255 > 60) count++;
+            }
+            out.push([n.textContent!.trim(), count / (data.length / 4)]);
+          }
+          return out;
+        });
+        expect(lit.length, `scene ${k} at ${share} has words`).toBeGreaterThan(
+          0,
+        );
+        for (const [text, part] of lit)
+          expect(part, `scene ${k} at ${share}: ${text}`).toBeLessThan(0.06);
       }
   });
 
@@ -549,6 +601,36 @@ test("the scrubber stays under the hand, by mouse and by keyboard", async ({
   await scrub.focus();
   await page.keyboard.press("PageUp");
   await expect.poll(state).toEqual({ scene: true, shown: "visible", skip: 0 });
+});
+
+test("“Skip to …” reads over the brightest cell", async ({ page }) => {
+  const frame = await open(page);
+  await scene(frame, 1, 0.5);
+  // The button stands on whatever passes behind it: its own glass has to
+  // carry the words, even over the lightest cell in the field.
+  const ratio = await frame.locator(".scene.on .scene-skip").evaluate((el) => {
+    const cx = document.createElement("canvas").getContext("2d")!;
+    const over = (ground: string, paint: string) => {
+      cx.fillStyle = ground;
+      cx.fillRect(0, 0, 1, 1);
+      cx.fillStyle = paint;
+      cx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = cx.getImageData(0, 0, 1, 1).data;
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    const light = (rgb: string) => {
+      const [r, g, b] = rgb.match(/\d+/g)!.map((v) => {
+        const c = Number(v) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const style = getComputedStyle(el);
+    const ground = over("#ffe0c4", style.backgroundColor);
+    const [a, b] = [light(over(ground, style.color)), light(ground)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThan(4.5);
 });
 
 test("“Skip to …” by keyboard takes the reader to the next headline", async ({

@@ -1,6 +1,6 @@
 /*
- * A bot screen as a picture, in the site's own style (docs/COSMIC.md): warm
- * black, ember chrome, Plex Mono titles, one quiet line, and squares in their
+ * A bot screen as a picture, in the site's own style (docs/COSMIC.md): black,
+ * one font, white titles, one quiet line, and points of light in their
  * company's colour. Telegram shows it about a third of this size on a phone,
  * so nothing here is set smaller than 28px.
  */
@@ -15,37 +15,34 @@ const ROOM = WIDE - 2 * EDGE;
 const FOOT = 1112;
 
 const INK = {
-  ground: "#0e0804",
-  plate: "#21130a",
-  line: "#3a2413",
-  strong: "#fbf5ee",
-  text: "#f3e9dc",
-  muted: "#b8a690",
-  subtle: "#a08f7b",
+  ground: "#050403",
+  line: "#2b2623",
+  strong: "#faf7f4",
+  text: "#e6e0da",
+  muted: "#a8a09a",
+  subtle: "#968e87",
   ember: "#ff7a1a",
-  emberText: "#ff8f3a",
-  lock: "#ffd08a",
 };
 
 /** The site's company inks (src/lib/modelScores.ts); a test keeps them equal. */
 const COMPANY_INK = {
-  OpenAI: "#99eab5",
-  Anthropic: "#fec7ba",
-  Google: "#8ebaf3",
-  DeepSeek: "#9aa8f5",
-  "Moonshot AI": "#c2b0f2",
-  Meta: "#80bcd3",
-  Alibaba: "#d5abd8",
-  "Z.ai": "#c1d394",
-  NVIDIA: "#b1d788",
-  "Mistral AI": "#f5a3c7",
-  xAI: "#b4c0cd",
-  MiniMax: "#dfaaaa",
-  "Thinking Machines Lab": "#abcfdb",
-  Xiaomi: "#6fd4d4",
-  Tencent: "#6aa5e0",
+  OpenAI: "#f8f0ed",
+  Anthropic: "#bb6a51",
+  Google: "#b5853f",
+  DeepSeek: "#c4ad93",
+  "Moonshot AI": "#dbb8ab",
+  Meta: "#aca4a2",
+  Alibaba: "#bd6c01",
+  "Z.ai": "#b47a53",
+  NVIDIA: "#a27c71",
+  "Mistral AI": "#d5cdca",
+  xAI: "#efdac2",
+  MiniMax: "#bb8271",
+  "Thinking Machines Lab": "#847f7a",
+  Xiaomi: "#b49873",
+  Tencent: "#98918d",
 };
-const OTHER_INK = ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"];
+const OTHER_INK = ["#b49873", "#beb8b3", "#ddc7ab", "#9d7b4d"];
 export const companyInk = (company) =>
   COMPANY_INK[company] ??
   OTHER_INK[[...company].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 4];
@@ -66,7 +63,7 @@ const MARKS = {
   "Z.ai": "zai",
 };
 const file = (path) => new URL(path, import.meta.url);
-const FONTS = ["plex-mono-500", "plex-mono-700", "inter"].map((name) =>
+const FONTS = ["inter", "inter-600"].map((name) =>
   fileURLToPath(file(`./fonts/${name}.ttf`)),
 );
 const art = new Map();
@@ -102,36 +99,36 @@ const cut = (text, most) =>
     : text;
 const at = (value) => Number(value.toFixed(1));
 
-/** Plex Mono: every letter is 0.6em wide, which makes it easy to fit. */
-const mono = (
+const type = (
   x,
   y,
   size,
   text,
-  { ink = INK.text, bold, end, middle, tight = 0, clear } = {},
+  { ink = INK.text, bold, end, middle, tight = -size * 0.025, clear } = {},
 ) =>
-  `<text x="${at(x)}" y="${at(y)}"${clear ? ` stroke="${INK.ground}" stroke-width="10" paint-order="stroke"` : ""} font-family="${bold ? "IBM Plex Mono" : "IBM Plex Mono Medium"}" font-weight="${bold ? 700 : 500}" font-size="${size}" fill="${ink}"${tight ? ` letter-spacing="${tight}"` : ""}${end ? ' text-anchor="end"' : middle ? ' text-anchor="middle"' : ""}>${escape(text)}</text>`;
+  `<text x="${at(x)}" y="${at(y)}"${clear ? ` stroke="${INK.ground}" stroke-width="10" paint-order="stroke"` : ""} font-family="Inter" font-weight="${bold ? 600 : 400}" font-size="${size}" letter-spacing="${at(tight)}" fill="${ink}"${end ? ' text-anchor="end"' : middle ? ' text-anchor="middle"' : ""}>${escape(text)}</text>`;
 const prose = (x, y, size, text, ink = INK.muted) =>
   `<text x="${at(x)}" y="${at(y)}" font-family="Inter" font-size="${size}" fill="${ink}">${escape(text)}</text>`;
+/** One thing counted: a point of light. Its place is given like a square's. */
+const dot = (x, y, side, ink, more = "") =>
+  `<circle cx="${at(x + side / 2)}" cy="${at(y + side / 2)}" r="${at(side / 2)}" fill="${ink}"${more}/>`;
+/** A tile of the company mark, which is square. */
 const box = (x, y, side, ink, more = "") =>
   `<rect x="${at(x)}" y="${at(y)}" width="${at(side)}" height="${at(side)}" fill="${ink}"${more}/>`;
 const line = (x1, y1, x2, y2, ink = INK.line, wide = 2) =>
-  `<path d="M${at(x1)} ${at(y1)}L${at(x2)} ${at(y2)}" stroke="${ink}" stroke-width="${wide}"/>`;
-/** The site's corner brackets: this one, here. */
-function brackets(x, y, w, h, arm = 14) {
-  const corner = (cx, cy, dx, dy) =>
-    `M${at(cx + dx * arm)} ${at(cy)}H${at(cx)}V${at(cy + dy * arm)}`;
-  return `<path d="${corner(x, y, 1, 1)}${corner(x + w, y, -1, 1)}${corner(x, y + h, 1, -1)}${corner(x + w, y + h, -1, -1)}" fill="none" stroke="${INK.lock}" stroke-width="3"/>`;
-}
-/** A company's square, with its mark or its first two letters. */
+  `<path d="M${at(x1)} ${at(y1)}L${at(x2)} ${at(y2)}" stroke="${ink}" stroke-width="${wide}" stroke-linecap="round"/>`;
+/** A ring of light: this one, here. */
+const ring = (x, y, side) =>
+  `<circle cx="${at(x + side / 2)}" cy="${at(y + side / 2)}" r="${at(side / 2)}" fill="none" stroke="${INK.strong}" stroke-width="3"/>`;
+/** A company's plate, with its mark or its first two letters. */
 function plate(x, y, side, company) {
   const found = mark(company);
   const pad = side * 0.2;
   return (
-    box(x, y, side, companyInk(company)) +
+    box(x, y, side, companyInk(company), ` rx="${at(side * 0.26)}"`) +
     (found
       ? `<svg x="${at(x + pad)}" y="${at(y + pad)}" width="${at(side - 2 * pad)}" height="${at(side - 2 * pad)}" viewBox="${found.box}" fill="${INK.ground}" fill-rule="evenodd">${found.body}</svg>`
-      : mono(
+      : type(
           x + side / 2,
           y + side * 0.65,
           side * 0.42,
@@ -183,7 +180,7 @@ const dollars = (step) =>
 
 const arts = {
   /**
-   * Every model as one square, in a sunflower disc. With a mark, that one
+   * Every model as one point, in a sunflower disc. With a mark, that one
    * stands in the middle, its company's others around it, the rest unlit.
    */
   disc({ squares, mark: marked = -1 }, y, high) {
@@ -199,7 +196,7 @@ const arts = {
     const [cx, cy] = [WIDE / 2, y + high / 2];
     const all = order.map((company, i) => {
       const r = step * Math.sqrt(i + hole + 0.5) * 0.98;
-      return box(
+      return dot(
         cx + r * Math.cos(i * GOLDEN) - side / 2,
         cy + r * Math.sin(i * GOLDEN) - side / 2,
         side,
@@ -210,8 +207,8 @@ const arts = {
     const half = side * 1.15;
     return (
       all.join("") +
-      box(cx - half, cy - half, 2 * half, companyInk(lit)) +
-      brackets(cx - half - 7, cy - half - 7, 2 * half + 14, 2 * half + 14, 10)
+      dot(cx - half, cy - half, 2 * half, companyInk(lit)) +
+      ring(cx - half - 7, cy - half - 7, 2 * half + 14)
     );
   },
 
@@ -232,13 +229,13 @@ const arts = {
         return [
           i ? line(EDGE, top, WIDE - EDGE, top) : "",
           plate(EDGE, top + (tall - side) / 2, side, row.company),
-          mono(x, mid - 5, 38, cut(row.name, names), {
+          type(x, mid - 5, 38, cut(row.name, names), {
             ink: INK.strong,
             bold: true,
           }),
           prose(x, mid + 36, 30, cut(row.note, notes)),
-          mono(WIDE - EDGE, mid - 5, 36, value, {
-            ink: row.quiet ? INK.subtle : INK.lock,
+          type(WIDE - EDGE, mid - 5, 36, value, {
+            ink: row.quiet ? INK.subtle : INK.strong,
             end: true,
           }),
         ].join("");
@@ -247,14 +244,14 @@ const arts = {
   },
 
   /**
-   * A name, its squares, its count. Every row is as many squares deep as the
+   * A name, its points, its count. Every row is as many points deep as the
    * others, so a row twice as long is twice as many.
    */
   tiles({ rows, most }, y, high) {
     const tall = Math.min(104, high / rows.length);
     const x = EDGE + 330;
     const room = WIDE - EDGE - x - 90;
-    // The largest squares with which the longest row fits.
+    // The largest points with which the longest row fits.
     let deep = 1;
     const pitchOf = (lines) => room / Math.ceil(most / lines);
     while (pitchOf(deep + 1) * (deep + 1) <= tall * 0.76) deep += 1;
@@ -265,16 +262,16 @@ const arts = {
         const top = mid - (deep * pitch) / 2;
         const end = x + Math.ceil(members.length / deep) * pitch;
         return [
-          mono(EDGE, mid + 11, 31, cut(name, 17), { ink: INK.text }),
+          type(EDGE, mid + 11, 31, cut(name, 17), { ink: INK.text }),
           ...members.map((company, k) =>
-            box(
+            dot(
               x + Math.floor(k / deep) * pitch,
               top + (k % deep) * pitch,
               pitch * 0.8,
               companyInk(company),
             ),
           ),
-          mono(end + 14, mid + 12, 34, String(members.length), {
+          type(end + 14, mid + 12, 34, String(members.length), {
             ink: INK.strong,
             bold: true,
           }),
@@ -288,7 +285,7 @@ const arts = {
     const most = Math.max(1, ...towers.map((t) => t.members.length));
     const floor = y + high - 56;
     const room = high - 56 - 48;
-    // As many squares side by side as let the tallest tower fit.
+    // As many points side by side as let the tallest tower fit.
     let across = 1;
     const pitchOf = (k) => (wide * 0.82) / k;
     while (Math.ceil(most / across) * pitchOf(across) > room) across += 1;
@@ -304,14 +301,14 @@ const arts = {
           const rows = Math.ceil(members.length / across);
           return [
             ...members.map((company, k) =>
-              box(
+              dot(
                 left + (k % across) * pitch,
                 floor - (Math.floor(k / across) + 1) * pitch,
                 pitch * 0.82,
                 companyInk(company),
               ),
             ),
-            mono(
+            type(
               EDGE + (i + 0.5) * wide,
               floor - rows * pitch - 14,
               30,
@@ -324,7 +321,7 @@ const arts = {
             ),
             (towers.length - 1 - i) % every
               ? ""
-              : mono(
+              : type(
                   Math.min(
                     EDGE + (i + 0.5) * wide,
                     WIDE - EDGE - label.length * 8.4,
@@ -349,7 +346,7 @@ const arts = {
     const grid = [0, 25, 50, 75, 100].map(
       (score) =>
         line(x + (score / 100) * room, y, x + (score / 100) * room, foot) +
-        mono(x + (score / 100) * room, foot + 36, 28, String(score), {
+        type(x + (score / 100) * room, foot + 36, 28, String(score), {
           ink: INK.subtle,
           middle: score > 0,
         }),
@@ -363,33 +360,24 @@ const arts = {
           const side = Math.min(30, tall * 0.34);
           const end = x + (row.at / 100) * room;
           const ink = companyInk(row.company);
-          const ticks = [];
-          for (let t = x; t < end - side / 2 - 4; t += 9)
-            ticks.push(`M${at(t)} ${at(mid - 7)}v14`);
           return [
-            mono(
+            type(
               x,
               top + tall * 0.36,
               29,
               `${row.place}. ${cut(row.name, 36)}`,
               {
-                ink: row.mark ? INK.lock : INK.text,
+                ink: row.mark ? INK.strong : INK.text,
                 bold: row.mark,
                 clear: true,
               },
             ),
-            `<path d="${ticks.join("")}" stroke="${ink}" stroke-width="4" opacity="0.62"/>`,
-            box(end - side / 2, mid - side / 2, side, ink),
+            line(x, mid, Math.max(x, end - side / 2 - 6), mid, ink, 4),
+            dot(end - side / 2, mid - side / 2, side, ink),
             row.mark
-              ? brackets(
-                  end - side / 2 - 8,
-                  mid - side / 2 - 8,
-                  side + 16,
-                  side + 16,
-                  9,
-                )
+              ? ring(end - side / 2 - 8, mid - side / 2 - 8, side + 16)
               : "",
-            mono(end + side / 2 + 18, mid + 11, 32, `${row.at}%`, {
+            type(end + side / 2 + 18, mid + 11, 32, `${row.at}%`, {
               ink: INK.strong,
               bold: true,
             }),
@@ -417,7 +405,7 @@ const arts = {
         .map(
           (step, i) =>
             line(place(step), y, place(step), foot) +
-            mono(place(step), foot + 36, 28, dollars(step), {
+            type(place(step), foot + 36, 28, dollars(step), {
               ink: INK.subtle,
               middle: true,
             }),
@@ -429,13 +417,13 @@ const arts = {
           const side = 26;
           const ink = companyInk(row.company);
           return [
-            mono(EDGE, y + i * tall + tall * 0.38, 29, cut(row.name, 50), {
+            type(EDGE, y + i * tall + tall * 0.38, 29, cut(row.name, 50), {
               ink: INK.text,
               clear: true,
             }),
             line(place(row.from), mid, place(row.to), mid, ink, 4),
-            `<rect x="${at(place(row.from) - side / 2 + 2)}" y="${at(mid - side / 2 + 2)}" width="${side - 4}" height="${side - 4}" fill="${INK.ground}" stroke="${ink}" stroke-width="4"/>`,
-            box(place(row.to) - side / 2, mid - side / 2, side, ink),
+            `<circle cx="${at(place(row.from))}" cy="${at(mid)}" r="${side / 2 - 2}" fill="${INK.ground}" stroke="${ink}" stroke-width="4"/>`,
+            dot(place(row.to) - side / 2, mid - side / 2, side, ink),
           ].join("");
         })
         .join("")
@@ -462,7 +450,7 @@ const arts = {
     for (let s = low; s <= top; s += 20)
       grid.push(
         line(EDGE + 74, py(s), WIDE - EDGE, py(s)) +
-          mono(EDGE + 54, py(s) + 10, 28, String(s), {
+          type(EDGE + 54, py(s) + 10, 28, String(s), {
             ink: INK.subtle,
             end: true,
           }),
@@ -472,7 +460,7 @@ const arts = {
       if (Date.parse(start) > to) break;
       grid.push(
         line(px({ out: start }), y + 40, px({ out: start }), foot) +
-          mono(px({ out: start }) + 10, foot + 40, 28, String(year), {
+          type(px({ out: start }) + 10, foot + 40, 28, String(year), {
             ink: INK.muted,
           }),
       );
@@ -491,7 +479,7 @@ const arts = {
       grid.join("") +
       shown
         .map((p) =>
-          box(
+          dot(
             px(p) - 9,
             py(p.score) - 9,
             18,
@@ -501,14 +489,14 @@ const arts = {
         )
         .join("") +
       `<path d="${steps.join("")}H${WIDE - EDGE}" fill="none" stroke="${INK.ember}" stroke-width="4"/>` +
-      brackets(px(last) - 18, py(last.score) - 18, 36, 36, 10) +
-      mono(
+      ring(px(last) - 18, py(last.score) - 18, 36) +
+      type(
         px(last) - 34,
         py(last.score) - 22,
         32,
         `${cut(last.model, 28)} ${last.score}`,
         {
-          ink: INK.lock,
+          ink: INK.strong,
           bold: true,
           end: true,
         },
@@ -537,11 +525,11 @@ const arts = {
     const pitch = wide / across;
     const squares = counts.flatMap((many, b) =>
       Array.from({ length: many }, (_, k) =>
-        box(
+        dot(
           EDGE + b * wide + (k % across) * pitch,
           floor - (Math.floor(k / across) + 1) * pitch,
           pitch * 0.8,
-          b === mine && k === many - 1 ? companyInk(company) : "#6b4a2e",
+          b === mine && k === many - 1 ? companyInk(company) : "#4a4039",
         ),
       ),
     );
@@ -551,13 +539,13 @@ const arts = {
     return (
       squares.join("") +
       line(EDGE, floor + 2, WIDE - EDGE, floor + 2) +
-      line(x, rise - 6, x, rise - 30, INK.lock, 3) +
-      box(x - flag / 2, rise - 32 - flag, flag, companyInk(company)) +
-      brackets(x - flag / 2 - 9, rise - 41 - flag, flag + 18, flag + 18, 11) +
+      line(x, rise - 6, x, rise - 30, INK.strong, 3) +
+      dot(x - flag / 2, rise - 32 - flag, flag, companyInk(company)) +
+      ring(x - flag / 2 - 9, rise - 41 - flag, flag + 18) +
       Array.from({ length: top - low + 1 }, (_, i) => {
         const step = 10 ** (low + i);
         const sx = EDGE + (i / (top - low)) * ROOM;
-        return mono(sx, floor + 42, 28, dollars(step), {
+        return type(sx, floor + 42, 28, dollars(step), {
           ink: INK.muted,
           end: i === top - low,
           middle: i > 0 && i < top - low,
@@ -566,11 +554,11 @@ const arts = {
     );
   },
 
-  /** A site, what it gives, and one square for each thing read there. */
+  /** A site, what it gives, and one point for each thing read there. */
   sources({ rows }, y, high) {
     const words = 108;
     const gap = 34;
-    // The largest squares with which every one of them fits.
+    // The largest points with which every one of them fits.
     let pitch = 30;
     const lines = (row) =>
       Math.ceil(row.squares.length / Math.floor(ROOM / pitch));
@@ -587,14 +575,14 @@ const arts = {
           i
             ? line(EDGE, at_ - gap / 2 - 2, WIDE - EDGE, at_ - gap / 2 - 2)
             : "",
-          mono(EDGE, at_ + 40, 40, row.name, { ink: INK.strong, bold: true }),
-          mono(WIDE - EDGE, at_ + 40, 34, `${row.squares.length} ${row.unit}`, {
-            ink: INK.lock,
+          type(EDGE, at_ + 40, 40, row.name, { ink: INK.strong, bold: true }),
+          type(WIDE - EDGE, at_ + 40, 34, `${row.squares.length} ${row.unit}`, {
+            ink: INK.strong,
             end: true,
           }),
           prose(EDGE, at_ + 82, 30, `${row.gives}, ${row.state}`),
           ...row.squares.map((company, k) =>
-            box(
+            dot(
               EDGE + (k % across) * pitch,
               at_ + words + Math.floor(k / across) * pitch,
               pitch * 0.8,
@@ -617,16 +605,15 @@ export function drawing(
   const parts = [
     `<rect width="${WIDE}" height="${HIGH}" fill="${INK.ground}"/>`,
     logo(EDGE, 34, 13),
-    mono(EDGE + 62, 67, 32, "UniBench", { ink: INK.strong, bold: true }),
-    mono(WIDE - EDGE, 66, 28, place.toUpperCase(), {
-      ink: INK.emberText,
+    type(EDGE + 62, 67, 32, "UniBench", { ink: INK.strong, bold: true }),
+    type(WIDE - EDGE, 66, 28, place, {
+      ink: INK.muted,
       end: true,
-      tight: 2,
     }),
     line(0, 104, WIDE, 104),
     line(0, 104, WIDE * part, 104, INK.ember, 5),
   ];
-  // The title: as large as two lines allow, beside the company's square. A
+  // The title: as large as two lines allow, beside the company's plate. A
   // very long name takes three small ones.
   const beside = company ? 132 : 0;
   const room = ROOM - beside;
@@ -641,7 +628,7 @@ export function drawing(
   for (const words of lines) {
     y += size * 1.08;
     parts.push(
-      mono(EDGE + beside, y - size * 0.2, size, words, {
+      type(EDGE + beside, y - size * 0.2, size, words, {
         ink: INK.strong,
         bold: true,
         tight: at(-size * 0.045),
@@ -662,8 +649,8 @@ export function drawing(
     );
     figures.forEach(([value, label], i) =>
       parts.push(
-        mono(EDGE + i * wide, y, at(big), value, {
-          ink: INK.lock,
+        type(EDGE + i * wide, y, at(big), value, {
+          ink: INK.strong,
           bold: true,
           tight: at(-big * 0.045),
         }),
@@ -675,8 +662,8 @@ export function drawing(
   y += 44;
   parts.push(
     arts[shape.type](shape, y, FOOT - y),
-    mono(EDGE, HIGH - 32, 28, foot, { ink: INK.subtle }),
-    mono(WIDE - EDGE, HIGH - 32, 28, at_, { ink: INK.subtle, end: true }),
+    type(EDGE, HIGH - 32, 28, foot, { ink: INK.subtle }),
+    type(WIDE - EDGE, HIGH - 32, 28, at_, { ink: INK.subtle, end: true }),
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDE}" height="${HIGH}" viewBox="0 0 ${WIDE} ${HIGH}">${parts.join("")}</svg>`;
 }

@@ -196,39 +196,18 @@
     document.addEventListener("visibilitychange", askLive);
   }
 
-  /* ---- Poster: a zero-height probe on "A system."'s baseline anchors the
-     evidence horizon for act 0 (§3.6): the rule lies at baseline + 0.18em,
-     so the descender of the y crosses it. The rule runs under the claim
-     and stops 12px short of the lane (the chrome's { y, end } seam): the
-     rail's rows are words, and a hairline through a release name would
-     read as its underline or its strike-through. ------------------------ */
   const title = $(".hero-title", hero);
-  const probe = own(make("i", "pj-baseline"));
-  probe.setAttribute("aria-hidden", "true");
-  $(".type-line.outline", title || hero)?.append(probe);
-  kit.anchor(0, () => {
-    if (!probe.isConnected || !lane()) return null;
-    const size = parseFloat(getComputedStyle(title).fontSize) || 0;
-    // On a whole pixel: a 1px rule placed between two pixel rows is smeared
-    // over both at half strength and all but vanishes. Rounded up the page,
-    // so the ground under it only grows (PA1), and the descender still
-    // crosses it.
-    const y = Math.floor(probe.getBoundingClientRect().top + 0.18 * size);
-    const laneLeft = $("#frontier-rail", hero)?.getBoundingClientRect().left;
-    return laneLeft > 12 ? { y, end: laneLeft - 12 } : y;
-  });
 
   /* ---- Lens switch: its caption follows it, in reading order. ---------- */
   const coordinate = $(".hero-coordinate", hero);
-  if (coordinate && !$(".pj-lens-caption", coordinate)) {
+  const arms = make("span");
+  if (coordinate) {
     const caption = own(make("p", "pj-lens-caption"));
-    caption.append(
-      make("span", "", "One mark = one original cell"),
-      " · ",
-      make("small", "", "schematic arrangement, not measured capability"),
-    );
+    caption.append(arms, make("i", "", " · "), make("small", "", "brighter = nearer the best in its own test, hollow = no number"));
     coordinate.append(caption);
   }
+  const sayLens = (lens) => setText(arms, lens === "sphere" ? "One cell = one result" : lens === "helix" ? "One cell = one result, one strand = one report" : "One cell = one result, one arm = one report");
+  sayLens(app.getState().lens);
 
   /* ---- Figures: three counts with their words; the cells figure carries a
      note whose every number is computed from the snapshot (§1.5.9). ------ */
@@ -255,8 +234,11 @@
     note.id = "pj-field-cells-note";
     own(note);
     cells.append(note);
-    cells.dataset.pjNote = note.textContent;
     setAttr($(":scope > span", cells), "aria-describedby", note.id);
+    // The same words on screen: under the figures on a phone, beside them on a wide frame.
+    const under = own(make("p", "pj-figures-note", note.textContent));
+    under.setAttribute("aria-hidden", "true");
+    cells.after(under);
   }
   // The ledger: the row's last text action, named in words.
   const ledger = stats && $(".round-action", stats);
@@ -277,23 +259,6 @@
   // scroller; rows and chips are scrolled into view with that room kept.
   const RING = 4;
 
-  // The rail, holding more than it shows, fades at its foot (§6.0, the
-  // fades of 90e6b06), and a count outside it says how many rows wait
-  // there: a row is never simply cut. Focus, a selection or a pointer on
-  // the radar brings the one wanted clear of the fade.
-  const FADE_Y = 32; // the rail's foot fade
-
-  /* ---- The rail's count, under its foot. It sits outside the scroller,
-     so no row ever passes under it and its words never change how far the
-     rail scrolls; the rail gives up its foot to it only while its rows
-     overrun the rail's full height. Rows scrolled up pass under the rail's
-     sticky head; rows below wait, and the foot's fade thins only the ground
-     under the last row that reads. ---------------------------------------- */
-  const railMore = own(make("p", "pj-rail-more"));
-  railMore.setAttribute("aria-hidden", "true");
-  railMore.setAttribute("data-pj-meta", "");
-  railMore.hidden = true;
-  rail?.after(railMore);
   // The phone strip shows a release that peeks in at its end once its date
   // reads whole there (the 6px inset and the 43px date, with a little air);
   // a thinner sliver waits. At rest the peek is its date alone: the name
@@ -304,7 +269,7 @@
   // (decorateRail), so a row that waits is never drawn for a frame and then
   // faded out again.
   let waitingIds = new Set(), peekIds = new Set();
-  // A release the rail is gliding to (a smooth reveal in flight): it reads
+  // A release the strip is gliding to (a smooth reveal in flight): it reads
   // as it slides in, rather than waiting until the glide has brought it in
   // whole, so the reader's own pick is never briefly invisible.
   let glide = null;
@@ -340,44 +305,6 @@
     }
     for (const row of rows) toggle(row, "data-pj-peek", peeks.has(row));
     peekIds = new Set([...peeks].map((row) => row.dataset.frontierSelect));
-    // Whether the rows overrun the rail's full height, with its foot given
-    // back: the answer does not depend on the count's own place, so it never
-    // flips back and forth.
-    const given = hero.style.getPropertyValue("--pj-rail-cue") ? 24 : 0;
-    const pad = parseFloat(rail.style.getPropertyValue("--pj-lane-end")) || 0;
-    const scrolls = lane() && rail.scrollHeight - pad > rail.clientHeight + given + 1;
-    setVar(hero, "--pj-rail-cue", scrolls ? "24px" : "");
-    padLane(scrolls, pad);
-    const more = scrolls && rail.scrollTop + rail.clientHeight < rail.scrollHeight - 1;
-    toggle(rail, "data-pj-fade", more);
-    let above = 0, below = 0;
-    if (scrolls) {
-      const box = rail.getBoundingClientRect();
-      const top = railHead()?.getBoundingClientRect().bottom ?? box.top;
-      for (const row of rows) {
-        if (row.dataset.frontierSelect === glide) continue;
-        // A row whose words all read stays, whole and unfaded. One with any
-        // line of words cut or hidden, by the head above or the rail's end
-        // below (a name's second line, its configurations), waits,
-        // transparent: no word is left half-cut, or under the head, the
-        // count or the radar's readout. The selected row is brought into
-        // view at load and on every selection, but the reader may scroll it
-        // away (by wheel, or by walking the rows with Tab): then it waits
-        // and is counted like any other, and its outline waits with it.
-        for (const part of row.children) {
-          const w = part.getBoundingClientRect();
-          if (w.height && (w.top < top - 0.5 || w.bottom > box.bottom + 0.5)) {
-            out.add(row);
-            break;
-          }
-        }
-        // The count counts exactly the rows that wait: a row that still
-        // reads near the foot is shown, so it is not "more".
-        if (!out.has(row)) continue;
-        if (row.getBoundingClientRect().top < top - 0.5) above++;
-        else below++;
-      }
-    }
     for (const row of rows) toggle(row, "data-pj-out", out.has(row));
     waitingIds = new Set([...out].map((row) => row.dataset.frontierSelect));
     // New rows now carry their own state: from here on, a change of it is
@@ -393,54 +320,6 @@
     // is told apart: it goes transparent while its row waits, and never
     // frames an empty band or the half of a row under the head.
     toggle(rail, "data-pj-mark-out", rows.some((row) => out.has(row) && row.classList.contains("selected")));
-    // The foot's fade lies on ground only: it begins under the last row
-    // that reads (the rows that would be cut wait anyway), so no word of a
-    // row that stays is ever drawn faded. The count rises to sit right
-    // under that row, so the list reads as one block (rows, then how many
-    // more), with the lane's open ground under it rather than a hole of
-    // missing rows between the list and its count.
-    let fadeFrom = "", lift = 0;
-    if (scrolls) {
-      const box = rail.getBoundingClientRect();
-      const ends = rows.filter((row) => !out.has(row)).map((row) => row.getBoundingClientRect().bottom);
-      if (ends.length) {
-        const end = Math.max(...ends);
-        if (more) fadeFrom = `${Math.round(end - box.top)}px`;
-        lift = Math.max(0, Math.floor(box.bottom - end));
-      }
-    }
-    setVar(rail, "--pj-rail-fade-from", fadeFrom);
-    setVar(railMore, "--pj-rail-lift", lift ? `${lift}px` : "");
-    const words = [above && `↑ ${above} above`, below && `↓ ${below} more`].filter(Boolean).join(" · ");
-    setText(railMore, words);
-    if (railMore.hidden !== !words) railMore.hidden = !words;
-  }
-  // The lane's list is padded at its foot, as the phone strip is at its
-  // end, so that the furthest it scrolls is a rest on whole rows: a row's
-  // top right under the head. Its natural end rarely is one (at 1280×720
-  // the list scrolls 80px and the next whole row lies at 89), and a list
-  // stopped there left the row under the head half hidden, waiting, over a
-  // blank band. The pad is what the natural end lacks to reach the next
-  // such rest, less than one row; the last row still reads whole above it.
-  function padLane(scrolls, now) {
-    let pad = 0;
-    if (scrolls) {
-      const head = railHead()?.offsetHeight || 0;
-      // The list's end is measured with the head as it settles (layLane):
-      // on every pick the story rewrites the head's action in capitals for
-      // a frame ("OPEN REGISTRY ↗"), which can take the head a line taller,
-      // and a pad worked out from that frame would leave the list too short
-      // once the label is back in sentence case, pulling it up by as much.
-      const settled = parseFloat(rail.style.getPropertyValue("--pj-rail-head")) || head;
-      const end = rail.scrollHeight - now - rail.clientHeight - (head - settled);
-      const rests = railRows().map((row) => row.offsetTop - head - RING).filter((at) => at >= end - 0.5);
-      if (rests.length) pad = Math.max(0, Math.ceil(Math.min(...rests) - end));
-      // Nor does the pad ever shrink under a list resting past the new end
-      // (the browser would pull it up); it is worked out again on the next
-      // measure, once the list rests above it.
-      if (pad < now && rail.scrollTop > end + pad + 0.5) pad = now;
-    }
-    setVar(rail, "--pj-lane-end", pad ? `${pad}px` : "");
   }
   // Every release in the strip is one width, set from the strip's own: as
   // many whole releases as fit at 176px or more, sharing the strip so that
@@ -477,127 +356,7 @@
     setVar(rail, "--pj-strip-end", pad ? `${pad}px` : "");
   }
 
-  /* ---- The legend's pager: where the chips run past the row, two small
-     buttons right at its end page through them and say how many wait each
-     way ("‹ 3", "11 ›"). The row shows whole chips only: a chip that the
-     row's end would cut waits, transparent (never a stub or a half-read
-     name), and the pager's count is the cue that more follow. Pointer-only:
-     the chips are one roving tab stop, and their arrow keys reach every
-     chip. ------------------------------------------------------------- */
-  const PAGER = 100; // two 44px page buttons, their 6px gap and 6px of air
-  const pager = own(make("div", "pj-legend-pager"));
-  pager.setAttribute("aria-hidden", "true");
-  pager.hidden = true;
-  kit.surface(pager);
-  const pageBack = make("button", "pj-legend-page", "‹");
-  const pageOn = make("button", "pj-legend-page", "›");
-  for (const button of [pageBack, pageOn]) {
-    button.type = "button";
-    button.tabIndex = -1;
-    // A click pages the chips and leaves the reader's focus where it was.
-    button.addEventListener("pointerdown", (event) => event.preventDefault());
-  }
-  pager.append(pageBack, pageOn);
-  orbit?.after(pager);
-  // The row's own width, where the chips run past it: the chips that fit
-  // whole from its start, and never less than the widest chip (so any chip
-  // can be scrolled in whole). At rest the pager then follows the last chip
-  // shown rather than sitting across an empty stretch of the row. Measured
-  // on resize and arrival only, never on a scroll, so the pager holds its
-  // place while the row pages under it.
-  let legendFull = false, fitted = -1;
-  function fitLegend() {
-    if (!orbit) return;
-    const list = chips();
-    fitted = list.length;
-    setVar(hero, "--pj-legend-fit", "");
-    legendFull = false;
-    if (!lane() || orbit.scrollWidth <= orbit.clientWidth + 1) return;
-    const room = orbit.clientWidth - PAGER;
-    const pad = parseFloat(getComputedStyle(orbit).paddingRight) || 0;
-    let fit = 0, open = true, widest = 0;
-    for (const chip of list) {
-      const end = chip.offsetLeft + chip.offsetWidth + pad;
-      if (open && end <= room) fit = end;
-      else open = false;
-      widest = Math.max(widest, chip.offsetWidth + 2 * pad);
-    }
-    legendFull = true;
-    setVar(hero, "--pj-legend-fit", `${Math.floor(Math.min(room, Math.max(fit, widest)))}px`);
-  }
-  function markChips() {
-    if (!orbit) return { before: [], after: [] };
-    const list = chips();
-    if (fitted !== list.length) fitLegend();
-    const overflows = lane() && legendFull;
-    const before = [], after = [];
-    if (overflows) {
-      // A chip that is not wholly inside the row waits, and is counted on
-      // its side.
-      const box = orbit.getBoundingClientRect();
-      for (const chip of list) {
-        const r = chip.getBoundingClientRect();
-        if (r.left < box.left - 0.5) before.push(chip);
-        else if (r.right > box.right + 0.5) after.push(chip);
-      }
-    }
-    const waits = new Set([...before, ...after]);
-    for (const chip of list) toggle(chip, "data-pj-out", waits.has(chip));
-    if (pager.hidden !== !overflows) pager.hidden = !overflows;
-    setText(pageBack, before.length ? `‹ ${before.length}` : "‹");
-    setText(pageOn, after.length ? `${after.length} ›` : "›");
-    if (pageBack.disabled !== !before.length) pageBack.disabled = !before.length;
-    if (pageOn.disabled !== !after.length) pageOn.disabled = !after.length;
-    const more = (n, way) => (n ? `${n} more ${n === 1 ? "provider" : "providers"} ${way}` : "");
-    setAttr(pageBack, "title", more(before.length, "before"));
-    setAttr(pageOn, "title", more(after.length, "after"));
-    return { before, after };
-  }
-  // Where the row must scroll so that one chip reads whole, with room for
-  // its focus ring (the first and the last chip go all the way to their
-  // end); a row already showing it does not move.
-  function chipScroll(chip) {
-    const list = chips(), room = orbit.scrollWidth - orbit.clientWidth;
-    const clamp = (x) => Math.max(0, Math.min(room, x));
-    const left = chip === list[0] ? 0 : chip.offsetLeft - RING;
-    const right = chip === list.at(-1) ? room : chip.offsetLeft + chip.offsetWidth + RING - orbit.clientWidth;
-    const now = orbit.scrollLeft;
-    return clamp(now > left ? left : now < right ? right : now);
-  }
-  // A page: the first chip that waits after the row opens the next one;
-  // the last that waits before it closes the one before.
-  function page(step) {
-    const { before, after } = markChips();
-    const behavior = motionOff() ? "instant" : "smooth";
-    const room = orbit.scrollWidth - orbit.clientWidth;
-    if (step > 0 && after.length) orbit.scrollTo({ left: Math.min(room, Math.max(0, after[0].offsetLeft - RING)), behavior });
-    if (step < 0 && before.length) {
-      const last = before.at(-1);
-      orbit.scrollTo({ left: Math.min(room, Math.max(0, last.offsetLeft + last.offsetWidth + RING - orbit.clientWidth)), behavior });
-    }
-  }
-  // The pressed chip (the current cell's provider) is kept in the row's
-  // view, as the selected release is in the rail's: at load, on a new
-  // current provider and on resize, never against the reader's own scroll.
-  let pressedInView = null;
-  function keepPressedInView(force = false) {
-    if (!orbit || !lane()) return;
-    const chip = chips().find((one) => one.getAttribute("aria-pressed") === "true");
-    const id = chip?.dataset.labProvider ?? null;
-    if (!chip || (!force && id === pressedInView)) return;
-    // The first placement (and one after a resize) is not a move.
-    const behavior = force || pressedInView === null || motionOff() ? "instant" : "smooth";
-    pressedInView = id;
-    if (orbit.scrollWidth <= orbit.clientWidth + 1) return;
-    const left = chipScroll(chip);
-    if (Math.abs(left - orbit.scrollLeft) > 1) orbit.scrollTo({ left, behavior });
-    markChips();
-  }
-  pageBack.addEventListener("click", () => page(-1));
-  pageOn.addEventListener("click", () => page(1));
-
-  /* ---- Where the frame is too short for the field (a phone, or past the
-     last fit step), the chapter scrolls: a block cut by its top (under the
+  /* ---- The chapter scrolls with the page: a block cut by its top (under the
      masthead, and on a phone the chapter strip under it) or its foot (at
      the transport) waits, transparent, until it is scrolled in whole; the
      folio and each line of the poster too. While more waits below, "More
@@ -606,13 +365,12 @@
   fieldMore.setAttribute("aria-hidden", "true");
   fieldMore.setAttribute("data-pj-meta", "");
   fieldMore.hidden = true;
-  (railMore.isConnected ? railMore : rail)?.after(fieldMore);
-  const UNITS = ".hero > .eyebrow, .hero-title .type-line, .hero-note p, .pj-hero-actions, .hero-coordinate .lens-switch, .pj-lens-caption, .hero-stats > div, .hero-stats .round-action";
-  // On a phone the rail closes the column; on a wide frame it heads the
-  // lane (it fades out under the masthead instead), its count under it waits
-  // like any block, and the legend and the radar close the column.
-  const units = () => $$(wide() ? `${UNITS}, .provider-orbit, .pj-legend-pager, #frontier-reactor, .pj-rail-more:not([hidden])` : `${UNITS}, .frontier-rail`, hero);
-  const scrolling = () => !reading() && (!wide() || hero.dataset.pjFit === "scroll");
+  rail?.after(fieldMore);
+  const UNITS = ".hero > .eyebrow, .hero-title .type-line, .hero-note p, .pj-hero-actions, .hero-coordinate .lens-switch, .pj-lens-caption, .hero-stats > div, .pj-figures-note, .hero-stats .round-action";
+  // A list or a dial taller than the view would wait for ever: on a wide
+  // frame they pass under the chrome's own fade instead.
+  const units = () => $$(wide() ? `${UNITS}, .provider-orbit > button` : `${UNITS}, .frontier-rail`, hero);
+  const scrolling = () => !reading();
   function markField() {
     const scrolls = scrolling() && hero.scrollHeight > hero.clientHeight + 1;
     const more = scrolls && hero.scrollTop + hero.clientHeight < hero.scrollHeight - 1;
@@ -635,17 +393,14 @@
       for (const unit of units()) {
         const r = unit.getBoundingClientRect();
         if (!r.height) continue;
-        // (The cue reads in the column, so the lane's radar and count do not
-        // place it.)
-        const column = unit !== reactor && unit !== railMore;
         if (!(r.top < top - 1 || r.bottom > foot + 1)) {
-          if (column) shown.push([unit, r]);
+          shown.push([unit, r]);
           continue;
         }
         out.add(unit);
-        if (r.bottom > foot + 1 && column) first = Math.min(first, r.top);
+        if (r.bottom > foot + 1) first = Math.min(first, r.top);
       }
-    for (const unit of $$(`${UNITS}, .frontier-rail, .provider-orbit, .pj-legend-pager, #frontier-reactor, .pj-rail-more`, hero)) toggle(unit, "data-pj-out", out.has(unit));
+    for (const unit of $$(`${UNITS}, .frontier-rail, .provider-orbit > button`, hero)) toggle(unit, "data-pj-out", out.has(unit));
     const show = more && first < Infinity;
     if (fieldMore.hidden !== !show) fieldMore.hidden = !show;
     // The cue sits at the top of the first block that waits, and never on
@@ -668,24 +423,21 @@
     const lift = show ? Math.max(0, Math.min(box.height - 56, Math.round(rest - at - 28))) : 0;
     setVar(hero, "--pj-more-lift", lift ? `${lift}px` : "");
   }
-  // The quiet zones ride in the chapter's scrolled content, but the canvas
-  // behind it does not scroll: its labels stay where they were drawn. Once
-  // a frame, after a scroll of the chapter, the zones are measured again and
-  // the field is asked for a new frame (a window scroll event is how the
-  // story hears it), so no label is left behind the words that moved over
-  // it, with motion off too.
-  const requery = () => {
+  // The picture stands on the story's canvas, behind the chapter: once a
+  // frame, after a scroll of the chapter, the words it keeps clear of are
+  // measured again and a new one is asked for (a window scroll event is how
+  // the story hears it), with motion off too.
+  const redraw = () => {
     kit.measureQuiet();
     window.dispatchEvent(new Event("scroll"));
   };
   hero.addEventListener("scroll", () => {
     markField();
-    later(requery);
+    later(redraw);
   }, { passive: true });
-  orbit?.addEventListener("scroll", () => later(markChips), { passive: true });
 
-  /* ---- The legend: each chip wears its provider's field ink, and the
-     chips are one tab stop (arrow keys move within, as in a toolbar). ---- */
+  /* ---- The providers: one tab stop (arrow keys move within, as in a
+     toolbar). ----------------------------------------------------------- */
   function rove() {
     const list = chips();
     if (!list.length) return;
@@ -695,9 +447,6 @@
   }
   function decorateChips() {
     for (const chip of chips()) {
-      const provider = chip.dataset.labProvider || "";
-      const ink = kit.providerColor?.(provider);
-      if (ink && chip.style.getPropertyValue("--pj-provider") !== ink) chip.style.setProperty("--pj-provider", ink);
       const initials = $(".provider-initial", chip);
       if (initials && !initials.hasAttribute("data-pj-meta")) {
         initials.setAttribute("data-pj-meta", "");
@@ -705,8 +454,6 @@
       }
     }
     rove();
-    laneJob(markChips);
-    laneJob(keepPressedInView);
   }
   if (orbit) {
     setAttr(orbit, "role", "toolbar");
@@ -720,10 +467,7 @@
       const next = event.key === "Home" ? 0 : event.key === "End" ? list.length - 1 : (at + step + list.length) % list.length;
       list.forEach((chip, i) => setAttr(chip, "tabindex", i === next ? "0" : "-1"));
       const target = list[next];
-      target.focus({ preventScroll: true });
-      // Bring it whole into the sideways row, without moving the chapter.
-      orbit.scrollLeft = chipScroll(target);
-      later(markChips);
+      target.focus();
     });
     orbit.addEventListener("focusout", () => requestAnimationFrame(rove));
   }
@@ -799,11 +543,7 @@
     keepSelectedInView();
     markRail();
   }
-  // The rail's own scrolls (a reveal) are told apart from the reader's, so
-  // only the reader's are brought to rest on whole rows (settleRail, below).
-  let readerScroll = false;
   const scrollTo = (row, to, behavior) => {
-    readerScroll = false;
     if (behavior === "smooth") {
       glide = row.dataset.frontierSelect;
       // (A browser without scrollend lets the glide go after its usual
@@ -817,81 +557,22 @@
     glide = null;
     markRail();
   }
-  // Scroll one row wholly into the rail's view (its own scroll only, never
-  // the chapter's), with room for the focus ring, under the sticky head and
-  // clear of the foot's fade (the last row goes all the way down).
-  function reveal(row, behavior = motionOff() || hushed ? "instant" : "smooth", snug = false) {
+  // Scroll one release wholly into the phone strip's view (its own scroll
+  // only, never the chapter's), with room for the focus ring.
+  function reveal(row, behavior = motionOff() || hushed ? "instant" : "smooth") {
     // (A row the story has replaced since measures all zeros: it would send
-    // the list back to its start.)
-    if (!rail || !row?.isConnected) return;
-    if (lane() || reading()) {
-      if (rail.scrollHeight <= rail.clientHeight + 1) return;
-      const head = lane() ? railHead()?.offsetHeight || 0 : 0;
-      // A release picked by a tap or a click is the one the reader is
-      // looking at: where its row already lies whole in view (its box, with
-      // no focus ring to make room for), the list does not move under the
-      // finger. A row a pixel or two past the foot is nudged in at once,
-      // too little to see; the row at the head still reads.
-      if (snug) {
-        const under = rail.scrollTop + head - row.offsetTop;
-        const over = row.offsetTop + row.offsetHeight - (rail.scrollTop + rail.clientHeight);
-        if (under <= 0.5 && over <= 0.5) return;
-        if (under <= 0.5 && over <= 2) return scrollTo(row, { top: rail.scrollTop + Math.ceil(over) }, "instant");
-      }
-      const tail = lane() && row !== railRows().at(-1) ? FADE_Y : RING;
-      const top = row.offsetTop - head - RING;
-      const bottom = row.offsetTop + row.offsetHeight + tail - rail.clientHeight;
-      let next = rail.scrollTop > top ? top : rail.scrollTop < bottom ? bottom : rail.scrollTop;
-      // Brought down from above, the list comes to rest on whole rows: the
-      // first row's top right under the head, at the first such place that
-      // still shows this row whole. Its foot alone would leave the row
-      // above it half under the head, waiting, and a blank band there.
-      if (next === bottom && next > rail.scrollTop) {
-        const whole = railRows().map((one) => one.offsetTop - head - RING).filter((at) => at >= bottom - 0.5 && at <= top + 0.5);
-        if (whole.length) next = Math.min(rail.scrollHeight - rail.clientHeight, Math.min(...whole));
-      }
-      if (Math.abs(next - rail.scrollTop) > 1) scrollTo(row, { top: Math.max(0, next) }, behavior);
-    } else {
-      if (rail.scrollWidth <= rail.clientWidth + 1) return;
-      // (The phone strip's head reads over the releases, not beside them,
-      // so none of the strip's width is the head's.)
-      const left = row.offsetLeft - RING;
-      const right = row.offsetLeft + row.offsetWidth + RING - rail.clientWidth;
-      // From either side it comes to rest at the strip's start, where a
-      // swipe rests too (21-field.css), so the release before it is never
-      // left half-cut at that edge (the strip's end is padded so that every
-      // release can rest there, padStrip).
-      const next = rail.scrollLeft > left || rail.scrollLeft < right ? left : rail.scrollLeft;
-      if (Math.abs(next - rail.scrollLeft) > 1) scrollTo(row, { left: Math.max(0, next) }, behavior);
-    }
-  }
-  // A scroll by the reader comes to rest on whole rows: a row left half
-  // under the head is brought in whole or passed, whichever is nearer, but
-  // never back to where the reader's scroll began. A nudge smaller than half
-  // a row therefore still moves one row on (a plain nearest-row snap would
-  // pull it back), and a fling is never pulled back past what it passed.
-  // The phone strip has its own snap (21-field.css). Where the reader's
-  // scroll began is where the rail last came to rest (the browser may
-  // scroll before it tells of the wheel that moved it).
-  let travel = 0, lastTop = 0, rested = 0;
-  function settleRail() {
-    const reader = readerScroll;
-    readerScroll = false;
-    const stay = () => { rested = rail.scrollTop; };
-    if (!reader || !lane()) return stay();
-    const head = railHead()?.offsetHeight || 0;
-    const line = rail.scrollTop + head + RING;
-    const cut = railRows().find((row) => row.offsetTop < line - 0.5 && row.offsetTop + row.offsetHeight > line + 0.5);
-    if (!cut) return stay();
-    const max = rail.scrollHeight - rail.clientHeight;
-    const up = cut.offsetTop - head - RING, down = cut.offsetTop + cut.offsetHeight - head - RING;
-    let next = line - cut.offsetTop < cut.offsetHeight / 2 ? up : down;
-    if (travel > 0 && next === up && up <= rested + 0.5) next = down;
-    if (travel < 0 && next === down && down >= rested - 0.5) next = up;
-    // At the list's very end the last row stays whole; the one under the
-    // head waits, counted.
-    if (next < 0 || next > max + 0.5) return stay();
-    rail.scrollTo({ top: next, behavior: motionOff() ? "instant" : "smooth" });
+    // the strip back to its start.)
+    if (!rail || !row?.isConnected || wide() || reading() || rail.scrollWidth <= rail.clientWidth + 1) return;
+    // (The phone strip's head reads over the releases, not beside them,
+    // so none of the strip's width is the head's.)
+    const left = row.offsetLeft - RING;
+    const right = row.offsetLeft + row.offsetWidth + RING - rail.clientWidth;
+    // From either side it comes to rest at the strip's start, where a
+    // swipe rests too (21-field.css), so the release before it is never
+    // left half-cut at that edge (the strip's end is padded so that every
+    // release can rest there, padStrip).
+    const next = rail.scrollLeft > left || rail.scrollLeft < right ? left : rail.scrollLeft;
+    if (Math.abs(next - rail.scrollLeft) > 1) scrollTo(row, { left: Math.max(0, next) }, behavior);
   }
   // The selected release is always in the rail's view: at load and on
   // every selection.
@@ -900,34 +581,17 @@
     const row = rail && $(":scope > button.selected", rail);
     if (!row || (!force && row.dataset.frontierSelect === inView)) return;
     inView = row.dataset.frontierSelect;
-    reveal(row, undefined, !force && !row.matches(":focus-visible"));
+    reveal(row);
   }
   if (rail) {
     rail.addEventListener("scroll", () => {
-      if (rail.scrollTop !== lastTop) travel = rail.scrollTop > lastTop ? 1 : -1;
-      lastTop = rail.scrollTop;
       markRail();
-      // (Where the chapter itself scrolls, the count's rise may take it
-      // across the chapter's foot.)
-      if (scrolling()) markField();
-      if (hot || drawn || kit.chosen("release")) later(drawTether);
     }, { passive: true });
-    // What starts a scroll by the reader: a wheel or a trackpad, a touch,
-    // the scrollbar, or a scrolling key (Tab is not one: focus brings its
-    // row in whole by itself).
-    const begin = () => { readerScroll = true; };
-    for (const type of ["wheel", "touchstart", "pointerdown"]) rail.addEventListener(type, begin, { passive: true });
-    const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
-    rail.addEventListener("keydown", (event) => { if (SCROLL_KEYS.has(event.key)) begin(); });
     let idle = 0;
-    const ended = () => {
-      endGlide();
-      settleRail();
-    };
-    if ("onscrollend" in window) rail.addEventListener("scrollend", ended);
+    if ("onscrollend" in window) rail.addEventListener("scrollend", endGlide);
     else rail.addEventListener("scroll", () => {
       clearTimeout(idle);
-      idle = setTimeout(ended, 160);
+      idle = setTimeout(endGlide, 160);
     }, { passive: true });
     // A tap on a release peeking in at the phone strip's end brings it in
     // whole (the release lets the pointer through to the strip, markRail).
@@ -977,79 +641,6 @@
      a mark behind them (§1.4). ------------------------------------------- */
   for (const block of [folio, coordinate, stats, orbit, rail, $(".hero-note", hero)]) if (block) kit.surface(block);
   for (const block of [rail, reactor]) block?.setAttribute("data-pj-quiet", "");
-
-  /* ---- Quiet zones (M13): the canvas's 7–10px labels never print on the
-     chapter's words. A label is anchored at a point and runs up to about
-     150px to its right (or half its width either side), so each zone is
-     the block's own box widened by that much, and the lane's reaches the
-     edge of the page. The ground between the blocks keeps its labels. -- */
-  // The band under the poster, from the title's box to the deck: the
-  // horizon crosses it (§3.6), and nothing but ground may lie there (PA1),
-  // so no label either.
-  const band = () => {
-    const t = title?.getBoundingClientRect(), n = $(".hero-note", hero)?.getBoundingClientRect();
-    return t && n && n.top > t.bottom ? new DOMRect(t.left, t.bottom, t.width, n.top - t.bottom) : null;
-  };
-  const QUIET = [
-    () => [folio],
-    () => [title, band()],
-    () => [$(".hero-note p", hero)],
-    () => $$(".pj-hero-actions > *", hero),
-    () => [$(".lens-switch", coordinate || hero)],
-    () => [$(".pj-lens-caption", coordinate || hero)],
-    () => [stats],
-    () => [orbit, pager.hidden ? null : pager],
-    // On a phone the rail closes the column (the lane's own zone is for wide
-    // frames), with the foot's "More below ↓" under it.
-    () => (lane() ? [] : [rail, fieldMore.hidden ? null : fieldMore]),
-    // The chapter rail at the page's left edge (the chrome's side index):
-    // a canvas label there would print under its numbers ("06") on the
-    // field's own chapter, the one where the labels show.
-    () => {
-      const side = $(".side-index");
-      const r = side?.getBoundingClientRect();
-      return lane() && r && r.height > r.width ? [r] : [];
-    },
-  ];
-  const halos = QUIET.map(() => {
-    const halo = own(make("i", "pj-quiet-zone"));
-    halo.setAttribute("aria-hidden", "true");
-    halo.setAttribute("data-pj-quiet", "");
-    halo.hidden = true;
-    hero.append(halo);
-    return halo;
-  });
-  const laneHalo = own(make("i", "pj-quiet-zone"));
-  laneHalo.setAttribute("aria-hidden", "true");
-  laneHalo.setAttribute("data-pj-quiet", "");
-  laneHalo.hidden = true;
-  hero.append(laneHalo);
-  const rectOf = (item) => (item instanceof Element ? item.getBoundingClientRect() : item);
-  function placeQuiet() {
-    const box = hero.getBoundingClientRect();
-    // A halo is placed against the chapter's padding box as it stands at
-    // its scroll origin (an absolutely placed child of a scrolling box):
-    // its insets count from that box, so a bottom inset goes negative where
-    // the halo lies below the fold of a scrolled chapter.
-    const width = hero.clientWidth, height = hero.clientHeight;
-    const reach = Math.max(height, hero.scrollHeight);
-    const place = (halo, rects, [left, right, up, down]) => {
-      const seen = rects.filter((r) => r && r.width && r.height);
-      const off = () => { if (!halo.hidden) halo.hidden = true; };
-      if (!seen.length) return off();
-      const x0 = Math.max(0, Math.min(...seen.map((r) => r.left)) - box.left - hero.clientLeft + hero.scrollLeft - left);
-      const x1 = Math.min(width, Math.max(...seen.map((r) => r.right)) - box.left - hero.clientLeft + hero.scrollLeft + right);
-      const y0 = Math.max(0, Math.min(...seen.map((r) => r.top)) - box.top - hero.clientTop + hero.scrollTop - up);
-      const y1 = Math.min(reach, Math.max(...seen.map((r) => r.bottom)) - box.top - hero.clientTop + hero.scrollTop + down);
-      if (x1 <= x0 || y1 <= y0) return off();
-      setVar(halo, "--pj-quiet", `${Math.round(y0)}px ${Math.round(width - x1)}px ${Math.round(height - y1)}px ${Math.round(x0)}px`);
-      if (halo.hidden) halo.hidden = false;
-    };
-    QUIET.forEach((blocks, i) => place(halos[i], blocks().filter(Boolean).map(rectOf), [152, 60, 10, 10]));
-    const laneBoxes = lane() ? [rail, railMore.hidden ? null : railMore, reactor].filter(Boolean).map((el) => el.getBoundingClientRect()) : [];
-    if (laneBoxes.length) laneBoxes.push(new DOMRect(box.right - 1, laneBoxes[0].top, 1, 1));
-    place(laneHalo, laneBoxes, [152, 0, 10, 10]);
-  }
 
   const ink = new Map();
   const inkOfModel = new Map();
@@ -1176,45 +767,21 @@
     const radar = reactor.getBoundingClientRect(), dot = node.getBoundingClientRect();
     if (!radar.width || !dot.width) return null;
     const y0 = box.top + box.height / 2;
-    // Only from a row in the rail's clear view (under its head, above
-    // where the foot's fade begins).
-    const head = railHead()?.getBoundingClientRect().bottom ?? laneBox.top;
-    const fadeFrom = parseFloat(rail.style.getPropertyValue("--pj-rail-fade-from"));
-    const foot = rail.hasAttribute("data-pj-fade")
-      ? laneBox.top + Math.max(laneBox.height - FADE_Y, Number.isFinite(fadeFrom) ? fadeFrom : 0)
-      : laneBox.bottom;
-    if (y0 < head || y0 > foot) return null;
-    // Nor from a row that waits out of view (transparent): the connector
-    // never points at a release that cannot be read.
-    if (row.hasAttribute("data-pj-out") && !row.matches(":focus-visible")) return null;
     // The svg lies in the chapter's scrolled content (a scrolling chapter
     // on a short frame carries it along).
     const x = (v) => v - panel.left - hero.clientLeft + hero.scrollLeft, y = (v) => v - panel.top - hero.clientTop + hero.scrollTop;
     const start = x(laneBox.right) + 2;
-    const bus = x(laneBox.right) + Math.max(8, Math.min(20, (panel.right - laneBox.right) / 2));
+    const bus = x(laneBox.right) + Math.max(8, Math.min(28, (radar.left - laneBox.right) / 2));
     const cx = x(dot.left + dot.width / 2), cy = y(dot.top + dot.height / 2);
     const top = y(radar.top) + 4, bottom = y(radar.bottom) - 4;
     const stop = 8; // short of the dot and its lock ring
     // Nodes sit at i·45° clockwise from the top.
     const turn = ((Number(node.style.getPropertyValue("--i")) || 0) / (Number(node.style.getPropertyValue("--n")) || 8)) * 360;
-    // A left-hand node: down the gap and across, unless that run would
-    // cross a word (the radar's readout beside it, the rail's count).
-    if (turn > 180 && turn < 360) {
-      const lx = box.left - 2, gx = laneBox.left - 10, ex = dot.left + dot.width / 2 - stop;
-      const runs = [
-        new DOMRect(gx - 2, y0 - 2, lx - gx + 4, 4),
-        new DOMRect(gx - 2, Math.min(y0, dot.top + dot.height / 2) - 2, 4, Math.abs(dot.top + dot.height / 2 - y0) + 4),
-        new DOMRect(gx - 2, dot.top + dot.height / 2 - 3, ex - gx + 4, 6),
-      ];
-      const words = [...$$(".reactor-node:is(.pj-hot, .selected, :hover) span", reactor), railMore.hidden ? null : railMore]
-        .filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
-      const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      if (!words.some((word) => runs.some((run) => meets(run, word))))
-        return rounded([[x(lx), y(y0)], [x(gx), y(y0)], [x(gx), cy], [cx - stop, cy]]);
-    }
+    // The left-hand half is reached straight from the gap; the right-hand
+    // half over the dial's top or under its foot, never through its middle.
     const points = [[start, y(y0)], [bus, y(y0)]];
-    if (turn > 0 && turn < 180) points.push([bus, cy], [cx + stop, cy]);
-    else if (turn >= 180 && turn < 270) points.push([bus, bottom], [cx, bottom], [cx, cy + stop]);
+    if (turn > 180) points.push([bus, cy], [cx - stop, cy]);
+    else if (turn >= 90) points.push([bus, bottom], [cx, bottom], [cx, cy + stop]);
     else points.push([bus, top], [cx, top], [cx, cy - stop]);
     return rounded(points);
   }
@@ -1241,13 +808,6 @@
     const id = releaseAt(event);
     if (id === hot) return;
     hot = id;
-    // Where the lane leaves the radar no room for its readout, pointing at
-    // a node names the release in the rail itself: its row scrolls into
-    // view, lit, and the tether joins the two.
-    if (id && event.target.closest?.(".reactor-node") && reactor?.dataset.pjReadout === "none") {
-      const row = rowOf(id);
-      if (row) reveal(row);
-    }
     drawTether();
   });
   hero.addEventListener("pointerleave", () => {
@@ -1263,77 +823,11 @@
     later(drawTether);
   });
 
-  /* ---- The lane. The rail spans the poster to the deck (its grid area);
-     where the lane is taller than the flow column needs, it reaches on
-     down toward the radar, stopping clear of the radar's readout and at
-     the lens switch's row line at the latest (field.js measures this on
-     resize, never on a selection). ----------------------------------------
-     The radar's readout (the name of the release it points at) reads over
-     the radar when the lane leaves room above it, beside it when the lane
-     is wide, and not at all otherwise: it is never set where it would
-     cover the rail, the figures or the legend. Every label is measured in
-     place, so the longest name decides. */
-  function layLane() {
-    if (!rail || !reactor || !lane()) {
-      setVar(hero, "--pj-rail-reach", "");
-      setVar(rail, "--pj-rail-head", "");
-      setVar(rail, "--pj-rail-air", "");
-      // On a phone the head reads over the sideways strip of releases: the
-      // strip's edge fade leaves its band whole (21-field.css).
-      const head = railHead();
-      setVar(rail, "--pj-rail-band", head && !wide() && !reading() ? `${Math.ceil(head.offsetTop + head.offsetHeight)}px` : "");
-      reactor?.setAttribute("data-pj-readout", "none");
-      return;
-    }
-    setVar(rail, "--pj-rail-band", "");
-    const style = getComputedStyle(hero);
-    // The used row sizes, without the line names ("[poster] 147.5px …").
-    const tracks = style.gridTemplateRows.replace(/\[[^\]]*\]/g, " ").trim().split(/\s+/).map(parseFloat);
-    const gap = parseFloat(style.rowGap) || 0;
-    if (tracks.length < 8 || tracks.some((t) => !Number.isFinite(t))) return;
-    const box = hero.getBoundingClientRect();
-    const origin = box.top + hero.clientTop + (parseFloat(style.paddingTop) || 0);
-    const noteEnd = origin + tracks.slice(0, 4).reduce((sum, t) => sum + t, 0) + 3 * gap;
-    const coordTop = noteEnd + gap + tracks[4] + gap;
-    const labels = $$(".reactor-node span", reactor);
-    const tallest = () => Math.max(0, ...labels.map((label) => label.offsetHeight));
-    const laneBox = rail.getBoundingClientRect();
-    // In order: over a full-size radar where the lane already leaves the
-    // room; beside it, where the lane is wide enough that only the longest
-    // name takes a third line; over a radar that gives up some of its size
-    // (never below 140px) to make the room.
-    let room = 0;
-    const fits = (place) => {
-      reactor.setAttribute("data-pj-readout", place);
-      const radar = reactor.getBoundingClientRect();
-      if (!radar.width || !laneBox.width) return false;
-      const spare = radar.left - laneBox.left, tall = tallest();
-      room = place === "beside" ? 12 : tall + 10;
-      return place === "beside"
-        ? (spare >= 136 && tall <= 58) || (spare >= 110 && tall <= 40)
-        : tall <= radar.top - noteEnd - 10;
-    };
-    const place = ["over", "beside", "above"].find(fits) || "none";
-    if (place === "none") {
-      reactor.setAttribute("data-pj-readout", "none");
-      room = 12;
-    }
-    const radarTop = reactor.getBoundingClientRect().top;
-    const reach = Math.max(0, Math.min(radarTop - room - noteEnd, coordTop - gap - noteEnd));
-    setVar(hero, "--pj-rail-reach", reach >= 1 ? `${Math.floor(reach)}px` : "");
+  /* ---- On a phone the head reads over the sideways strip of releases: the
+     strip's edge fade leaves its band whole (21-field.css). -------------- */
+  function layBand() {
     const head = railHead();
-    if (head) setVar(rail, "--pj-rail-head", `${head.offsetHeight}px`);
-    // Where the lane holds every release with room to spare (a tall frame:
-    // 200px of it at 1920×1080), the rows share some of that room as air,
-    // up to 16px each, rather than leaving a blank band of lane under the
-    // list. A lane that scrolls keeps its rows at their 40px rhythm.
-    setVar(rail, "--pj-rail-air", "");
-    const rows = railRows(), last = rows.at(-1);
-    if (last) {
-      const spare = rail.clientHeight - (last.offsetTop + last.offsetHeight + 4) - 2;
-      const air = Math.min(16, Math.floor(spare / rows.length));
-      setVar(rail, "--pj-rail-air", air >= 2 ? `${air}px` : "");
-    }
+    setVar(rail, "--pj-rail-band", head && !wide() && !reading() ? `${Math.ceil(head.offsetTop + head.offsetHeight)}px` : "");
   }
 
   // The sliding outline is placed by integration.js from the selected row's
@@ -1348,83 +842,6 @@
     setVar(rail, "--pj-mark-y", `${row.offsetTop}px`);
     setVar(rail, "--pj-mark-w", `${row.offsetWidth}px`);
     setVar(rail, "--pj-mark-h", `${row.offsetHeight}px`);
-  }
-
-  /* ---- The fit: the flow column ends clear of the transport. The tiers
-     in 21-field.css size it for common frames; here it is measured as laid
-     out (the deck's own wrapping counts) and, where it still runs past its
-     room, the next fit step is set until it fits. Past the last step the
-     chapter scrolls inside. It runs on resize, in one frame, from the
-     loosest step, so nothing is seen in between. ------------------------ */
-  const FITS = ["", "1", "2", "3", "scroll"];
-  const setFit = (step) => {
-    if ((hero.dataset.pjFit || "") === step) return;
-    if (step) hero.dataset.pjFit = step;
-    else delete hero.dataset.pjFit;
-  };
-  // How far the column's foot runs past the grid's content box, which ends
-  // --pj-field-bottom (the transport and some air) above the frame's foot.
-  function overrun() {
-    const end = hero.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(hero).paddingBottom) || 0);
-    const feet = [stats, orbit, ledger].filter(Boolean).map((el) => el.getBoundingClientRect().bottom);
-    return Math.max(...feet) - end;
-  }
-  function fit() {
-    const was = hero.dataset.pjFit || "";
-    if (!lane()) setFit("");
-    else
-      for (const step of FITS) {
-        setFit(step);
-        if (step === "scroll" || overrun() <= 0.5) break;
-      }
-    // The journal sets each of the poster's kinetic letters to its measured
-    // px width (and measures again 80ms after a resize): a step that changed
-    // the poster's size measures them again at once, the journal's way, so
-    // no frame shows the letters spaced for the old size.
-    if ((hero.dataset.pjFit || "") !== was && title) {
-      const letters = $$(".kinetic-letter", title);
-      for (const letter of letters) letter.style.width = "auto";
-      const widths = letters.map((letter) => letter.getBoundingClientRect().width);
-      letters.forEach((letter, i) => (letter.style.width = `${widths[i]}px`));
-    }
-  }
-
-  /* ---- The note on "Original cells" opens where it covers no word: in
-     the ground above the lens switch where the spacer leaves the room, and
-     otherwise in the caption's place beside the switch, the caption
-     stepping aside while it shows (21-field.css). ------------------------- */
-  const cellsFigure = figures[2];
-  function noteHeight(width) {
-    const probe = make("div", "", cellsFigure.dataset.pjNote);
-    probe.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;box-sizing:border-box;width:max-content;max-width:${width}px;padding:8px 10px;border:1px solid;font:500 12px/1.5 var(--sans);white-space:normal`;
-    hero.append(probe);
-    const height = probe.offsetHeight;
-    probe.remove();
-    return height;
-  }
-  function placeNote() {
-    const off = () => {
-      for (const name of ["--pj-note-lift", "--pj-note-shift", "--pj-note-room"]) setVar(hero, name, "");
-      if (hero.dataset.pjNoteAt) delete hero.dataset.pjNoteAt;
-    };
-    if (!cellsFigure?.dataset.pjNote || !coordinate || !lane() || !matchMedia("(hover: hover)").matches) return off();
-    const fig = cellsFigure.getBoundingClientRect(), coord = coordinate.getBoundingClientRect();
-    const above = ($(".pj-hero-actions", hero) || $(".hero-note", hero))?.getBoundingClientRect().bottom ?? coord.top;
-    const room = coord.right - fig.left;
-    const span = Math.min(408, innerWidth * 0.7, room);
-    if (coord.top - above >= noteHeight(span) + 16) {
-      setVar(hero, "--pj-note-lift", `${Math.round(fig.top - coord.top + 8)}px`);
-      setVar(hero, "--pj-note-shift", "");
-      setVar(hero, "--pj-note-room", `${Math.floor(room)}px`);
-      hero.dataset.pjNoteAt = "spacer";
-    } else {
-      const lens = $(".lens-switch", coordinate)?.getBoundingClientRect();
-      const shift = lens ? Math.max(0, Math.round(lens.right + 12 - fig.left)) : 0;
-      setVar(hero, "--pj-note-lift", `${Math.round(fig.top - coord.bottom)}px`);
-      setVar(hero, "--pj-note-shift", shift ? `${shift}px` : "");
-      setVar(hero, "--pj-note-room", `${Math.floor(coord.right - fig.left - shift)}px`);
-      hero.dataset.pjNoteAt = "caption";
-    }
   }
 
   /* ---- The chrome's edges: the grid's block padding clears the masthead
@@ -1453,18 +870,12 @@
       setVar(hero, "--pj-field-bottom", `${Math.round(innerHeight - transport.top) + air(10, 20, 15)}px`);
     }
     const settle = () => {
-      fit();
-      layLane();
+      layBand();
       syncMark();
       padStrip();
       keepSelectedInView(true);
       markRail();
-      fitLegend();
-      markChips();
-      keepPressedInView(true);
       markField();
-      placeNote();
-      placeQuiet();
       kit.measureQuiet();
       if (hot || drawn || kit.chosen("release")) drawTether();
     };
@@ -1717,8 +1128,9 @@
   // (The legend and the rail are decorated now and after each re-render.)
   if (orbit) watch("#provider-orbit", decorateChips);
   if (rail) watch("#frontier-rail", decorateRail);
-  on("sync", ({ act: now }) => {
+  on("sync", ({ act: now, state }) => {
     act = now;
+    sayLens(state.lens);
     measureChrome();
     rove();
     flushWaiting();

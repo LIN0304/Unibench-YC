@@ -55,12 +55,12 @@ export const categoryLabels: Record<JournalCategory, string> = {
  * to a steel grey, the colour of a record.
  */
 export const categoryColors: Record<JournalCategory, string> = {
-  guide: "#5ec8dc",
-  methodology: "#8fa3ff",
-  data: "#5fd4a0",
-  design: "#e88fb4",
-  news: "#f07f8a",
-  digest: "#a9b7d0",
+  guide: "#f8f0ed",
+  methodology: "#c4ad93",
+  data: "#b5853f",
+  design: "#dbb8ab",
+  news: "#bb6a51",
+  digest: "#aca4a2",
 };
 
 /** Which workspace a post points readers to next. */
@@ -263,6 +263,7 @@ const essaySources = import.meta.glob("../../content/journal/*.md", {
 const views: FigureView[] = [
   "dashboard",
   "observatory",
+  "space",
   "models",
   // A Model Card: `/dashboard?view=model&model=<id>`.
   "model",
@@ -310,7 +311,7 @@ function essay(path: string, raw: string): ArticlePost {
     if (act === undefined) return { view: view as FigureView, label };
     // Only Pulse studio links may name a place, and only a real chapter.
     const chapter =
-      view === "continuum" ? chapterForHref(`/#v=4&act=${act}`) : null;
+      view === "continuum" ? chapterForHref(`/pulse#v=4&act=${act}`) : null;
     if (!chapter)
       throw new Error(`${file}: related link "${entry}" names no chapter`);
     return { view: "continuum", label, hash: `#v=4&act=${chapter.id}` };
@@ -356,6 +357,19 @@ const docPosts: ArticlePost[] = docs.map(({ source, ...doc }) => {
     rank: 60,
   };
 });
+
+/** The essays that open with a picture of their own (src/story/essays.ts). */
+export const essaysWithPicture: ReadonlySet<string> = new Set([
+  "start-here",
+  "how-to-read-a-benchmark-score",
+  "never-average-across-benchmarks",
+  "missing-is-a-value",
+  "what-an-api-price-tells-you",
+  "a-review-has-a-version",
+  "trace-a-number-to-its-source",
+  "when-a-model-leaves-the-api",
+  "what-a-scenario-can-tell-you",
+]);
 
 export const articlePosts = [...essayPosts, ...docPosts];
 
@@ -1204,7 +1218,8 @@ export function destinationForHref(href: string): FigureDestination | null {
   if (!view || !views.includes(view)) return null;
   params.delete("view");
   // Pulse studio links may name a chapter; anything else in the hash is dropped.
-  const chapter = view === "continuum" ? chapterForHref(`/#${fragment}`) : null;
+  const chapter =
+    view === "continuum" ? chapterForHref(`/pulse#${fragment}`) : null;
   return {
     view,
     label: view,
@@ -1236,16 +1251,6 @@ export const categoryCounts = categories.map((category) => ({
   category,
   count: journalPosts.filter((p) => p.category === category).length,
 }));
-
-/**
- * The words the front page's cipher rain spells (SPEC §2.5): the names of
- * the categories that hold at least one post, exactly as their pills print
- * them. The rain draws them in capitals; it never spells anything else, so
- * the masthead's matter only ever says words that exist on the page.
- */
-export const journalRainTokens: readonly string[] = categoryCounts
-  .filter(({ count }) => count > 0)
-  .map(({ category }) => categoryLabels[category]);
 
 export const seriesParts = (id: SeriesId) =>
   articlePosts

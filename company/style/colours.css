@@ -1,0 +1,25 @@
+/* The company colours, from src/cosmic/tokens.css. */
+:root {
+  /* The page. Always dark. */
+  --unibench-ground: #050403;
+  /* A plate that lies on the page. */
+  --unibench-surface: #151210;
+  /* The company colour: the tiles, the bars, the one main button. */
+  --unibench-ember: #ff7a1a;
+  /* Ember's hotter end, in the light round a mark. */
+  --unibench-flare: #ff8a22;
+  /* White heat: the one tile that counts. */
+  --unibench-hot: #fff6e8;
+  /* Only for focus: the ring round what the keyboard is on. */
+  --unibench-cream: #ffe0c4;
+  /* Headlines and names. */
+  --unibench-text: #faf7f4;
+  /* Second-rank text. */
+  --unibench-muted: #a8a09a;
+  /* The headline's second line, and small notes. */
+  --unibench-quiet: #968e87;
+  /* The mark's tiles on white or paper. */
+  --unibench-ember-on-light: #c94f06;
+  /* The mark's picked tile on white or paper. */
+  --unibench-hot-on-light: #7a2f03;
+}

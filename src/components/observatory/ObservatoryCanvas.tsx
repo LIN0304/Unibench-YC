@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { benchmarks } from "../../lib/catalog";
+import { CHOSEN } from "../../lib/inks";
 import { motionToken } from "../../lib/motion";
+import { comb, traceHex } from "../../space/comb";
 import {
   LANE_MIN_STAGE,
   LANE_WIDTH,
@@ -110,11 +112,10 @@ interface ProjectedNode {
 const MORPH_MS = 520;
 const LANE_SWITCH_HALF_MS = 100;
 const ROTATION_PER_MS = 0.000037;
-const AMBER = "#ffa24c";
-const LANE_RULE = "#252a35";
-const PLANE_INK = "#8a93a5";
+const LANE_RULE = "#32281f";
+const PLANE_INK = "#9d9085";
 const SELECTED_CORE = "#fff4e8";
-const HOVER_RING = "#c3c8d2";
+const HOVER_RING = "#cfc6be";
 /** A phone's matrix canvas height (observatory.css sets it): its scale
     follows the height, so the name lane and the width can be worked out
     before the matrix is shown. */
@@ -739,43 +740,41 @@ export default function ObservatoryCanvas(props: Props) {
         ctx.stroke();
       };
 
+      /** A honeycomb lying at one height, `wide` across: it gives the depth. */
+      const honeycomb = (y: number, color: string, wide: number) => {
+        const lying = (draw: "moveTo" | "lineTo") => (x: number, z: number) => {
+          const at = project([x, y, z]);
+          ctx[draw](at.x, at.y);
+        };
+        const pen = {
+          moveTo: lying("moveTo"),
+          lineTo: lying("lineTo"),
+          closePath: () => ctx.closePath(),
+        };
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        for (const { u, v } of comb(wide, wide, 0.11))
+          traceHex(pen, v, u, 0.11);
+        ctx.stroke();
+      };
+
       ctx.save();
       clipField();
       ctx.lineWidth = 0.75;
       if ((state.mode !== "matrix" && state.mode !== "evidence") || blend < 1) {
         ctx.globalAlpha = state.mode === "matrix" ? 1 - easing : 1;
-        const edge = 1.03;
-        for (let tick = -4; tick <= 4; tick += 1) {
-          const t = (tick / 4) * edge;
-          line([-edge, edge, t], [edge, edge, t], "#262b36");
-          line([t, edge, -edge], [t, edge, edge], "#262b36");
-          line([-edge, -edge, t], [-edge, edge, t], "#1d212a");
-          line([-edge, t, -edge], [-edge, t, edge], "#1d212a");
-        }
-        for (const x of [-edge, edge])
-          for (const z of [-edge, edge])
-            line([x, -edge, z], [x, edge, z], "#2b303b");
-        for (const y of [-edge, edge]) {
-          line([-edge, y, -edge], [edge, y, -edge], "#2b303b");
-          line([-edge, y, edge], [edge, y, edge], "#2b303b");
-          line([-edge, y, -edge], [-edge, y, edge], "#2b303b");
-          line([edge, y, -edge], [edge, y, edge], "#2b303b");
-        }
+        honeycomb(1.03, "#33292099", 2.4);
         ctx.globalAlpha = 1;
       }
       if (state.mode === "evidence") {
         ctx.globalAlpha = easing;
         for (const layer of observatoryLayout.evidenceLayers) {
           const y = layer.height;
-          for (let tick = -4; tick <= 4; tick += 1) {
-            const offset = tick * 0.22;
-            line([-0.88, y, offset], [0.88, y, offset], "#2c323f66");
-            line([offset, y, -0.88], [offset, y, 0.88], "#2c323f66");
-          }
-          line([-0.88, y, -0.88], [0.88, y, -0.88], "#8a93a577");
-          line([-0.88, y, 0.88], [0.88, y, 0.88], "#8a93a577");
-          line([-0.88, y, -0.88], [-0.88, y, 0.88], "#8a93a577");
-          line([0.88, y, -0.88], [0.88, y, 0.88], "#8a93a577");
+          honeycomb(y, "#3a302766", 1.76);
+          line([-0.88, y, -0.88], [0.88, y, -0.88], "#9d908577");
+          line([-0.88, y, 0.88], [0.88, y, 0.88], "#9d908577");
+          line([-0.88, y, -0.88], [-0.88, y, 0.88], "#9d908577");
+          line([0.88, y, -0.88], [0.88, y, 0.88], "#9d908577");
         }
         ctx.globalAlpha = 1;
       }
@@ -1356,7 +1355,7 @@ export default function ObservatoryCanvas(props: Props) {
             [endX, endY],
           );
         }
-        ctx.strokeStyle = AMBER;
+        ctx.strokeStyle = CHOSEN;
         ctx.globalAlpha = selectedPlace.opacity;
         ctx.beginPath();
         path.forEach(([px, py], index) => {
@@ -1400,7 +1399,7 @@ export default function ObservatoryCanvas(props: Props) {
       // inside it is never covered. A selected record scrolled under the
       // matrix's name column keeps no stray arc at the column's edge.
       if (selectedNode && !selectedAway) {
-        ctx.strokeStyle = AMBER;
+        ctx.strokeStyle = CHOSEN;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(selectedNode.x, selectedNode.y, 10, 0, Math.PI * 2);

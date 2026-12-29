@@ -1,25 +1,31 @@
 /*
- * How the squares get from one picture to the next. Each way is a pure
+ * How the marks get from one picture to the next. Each way is a pure
  * function of how far along the reader is, so it runs backwards when the
  * reader scrolls back, and every one starts and ends exactly on the two
  * pictures it joins (tests/story-motion.test.ts).
  */
 
-/** One square on its way. */
+/** One mark on its way. */
 export interface Spot {
   x: number;
   y: number;
   side: number;
   alpha: number;
-  /** How much of its width and height shows as the tile turns over. */
+  /** How far it is stretched across and down as it falls. */
   wide: number;
   high: number;
+  /** How far it has turned over, in radians. */
+  spin: number;
+  /** How near the eye it comes, 0 on the board to 1. */
+  near: number;
+  /** 1 while it is part of a tile of the company mark, which is square. */
+  tile: number;
 }
 export interface Room {
   W: number;
   H: number;
 }
-/** x, y, side, alpha for each square. */
+/** x, y, side, alpha for each mark. */
 export type Spots = Float32Array;
 
 export type Way =
@@ -44,10 +50,14 @@ const TURN = Math.PI * 2;
 export const clamp = (n: number) => Math.min(1, Math.max(0, n));
 export const ease = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-/** Each square's own number between 0 and 1, the same every time. */
+/** Each mark's own number between 0 and 1, the same every time. */
 export const hash = (i: number, k = 0.618034) => (i * k) % 1;
 
-/** The company mark's seven tiles, filled with the squares there are. */
+/** How far down the stage the company mark stands. */
+export const MARK_AT = 0.54;
+/** One tile of the mark, as a share of the stage's shorter side. */
+export const MARK_TILE = 0.15;
+/** The company mark's seven tiles, filled with the marks there are. */
 export function mark(i: number, n: number, { W, H }: Room): number[] {
   const tiles = [
     [0, 0],
@@ -59,7 +69,7 @@ export function mark(i: number, n: number, { W, H }: Room): number[] {
     [2, 0],
   ];
   const [column, row] = tiles[i % 7];
-  const tile = Math.min(W, H) * 0.15;
+  const tile = Math.min(W, H) * MARK_TILE;
   const across = Math.max(1, Math.floor(Math.sqrt(n / 7)));
   const layer = Math.floor(i / 7 / across ** 2);
   const own = Math.floor(i / 7) % across ** 2;
@@ -67,7 +77,7 @@ export function mark(i: number, n: number, { W, H }: Room): number[] {
   const inside = (k: number) => (k - (across - 1) / 2) * pitch;
   return [
     W / 2 + (column - 1) * tile + inside(own % across),
-    H * 0.54 + (row - 1) * tile + inside(Math.floor(own / across)),
+    H * MARK_AT + (row - 1) * tile + inside(Math.floor(own / across)),
     pitch * 0.9,
     // Tiles stay full: what is left over waits behind the first layer.
     layer ? 0 : 1,
@@ -102,16 +112,15 @@ function between(
 /** Brought closer to the eye: larger, and further from the middle. */
 function closer(q: Spot, depth: number, { W, H }: Room) {
   const m = 1 / (1 - depth);
+  q.near = Math.max(q.near, depth);
   q.x = W / 2 + (q.x - W / 2) * m;
   q.y = H / 2 + (q.y - H / 2) * m;
   q.side *= m;
 }
 function tumble(q: Spot, i: number, t: number) {
-  const turn = Math.cos(TURN * t * (1 + (i % 2)));
-  if (i % 3) q.wide = turn;
-  else q.high = turn;
+  q.spin = TURN * t * (1 + (i % 2));
 }
-/** A square's own share of the way: they do not all leave at once. */
+/** A mark's own share of the way: they do not all leave at once. */
 const own = (p: number, i: number, spread = 0.34) =>
   ease(clamp((p - hash(i) * spread) / (1 - spread)));
 
@@ -187,18 +196,20 @@ const flights: Record<Way, Flight> = {
     const late = clamp((b[k] + b[k + 1]) / (room.W + room.H)) * 0.5;
     const t = clamp((p - late) / 0.5);
     between(q, t < 0.5 ? 0 : 1, a, b, k);
-    q.wide = Math.abs(Math.cos(Math.PI * t));
+    q.spin = Math.PI * (t < 0.5 ? t : t - 1);
     closer(q, Math.sin(Math.PI * t) * 0.12, room);
   },
   gather(q, i, p, a, b, k, room, n) {
     const tile = mark(i, n, room);
     if (p < 0.5) {
       const t = own(clamp(p / 0.42), i);
+      q.tile = t;
       between(q, t, a, tile, k, 0);
       closer(q, Math.sin(Math.PI * t) * 0.34 * hash(i, 0.754877), room);
       tumble(q, i, t);
     } else {
       const t = own(clamp((p - 0.58) / 0.42), i);
+      q.tile = 1 - t;
       between(q, t, tile, b, 0, k);
       closer(q, Math.sin(Math.PI * t) * 0.34 * hash(i, 0.754877), room);
       tumble(q, i, t);
@@ -206,6 +217,7 @@ const flights: Record<Way, Flight> = {
   },
   burst(q, i, p, a, b, k, room) {
     const t = 1 - (1 - clamp((p - 0.3 - hash(i) * 0.12) / 0.58)) ** 3;
+    q.tile = 1 - t;
     between(q, t, a, b, k);
     if (p < 0.3) q.alpha *= clamp(p * 9 - hash(i, 0.754877));
     closer(q, Math.sin(Math.PI * t) * 0.72 * hash(i, 0.754877) ** 2, room);
@@ -213,7 +225,7 @@ const flights: Record<Way, Flight> = {
   },
 };
 
-/** Puts square i where it is on its way from a to b, into q. */
+/** Puts mark i where it is on its way from a to b, into q. */
 export function flight(
   way: Way,
   q: Spot,
@@ -226,6 +238,9 @@ export function flight(
   const k = i * 4;
   q.wide = 1;
   q.high = 1;
+  q.spin = 0;
+  q.near = 0;
+  q.tile = 0;
   const stays =
     Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) < 1.5 &&
     Math.abs(a[k + 2] - b[k + 2]) < 1;

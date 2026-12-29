@@ -40,7 +40,7 @@ const PITCH_GAP = 5;
 const SNUG_GAP = 4;
 
 const domainInk = (id: string) =>
-  domains.find((d) => d.id === id)?.color ?? "#bcc9d8";
+  domains.find((d) => d.id === id)?.color ?? "#847f7a";
 
 /** "57.9%, higher is better" or "Not reported": a cell in words. */
 function cellWords(o: ScoreObservation, benchmark: ScoreBenchmark) {

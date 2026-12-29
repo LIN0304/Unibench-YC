@@ -89,25 +89,7 @@
     return LOGOS.get(provider).cloneNode(true);
   }
 
-  // The dashboard's EvidenceMark at 12 px: filled = a number, hollow = not
-  // reported, dashed = plotted without a number, slashed = not applicable,
-  // dotted = no captured cell. The outline, not only the colour, differs.
-  function evidenceMark(state, size = 12) {
-    const stroke = size === 8 ? 1.25 : 1.5;
-    const inset = stroke / 2;
-    const edge = size - stroke;
-    const corner = inset + 1 - Math.SQRT1_2;
-    const dash = state === "unlabeled-chart-point" ? (size === 8 ? "2.4 1.6" : "3 2") : state === "absent" ? (size === 8 ? "0.01 2.4" : "0.01 3") : "";
-    return (
-      `<svg class="ev-mark ev-ink" data-state="${state}" data-size="${size}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">` +
-      `<rect x="${inset}" y="${inset}" width="${edge}" height="${edge}" rx="1" stroke-width="${state === "absent" ? stroke + 0.25 : stroke}"` +
-      `${dash ? ` stroke-dasharray="${dash}"` : ""}${state === "absent" ? ' stroke-linecap="round"' : ""}/>` +
-      (state === "not-applicable"
-        ? `<line x1="${corner}" y1="${size - corner}" x2="${size - corner}" y2="${corner}" stroke-width="${stroke}" stroke-linecap="round"/>`
-        : "") +
-      "</svg>"
-    );
-  }
+  const { evidenceMark } = kit;
 
   // A value printed as a raw token ("null", a lone dash) says nothing by
   // itself, so its state's words are shown beside it; a value that is
@@ -274,17 +256,18 @@
       `<span>${evidenceMark("not-applicable")}not applicable</span>` +
       `<span><b aria-hidden="true">—</b>not captured</span></span>`;
   }
-  // On a phone the key reads first, inside the frame just above the table.
-  // At the chapter's foot it would stand between the table's last row and
-  // the last action, and a short phone cannot show those two together
-  // (pulse-experience). Wider, it keeps the foot beside "Save selected
-  // evidence". It holds words only, so moving it moves no focus stop.
+  // On a phone the table is what the chapter opens on, so everything that can
+  // wait stands after it or beside something else: the key follows the last
+  // action (between the last row and that action it would part the two on a
+  // short phone), and the ledger joins the row of views, which leaves the
+  // pager and its count one line. Wider, the key keeps the foot beside "Save
+  // selected evidence".
   const PHONE_KEY = matchMedia("(max-width: 760px)");
+  const pager = $("#matrix-next", context)?.parentElement, ledger = $(":scope > [data-open]", pager || document.createElement("i"));
   const placeKey = () => {
-    if (!key || !baseline || !matrix.parentElement) return;
-    if (PHONE_KEY.matches) {
-      if (key.nextElementSibling !== matrix) matrix.before(key);
-    } else if (key.parentElement !== baseline) baseline.prepend(key);
+    const phone = PHONE_KEY.matches;
+    if (key && baseline) baseline[phone ? "append" : "prepend"](key);
+    if (ledger && tools) (phone ? tools : pager).append(ledger);
   };
   placeKey();
   PHONE_KEY.addEventListener?.("change", placeKey);

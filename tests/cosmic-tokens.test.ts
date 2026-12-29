@@ -119,12 +119,12 @@ describe("cosmic tokens", () => {
     expect(lockIsApart(SHEET)).toBe(true);
   });
 
-  it("the reference's kicker ink (#ffa14f) would break that rule", () => {
+  it("a kicker ink a step from the cursor (#ffcf9e) would break that rule", () => {
     const fixture = SHEET.replace(
       /--ember-text:\s*#[0-9a-fA-F]{6}/,
-      "--ember-text: #ffa14f",
+      "--ember-text: #ffcf9e",
     );
-    expect(tokenIn(fixture, "--ember-text")).toBe("#ffa14f");
+    expect(tokenIn(fixture, "--ember-text")).toBe("#ffcf9e");
     expect(lockIsApart(fixture)).toBe(false);
   });
 
@@ -177,6 +177,7 @@ describe("cosmic tokens", () => {
     expect(inks.GROUND).toBe(token("--bg"));
     expect(inks.PLATE).toBe(token("--plate"));
     expect(inks.LOCK).toBe(token("--lock"));
+    expect(inks.CHOSEN).toBe(token("--ember-text"));
     expect(inks.LINE_MARK).toBe(token("--line-mark"));
     expect(inks.MISSING).toBe(token("--missing"));
     expect([...inks.EMBER_RAMP]).toEqual(

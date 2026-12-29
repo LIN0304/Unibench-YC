@@ -43,7 +43,7 @@ These pairs are not missing values. Nothing was printed for them, so there is no
 
 ## Where it continues
 
-The chapter heading's *Open coverage in the Observatory* opens the Observatory, where every cell is one voxel in publication order, hollow when it has no number. [Part 5](journal:the-context-chapter) reads the matrix where uncaptured pairs show as dashes.
+The chapter heading's *Open coverage in the Observatory* opens the Observatory, where every score cell is one honeycomb cell in publication order, hollow when it has no number. [Part 5](journal:the-context-chapter) reads the matrix where uncaptured pairs show as dashes.
 
 > [!NOTE]
 > Labels are kept as each report printed them. The snapshot adds no reason a publisher did not give, and fills in no value.

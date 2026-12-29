@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   Activity,
@@ -14,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Atom,
+  Box,
   Bookmark,
   BookOpenText,
   Braces,
@@ -63,6 +56,7 @@ import {
   sourceNames,
 } from "./lib/catalog";
 import type { Filters, Benchmark } from "./lib/catalog";
+import { askExport } from "./lib/exportRequest";
 import {
   capabilityCount,
   domains,
@@ -104,6 +98,8 @@ import {
 import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
+import { viewIds } from "./lib/views";
+import type { View } from "./lib/views";
 import { keepDepth, readDepth } from "./lib/depth";
 import type { Depth } from "./lib/depth";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
@@ -127,19 +123,13 @@ import { identityName } from "./lib/modelCardData";
 import {
   CoverageStrip,
   EmptyPanel,
-  FrameLine,
   LcdMeter,
   LoadingPanel,
   PixelNumeral,
   SectionRail,
   TargetLock,
-  Ticker,
-  TitleCursor,
-  TraceRow,
   kickScroll,
-  useDecode,
   useLongWordGuard,
-  useScramble,
   useScrollEngine,
 } from "./cosmic";
 
@@ -152,26 +142,8 @@ const ModelReleasesView = lazy(
   () => import("./components/launches/ModelReleasesView"),
 );
 const StoryPage = lazy(() => import("./story/StoryPage"));
+const SpacePage = lazy(() => import("./space/SpacePage"));
 
-type View =
-  | "reviews"
-  | "continuum"
-  | "live"
-  | "frontier"
-  | "dashboard"
-  | "observatory"
-  | "journal"
-  | "monitor"
-  | "models"
-  | "explore"
-  | "ontology"
-  | "releases"
-  | "sources"
-  | "evidence"
-  | "compare"
-  | "lineage"
-  | "launches"
-  | "model";
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
@@ -181,6 +153,7 @@ const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "launches", label: "Model releases", icon: CalendarRange },
   { id: "live", label: "Fetch & pricing", icon: Radio },
   { id: "observatory", label: "Observatory", icon: Scan },
+  { id: "space", label: "Model space", icon: Box },
   { id: "models", label: "Model scores", icon: Orbit },
   { id: "monitor", label: "Agent monitor", icon: Workflow },
   { id: "explore", label: "Benchmark catalog", icon: Network },
@@ -201,6 +174,7 @@ const navigationGroups: { label: string; ids: View[] }[] = [
       "frontier",
       "launches",
       "observatory",
+      "space",
       "models",
     ],
   },
@@ -243,6 +217,7 @@ const instrumentViews: View[] = [
   "live",
   "continuum",
   "frontier",
+  "space",
   "models",
   "monitor",
   "model",
@@ -253,8 +228,7 @@ const groupOf = (v: View) =>
   v === "model"
     ? "Discover"
     : navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
-// A Model Card is a view without a rail entry of its own.
-const validViews: string[] = [...views.map((v) => v.id), "model"];
+const validViews: readonly string[] = viewIds;
 const readStored = (key: string): string[] => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -315,6 +289,10 @@ const viewTitles: Record<View, [string, string]> = {
     "Mission control",
     "Plan the work. Inspect the route. Rehearse every dependency.",
   ],
+  space: [
+    "Model space",
+    "Every AI model as one block in a room: when it came out, what it solves, what it costs.",
+  ],
   models: [
     "Model intelligence",
     "Track the frontier. Compare results. Inspect the evidence.",
@@ -340,8 +318,8 @@ const viewTitles: Record<View, [string, string]> = {
     "Understand the source snapshot, classification methodology, and boundaries of every comparison.",
   ],
   compare: [
-    "A closer look, side by side.",
-    "Compare selected benchmark records across capability, evidence, identity, and report coverage.",
+    "Compare AI tests, side by side.",
+    "Pick up to six. See who scored what, which report says so, and what each test really checks.",
   ],
   lineage: [
     "Benchmark graph",
@@ -352,61 +330,6 @@ const viewTitles: Record<View, [string, string]> = {
     "Every model on a public API right now, from every company, newest first, with its price. This page checks for new ones every minute.",
   ],
 };
-
-/**
- * The data file each view reads first, for the page header's trace row
- * ("VIEW[09]::EXPLORE  SOURCE::DATA/RAW/ATLAS.JSON"). Only files the view
- * really imports; a view with no single source shows its place alone (T-1).
- */
-// The file each view reads, for the trace row (T-1: real files only).
-// Model releases reads the live endpoint, not a file. The Benchmark graph
-// still renders U0's stub, which reads the atlas; when it reads
-// data/benchmarks/families.json, its entry here must follow.
-const viewSources: Partial<Record<View, string>> = {
-  dashboard: "data/scores",
-  frontier: "data/frontier/registry.json",
-  launches: "api/new-models",
-  observatory: "data/raw/atlas.json",
-  models: "data/scores",
-  reviews: "data/reviews/epoch-reviews.json",
-  explore: "data/raw/atlas.json",
-  lineage: "data/raw/atlas.json",
-  ontology: "data/raw/atlas.json",
-  releases: "data/raw/atlas.json",
-  sources: "data/raw/atlas.json",
-  evidence: "data/raw/atlas.json",
-  compare: "data/raw/atlas.json",
-  live: "data/live/source-registry.json",
-};
-
-/**
- * The header's trace row may run on past its column, over the empty top of
- * the actions column, but never past the header's own right edge: this
- * keeps --trace-room (the room from the trace's start to that edge) up to
- * date, and CSS ends the trace in an ellipsis there. Read on resize only;
- * nothing is written while the page scrolls.
- */
-function useTraceRoom(header: HTMLDivElement | null, placeKey: string) {
-  useLayoutEffect(() => {
-    if (!header) return;
-    const trace = header.querySelector<HTMLElement>(".page-trace");
-    if (!trace) return;
-    const fit = () => {
-      trace.style.removeProperty("--trace-room");
-      const room =
-        header.getBoundingClientRect().right -
-        trace.getBoundingClientRect().left;
-      trace.style.setProperty(
-        "--trace-room",
-        `${Math.max(0, Math.floor(room))}px`,
-      );
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, [header, placeKey]);
-}
 
 /**
  * The site is dark only (docs/COSMIC.md): the light theme and its switch
@@ -513,8 +436,10 @@ function ProductApp() {
   const [post, setPost] = useState(initialParams.get("post") || "");
   const [depth, setDepth] = useState(() => readDepth(initialParams));
   // The simple page stands in for the workspace. Pulse studio and a single
-  // post already are one story each.
-  const simple = depth === "simple" && view !== "continuum" && !post;
+  // post already are one story each, and the model space is one picture
+  // whichever way the reader came.
+  const simple =
+    view === "space" || (depth === "simple" && view !== "continuum" && !post);
   const shown = simple ? "story" : view;
   const [railGroup, setRailGroup] = useState({ view, label: "" });
   // The identity a Model Card shows; `model=` is shared with Model scores.
@@ -531,7 +456,10 @@ function ProductApp() {
   const [progressLine, setProgressLine] = useState<HTMLDivElement | null>(null);
   const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
   // The rail's journal link returns to the chapter the reader left, if any.
-  const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
+  const pulseHome = useMemo(
+    () => `/pulse${readPulsePlace()?.hash ?? ""}`,
+    [view],
+  );
   // Both keep their state once opened, so they stay mounted, hidden.
   const [frontierVisited, setFrontierVisited] = useState(false);
   const [monitorVisited, setMonitorVisited] = useState(false);
@@ -574,8 +502,6 @@ function ProductApp() {
   const storyTitleRef = useRef<HTMLHeadingElement>(null);
   const railNavigationRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
-  // Rail group heads scramble on hover (an overlay; their text never changes).
-  useScramble(railRef);
   // The place most recently asked for, which also sets the direction of
   // travel (back/forward included). The page on screen changes only when
   // a navigation's update runs, a frame or more after the request inside a
@@ -837,7 +763,7 @@ function ProductApp() {
     else if (action.kind === "post") openPost(action.slug);
     else if (action.kind === "benchmark") openRecord(action.id);
     else {
-      // Inside Pulse studio a chapter opens in place, not on the home page.
+      // Inside Pulse studio a chapter opens in place, not at /pulse.
       const chapter = view === "continuum" ? chapterForHref(action.href) : null;
       if (chapter)
         document
@@ -948,15 +874,11 @@ function ProductApp() {
   useScrollReveal(mainElement, placeKey);
   useScrollEdgeFades(mainElement, placeKey);
   useScrollProgress(progressLine, pageHeader, placeKey);
-  useTraceRoom(pageHeader, placeKey);
   // A new place brings new headings and a new page height: the engine
   // re-reads its targets on the next frame.
   useEffect(() => kickScroll(), [placeKey]);
   const pageTitle = viewTitles[view][0];
-  // The page title decodes on the first visit to each view in a session
-  // (D-24: an overlay; the heading's text and name never change), and its
-  // longest word sets the guard that keeps it inside its column.
-  useDecode(pageTitleRef, pageTitle, view);
+  // The title's longest word sets the guard that keeps it inside its column.
   useLongWordGuard(pageTitleRef, pageTitle);
   // Main still flips data-enter and carries view-enter on each new place,
   // but no stylesheet rule matches either any more: the section cascade and
@@ -1176,13 +1098,9 @@ function ProductApp() {
       <span className="cs-spinner" aria-hidden="true" /> Loading {placeLabel}
     </p>
   );
-  // The page's kicker frame: group, place and the status pill's words.
-  const kickerLabel = `${groupOf(view)} :: ${placeLabel} :: ${statusLabel} · ${statusValue}`;
   // On a simple page the rail opens one group: the page's, or one just chosen.
   const openGroup =
     (railGroup.view === view && railGroup.label) || groupOf(view);
-  // "VIEW[09]::EXPLORE": the view's real place in the rail, 1-based.
-  const railIndex = String(navigationOrder.indexOf(view) + 1).padStart(2, "0");
 
   return (
     <div
@@ -1193,9 +1111,6 @@ function ProductApp() {
       <a className="skip-link" href="#main-content">
         Skip to benchmark workspace
       </a>
-      {/* The CRT strain band: visible only while the page is scrolling
-          (opacity is the engine's --speed), still and empty at rest. */}
-      <div className="cs-strain" data-cs-speed="" aria-hidden="true" />
       {/* A Journal article draws its own reading progress. */}
       {!(view === "journal" && post) && (
         <div
@@ -1231,7 +1146,7 @@ function ProductApp() {
                   {group.label}
                 </button>
               ) : (
-                <span className="rail-section-label" data-scramble="">
+                <span className="rail-section-label">
                   {group.label}
                 </span>
               )}
@@ -1269,7 +1184,7 @@ function ProductApp() {
                     className="rail-button"
                     href={pulseHome}
                     aria-label="Frontier Pulse"
-                    title="Frontier Pulse — the story on the home page, where you left off"
+                    title="Frontier Pulse — the story of these results, where you left off"
                   >
                     <Newspaper size={17} strokeWidth={1.6} />
                     <span className="rail-label">Frontier Pulse</span>
@@ -1296,14 +1211,6 @@ function ProductApp() {
       </nav>
       <div className="workspace">
         <header className="topbar">
-          {/* navScan: a flare sheen crosses the bar's rule twice per
-              arrival, then the bar is still (D-4). */}
-          <i
-            className="cs-nav-scan"
-            data-ambient=""
-            key={placeKey}
-            aria-hidden="true"
-          />
           <div className="brand">
             <button
               className="icon-button mobile-menu-button"
@@ -1351,9 +1258,9 @@ function ProductApp() {
           <div className="topbar-actions">
             <a
               className="workspace-home-link"
-              href="/"
+              href={pulseHome}
               aria-label="Back to Frontier Pulse"
-              title="Back to Frontier Pulse, the UniBench home page"
+              title="Back to Frontier Pulse, the story of these results"
             >
               <House size={16} />
               <span>Frontier Pulse</span>
@@ -1375,7 +1282,7 @@ function ProductApp() {
                 )}
               </strong>
             </span>
-            {shown !== "continuum" && !post && (
+            {shown !== "continuum" && view !== "space" && !post && (
               <div
                 role="group"
                 aria-label="How much to show"
@@ -1490,9 +1397,7 @@ function ProductApp() {
               </button>
             </nav>
             <div>
-              <div className="sidebar-title">
-                WORKSPACE <span>01</span>
-              </div>
+              <div className="sidebar-title">Workspace</div>
               <div className="sidebar-section">
                 <button
                   className="nav-item"
@@ -1544,7 +1449,7 @@ function ProductApp() {
             </div>
             <div>
               <div className="sidebar-title">
-                CAPABILITY ONTOLOGY <Layers3 size={12} />
+                Capabilities <Layers3 size={12} />
               </div>
               <div className="sidebar-section">
                 {allCounts.map((d) => (
@@ -1644,9 +1549,9 @@ function ProductApp() {
               </button>
             </div>
             <div className="sidebar-bottom">
-              <span>527 RECORDS · {capabilityCount} CAPABILITIES</span>
+              <span>527 records · {capabilityCount} capabilities</span>
               <span>
-                LOCAL WORKSPACE <span className="status-dot" />
+                Local workspace <span className="status-dot" />
               </span>
             </div>
           </aside>
@@ -1656,49 +1561,47 @@ function ProductApp() {
             id="main-content"
             data-workspace={view}
           >
-            {simple && (
+            {view === "space" ? (
               <Suspense fallback={loading}>
-                <StoryPage
-                  view={view}
-                  model={cardModel}
-                  compared={compared}
+                <SpacePage
                   titleRef={storyTitleRef}
-                  doors={{
-                    page: (v, to, params) => {
-                      go(v as View, "heading", "", undefined, null, to);
-                      if (params)
-                        withParams((all) => {
-                          for (const key in params) all.set(key, params[key]);
-                        });
-                    },
-                    model: openModelCard,
-                    report: openScoreSource,
-                    post: openPost,
-                    record: openRecord,
-                    domain: chooseDomain,
-                    hub: (source) => {
-                      updateFilter({ ...emptyFilters, source });
-                      goFull("explore");
-                    },
-                  }}
+                  onOpenModel={openModelCard}
+                  onOpenScores={() => go("models")}
                 />
               </Suspense>
+            ) : (
+              simple && (
+                <Suspense fallback={loading}>
+                  <StoryPage
+                    view={view}
+                    model={cardModel}
+                    compared={compared}
+                    titleRef={storyTitleRef}
+                    doors={{
+                      page: (v, to, params) => {
+                        go(v as View, "heading", "", undefined, null, to);
+                        if (params)
+                          withParams((all) => {
+                            for (const key in params) all.set(key, params[key]);
+                          });
+                      },
+                      model: openModelCard,
+                      report: openScoreSource,
+                      post: openPost,
+                      record: openRecord,
+                      domain: chooseDomain,
+                      hub: (source) => {
+                        updateFilter({ ...emptyFilters, source });
+                        goFull("explore");
+                      },
+                    }}
+                  />
+                </Suspense>
+              )
             )}
             {!simple && view !== "journal" && view !== "model" && (
               <div className="page-header" ref={setPageHeader}>
                 <div>
-                  {/* Kicker frame line and trace row are pseudo-content
-                      (no text, no name): the breadcrumb, the title and
-                      the status pill say the same things in words. */}
-                  <FrameLine
-                    className="page-kicker"
-                    label={kickerLabel}
-                    style={
-                      {
-                        "--kicker-chars": kickerLabel.length,
-                      } as CSSProperties
-                    }
-                  />
                   <h1
                     className="page-title cs-display"
                     ref={pageTitleRef}
@@ -1706,141 +1609,117 @@ function ProductApp() {
                     aria-label={pageTitle}
                   >
                     {pageTitle}
-                    <TitleCursor key={placeKey} />
                   </h1>
                   <p className="page-description">{viewTitles[view][1]}</p>
-                  <TraceRow
-                    className="page-trace"
-                    parts={[
-                      [`VIEW[${railIndex}]`, view],
-                      ...(viewSources[view]
-                        ? ([["SOURCE", viewSources[view]!]] as [
-                            string,
-                            string,
-                          ][])
-                        : []),
-                    ]}
-                  />
                 </div>
-                <div className="header-actions">
-                  {view === "reviews" ? (
-                    <a
-                      className="button"
-                      href="/dashboard?view=live&sourceKind=review"
-                    >
-                      <Radio size={16} /> Review source checks{" "}
-                      <ArrowUpRight size={16} />
-                    </a>
-                  ) : view === "frontier" ? (
-                    <button className="button" onClick={() => go("live")}>
-                      <Radio size={16} /> Fetch official data{" "}
-                      <ArrowUpRight size={16} />
-                    </button>
-                  ) : view === "live" ? (
-                    <button className="button" onClick={() => go("frontier")}>
-                      <Atom size={16} /> Explore releases
-                    </button>
-                  ) : view === "dashboard" || view === "observatory" ? (
-                    <>
+                {/* The Comparison lab has its own actions beside its table. */}
+                {view !== "compare" && (
+                  <div className="header-actions">
+                    {view === "reviews" ? (
+                      <a
+                        className="button"
+                        href="/dashboard?view=live&sourceKind=review"
+                      >
+                        <Radio size={16} /> Review source checks{" "}
+                        <ArrowUpRight size={16} />
+                      </a>
+                    ) : view === "frontier" ? (
+                      <button className="button" onClick={() => go("live")}>
+                        <Radio size={16} /> Fetch official data{" "}
+                        <ArrowUpRight size={16} />
+                      </button>
+                    ) : view === "live" ? (
+                      <button className="button" onClick={() => go("frontier")}>
+                        <Atom size={16} /> Explore releases
+                      </button>
+                    ) : view === "dashboard" || view === "observatory" ? (
+                      <>
+                        <button className="button" onClick={() => go("models")}>
+                          <Orbit size={16} /> Compare models
+                        </button>
+                        <button
+                          className="button primary"
+                          onClick={() => go("monitor")}
+                        >
+                          <Workflow size={16} /> Plan a task
+                        </button>
+                      </>
+                    ) : view === "monitor" ? (
                       <button className="button" onClick={() => go("models")}>
-                        <Orbit size={16} /> Compare models
+                        <Orbit size={16} /> Inspect model evidence
                       </button>
-                      <button
-                        className="button primary"
-                        onClick={() => go("monitor")}
-                      >
-                        <Workflow size={16} /> Plan a task
-                      </button>
-                    </>
-                  ) : view === "monitor" ? (
-                    <button className="button" onClick={() => go("models")}>
-                      <Orbit size={16} /> Inspect model evidence
-                    </button>
-                  ) : view === "models" ? (
-                    <button className="button" onClick={() => go("explore")}>
-                      <Network size={16} /> Benchmark atlas{" "}
-                      <ArrowUpRight size={15} />
-                    </button>
-                  ) : view === "lineage" ? (
-                    <>
+                    ) : view === "models" ? (
                       <button className="button" onClick={() => go("explore")}>
-                        <Network size={16} /> Benchmark catalog
+                        <Network size={16} /> Benchmark atlas{" "}
+                        <ArrowUpRight size={15} />
                       </button>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("unibench:export", {
-                              detail: "lineage",
-                            }),
-                          )
-                        }
-                      >
-                        <ArrowDownToLine size={14} /> Export families (CSV)
-                      </button>
-                    </>
-                  ) : view === "launches" ? (
-                    <>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("unibench:export", {
-                              detail: "launches",
-                            }),
-                          )
-                        }
-                      >
-                        <ArrowDownToLine size={14} /> Export models (CSV)
-                      </button>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          openDestination({
-                            view: "live",
-                            label: "Fetch & pricing",
-                            params: { liveTab: "availability" },
-                          })
-                        }
-                      >
-                        <Radio size={16} /> API availability
-                      </button>
-                    </>
-                  ) : view === "compare" ? (
-                    <button
-                      className="button primary"
-                      onClick={() => go("explore")}
-                    >
-                      <Network size={16} /> Add benchmarks{" "}
-                      <ArrowUpRight size={15} />
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        className="button"
-                        onClick={() => setModal("export")}
-                      >
-                        <ArrowDownToLine size={14} /> Export data
-                      </button>
-                      {/* Secondary, never primary: amber here would mark an
+                    ) : view === "lineage" ? (
+                      <>
+                        <button
+                          className="button"
+                          onClick={() => go("explore")}
+                        >
+                          <Network size={16} /> Benchmark catalog
+                        </button>
+                        <button
+                          className="button"
+                          onClick={() => askExport("lineage")}
+                        >
+                          <ArrowDownToLine size={14} /> Export families (CSV)
+                        </button>
+                      </>
+                    ) : view === "launches" ? (
+                      <>
+                        <button
+                          className="button"
+                          onClick={() => askExport("launches")}
+                        >
+                          <ArrowDownToLine size={14} /> Export models (CSV)
+                        </button>
+                        <button
+                          className="button"
+                          onClick={() =>
+                            openDestination({
+                              view: "live",
+                              label: "Fetch & pricing",
+                              params: { liveTab: "availability" },
+                            })
+                          }
+                        >
+                          <Radio size={16} /> API availability
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="button"
+                          onClick={() => setModal("export")}
+                        >
+                          <ArrowDownToLine size={14} /> Export data
+                        </button>
+                        {/* Secondary, never primary: amber here would mark an
                           action that is not the page's own, next to the
                           amber selections in the catalog below. */}
-                      <button className="button" onClick={() => go("compare")}>
-                        <GitCompareArrows size={14} />{" "}
-                        {compared.length === 0 ? (
-                          "Comparison lab"
-                        ) : (
-                          <>
-                            Compare{" "}
-                            <span className="button-count">
-                              {compared.length}
-                            </span>
-                          </>
-                        )}
-                      </button>
-                    </>
-                  )}
-                </div>
+                        <button
+                          className="button"
+                          onClick={() => go("compare")}
+                        >
+                          <GitCompareArrows size={14} />{" "}
+                          {compared.length === 0 ? (
+                            "Comparison lab"
+                          ) : (
+                            <>
+                              Compare{" "}
+                              <span className="button-count">
+                                {compared.length}
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             )}
             {csKit && <CosmicKitFixture />}
@@ -2139,7 +2018,7 @@ function ProductApp() {
                               </th>
                               <th>
                                 <SortButton
-                                  label="BENCHMARK"
+                                  label="Benchmark"
                                   field="name"
                                   sort={sort}
                                   descending={descending}
@@ -2151,10 +2030,10 @@ function ProductApp() {
                                   }}
                                 />
                               </th>
-                              <th>CAPABILITY</th>
+                              <th>Capability</th>
                               <th>
                                 <SortButton
-                                  label="EVIDENCE"
+                                  label="Evidence"
                                   field="evidence"
                                   sort={sort}
                                   descending={descending}
@@ -2168,7 +2047,7 @@ function ProductApp() {
                               </th>
                               <th>
                                 <SortButton
-                                  label="MENTIONS"
+                                  label="Mentions"
                                   field="mentions"
                                   sort={sort}
                                   descending={descending}
@@ -2528,43 +2407,31 @@ function ProductApp() {
                 items={compared
                   .map((id) => byId.get(id))
                   .filter((b): b is Benchmark => Boolean(b))}
-                onRemove={(id) => toggleCompare(id)}
+                onToggle={toggleCompare}
+                onSet={setCompared}
                 onInspect={(id) => {
                   setSelected(id);
                   go("explore");
                 }}
+                onBrowse={() => go("explore")}
               />
             )}
             {!simple && (
               <footer className="workspace-footer">
-                <FrameLine
-                  className="footer-frame"
-                  label={`UniBench :: ${benchmarks.length} records :: ontology ${ontologyVersion} :: snapshot ${formatDay(String(atlas.stats.snapshot_date))}`}
-                />
                 <span>
                   UniBench <span>·</span> Evidence workspace for frontier AI
                   benchmarks
                 </span>
                 <span>
-                  Acquired snapshots <span>·</span> Ontology {ontologyVersion}{" "}
-                  <span>·</span> Local
+                  {benchmarks.length} records <span>·</span> Ontology{" "}
+                  {ontologyVersion} <span>·</span> Snapshot{" "}
+                  {formatDay(String(atlas.stats.snapshot_date))}
                 </span>
               </footer>
             )}
           </main>
         </div>
       </div>
-      {/* The mission ticker repeats the status pill and the place, with the
-          real scroll progress; CSS hides it under 1,100px and while a
-          dialog is open, and it steps aside while the tray holds items. */}
-      {!simple && view !== "continuum" && (
-        <Ticker
-          key={placeKey}
-          status={`${statusLabel} · ${statusValue}`}
-          place={placeLabel}
-          hidden={compared.length > 0}
-        />
-      )}
       <CompareTray
         compared={compared}
         view={view}
@@ -2600,10 +2467,6 @@ function ProductApp() {
         }}
       >
         <div className="modal-header">
-          <FrameLine
-            className="modal-frame"
-            label={`UniBench :: ${modal === "export" ? "Export" : "Help & shortcuts"}`}
-          />
           <h2 id="modal-title">
             {modal === "export" ? "Export your research" : "Help & shortcuts"}
           </h2>
@@ -2720,7 +2583,6 @@ function ProductApp() {
           role="status"
           data-leaving={toastLeaving ? "" : undefined}
         >
-          <FrameLine className="toast-frame" label="Notice" />
           <Check size={15} />
           {toast}
           <button
@@ -2755,20 +2617,11 @@ function CosmicKitFixture() {
       aria-label="Cosmic kit"
       style={{
         display: "grid",
-        // One column no wider than the page: a frame line clips inside it.
         gridTemplateColumns: "minmax(0, 1fr)",
         gap: 24,
         marginBottom: 48,
       }}
     >
-      <div data-testid="kit-frame">
-        <FrameLine label="Kit :: frame line :: 527 records" />
-        <FrameLine
-          className="kit-long"
-          label="Kit :: a frame line whose label is long enough to clip at three hundred and twenty pixels wide"
-        />
-        <p>Frame lines: 527 records.</p>
-      </div>
       <div
         data-testid="kit-lcd"
         style={{ display: "flex", flexWrap: "wrap", gap: 24 }}
@@ -2812,7 +2665,6 @@ function CosmicKitFixture() {
       </div>
       <div data-testid="kit-empty">
         <EmptyPanel
-          frame="No match"
           reason={`No benchmark matches 'xyz'. Cleared ${cleared} times.`}
           action={{
             label: "Clear filters",

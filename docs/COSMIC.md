@@ -1,6 +1,6 @@
 # Cosmic: UniBench's instrument design rules
 
-UniBench's dashboard uses the design language of the owner's *cosmic-scale* page: a warm black ground, ember chrome, monospace labels and controls, and instrument motion. Data keeps its own categorical hues. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
+One idea holds the whole site together: **light in the dark**. The ground is nearly black. Data is the only thing that gives light, and it gives it in one colour, the company's ember. Everything else, the words, the buttons and the panels, is one typeface, Inter, on quiet glass with round corners. Data is drawn in the same warm family. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
 
 The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in the code and which tests enforce it.
 
@@ -8,13 +8,15 @@ The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in
 
 | Layer | File | What it holds |
 |---|---|---|
-| Tokens | `src/cosmic/tokens.css` | Colour, type, space, line and motion tokens; the legacy aliases; the metric-matched mono fallback face |
-| Base | `src/cosmic/base.css` | The ground (glows, grille and CRT raster as one tiled background on `.app-shell` that scrolls with the page: fixed or blended full-viewport layers cost a full repaint per scroll frame), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
-| Primitives | `src/cosmic/primitives.css` | Brackets, frame lines, traces, ASCII meters, LCD cells, pixel numerals, dither levels, the `cs-` control, table, tooltip, panel and empty-state skins, square corners, and the plain-case regions (last rule) |
-| Motion | `src/cosmic/motion.css` | Keyframes (dither arrival, type-on, lock flash, power-on, flicker, title cursor, nav scan, spinner) and the reduced-motion net |
+| Tokens | `src/cosmic/tokens.css` | Colour, type, space, line and motion tokens; the legacy aliases; the metric-matched fallback face for code |
+| Base | `src/cosmic/base.css` | The ground (one flat colour), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
+| Primitives | `src/cosmic/primitives.css` | Panel skins, meters, numerals, the `cs-` control, table, tooltip, panel and empty-state skins, round corners, and the plain-case regions (last rule) |
+| Motion | `src/cosmic/motion.css` | Keyframes (honeycomb arrival, lock flash, power-on, loading cell) and the reduced-motion net |
+| Honeycomb | `src/cosmic/comb.css`, `src/cosmic/combMask.ts` | Every bar, meter, legend mark and arrival in honeycomb. `combMask.ts` works out the stencils; the sheets carry them as data URIs (`--comb`, `--cell-full`, `--cell-line`, `--cell-dash`), and `tests/comb-mask.test.ts` holds the two together, in Frontier Pulse too |
+| Light | `src/space/lens.ts` | The one lens every picture is seen through: bloom, depth of field and film. The home page, the Model space, the film (`src/space/gl.ts`) and the simple pages (`src/story/solid.ts`) all end in it |
 | Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
-| Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
-| Pure helpers | `src/cosmic/{pixelGrammar,pixelDither,scramble,hash01,asciiMeter}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
+| Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `CHOSEN`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
+| Pure helpers | `src/cosmic/{pixelGrammar,hash01}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
 
 Import order in `src/main.tsx`:
 
@@ -40,22 +42,22 @@ Light rules left in component sheets are dead code. Their page units delete them
 
 | Token | Hex | Role |
 |---|---|---|
-| `--bg` | `#0e0804` | Page ground, `theme-color`, canvas clear |
-| `--surface` | `#140b06` | Panels and cards |
-| `--surface-raised` | `#1c1008` | Inspector, dialogs, hover row, tooltip body |
-| `--surface-sunken` | `#0a0502` | Rail, input wells, table head band |
-| `--plate` | `#21130a` | Label plates on charts and canvases |
+| `--bg` | `#050403` | Page ground, `theme-color`, canvas clear |
+| `--surface` | `#0d0b0a` | Panels and cards |
+| `--surface-raised` | `#151210` | Inspector, dialogs, hover row, tooltip body |
+| `--surface-sunken` | `#030202` | Rail, input wells, table head band |
+| `--plate` | `#1a1613` | Label plates on charts and canvases |
 
 ### Text (every tier ≥ 4.5:1 on all five surfaces)
 
 | Token | Hex | Lowest contrast |
 |---|---|---|
-| `--text-strong` | `#fbf5ee` | 16.7 |
-| `--text` | `#f3e9dc` | 15.1 |
-| `--muted` | `#b8a690` | 7.7 |
-| `--subtle` | `#a08f7b` | 5.8 |
-| `--missing` | `#928474` | 5.0 |
-| `--ember-text` | `#ff8f3a` | 7.95 |
+| `--text-strong` | `#faf7f4` | 16.8 |
+| `--text` | `#e6e0da` | 13.7 |
+| `--muted` | `#a8a09a` | 7.0 |
+| `--subtle` | `#968e87` | 5.6 |
+| `--missing` | `#8f867f` | 5.0 |
+| `--ember-text` | `#ff8f3a` | 7.9 |
 
 `--missing` is used for missing values, "—", "Undated", "Not surveyed" and the dashed under-rule of an unavailable row.
 
@@ -65,34 +67,35 @@ Light rules left in component sheets are dead code. Their page units delete them
 
 | Token | Hex | ΔE to LOCK | Role |
 |---|---|---|---|
-| `--ember` | `#ff7a1a` | 19.2 | Strokes, LCD body, rules (as alpha), single-series count meters |
-| `--flare` | `#ff8a22` | 16.1 | Prompt `>`, hot strokes, scrollbar, nav scan, bracket hover, count-ups while running |
-| `--gold` | `#ffb057` | **7.9** | **Restricted.** Only a stop in `background-clip:text` ink and in backdrop canvas glyphs |
-| `--hot` | `#fff6e8` | (grey) | LCD head cell, lock-flash peak, `--positive` |
-| `--lock` | `#ffd08a` | 0 | **The cursor (LOCK)** |
+| `--ember` | `#ff7a1a` | 24.5 | Data, strokes, rules (as alpha), and the fill of the one primary button |
+| `--flare` | `#ff8a22` | 21.7 | Hot strokes, scrollbar, count-ups while running |
+| `--gold` | `#ffb057` | 14.0 | **Restricted.** Only a stop in `background-clip:text` ink and in backdrop canvas glyphs |
+| `--hot` | `#fff6e8` | (grey) | Lock-flash peak, `--positive` |
+| `--lock` | `#ffe0c4` | 0 | **The cursor (LOCK)** |
 
 **The LOCK rule.** Cream (`--lock`) together with a shape marks the cursor, and nothing else:
 - the current place;
 - the current selection;
-- the one primary action per view;
 - focus;
 - the hover reticle (`[data-cursor]`).
 
 The shape can be any of these:
-- bracket arms (2 px × 10 px, `.cs-lock`);
+- a ring or an edge of 2 px;
 - a 2 px left edge (rows);
-- a dashed 2 px underline (tabs, rail);
-- a solid cream fill with dark ink (primary, pressed segment, checked box);
+- a solid 2 px underline (tabs, rail);
+- a solid cream fill with dark ink (pressed segment, checked box);
 - a 2 px focus ring;
 - the reticle.
 
-**Aliases.** `--accent`, `--accent-dark` and `--accent-button` all resolve to `--lock`. So every existing `var(--accent)` cursor use, and polish's `--focus-ring` (`0 0 0 2px var(--bg), 0 0 0 4px var(--accent)`), become LOCK with no edit.
+**The primary action is ember.** One button in a view may be filled, and it is filled with the company's own colour, dark ink on it (`--accent-button`, `--on-accent`). Every other button is quiet glass (`--fill`).
+
+**On a painted map** (the observatory, the galaxy, the score stage) many marks are pale, so the ring round the chosen one is `CHOSEN`, the same `#ff8f3a` as `--ember-text`, 2 px wide. It never fills a mark.
+
+**Aliases.** `--accent` and `--accent-dark` resolve to `--lock`. So every existing `var(--accent)` cursor use, and polish's `--focus-ring` (`0 0 0 2px var(--bg), 0 0 0 4px var(--accent)`), become LOCK with no edit.
 
 **Ember, flare and hot may decorate:**
-- rules, brackets at rest and frame lines;
+- informative rules and links;
 - kickers and display ink;
-- the grille and raster;
-- glows up to .28 alpha;
 - the scrollbar, the fuse and chrome meters;
 - the backdrop;
 - single-series count meters (`[data-single-series]`).
@@ -105,19 +108,20 @@ The shape can be any of these:
 States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ unlisted, ◐ deprecated, ? not checked. `--warning` and `--negative` resolve to `--text-strong`, and `--positive` resolves to `--hot`.
 
 **How the rule is enforced.** Separation is by colour, not by a weaker scan. The cursor scan keeps its old window: ΔE ≤ 12 (OKLab × 100), hue < 30°, chroma ≥ .05. The palette keeps everything but LOCK outside that window:
-- kicker ink is `#ff8f3a`, not the reference's `#ffa14f` (ΔE 11.0);
-- gold never paints a box;
-- bracket hover uses flare;
-- the LCD ramp is hot → flare → ember.
+- kicker ink is `#ff8f3a`, ΔE 20 from the cursor;
+- gold never paints a box.
+
+**One measure, one ink.** Bars and cells that show one count or one test are ember (`data-single-series`), however many rows there are: the row's name says which is which. Only a chart that sets several reports side by side, and a category's own legend or scatter, uses other inks.
 
 ### Lines
 
 | Token | Value | Use |
 |---|---|---|
-| `--rule-hi` | `rgba(255,122,26,.50)` | Top rule of panels and grids (decorative) |
-| `--rule-lo` | `rgba(255,138,34,.30)` | Bottom rules and row separators (decorative) |
-| `--bracket` / `--bracket-hot` | ember .46 / flare .78 | Corner brackets at rest and on hover |
-| `--line-mark` | `#a35a22` | **Informative**: axes, ticks, graph edges, version links, baselines (≥ 3.48:1 on every surface) |
+| `--rule-hi` | `rgba(255,246,238,.17)` | Stronger rules (decorative) |
+| `--rule-lo` | `rgba(255,246,238,.085)` | Panel edges and row separators (decorative) |
+| `--bracket-hot` | `rgba(255,246,238,.36)` | A panel's edge on hover (decorative) |
+| `--field-line` | `#6f6862` | The edge of a field, an empty check box or a disc to press (≥ 3:1) |
+| `--line-mark` | `#a35a22` | **Informative**: axes, ticks, graph edges, version links, baselines (≥ 3.4:1 on every surface) |
 
 `--line` maps to `--rule-lo` and `--line-strong` maps to `--rule-hi`. Anything a reader must see to read data uses `--line-mark` or a data ink.
 
@@ -125,45 +129,59 @@ States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ un
 
 These rules are enforced by `tests/domain-colours.test.ts`:
 
-1. Against each of `--ember`, `--flare`, `--gold`, `--ember-text` and `--lock`, every ink is ΔE ≥ 15 away, **or** ≥ 30° of hue away, **or** has chroma < .05.
+1. Against each of `--ember`, `--flare`, `--gold`, `--ember-text` and `--lock`, every ink is ΔE > 12 away (the cursor scan's own window), **or** ≥ 30° of hue away, **or** has chroma < .05.
 2. Every ink is ≥ 4.5:1 on all five surfaces.
-3. Each new or retuned ink is ΔE ≥ 5 from its nearest provider neighbour.
-4. Every component that colours by provider also prints the provider's name or `CompanyMark`.
+3. Mistral, Xiaomi and Tencent are ΔE ≥ 4.5 from their nearest provider neighbour.
+4. Every ink is warm: hue 20–95°, or nearly grey.
+5. Every component that colours by provider also prints the provider's name or `CompanyMark`.
 
-The 14 domain inks and the Journal category inks are unchanged; all of them pass. Only three provider inks change:
+Rule 5 carries the weight. Fourteen domains and fifteen companies in one warm family cannot all be far apart, so colour groups marks and the printed name tells them apart. Rules 1 and 3 were 15 and 5 when the inks ran through every hue.
 
-| Provider | Old | New | Why |
-|---|---|---|---|
-| Mistral AI | `#f0d368` | `#f5a3c7` | The old ink was ΔE 4.7 from the cursor and 8.4 from gold |
-| Xiaomi | `#c6a93b` | `#6fd4d4` | The old ink was ΔE 9.9 from gold |
-| Tencent (new key) | hash fallback | `#6aa5e0` | The release ledger needs an ink for every provider |
+| Ink | Providers | Domains |
+|---|---|---|
+| `#f8f0ed` | OpenAI | Coding |
+| `#efdac2` | xAI | Reasoning |
+| `#d5cdca` | Mistral AI | |
+| `#ddc7ab` | | Language |
+| `#dbb8ab` | Moonshot AI | Creative |
+| `#c4ad93` | DeepSeek | Knowledge |
+| `#aca4a2` | Meta | Retrieval |
+| `#98918d` | Tencent | |
+| `#a58a66` | | Efficiency |
+| `#b49873` | Xiaomi | |
+| `#b5853f` | Google | Science |
+| `#bd6c01` | Alibaba | Agents |
+| `#b47a53` | Z.ai | Mathematics |
+| `#bb8271` | MiniMax | Multimodal |
+| `#bb6a51` | Anthropic | Safety |
+| `#a27c71` | NVIDIA | Robotics |
+| `#9d7b4d` | | Professional |
+| `#847f7a` | Thinking Machines Lab | Unresolved |
 
-Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js`, with the same inks.
+Frontier Pulse and the Telegram bot's pictures (`api/_lib/draw.js`) keep copies of the provider map with the same inks; `tests/bot-screens.test.ts` holds the bot to it.
 
 ### Frontier Pulse
 
 The story wears the same system in two sheets, loaded after the older ones. `public/continuum/pulse/95-cosmic.css` sets the ground, inks, type, corners and controls. `public/continuum/pulse/96-compose.css` places and paces them: margins, the Scenario card, and the marks that light. The sheets before them keep each chapter's own layout, `97-scenes.css` belongs to the scroll scenes, and `98-chapters.css`, the last, draws the tools with the same unit squares (`docs/DESIGN.md`).
 
 - Its colours equal `src/cosmic/tokens.css` (`tests/pulse-upgrade.test.ts` lists them), except `--missing`, which is one step lighter because the field draws it as a 1px outline, and `tests/e2e/pulse-parity.spec.ts` holds the drawn page to the dashboard's own computed values.
-- `--accent` is the LOCK: cream marks the reader's place, choice, focus and the primary action. The canvas draws neutral marks in ember through `__PULSE_INK__`.
-- A chapter opens with a frame line (`+--[ 04 / THE COMPARISON ]---`), a two-ink title and a cursor. The line draws dash by dash, the cursor lands after the last word, blinks once and stays; all of it ends inside the chapter's 800 ms.
-- **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does.
-- **Raster in headlines only.** The scan gaps show in headlines from 761 px up. Figures, and everything on a phone, are whole ink.
+- `--accent` is the LOCK: cream marks the reader's place, choice and focus; the primary action is an ember pill. The canvas draws neutral marks in ember through `__PULSE_INK__`.
+- A chapter opens with its number and name and a title in two inks, strong and quiet. All of it ends inside the chapter's 800 ms. No brackets, dashes or capitals.
+- **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does. The chapter strip names every chapter and scrolls, with the current one in the middle; the tools stand on the screen's foot from edge to edge; and the first chapter prints no name on its canvas, where the arcs would strike it through.
+- **Whole ink.** No headline, figure or bar is cut by lines. Counts and shares are honeycomb.
 - **One statement per fact.** Scenario states its cutoff once, over the scale it is drawn on. Its labels are everyday words (score cutoff, models per item, checks per item, retries per item), and the arithmetic is written out under the plan. On a phone the results that pass and the most calls and cost a plan can take stay in view, in a strip under the bars, while the sheet is used. No number is ever cut short: `tests/e2e/pulse-compose.spec.ts` holds the largest amounts to their places at 320, 360 and 393 px.
 - **The company mark** (`docs/brand/README.md`) is ember with one white-hot tile (`--hot`), never cream: cream in the chrome is the reader's place.
-- A result that starts to pass the cutoff lights once in cream and settles to its own ink. A primary button is a key with a shadow under it, and it goes down when pressed.
-- Marks sink under words: `integration.js` measures the text of the chapter and dims any dot that would run beneath it.
+- A result that starts to pass the cutoff lights once in cream and settles to its own ink. A primary button is an ember pill, and it gives a little when pressed.
+- Marks sink under words: `integration.js` measures the text of the chapter and takes any dot that would run beneath it out of sight.
 
 ## Type
 
-Monospace is the instrument's voice. Inter is kept for running prose only.
+Inter sets everything: titles large, tight and medium-weight (540 to 640), sentences and labels quiet and regular. A title may be said in two inks, the point in `--text-strong` and the rest in `--subtle`.
 
-- **`--font-mono`:** `"IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, …`. Weights 400 and 700 only, which `weightAudit` enforces.
-  - The 400 face loads with the app. 700 loads at idle (the warm-up in `App.tsx`).
-  - The fallback face is a local monospace scaled to Plex Mono's metrics (advance .600, ascent 1.025, descent .275), so a cold load keeps every line height.
-- **`--font-prose`:** Inter Variable, used only inside `.cs-prose`. That covers Journal bodies and card decks, Evidence prose, the Model Card deck and scope notes, the Help dialog body, and inspector notes longer than one sentence.
-- **Staging.** The legacy `--sans`, `--mono` and `--code-font` stay Inter for now. Each page unit sets `--sans: var(--font-mono); --mono: var(--font-mono)` on its own view root in its page sheet. U19 then moves the alias to `:root`.
-- **Uppercase** comes from CSS only (`text-transform`). It applies to kickers, frame lines, table heads, chips, meta rows, the status pill, the ticker, rail and palette group heads, buttons, tabs and segmented controls. Source text and accessible names stay sentence case.
+- **`--font-prose`:** Inter Variable, also `--sans`, bundled with the site.
+- **`--font-mono`:** `"IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, …`, for text that is code and for the old field's glyphs, never for a title, a figure or a button. Weights 400 and 700 only, which `weightAudit` enforces. The fallback face is a local monospace scaled to Plex Mono's metrics, so a cold load keeps every line height.
+- **Figures** in a column use Inter's tabular numerals.
+- **Sentence case.** No label, button or tab is set in capitals, in the source or by CSS.
 - **Floors:** 12 px for any visible text (`--type-label`), 14 px for controls and data cells, 15 px for body text. The only exception is 8 px glyph art, which must be `[data-glyph-art][aria-hidden="true"]` and contain ramp characters only (no letters or digits). `textFloor` exempts exactly that case.
 
 | Token | Value | Use |
@@ -177,8 +195,8 @@ Monospace is the instrument's voice. Inter is kept for running prose only.
 | `--type-body` | 15 px | Data-tier body |
 | `--type-prose` | 17 px, Inter, 68ch | `.cs-prose` |
 | `--type-data` | 14 px | Table cells, inspector values, legends |
-| `--type-control` | 14 px, uppercase, .08em | Buttons, tabs, inputs |
-| `--type-label` | 12 px, uppercase, .06em | Kickers, heads, chips, frame lines, axis labels |
+| `--type-control` | 14 px | Buttons, tabs, inputs |
+| `--type-label` | 12 px | Kickers, heads, chips, axis labels |
 
 ### Plain-case regions
 
@@ -187,7 +205,6 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 | Region | Read by |
 |---|---|
 | `aside.inspector` | inspector-upgrade.spec.ts:790, :808, :920 |
-| `.comparison-view` | compare-lab-upgrade.spec.ts:788 |
 | `[data-testid^="frontier-observation"]` | button-contracts:321, frontier-quality:142, frontier:111, :170 |
 | `[data-testid="frontier-release-dossier"] h4` | frontier-upgrade.spec.ts:155 |
 | `.fl-harness-value` | frontier-upgrade.spec.ts:1132 |
@@ -200,39 +217,34 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 
 ## Shape
 
-- **Radius 0 everywhere.** Panels, buttons, fields, chips, dialogs, tooltips and the compare tray are square. The exceptions are true circles in charts, the 7 px rail end cap and `CompanyMark`.
-- **Panels** have a top rule (`--rule-hi`), a bottom rule (`--rule-lo`) and corner brackets (`.cs-bracketed`), with no side borders.
-- **Frame lines** are written `<span class="cs-frame" data-frame="RESEARCH :: BENCHMARK GRAPH">`. They are drawn as pseudo-content with empty alternative text, so they never enter `textContent` or an accessible name. The label must also exist as real text nearby.
-- **ASCII meters** (`asciiMeter(count, total)`) show only a real ratio of two counts. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
+- **Round corners, one scale.** A panel or a dialog is 18 px (`--panel-radius`), a field, a menu or a card inside a panel 12 px (`--control-radius`), a button or a chip a full pill (`--round`). Something inside something else is never rounder than what holds it. Data keeps its own shape: a light, or a honeycomb cell, by the rule in [the design system](DESIGN.md#lights-cells-and-tiles). `CompanyMark` keeps its own.
+- **Panels** are a surface one step above the ground with a thin light edge (`--line`), and space. A bar that floats over the page is glass (`--glass`) with a blur behind it. A title rests clear of its line and is never crossed by it.
+- **Meters** (`<LcdStrip>`, a strip of honeycomb) show only a real ratio of two counts, lit to its exact share. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
 
 ## Motion
 
-Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: dither 480 ms, decode 640 ms, scramble 360 ms, type-on 600 ms, lock flash 420 ms, power-on 200 ms.
+Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: honeycomb arrival 480 ms, lock flash 420 ms, power-on 200 ms.
 
-**Steps law:**
-- Instrument state changes (meters, numerals, frame type-on, flashes) move in `steps()`.
+Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels out of a slight blur; it never grows from nothing. A press gives (`scale(.97)`).
+
+**Laws:**
+- Counts and numerals change in whole numbers; everything else eases.
 - Flashing stays under 3 per second.
 - Values never overshoot.
 
-**The dither arrival.** A block opts in with `.cs-dither`. `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it arrives through the 16 ordered-dither levels. `tests/pixel-dither.test.ts` checks the masks against `levelMask()` byte for byte.
+**The honeycomb arrival.** A block opts in with `.cs-dither` (its old name). `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it opens as a honeycomb whose cells grow until they meet. `tests/comb-mask.test.ts` checks the masks against `openMask()` byte for byte.
 
 ### The ambient whitelist (no infinite animation in chrome)
 
-Finite effects are marked `[data-ambient]`:
-- the nav scan makes 2 passes per arrival;
-- the docked title cursor blinks 3 times, then holds lit (on story heroes it blinks while on screen, for at most 30 s);
-- the ticker sheen makes 1 pass;
-- the hero glitch makes 2 bursts on arrival.
-
-Story backdrops settle to a still frame 8 s after the last input.
+Finite effects are marked `[data-ambient]`. Story backdrops settle to a still frame 8 s after the last input.
 
 **The only infinite loops** are:
 - the Observatory rotation;
 - the Pulse radar;
-- progress during a real load, fetch or replay (the ASCII spinner, for example);
+- progress during a real load, fetch or replay (one breathing cell, for example);
 - the Agent monitor lamp while a simulation the reader started is playing.
 
-The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. On the front page's test run a tile is one point out of 100, not a record, and the score is printed only after the last tile has landed (T-4).
+The Overview's simple page opens on its own number, written with every result in view (`numeral` in `src/story/numerals.ts`): one cell per result, in the order of their reports, and one real result named beside it. The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. No square grid stands behind a chart anywhere: where a picture needs depth or a sense of place, it is a honeycomb.
 
 At rest (14 s with no input) every page is still. `sampleFrames` hides a `[data-ambient]` element only while it has a running, finite animation that started less than 14 s ago. An endless loop, an effect still playing after the window, or a script that moves the element frame by frame is never hidden, so a stillness check sees it. Under reduced motion nothing is masked at all: `reducedMotionPass` compares its screenshots unmasked, because ambient decoration must be still there too. A block parked at dither level 0 (`[data-px="0"]`) is drawn at full opacity under both reduced-motion triggers.
 
@@ -246,12 +258,12 @@ Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[
 
 ## Truth rules for cosmic readouts (T-1..T-7)
 
-- **T-1.** Every frame-line label, trace, ticker, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
+- **T-1.** Every trace, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
 - **T-2.** No `LIVE`. The lamp is static and the word is `SNAPSHOT`.
-- **T-3.** ASCII meters and LCD bars show only counts or ratios of counts, always with words.
-- **T-4.** Count-ups apply only to counts and start from 10. Measured values never count, roll or decode.
-- **T-5.** Decode and scramble never change DOM text. They never run on values, on names in data cells, or on labels quoted in the Journal or `pulseGuide`.
-- **T-6.** The computed `content` of `.cs-frame, .cs-trace, .cs-ticker, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.
+- **T-3.** Meters and bars show only counts or ratios of counts, always with words.
+- **T-4.** Count-ups apply only to counts and start from 10. Measured values never count or roll.
+- **T-5.** Words are readable from the first frame. No title, label or value ever passes through random letters.
+- **T-6.** The computed `content` of `.cs-trace, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.
 - **T-7.** Every date drawn solid is confirmed. Every hollow date has the word "Unverified" in its accessible name.
 
 ## The audits (`tests/e2e/helpers/audit.ts`)
@@ -259,7 +271,7 @@ Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[
 | Check | What it proves |
 |---|---|
 | `amberScan` (the cursor scan) | No cursor colour outside a state. Display ink clipped to text is skipped. `[data-cursor]` counts as a state |
-| `chromeOnDataScan` | No ember family on `[data-series]`, `[data-ink]`, `.ev-mark`, `[data-state]` or availability words. Only `[data-single-series]` count meters are exempt, and states never are. The cream cursor sits inside gold's window (ΔE 7.9), so a colour nearer to `--lock` than to every chrome stop is left to the cursor scan: LOCK may mark a selected series, a ring or a primary fill, and gold on data still fails |
+| `chromeOnDataScan` | No ember family on `[data-series]`, `[data-ink]`, `.ev-mark`, `[data-state]` or availability words. Only `[data-single-series]` count meters are exempt, and states never are. A colour nearer to `--lock` than to every chrome stop is left to the cursor scan: LOCK may mark a selected series or a ring, and gold on data still fails |
 | `cursorShape` | Every visible state carries a shape as well as a colour. A box shadow counts only when it is hard (no blur) and 2px or more: a soft drop shadow or a glow is depth, not a shape |
 | `weightAudit` | Plex Mono appears only at 400 and 700 |
 | `textFloor` | ≥ 12 px text; aria-hidden glyph art is exempt |

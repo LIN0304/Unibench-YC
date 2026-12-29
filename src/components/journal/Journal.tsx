@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useDeferredValue,
   useEffect,
   useId,
@@ -21,23 +23,19 @@ import {
   X,
 } from "lucide-react";
 import {
-  FrameLine,
   LcdMeter,
   SectionRail,
-  TitleCursor,
-  useDecode,
   useLongWordGuard,
 } from "../../cosmic";
-import { CosmicBackdrop } from "../../cosmic/CosmicBackdrop";
 import {
   articlePosts,
   categoryColors,
   categoryCounts,
   categoryLabels,
   citation,
+  essaysWithPicture,
   journalFront,
   journalPosts,
-  journalRainTokens,
   journalSeries,
   postBySlug,
   journalDate,
@@ -58,6 +56,7 @@ import type {
 import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { inApp } from "./FigureChip";
 import type { OpenDestination } from "./FigureChip";
+import type { FigureView } from "../../lib/journalFigures";
 import { JournalCover } from "./JournalCover";
 import { Markdown, renderInline } from "./Markdown";
 import { ReleaseDateline } from "./ReleaseDateline";
@@ -73,29 +72,21 @@ const FRONT_TITLE = "Notes from the evidence desk";
 /**
  * A Journal page's h1 (D-24). The heading itself stays App's focus and
  * view-transition target (titleRef); its words sit in one display-ink span,
- * and that span is what decodes and what the long-word guard sizes. App
- * decodes and guards the shell's own title ("Journal") on the h1, which
- * carries no display ink here, so only the span's frames are ever painted.
- * The text node never changes and the name is the title throughout. The
- * front page is a story hero and decodes on every arrival; an article is a
- * data page and decodes on its first visit in a session.
+ * and that span is what the long-word guard sizes. App guards the shell's
+ * own title ("Journal") on the h1, which carries no display ink here.
  */
 function JournalTitle({
   title,
   titleRef,
-  arrival,
   story = false,
   id,
 }: {
   title: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
-  /** Names the arrival: a new key replays the decode and the cursor. */
-  arrival: string;
   story?: boolean;
   id?: string;
 }) {
   const ink = useRef<HTMLSpanElement>(null);
-  useDecode(ink, title, arrival, { once: story ? "always" : "session" });
   useLongWordGuard(ink, title);
   return (
     <h1
@@ -107,7 +98,6 @@ function JournalTitle({
     >
       <span ref={ink} className="jr-title-ink cs-display">
         {title}
-        <TitleCursor key={arrival} />
       </span>
     </h1>
   );
@@ -119,10 +109,13 @@ interface Props {
   /** `shared`: the clicked title, which flies into the article's heading. */
   onOpenPost: (slug: string, shared?: HTMLElement | null) => void;
   onNavigate: (view: JournalLink["view"]) => void;
-  onOpenSource: (sourceId: string, metricId?: string) => void;
+  onOpenSource: (sourceId: string, metricId?: string, modelId?: string) => void;
   onOpenModel: (modelId: string) => void;
   onOpen: OpenDestination;
 }
+
+/** The picture an essay opens with, for the essays that have one. */
+const Essay = lazy(() => import("../../story/Essay"));
 
 const filterLabels: Record<JournalCategory, string> = {
   guide: "Guides",
@@ -353,25 +346,8 @@ function JournalIndex({ titleRef, onOpenPost, onNavigate }: Props) {
 
   return (
     <div className="jr jr-index">
-      {/* The masthead is the Journal's story band: the cipher rain spells
-          only the category names below (journalRainTokens), the frame line
-          counts the posts the issue strip counts in words, and every block
-          of copy is a rect the rain gives way to. */}
+      {/* The masthead: what the Journal is, and the issue strip. */}
       <header className="jr-masthead" data-cs-scene="">
-        {/* The 2D field's cipher rain (U2): its chunk loads only here and
-            on the other story bands, and it settles 8 s after the last
-            input; under reduced motion it draws one still frame. */}
-        <CosmicBackdrop
-          variant="field"
-          rainTokens={journalRainTokens}
-          release
-          className="jr-backdrop"
-        />
-        <FrameLine
-          className="jr-masthead-frame"
-          label={`UNIBENCH JOURNAL :: ${journalPosts.length} POSTS`}
-          typeOn
-        />
         <span className="jr-kicker" data-fx-exclude="">
           UniBench Journal
         </span>
@@ -379,7 +355,6 @@ function JournalIndex({ titleRef, onOpenPost, onNavigate }: Props) {
           <JournalTitle
             title={FRONT_TITLE}
             titleRef={titleRef}
-            arrival="journal"
             story
           />
         </div>
@@ -549,7 +524,6 @@ function JournalFront({
 
       <SeriesPath
         id="start-here"
-        chapter="01"
         posts={path}
         read={read}
         onOpenPost={onOpenPost}
@@ -561,10 +535,6 @@ function JournalFront({
       >
         <div className="jr-section-head">
           <div>
-            <FrameLine
-              className="jr-section-frame"
-              label="02 :: ESSAYS AND FIELD NOTES"
-            />
             <h2
               id="jr-essays-title"
               className="cs-display cs-h2"
@@ -593,7 +563,6 @@ function JournalFront({
 
       <SeriesPath
         id="inside-pulse"
-        chapter="03"
         posts={pulse}
         read={read}
         onOpenPost={onOpenPost}
@@ -602,7 +571,6 @@ function JournalFront({
       <section className="jr-desk cs-dither" aria-labelledby="jr-desk-title">
         <div className="jr-section-head">
           <div>
-            <FrameLine className="jr-section-frame" label="04 :: REPORT DESK" />
             <h2
               id="jr-desk-title"
               className="cs-display cs-h2"
@@ -612,8 +580,8 @@ function JournalFront({
             </h2>
             <p>
               A generated digest for every other imported report, newest first.
-              Each cover is its report: one square per score cell, drawn by what
-              the report printed.
+              Each cover is its report: one honeycomb cell per score, drawn by
+              what the report printed.
             </p>
           </div>
         </div>
@@ -960,11 +928,6 @@ function JournalArticle({
         aria-labelledby="jr-title"
       >
         <header className="jr-article-head">
-          <FrameLine
-            className="jr-article-frame"
-            label={`UNIBENCH JOURNAL :: ${categoryLabels[post.category]} :: ${post.date ? postDay(post.date) : "UNDATED"}`}
-            typeOn
-          />
           <div className="jr-head-tags">
             <CategoryPill post={post} />
             {series && (
@@ -977,7 +940,6 @@ function JournalArticle({
             id="jr-title"
             title={post.title}
             titleRef={titleRef}
-            arrival={`journal:${post.slug}`}
           />
           <p className="jr-dek">{post.dek}</p>
           <div className="jr-byline">
@@ -1041,6 +1003,23 @@ function JournalArticle({
         )}
         {post.kind === "digest" && post.summary.cells > 0 && (
           <ReportMatrix summary={post.summary} />
+        )}
+        {essaysWithPicture.has(post.slug) && (
+          <Suspense fallback={<div className="jr-picture" />}>
+            <Essay
+              key={post.slug}
+              slug={post.slug}
+              open={(go) => {
+                if (go.to === "report") onOpenSource(go.id, go.test, go.model);
+                else if (go.to === "everything" && go.view)
+                  onOpen({
+                    view: go.view as FigureView,
+                    label: "UniBench",
+                    params: go.params,
+                  });
+              }}
+            />
+          </Suspense>
         )}
 
         <div className="jr-layout">
@@ -1244,14 +1223,12 @@ function CompactContents({
 /** A numbered series with read progress; the next unread part is marked. */
 function SeriesPath({
   id,
-  chapter,
   posts,
   read,
   onOpenPost,
 }: {
   id: SeriesId;
   /** The section's number on the front page, for its frame line. */
-  chapter: string;
   posts: ArticlePost[];
   read: Set<string>;
   onOpenPost: OpenPost;
@@ -1272,10 +1249,6 @@ function SeriesPath({
     >
       <div className="jr-section-head">
         <div>
-          <FrameLine
-            className="jr-section-frame"
-            label={`${chapter} :: ${series.title}`}
-          />
           <span className="jr-kicker">
             {article} {parts}-part series
           </span>

@@ -84,8 +84,9 @@
 .design-v2 .ontology-map.galaxy-map-viewport {
   overflow: hidden;
   min-width: 0;
-  background: #080e18;
-  border: 1px solid #273748;
+  background: #100d0b;
+  border: 1px solid #383532;
+  border-radius: var(--panel-radius);
 }
 
 .galaxy-loading {
@@ -97,7 +98,7 @@
   gap: 16px;
   padding: 24px;
   text-align: center;
-  color: #edf5fd;
+  color: #fbf2eb;
 }
 
 .galaxy-loading strong {
@@ -106,7 +107,7 @@
 }
 
 .galaxy-loading > span:last-child {
-  color: #a4b4c5;
+  color: #bdafa4;
   font-size: 14px;
 }
 
@@ -115,8 +116,8 @@
 .galaxy-loading-orbit {
   width: 58px;
   height: 58px;
-  border: 1px solid #466778;
-  border-top-color: #d7e2ee;
+  border: 1px solid #6b5f55;
+  border-top-color: #ebded3;
   border-radius: 50%;
   transform: rotate(-35deg) scaleY(0.65);
 }
@@ -136,7 +137,7 @@
    The pressed button keeps its own fill until the pill is placed, so the
    choice reads without JS. Its keyboard focus keeps the global ring. */
 .map-panel .segmented-control.has-sliding-indicator::after {
-  border-radius: 4px;
+  border-radius: var(--round);
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }
@@ -176,17 +177,16 @@
   gap: 4px;
   min-width: 0;
   margin: 0;
-  padding: 0 0 0 12px;
+  padding: 0;
   font-size: var(--type-figure);
   line-height: 0.9;
 }
 .design-v2 .map-panel .map-kicker-figure {
   flex: none;
   margin-bottom: calc(-1 * (var(--cross-figure) + 0.09em));
-  padding: 0 8px;
-  background: var(--surface);
+  padding: 0 8px 0 0;
   color: var(--text-strong);
-  font: 620 var(--type-figure) / 0.9 var(--sans);
+  font: 560 var(--type-figure) / 0.9 var(--font-prose);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
   white-space: nowrap;
@@ -221,7 +221,6 @@
   padding: calc(0.34 * var(--type-figure) + 8px) 0
     calc(0.34 * var(--type-section) + 8px);
   border: 0;
-  border-block: 1px solid var(--line-strong);
   border-radius: 0;
   background: var(--surface);
   background-image: none;
@@ -235,8 +234,8 @@
 /* Phones keep a 760px plot in a scroller (k ≈ 1.03 there); from a 600px
    frame the plot fits it and --map-k compensates its type. A wide frame
    gives the plot its full width while the whole figure (numeral, plot,
-   plate and its line: 104-121px beyond the plot, measured at 1,440 and
-   1,920, so 130px with a margin) still fits one screen under the top bar;
+   plate and its line: up to 163px beyond the plot, measured at 1,440 and
+   1,920) still fits one screen under the top bar;
    a short screen keeps it at 1,080px at least, centred. */
 .design-v2 .map-panel .map-figure .map-svg {
   display: block;
@@ -255,7 +254,7 @@
     width: 100%;
     max-width: max(
       1080px,
-      calc((100svh - var(--topbar-h, 62px) - 130px) * 1000 / 630)
+      calc((100svh - var(--topbar-h, 62px) - 163px) * 1000 / 630)
     );
     margin-inline: auto;
   }
@@ -441,7 +440,7 @@
 .design-v2 .map-panel .map-svg .map-count {
   font-family: var(--sans);
   font-size: calc(16px * var(--map-k));
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   fill: var(--text-strong);
 }
@@ -476,26 +475,54 @@
   stroke-width: 1.5px;
 }
 
-/* Treemap: tiles at 12% of their ink with a 1px ink edge. */
+/* The honeycomb map (lib/honeycombMap.ts): one cell a record, brighter where
+   a capability has more of them, inside one ember outline. */
 .design-v2 .map-panel .map-svg .treemap-group {
   cursor: pointer;
   outline: none;
   scroll-margin: calc(var(--topbar-h) + 8px) 32px 16px;
 }
 .design-v2 .map-panel .map-svg .treemap-group > .treemap-tile {
-  fill: color-mix(in srgb, var(--ev-ink-drawn) 12%, transparent);
+  fill: color-mix(
+    in srgb,
+    var(--ember) calc(12% + var(--heat, 0) * 36%),
+    transparent
+  );
   fill-opacity: 1;
-  stroke: var(--ev-ink-drawn);
-  stroke-width: 1px;
-  stroke-opacity: 1;
+  stroke: none;
+  transition: fill 160ms ease-out;
+}
+.design-v2 .map-panel .map-svg .treemap-hit {
+  fill: transparent;
+  stroke: none;
+}
+.design-v2 .map-panel .map-svg .treemap-edge {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.design-v2 .map-panel .map-svg .treemap-group:hover > .treemap-tile {
-  fill: color-mix(in srgb, var(--ev-ink-drawn) 20%, transparent);
+.design-v2 .map-panel .map-svg .treemap-tile.is-unresolved {
+  fill: color-mix(in srgb, var(--muted) 22%, transparent);
 }
-.design-v2 .map-panel .map-svg .treemap-group[data-indexed] > .treemap-tile {
+.design-v2 .map-panel .map-svg .treemap-edge.is-unresolved {
+  stroke: var(--muted);
+}
+.design-v2 .map-panel .map-svg .treemap-group:hover > .treemap-tile {
+  fill: color-mix(
+    in srgb,
+    var(--ember) calc(24% + var(--heat, 0) * 36%),
+    transparent
+  );
+}
+.design-v2 .map-panel .map-svg .treemap-group[data-indexed] > .treemap-edge {
   stroke: var(--text-strong);
   stroke-width: 2px;
+}
+.design-v2 .map-panel .map-svg .treemap-group > text {
+  text-anchor: middle;
+  pointer-events: none;
 }
 .design-v2 .map-panel .map-svg .treemap-label {
   font-size: calc(21px * var(--map-k));
@@ -503,7 +530,7 @@
   fill: var(--text-strong);
 }
 .design-v2 .map-panel .map-svg .treemap-key {
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .design-v2 .map-panel .map-svg .treemap-count {
@@ -707,7 +734,7 @@
   gap: 8px;
   min-height: 28px;
   padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--text);
   font: 13px/1.4 var(--sans);
   text-align: left;
@@ -720,8 +747,9 @@
   width: 12px;
   height: 12px;
   border: 1px solid var(--ev-ink-drawn);
-  border-radius: 2px;
   background: color-mix(in srgb, var(--ev-ink-drawn) 12%, transparent);
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 
 @container map-panel (max-width: 560px) {

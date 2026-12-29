@@ -24,7 +24,7 @@ async function home(
 ): Promise<Frame> {
   await page.setViewportSize({ width, height });
   if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pulse");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;
@@ -50,9 +50,9 @@ test("the field's release rail says what the snapshot holds for each release", a
       /^\d/.test(text) ? "cells" : "registry",
     );
   }
-  // Beside the name where the rail is wide, under it where it is narrow; a
-  // row always holds its label, and rows never overlap.
-  for (const width of [1440, 1024]) {
+  // Beside the name in the list, under it on a phone's strip of cards; a row
+  // always holds its label, and rows never overlap.
+  for (const width of [1440, 1024, 440]) {
     await page.setViewportSize({ width, height: 800 });
     await nextFrame(frame);
     const layout = await frame.evaluate(() =>
@@ -63,6 +63,8 @@ test("the field's release rail says what the snapshot holds for each release", a
         return {
           top: box.top,
           bottom: box.bottom,
+          left: box.left,
+          right: box.right,
           label: label.bottom,
           under: label.top >= name.bottom - 0.5,
         };
@@ -70,8 +72,12 @@ test("the field's release rail says what the snapshot holds for each release", a
     );
     layout.forEach((row, i) => {
       expect(row.label).toBeLessThanOrEqual(row.bottom + 0.5);
-      expect(row.under).toBe(width <= 1100);
-      if (i) expect(row.top).toBeGreaterThanOrEqual(layout[i - 1].bottom - 0.5);
+      expect(row.under).toBe(width <= 760);
+      const last = layout[i - 1];
+      if (i)
+        expect(
+          Math.max(row.top - last.bottom, row.left - last.right),
+        ).toBeGreaterThanOrEqual(-0.5);
     });
   }
 });
@@ -378,6 +384,43 @@ test("the field keeps its figures clear of its promise on short screens", async 
     [1366, 768],
   ] as const) {
     const frame = await home(page, { width, height });
+    // The first screen is the promise, its two actions and the galaxy: whole,
+    // and nothing over them.
+    const promise = await frame.evaluate(() =>
+      ["#hero-title, .hero-title", ".hero-note p", ".pj-cta", ".pj-door"].filter(
+        (selector) => {
+          const part = document.querySelector<HTMLElement>(selector)!;
+          const box = part.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            box.left + Math.min(40, box.width / 2),
+            box.top + box.height / 2,
+          );
+          return (
+            box.bottom >
+              document.querySelector(".transport")!.getBoundingClientRect()
+                .top ||
+            !(hit && (part.contains(hit) || hit.contains(part)))
+          );
+        },
+      ),
+    );
+    expect(promise, `${width}×${height}`).toEqual([]);
+    await expect(
+      frame.getByRole("link", { name: "Explore the dashboard" }),
+    ).toBeVisible();
+    // The figures come up under it as the reader scrolls.
+    await page.mouse.move(width / 2, height / 2);
+    await page.mouse.wheel(0, height * 0.6);
+    await expect
+      .poll(() =>
+        frame
+          .locator(".hero-stats b")
+          .first()
+          .evaluate((figure) =>
+            Number(getComputedStyle(figure.parentElement!).opacity),
+          ),
+      )
+      .toBe(1);
     const covered = await frame.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>(".hero-stats b")]
         .filter((figure) => {
@@ -391,8 +434,5 @@ test("the field keeps its figures clear of its promise on short screens", async 
         .map((figure) => figure.textContent),
     );
     expect(covered, `${width}×${height}`).toEqual([]);
-    await expect(
-      frame.getByRole("link", { name: "Explore the dashboard" }),
-    ).toBeVisible();
   }
 });

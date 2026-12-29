@@ -84,7 +84,7 @@ function standingWords(c: RouteCandidate, route: StepRoute) {
       return route.deciding
         ? `Not in ${name}`
         : route.state === "no-evidence"
-          ? "NO COMPARATIVE EVIDENCE"
+          ? "No comparative evidence"
           : "No evaluation chosen yet";
   }
 }
@@ -366,7 +366,7 @@ const MissionInspectorView = forwardRef<
         </p>
       ) : (
         <p className="step-route-empty">
-          <span className="routing-state">NO COMPARATIVE EVIDENCE</span> This
+          <span className="routing-state">No comparative evidence</span> This
           report has no evaluation in this step's domains with two or more
           numbers.
         </p>
@@ -553,7 +553,7 @@ const MissionInspectorView = forwardRef<
           choose
         ) : (
           <p className="routing-empty">
-            <span className="routing-state">NO COMPARATIVE EVIDENCE</span>
+            <span className="routing-state">No comparative evidence</span>
             This report has no evaluation in this step's domains (
             {step.domains.join(", ")}) with two or more numbers, so no model can
             be routed from it.

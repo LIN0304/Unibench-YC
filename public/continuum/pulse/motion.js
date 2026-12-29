@@ -56,7 +56,6 @@
   // before +1,000 ms but is sampled after it (a heavy one) reads the timeline
   // of its own start, and still reads the wedge whole.
   const SWEEP_AT = 800;
-  const WIDE = matchMedia("(min-width: 761px)");
   const hero = $(".panel.hero");
   // The chapter the story opened at, as the story noted it before any
   // module loaded: a chapter change made while they load (go(k) from a
@@ -71,16 +70,6 @@
     delete body.dataset.pjMoved;
     moved ??= "input";
   };
-
-  // Where the gather starts: the centre of the "2,022" numeral, in layout
-  // units. Read before the lift makes anything visible.
-  function numeralCentre() {
-    const total = app.index.data.observations.length;
-    const numeral = $$(".hero-stats b").find((figure) => Number(figure.textContent.replace(/,/g, "")) === total);
-    const box = numeral?.getBoundingClientRect();
-    if (!box?.width || !innerWidth || !innerHeight) return null;
-    return { x: (box.left + box.width / 2) / innerWidth, y: (box.top + box.height / 2) / innerHeight, total };
-  }
 
   function lift(landing) {
     // The core's own fail-safe (integration.js) may have shown the story
@@ -99,9 +88,6 @@
     // reader has seen, and its chapter settles at once, with no count.
     const held = body.classList.contains("pj-boot");
     const play = landing && !moved && !motionOff() && held;
-    // At 761 px and wider, chapter 00 lands by gathering the field out of
-    // its numeral, in the same task that makes the field visible.
-    const centre = play && act === 0 && WIDE.matches ? numeralCentre() : null;
     body.classList.remove("pj-boot");
     body.dataset.pjLifted = String(Math.round(performance.now()));
     if (play) body.dataset.pjLanding = "";
@@ -116,30 +102,23 @@
     // and so does a story the early fail-safe had already shown.
     kit.arriveFirst?.({ landing: play, quick: moved === "input" || (!held && !motionOff()) });
     // The landing's clock starts once the lift's own work is done, so the
-    // first frame the reader sees is its first frame: the marks still on
-    // the numeral, the figures at 10, the poster not yet wiped. The lift's
+    // first frame the reader sees is its first frame: the marks still in
+    // the galaxy's heart, the figures at 10, the poster not yet wiped. The lift's
     // time is restated with it (ms since the time origin).
     const at = performance.now();
     body.dataset.pjLifted = String(Math.round(at));
     if (!play) return;
-    // The gather starts on the field's first drawn frame (hook H1b), so the
-    // first thing the reader sees of the field is always the marks on the
-    // numeral, and it is complete by +600 ms however late that frame comes.
-    if (centre) {
-      const { x, y, total } = centre;
-      app.morphFrom(Array.from({ length: total }, () => ({ x, y, z: 0, alpha: 0 })), at + MORPH_MS);
-    }
     const settle = ms("--motion-settle", 560), disclose = ms("--motion-disclose", 200), ease = standard();
-    // The field's contours and labels fade in with the gather; on phones,
-    // or on a story opened at another chapter, the field is simply shown in
-    // its final arrangement.
-    if (centre) $("#semantic-canvas")?.animate([{ opacity: 0 }, {}], { duration: settle, easing: ease });
-    else $("#world")?.animate([{ opacity: 0 }, {}], { duration: disclose, easing: ease });
+    // Chapter 00's galaxy unwinds out of its heart on the lift
+    // (pulse/galaxy.js), and the field's contours and labels fade in with
+    // it. A story opened at another chapter is simply shown as it stands.
+    if (act === 0) $("#semantic-canvas")?.animate([{ opacity: 0 }, {}], { duration: settle, easing: ease });
+    $("#world")?.animate([{ opacity: 0 }, {}], { duration: disclose, easing: ease });
     // The sweep has circled since the radar was built (so its pings keep
     // their phase); only its wedge's opacity arrives.
     if (act === 0) $(".pj-radar-sweep")?.animate([{ opacity: 0 }, {}], { delay: SWEEP_AT, duration: ms("--motion-ack", 110), easing: ease, fill: "backwards" });
     // Everything the lift started runs on the lift's clock, not on the first
-    // frame after it (which the gather and the rise make a heavy one).
+    // frame after it (which the opening and the rise make a heavy one).
     for (const run of document.getAnimations())
       if (run.startTime === null && run.playState !== "idle" && Number.isFinite(run.effect?.getComputedTiming().endTime)) run.startTime = at;
     landingTimer = setTimeout(endLanding, LANDING_MS);

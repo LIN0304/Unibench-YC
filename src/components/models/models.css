@@ -13,7 +13,7 @@
   cursor: not-allowed;
 }
 .model-workspace .panel {
-  border-radius: 4px;
+  border-radius: var(--panel-radius);
   box-shadow: none;
 }
 .model-eyebrow {
@@ -95,7 +95,7 @@
   position: absolute;
   bottom: 1px;
   height: 2px;
-  background: var(--accent);
+  background: var(--ember);
   left: 0;
   right: 0;
 }
@@ -116,7 +116,7 @@
 .model-workspace-tabs > button > span {
   font: 12px var(--mono);
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--muted);
   background: var(--surface-muted);
 }
@@ -173,12 +173,9 @@
 .score-theater-heading > div:first-child {
   min-width: 0;
 }
-/* The evaluation kicker (A7): its first line rises --kicker-cross above
-   the panel's top edge, and the edge crosses its capitals about two thirds
-   of the way down. Below the edge its ground is the panel's own surface,
-   so the rule stops under the name like a legend; above it the letters
-   stand on the page. It covers only the rule and the reserved gap, never a
-   control. */
+/* The evaluation's name rests inside the panel, under its top edge. It is
+   the panel's title, so it is sized to keep all but the longest names on
+   one line. */
 .score-theater .score-kicker {
   --kicker-drop: 0.16em;
   position: relative;
@@ -189,24 +186,27 @@
     0 0 -10px;
   padding: 0 10px;
   color: var(--text-strong);
-  font-size: clamp(28px, 1.2rem + 1.25vw, 40px);
+  font-size: clamp(22px, 1rem + 0.7vw, 30px);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  background: linear-gradient(
-    to bottom,
-    transparent calc(var(--kicker-cross) - var(--kicker-drop) - 1px),
-    var(--surface) calc(var(--kicker-cross) - var(--kicker-drop) - 1px)
-  );
+}
+/* A replay changes the name at every step. One line then, so what the
+   reader is looking at below it never moves; the full name is in the
+   selector under it. */
+.model-workspace:has(.timeline-v2[data-replay="playing"]) .score-kicker {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .score-theater-heading .segmented-control {
   flex-shrink: 0;
 }
 /* Bars / Profiles / 3D: one raised pill slides to the chosen view. */
 .score-theater-heading .segmented-control.has-sliding-indicator::after {
-  border-radius: 4px;
+  border-radius: var(--round);
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }
@@ -248,7 +248,7 @@
 .model-directory-toolbar select {
   background: var(--bg);
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border-radius: var(--round);
   color: var(--text);
   padding: 8px 10px;
   width: 100%;
@@ -329,10 +329,7 @@
   column-gap: var(--plot-gap);
   /* The rows' offset parent, so a reorder can measure them (useFlip). */
   position: relative;
-  /* Reaches over the panel's right border so the rows run to the open
-     edge; the values end on the line the border drew. */
-  margin-right: -1px;
-  padding: 12px 1px 13px var(--theater-inset, 22px);
+  padding: 12px var(--theater-inset, 22px) 13px;
   background: var(--surface);
 }
 .exact-score-bars > * {
@@ -386,21 +383,20 @@
   border-bottom: 1px solid var(--score-grid);
   text-align: left;
   position: relative;
-  border-radius: 0;
+  border-radius: var(--round);
 }
 .exact-score-bars > button:last-child {
   border-bottom: 0;
 }
-/* Hover is neutral; amber marks only the selected row. The layer stops at
-   the open edge, never past it. */
+/* Hover is neutral; amber marks only the selected row. */
 .exact-score-bars > button::before {
   content: "";
   position: absolute;
-  inset: 2px 0 2px -14px;
+  inset: 2px -14px;
   background: var(--surface-hover);
   opacity: 0;
   z-index: 0;
-  border-radius: 4px 0 0 4px;
+  border-radius: 0;
   transition: opacity var(--motion-disclose) var(--ease-standard);
 }
 .exact-score-bars > button:hover::before {
@@ -477,7 +473,7 @@
   top: 50%;
   height: 18px;
   margin-top: -9px;
-  border-radius: 0 2px 2px 0;
+  border-radius: 0;
   /* Provider ink, darkened in the light theme (.ev-ink) so every
      provider's bar holds 3:1 against the panel. */
   background: var(--ev-ink-drawn);
@@ -498,6 +494,9 @@
 }
 .exact-score-bars .exact-score-track > i.score-dot::after {
   display: none;
+}
+.exact-score-track > i[data-sign="negative"] {
+  --grow-from: 0 0 0 100%;
 }
 /* A negative bar's value end is its left end. */
 .exact-score-bars .exact-score-track > i[data-sign="negative"]::after {
@@ -530,13 +529,12 @@
   background: color-mix(in srgb, var(--ev-zero, var(--text)) 72%, transparent);
   z-index: 1;
 }
-/* Values stand on the open frame line, in neutral ink. */
 .exact-score-value {
   justify-self: end;
   color: var(--text-strong);
-  font: 500 18px var(--mono);
+  font: 560 17px var(--font-prose);
   white-space: nowrap;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   text-align: right;
 }
 .exact-score-bars > button.selected .exact-score-value {
@@ -556,7 +554,7 @@
   border-top: 1px solid var(--line);
   align-items: flex-start;
   background: color-mix(in srgb, var(--bg) 42%, transparent);
-  border-radius: 0 0 3px 3px;
+  border-radius: var(--panel-radius);
 }
 .score-qualification > svg {
   flex-shrink: 0;
@@ -636,7 +634,7 @@
   border: 1px solid color-mix(in srgb, var(--provider-color) 38%, var(--line));
   background: color-mix(in srgb, var(--provider-color) 9%, var(--bg));
   color: var(--text);
-  border-radius: 4px;
+  border-radius: var(--round);
 }
 .model-provider-label {
   color: var(--muted);
@@ -823,7 +821,7 @@
   padding: 13px 16px;
   background: var(--accent-soft);
   border: 1px solid var(--line-strong);
-  border-radius: 7px;
+  border-radius: var(--panel-radius);
   font-size: 13px;
 }
 .model-compare-tray > button:not(.text-button) {
@@ -831,9 +829,9 @@
   align-items: center;
   gap: 7px;
   padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--fill);
+  border: 1px solid transparent;
+  border-radius: var(--round);
   font-size: 13px;
 }
 .model-compare-tray > .text-button {
@@ -870,9 +868,10 @@
   white-space: nowrap;
   font: 12px var(--mono);
   color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   padding: 7px 9px;
+  background: var(--fill);
 }
 .model-directory-toolbar {
   display: flex;
@@ -888,7 +887,7 @@
   flex: 1;
   border: 1px solid var(--line-strong);
   background: var(--bg);
-  border-radius: 5px;
+  border-radius: var(--round);
   padding: 0 11px;
   color: var(--muted);
 }
@@ -920,7 +919,7 @@
   display: flex;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--panel-radius);
   background: var(--tile-bg);
   transition: background 160ms;
 }
@@ -983,7 +982,7 @@
 .directory-provider-symbol {
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: var(--round);
   font-size: 12px;
 }
 /* Every tile holds room for the longest name block at the name column's
@@ -1064,7 +1063,7 @@
   place-items: center;
   width: 30px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--line);
   color: var(--muted);
 }
@@ -1099,8 +1098,9 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
 }
 .model-pagination button:hover:not(:disabled) {
   color: var(--text);
@@ -1286,7 +1286,7 @@
 .ledger-conditions summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--control-radius);
 }
 /* The whole note wraps inside the column its row already has: opening it
    never widens the column and reflows the table, which on a phone would
@@ -1408,9 +1408,9 @@
   min-height: 42px;
   padding: 8px 10px;
   text-align: left;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--fill);
+  border: 1px solid transparent;
+  border-radius: var(--round);
   font-size: 13px;
 }
 .stage-key > button.selected {
@@ -1424,7 +1424,7 @@
 .stage-key i {
   width: 3px;
   height: 20px;
-  border-radius: 1px;
+  border-radius: 0;
 }
 .stage-key small {
   font: 12px var(--mono);
@@ -1450,8 +1450,8 @@
   font: 500 14px var(--mono);
   color: var(--text);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   padding: 5px 7px;
   white-space: nowrap;
 }
@@ -1484,6 +1484,8 @@
   border: 1px solid var(--line);
   line-height: 1.7;
   font-size: 14px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .score-evidence-dialog {
   width: min(740px, calc(100vw - 32px));
@@ -1491,14 +1493,14 @@
   margin: auto;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 28px 110px #0008;
   overflow: auto;
 }
 .score-evidence-dialog::backdrop {
-  background: #05090dd9;
+  background: #0c0704d9;
   backdrop-filter: blur(7px);
 }
 .score-evidence-dialog[open] {
@@ -1507,7 +1509,7 @@
 .score-evidence-dialog .score-evidence-detail {
   padding: 28px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--panel-radius);
 }
 .score-evidence-detail > div:first-child {
   display: flex;
@@ -1548,7 +1550,8 @@
   padding: 17px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  overflow: clip;
+  border-radius: var(--panel-radius);
 }
 .score-evidence-facts dt {
   font-size: 12px;
@@ -1648,10 +1651,10 @@
 }
 @keyframes score-grow {
   from {
-    transform: scaleX(0);
+    clip-path: inset(var(--grow-from, 0 100% 0 0));
   }
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0);
   }
 }
 /* Reports' evidence rail: its chips snap to the content edge, not to the
@@ -1766,7 +1769,7 @@
     margin: 0;
     padding: 12px 16px;
     border: 1px solid var(--line);
-    border-radius: 5px;
+    border-radius: var(--control-radius);
   }
   .model-focus-current > strong:not([data-missing]) {
     font-size: 36px;
@@ -2233,4 +2236,59 @@
   .model-workspace *::before {
     transition: none !important;
   }
+}
+
+/* What the page's time range leaves out of a report is always said. */
+.score-outside {
+  margin: 0;
+  padding: 0 22px 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.model-workspace .score-outside .text-button {
+  min-height: 28px;
+  padding: 0;
+  color: var(--ember-text);
+}
+@media (max-width: 760px) {
+  .score-outside {
+    padding-inline: 15px;
+  }
+}
+/* A control reached with the keyboard never stops under the top bar. */
+.model-workspace :is(.mr, .report-dates) :is(a, button, input, select, summary),
+.mr-edge {
+  scroll-margin-block: calc(var(--topbar-h, 62px) + 16px) 24px;
+}
+/* The report dates are a second way in, folded until asked for. */
+.report-dates {
+  margin: 32px 0;
+  border-block: 1px solid var(--rule-lo);
+}
+.report-dates > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 16px 0;
+  color: var(--text-strong);
+  font: 600 17px/1.4 var(--font-prose);
+  list-style: none;
+  cursor: pointer;
+}
+.report-dates > summary::-webkit-details-marker {
+  display: none;
+}
+.report-dates > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--ember-text);
+  font: 400 20px/1 var(--font-prose);
+}
+.report-dates[open] > summary::after {
+  content: "−";
+}
+.report-dates > summary small {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--font-prose);
 }

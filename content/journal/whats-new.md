@@ -2,13 +2,35 @@
 title: What’s new in UniBench
 dek: A dated log of what shipped, from the first catalog snapshot to the cosmic redesign. Counts in past entries are as of that date.
 date: 2026-09-26
-updated: 2026-10-22
+updated: 2026-12-26
 category: news
 rank: 7
 related:
   - dashboard | Open the dashboard
   - frontier | See the latest releases
 ---
+
+## December 26, 2026 — Light in the dark
+
+- **A new look.** The site is now nearly black, and the data is the light in it. On the home page every model is a column of light on a dark mirror of honeycomb, as tall as its score. Scroll, and the same lights move to their price, step forward to show who tested them, leave an empty cell where nobody measured, and close up into our icon.
+- **One typeface, rounder and quieter.** Titles, figures, buttons and sentences are all set in Inter. Buttons and panels have round corners, and one orange button in each view says what to do next.
+- **Smoother.** Pages, menus and pictures share one way of moving: quick to answer, slow to settle. In every picture the marks fly as points of light and stand up again in their new place; nothing cuts.
+- **The film again.** *Watch intro* now happens in the same room as the home page, with the same lights.
+- **The same everywhere.** *Everything*, Frontier Pulse, the essays, the pictures our links show when you share them and the company folder all wear the new look. No score, price or date changed.
+
+## December 25, 2026 — A front door and a quieter dashboard
+
+- **One look says what this is.** The home page now opens on 255 AI models as dots in 3D, each as high as it scores, with the last three months lit. Choose maths, coding, science or facts. Scroll, and the same dots move to their price, show where a number comes from, leave an empty honeycomb cell where nobody measured, and close up into our icon. Epoch AI ran the tests.
+- **A short film.** *Watch intro* on the home page explains UniBench in 34 seconds, with music and no voice: every model as one block, a new winner on a new test, and one score at 30 times the price. Every score and price in the film is a published one.
+- **Frontier Pulse has its own address.** The story moves to its own page, `/pulse`. Links to a place in it, saved at the old address, still open there.
+- **A clearer Overview.** The simple page opens on every result at once, on one disc with none hidden behind another, and names a few of them: tap one to see its source.
+- **A new Comparison lab.** Choose up to six tests and see their published scores side by side, each column from one named and dated report. Follow one model through every test, turn to an older report, and read what each test checks. Every test keeps its own scale, and a missing score is a word, never a zero.
+- **What new models can do.** [Model scores](/dashboard?view=models) now opens on the models of the last three months, because older ones cost more for less. Drag the timeline to pick any other time and see what its models scored, skill by skill, each on one test in one report. The default gets shorter by itself as models come out faster. The Comparison lab opens on recent models too; older ones are one tap away.
+- **Every number in one room.** The new [Model space](/dashboard?view=space) shows 255 models in 3D, each as one mark. Scroll, and the same marks turn from a honeycomb of release dates into a score chart, a price chart and a thread through ten tests. Pick a model to follow it, choose any dates, or turn the room yourself. Epoch AI ran the tests; prices come from the makers’ own pages.
+- **Dots and honeycombs.** Nothing on the site is made of squares any more, except our icon. A dot is one score: a flat disc, and its middle is the value. A honeycomb cell is one place in a table: filled when it holds a number, hollow when nobody published one. Bars, meters, legends and the benchmark map are honeycomb too, in the simple pages, in *Everything* and in Frontier Pulse. The square grids behind the charts are gone.
+- **Essays that move.** Nine essays now open with a picture that changes step by step as you scroll, drawn from the published results. Their key sentences light up word by word as you read. Both stand still when you ask for less motion.
+- **Quieter pages.** Every dashboard page drops its decoration: no ticker, frame lines, capitals or glow, and no line runs through a title. Sentences are set in Inter, and titles and figures in IBM Plex Mono. Data now shares the company’s warm colours, so read the name beside a mark rather than its colour alone.
+- **Frontier Pulse on phones.** The chapter tabs have names, the three figures stand together on the first screen, the tools line up, and nothing in the picture runs through the words.
 
 ## October 22, 2026 — One instrument, two new views and API availability
 

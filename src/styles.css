@@ -39,7 +39,7 @@
   --knowledge: #729595;
   --vision: #9e96ac;
   --safety: #beac7f;
-  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --mono: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --shadow: 0 16px 60px #252b1712, 0 3px 10px #252b1708;
   --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --duration: 180ms;
@@ -62,11 +62,11 @@
   --accent-dark: #ffaf8a;
   --accent-button: #f1865e;
   --on-accent: #171c18;
-  --accent-soft: #483227;
+  --accent-soft: #3d3632;
   --positive: #a3c395;
   --positive-soft: #2b3c2a;
   --warning: #d8c088;
-  --warning-soft: #3b3729;
+  --warning-soft: #383732;
   --negative: #ef9c86;
   --shadow: 0 16px 60px #0005;
   background: var(--bg);
@@ -222,9 +222,9 @@ input[type="checkbox"] {
   margin-bottom: 26px;
   background: var(--text-strong);
   color: var(--surface);
-  border-radius: 5px;
+  border-radius: 0;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -3px;
   padding-right: 3px;
 }
@@ -233,7 +233,7 @@ input[type="checkbox"] {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 5px;
+  border-radius: var(--control-radius);
   color: var(--muted);
   transition:
     background var(--duration),
@@ -252,8 +252,8 @@ input[type="checkbox"] {
   left: 0;
   width: 3px;
   height: 21px;
-  background: var(--accent);
-  border-radius: 0 2px 2px 0;
+  background: var(--ember);
+  border-radius: 0;
 }
 .rail-spacer {
   flex: 1;
@@ -347,7 +347,7 @@ input[type="checkbox"] {
   width: 31px;
   height: 31px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--round);
   color: var(--muted);
   transition:
     color var(--duration),
@@ -367,9 +367,10 @@ input[type="checkbox"] {
   padding: 2px 5px;
   font: 12px var(--mono);
   color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   box-shadow: 0 1px 0 var(--line);
+  background: var(--fill);
 }
 
 .app-body {
@@ -395,7 +396,6 @@ input[type="checkbox"] {
   font-size: 12px;
   font-weight: 500;
   font-family: var(--mono);
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
   margin-bottom: 11px;
@@ -415,7 +415,7 @@ input[type="checkbox"] {
   min-height: 37px;
   width: 100%;
   padding: 9px 11px;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   color: var(--muted);
   text-align: left;
   text-decoration: none;
@@ -465,7 +465,7 @@ input[type="checkbox"] {
 .nav-dot {
   width: 6px;
   height: 6px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--domain-color, var(--muted));
   margin: 0 5px;
   flex-shrink: 0;
@@ -530,7 +530,6 @@ input[type="checkbox"] {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 400;
-  text-transform: uppercase;
   letter-spacing: 0.11em;
   color: var(--muted);
   margin-bottom: 12px;
@@ -542,7 +541,7 @@ input[type="checkbox"] {
   content: "";
   width: 5px;
   height: 5px;
-  background: var(--accent);
+  background: var(--ember);
 }
 .page-title {
   font-size: clamp(29px, 2.65vw, 43px);
@@ -575,14 +574,14 @@ input[type="checkbox"] {
   justify-content: center;
   gap: 7px;
   min-height: 33px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--round);
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  background: var(--surface);
+  background: var(--fill);
   color: var(--text);
   transition:
     background var(--duration),
@@ -630,7 +629,7 @@ input[type="checkbox"] {
 }
 .button-count {
   padding: 1px 4px;
-  border-radius: 2px;
+  border-radius: var(--round);
   background: #ffffff22;
   font: 12px var(--mono);
 }
@@ -655,7 +654,6 @@ input[type="checkbox"] {
 }
 .stat-label {
   font: 12px var(--mono);
-  text-transform: uppercase;
   letter-spacing: 0.055em;
   color: var(--muted);
   display: flex;
@@ -742,14 +740,14 @@ input[type="checkbox"] {
   bottom: -1px;
   height: 2px;
   width: 100%;
-  background: var(--accent);
+  background: var(--ember);
   left: 0;
 }
 .tab-count {
   font: 12px var(--mono);
   color: var(--muted);
   background: var(--surface-muted);
-  border-radius: 3px;
+  border-radius: 0;
   padding: 2px 5px;
 }
 .view-context {
@@ -778,7 +776,7 @@ input[type="checkbox"] {
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
   min-width: 0;
 }
@@ -816,9 +814,9 @@ input[type="checkbox"] {
 .segmented-control {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-  border-radius: 4px;
+  border: 1px solid transparent;
+  background: var(--fill);
+  border-radius: var(--round);
   padding: 2px;
   gap: 2px;
 }
@@ -831,7 +829,7 @@ input[type="checkbox"] {
   padding: 5px 9px;
   font-size: 12px;
   color: var(--muted);
-  border-radius: 3px;
+  border-radius: var(--round);
   /* Not box-shadow: it draws the focus ring, which must appear and leave
      at once rather than fade (as for buttons in polish.css). */
   transition:
@@ -857,13 +855,13 @@ input[type="checkbox"] {
   margin: 0 16px 12px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 3px;
   background-color: var(--surface-muted);
   background-image: radial-gradient(
     var(--line-strong) 0.55px,
     transparent 0.55px
   );
   background-size: 12px 12px;
+  border-radius: var(--panel-radius);
 }
 .map-svg {
   width: 100%;
@@ -934,7 +932,7 @@ button.legend-item[aria-pressed="true"] {
 .legend-dot {
   width: 6px;
   height: 6px;
-  border-radius: 1px;
+  border-radius: 0;
   flex-shrink: 0;
   background: var(--domain-color, var(--code));
 }
@@ -959,9 +957,9 @@ button.legend-item[aria-pressed="true"] {
   position: absolute;
   right: 10px;
   bottom: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--fill);
+  border: 1px solid transparent;
+  border-radius: var(--round);
   overflow: hidden;
 }
 .map-controls button {
@@ -1002,7 +1000,7 @@ button.legend-item[aria-pressed="true"] {
   align-items: stretch;
   justify-content: space-between;
   padding: 15px;
-  border-radius: 2px;
+  border-radius: 0;
   background: color-mix(
     in srgb,
     var(--domain-color, var(--code)) 14%,
@@ -1071,7 +1069,7 @@ button.legend-item[aria-pressed="true"] {
   font: 12px var(--mono);
   background: #ffffff45;
   border: 1px solid #68725525;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .treemap-dots {
   display: flex;
@@ -1093,7 +1091,7 @@ button.legend-item[aria-pressed="true"] {
   max-width: 230px;
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   background: var(--surface-strong);
   box-shadow: var(--shadow);
   font-size: 12px;
@@ -1136,7 +1134,7 @@ button.legend-item[aria-pressed="true"] {
 .bar-track {
   height: 12px;
   background: var(--surface-muted);
-  border-radius: 1px;
+  border-radius: 0;
   overflow: hidden;
 }
 .bar-fill {
@@ -1168,7 +1166,7 @@ button.legend-item[aria-pressed="true"] {
   flex: 1;
   min-width: 140px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--round);
   background: var(--surface-strong);
   padding: 0 9px;
   height: 31px;
@@ -1203,7 +1201,7 @@ button.legend-item[aria-pressed="true"] {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  border-radius: 4px;
+  border-radius: var(--round);
   padding: 6px 28px 6px 10px;
   font-size: 12px;
   cursor: pointer;
@@ -1229,9 +1227,9 @@ button.legend-item[aria-pressed="true"] {
   align-items: center;
   gap: 6px;
   padding: 4px 6px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   font-size: 12px;
   color: var(--muted);
 }
@@ -1261,7 +1259,6 @@ button.legend-item[aria-pressed="true"] {
 }
 .benchmark-table th {
   font: 12px var(--mono);
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
   height: 32px;
@@ -1355,14 +1352,14 @@ button.legend-item[aria-pressed="true"] {
   );
   border: 1px solid
     color-mix(in srgb, var(--domain-color, var(--code)) 25%, transparent);
-  border-radius: 3px;
+  border-radius: var(--round);
 }
 .domain-badge::before {
   content: "";
   width: 4px;
   height: 4px;
   background: var(--domain-color, var(--code));
-  border-radius: 1px;
+  border-radius: 0;
 }
 .tag {
   display: inline-flex;
@@ -1370,9 +1367,9 @@ button.legend-item[aria-pressed="true"] {
   align-items: center;
   padding: 3px 5px;
   font: 12px var(--mono);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1411,7 +1408,7 @@ button.legend-item[aria-pressed="true"] {
   width: 25px;
   height: 25px;
   color: var(--subtle);
-  border-radius: 3px;
+  border-radius: var(--control-radius);
   border: 1px solid transparent;
 }
 .row-action:hover,
@@ -1442,8 +1439,9 @@ button.legend-item[aria-pressed="true"] {
   height: 24px;
   font: 12px var(--mono);
   color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--fill);
 }
 .pagination button:hover,
 .pagination button[aria-current="page"] {
@@ -1458,7 +1456,7 @@ button.legend-item[aria-pressed="true"] {
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
 }
 .inspector-heading {
@@ -1470,7 +1468,6 @@ button.legend-item[aria-pressed="true"] {
   border-bottom: 1px solid var(--line);
   font: 12px var(--mono);
   color: var(--muted);
-  text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 .inspector-heading .icon-button {
@@ -1483,7 +1480,6 @@ button.legend-item[aria-pressed="true"] {
 }
 .inspector-kicker {
   font: 12px var(--mono);
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent-dark);
   margin-bottom: 9px;
@@ -1515,7 +1511,6 @@ button.legend-item[aria-pressed="true"] {
 .section-label {
   font: 12px var(--mono);
   font-weight: 400;
-  text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
   margin-bottom: 12px;
@@ -1588,7 +1583,7 @@ button.legend-item[aria-pressed="true"] {
 }
 .taxonomy-path > *:last-child::before {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--ember);
 }
 .source-link {
   display: flex;
@@ -1624,7 +1619,7 @@ button.legend-item[aria-pressed="true"] {
   gap: 7px;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: var(--control-radius);
   font-size: 12px;
   line-height: 1.7;
   color: var(--muted);
@@ -1644,7 +1639,7 @@ button.legend-item[aria-pressed="true"] {
 .inspector-progress {
   height: 4px;
   background: var(--surface-muted);
-  border-radius: 1px;
+  border-radius: 0;
   overflow: hidden;
   margin-top: 9px;
 }
@@ -1687,7 +1682,7 @@ button.legend-item[aria-pressed="true"] {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.65;
-  border-radius: 4px;
+  border-radius: var(--panel-radius);
   margin: 0 0 16px;
 }
 .data-notice svg {
@@ -1717,7 +1712,7 @@ button.legend-item[aria-pressed="true"] {
   color: var(--surface);
   border: 1px solid var(--line-strong);
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: var(--panel-radius);
   box-shadow: 0 8px 30px #1113;
   max-width: calc(100vw - 320px);
   animation: tray-in 220ms var(--ease);
@@ -1742,7 +1737,7 @@ button.legend-item[aria-pressed="true"] {
   padding: 6px 8px;
   background: #ffffff0f;
   border: 1px solid #ffffff25;
-  border-radius: 3px;
+  border-radius: var(--control-radius);
   white-space: nowrap;
 }
 .compare-item button {
@@ -1772,7 +1767,7 @@ button.legend-item[aria-pressed="true"] {
   grid-template-columns: repeat(var(--compare-count, 3), minmax(0, 1fr));
   gap: 0;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
 }
 .compare-column {
@@ -1803,7 +1798,7 @@ button.legend-item[aria-pressed="true"] {
   padding: 16px;
   margin-bottom: 18px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 .comparison-chart svg {
@@ -1815,20 +1810,6 @@ button.legend-item[aria-pressed="true"] {
   fill: var(--muted);
   font-family: var(--mono);
   font-size: 12px;
-}
-.comparison-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  font-size: 12px;
-  margin: 5px 0 15px;
-}
-.comparison-note {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--muted);
-  margin: 10px 0;
 }
 .matrix-scroll {
   overflow-x: auto;
@@ -1857,7 +1838,7 @@ button.legend-item[aria-pressed="true"] {
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 2px;
+  border-radius: 0;
   border: 1px solid var(--line);
 }
 .matrix-dot.present {
@@ -1890,7 +1871,7 @@ button.legend-item[aria-pressed="true"] {
   overflow: hidden;
   border: 1px solid var(--line-strong);
   background: var(--bg);
-  border-radius: 7px;
+  border-radius: var(--panel-radius);
   box-shadow: 0 24px 100px #0004;
   animation: modal-in 220ms var(--ease);
 }
@@ -1943,7 +1924,7 @@ button.legend-item[aria-pressed="true"] {
   background: var(--text-strong);
   color: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border-radius: var(--panel-radius);
   font-size: 12px;
   box-shadow: var(--shadow);
   animation: modal-in 180ms var(--ease);
@@ -1971,7 +1952,7 @@ button.legend-item[aria-pressed="true"] {
 }
 .skeleton {
   background: var(--surface-muted);
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 @keyframes fade-in {

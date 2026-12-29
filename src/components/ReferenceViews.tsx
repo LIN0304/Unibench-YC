@@ -161,6 +161,7 @@ export function OntologyView({
                         {count > 0 ? (
                           <span
                             className="ref-leaf-bar"
+                            data-single-series=""
                             style={
                               {
                                 "--share": positionOn(scale, count),
@@ -366,9 +367,9 @@ export function SourcesView({
           exactly one of them, or through its own author or primary source.
         </p>
         <DiscoveryPartition />
+        <DiscoveryLabels />
+        <DiscoveryLegend />
       </section>
-      <DiscoveryLabels />
-      <DiscoveryLegend />
 
       {author && (
         <div className="source-author-row">

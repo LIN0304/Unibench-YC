@@ -126,9 +126,7 @@ test("comparison typography remains readable for multiple selected benchmarks", 
     ),
   );
   await page.goto("/?view=compare");
-  await expect(
-    page.locator(".comparison-membership-table thead th"),
-  ).toHaveCount(4);
+  await expect(page.locator(".cx thead th[data-column]")).toHaveCount(3);
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const audit = await auditType(page);
@@ -143,6 +141,7 @@ test("SVG labels retain a readable physical size and mobile tables scroll intern
 }) => {
   await page.setViewportSize({ width: 375, height: 1000 });
   await page.goto("/?view=explore&map=network");
+  await expect(page.locator(".map-svg .map-label").first()).toBeVisible();
   const labels = await page
     .locator(".map-svg .map-label")
     .evaluateAll((nodes) =>
@@ -179,6 +178,7 @@ test("larger typography does not disable reduced-motion preferences or search", 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?view=explore");
+  await expect(page.locator(".app-shell")).toBeVisible();
   await page.keyboard.press("/");
   const search = page.getByRole("textbox", {
     name: "Search benchmark catalog",

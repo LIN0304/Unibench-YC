@@ -385,7 +385,7 @@ export default function BenchmarkGalaxy({
                 style={{
                   background:
                     domainFor(hoveredRecord.classification.primaryDomain)
-                      ?.color ?? "#bcc9d8",
+                      ?.color ?? "#847f7a",
                 }}
               />
               <strong>{hoveredRecord.name}</strong>
@@ -417,7 +417,7 @@ export default function BenchmarkGalaxy({
             <p>
               {state === "loading"
                 ? "Placing each catalog record in its primary capability system."
-                : "Use the searchable planet selector below, or switch to Constellation or Treemap. Every benchmark remains accessible."}
+                : "Use the searchable planet selector below, or switch to Constellation or Honeycomb. Every benchmark remains accessible."}
             </p>
           </div>
         )}
@@ -677,8 +677,8 @@ export default function BenchmarkGalaxy({
             {
               "--planet-color": record
                 ? (domainFor(record.classification.primaryDomain)?.color ??
-                  "#bcc9d8")
-                : "#a0a6b3",
+                  "#847f7a")
+                : "#b0a39a",
             } as React.CSSProperties
           }
         >

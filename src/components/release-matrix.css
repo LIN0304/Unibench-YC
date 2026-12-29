@@ -26,10 +26,10 @@
    themes, and far from amber (amber means the reader's place and choice).
    A report keeps its series for as long as it stays selected. */
 .release-view {
-  --series-1: #7aa7ff;
-  --series-2: #3fc7b4;
-  --series-3: #c19dff;
-  --series-4: #7fd08a;
+  --series-1: #efdac2;
+  --series-2: #b5853f;
+  --series-3: #bb8271;
+  --series-4: #aca4a2;
   /* Unselected report bars in the selector's dateline: 4.53:1 dark. */
   --rc-quiet-ink: color-mix(in srgb, var(--text) 50%, transparent);
 }
@@ -95,7 +95,7 @@
   min-height: 44px;
   padding: 5px 13px 5px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   text-align: left;
@@ -106,7 +106,7 @@
     border-color var(--motion-ack) var(--ease-standard);
 }
 .design-v2 .release-view .release-option:hover:not(:disabled) {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
 }
 /* Four are selected: the others stay readable, marked unavailable by the
    status line below them rather than by fading. */
@@ -121,8 +121,8 @@
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1px solid var(--line-mark);
-  border-radius: 3px;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--control-radius);
   color: var(--surface);
 }
 .design-v2 .release-view .release-option-check svg {
@@ -144,7 +144,7 @@
   flex-wrap: wrap;
   gap: 0 7px;
   color: var(--muted);
-  font: 500 12px / 1.35 var(--code-font);
+  font: 500 12px / 1.35 var(--font-prose);
   letter-spacing: 0;
 }
 .design-v2 .release-view .release-option-state {
@@ -197,7 +197,7 @@
 .design-v2
   .release-view
   :is(.rc-dl-words, .rc-dl-tick-label, .rc-dl-n, .rc-dl-label) {
-  font: 500 12px / 16px var(--code-font);
+  font: 500 12px / 16px var(--font-prose);
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -281,7 +281,7 @@
 /* A slot: the report's bar and its number, one pointer target. */
 .design-v2 .release-view .rc-dl-slot {
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: 0;
 }
 .design-v2 .release-view .rc-dl-slot[data-blocked] {
   cursor: not-allowed;
@@ -292,7 +292,7 @@
   bottom: 21px;
   width: 12px;
   margin-left: -6px;
-  border-radius: 1px 1px 0 0;
+  border-radius: 0;
   background: var(--rc-quiet-ink);
   transform-origin: 50% 100%;
   transition: background-color var(--motion-ack) var(--ease-standard);
@@ -338,7 +338,7 @@
 }
 .design-v2 .release-view .rc-dl-ref {
   color: var(--text);
-  font-family: var(--code-font);
+  font-family: var(--font-prose);
 }
 /* The bars grow together, once, as the selector arrives. */
 .reveal-in:not([data-grown]) .rc-dl-bar {
@@ -422,10 +422,10 @@
   min-height: 24px;
   padding: 2px 11px 2px 9px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
   background: var(--surface);
   color: var(--text);
   font: 500 13px / 1.3 var(--sans);
+  border-radius: 8px;
 }
 .design-v2 .release-view .release-legend-sizer {
   display: grid;
@@ -448,7 +448,7 @@
   width: 10px;
   height: 10px;
   margin-top: 3.5px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .design-v2 .release-view .release-legend-words {
   min-width: 0;
@@ -464,10 +464,10 @@
   min-height: 24px;
   padding: 2px 11px;
   border: 1px solid var(--line);
-  border-radius: 12px;
   background: var(--surface);
   color: var(--muted);
   font: 500 13px / 1.3 var(--sans);
+  border-radius: 8px;
 }
 .design-v2 .release-view .release-legend-state {
   color: var(--muted);
@@ -503,7 +503,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .design-v2 .release-view .release-uncounted strong {
   color: var(--text-strong);
@@ -654,7 +654,7 @@
   z-index: 0;
   inset: -6px -8px 0;
   border: 2px solid var(--accent);
-  border-radius: 4px;
+  border-radius: 0;
   pointer-events: none;
 }
 /* The band under the rule where the numeral hangs holds no mark. */
@@ -724,17 +724,16 @@
   font-size: 14px;
   line-height: 20px;
 }
-/* The domain's ink as a small ring: round and open, so it never reads as
-   one of the filled square series keys drawn beside it. */
+/* The domain's ink as a small hollow cell, so it never reads as one of the
+   filled series keys drawn beside it. */
 .design-v2 .release-view .release-domain-label i {
   display: block;
   flex: none;
   box-sizing: border-box;
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border: 2px solid var(--ev-ink-drawn);
-  border-radius: 50%;
+  width: 11px;
+  height: 10px;
+  margin-top: 5px;
+  background: var(--ev-ink-drawn);
 }
 /* Four slot lanes of 24px, whatever the selection: a report keeps its
    lane, an empty lane is ground, and the row's height never changes. */
@@ -767,7 +766,7 @@
   gap: 0;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: 0;
   background: transparent;
   text-align: left;
 }
@@ -778,7 +777,7 @@
   display: block;
   flex: none;
   height: 10px;
-  border-radius: 1px;
+  border-radius: 0;
   opacity: 1;
   transform-origin: 0 50%;
   animation: none;
@@ -791,13 +790,13 @@
   flex: none;
   width: 3px;
   height: 10px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ev-zero);
 }
 .design-v2 .release-view .release-bar-track strong {
   margin-left: 3px;
   padding: 2px 3px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   font: 500 12px / 1 var(--mono);
@@ -994,20 +993,31 @@
   width: 100%;
   min-height: var(--rc-cell-h);
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--round);
   background: transparent;
   color: var(--text);
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  position: relative;
+  isolation: isolate;
+}
+/* The count stands on one honeycomb cell, its tint the count's. */
+.design-v2 .release-view .release-matrix td button::before {
+  content: "" / "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--tint, transparent);
+  mask: var(--cell-full) center / contain no-repeat;
 }
 .design-v2 .release-view .release-matrix td button:hover {
-  border-color: var(--line-mark);
+  border-color: var(--rule-hi);
 }
 .design-v2 .release-view .release-cell-zero {
   display: block;
   width: 3px;
   height: 14px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ev-zero);
 }
 /* Its words wrap to at most two lines in a phone's 72px column, and two
@@ -1036,7 +1046,7 @@
   width: 10px;
   height: 10px;
   margin-top: 6px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 /* ---- Source notes ------------------------------------------------------ */
@@ -1049,7 +1059,7 @@
   min-width: 0;
   padding: 18px 20px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 .design-v2 .release-view .release-source-heading {
@@ -1062,7 +1072,7 @@
   width: 10px;
   height: 10px;
   margin-top: 7px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .design-v2 .release-view .release-source-heading h3 {
   flex: 1;
@@ -1081,7 +1091,7 @@
   height: 24px;
   margin: 0 -4px 0 0;
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--round);
   color: var(--muted);
 }
 .design-v2 .release-view .release-source-heading a:hover {
@@ -1109,14 +1119,14 @@
   display: block;
   margin-top: 12px;
   color: var(--muted);
-  font: 500 12px / 1.6 var(--code-font);
+  font: 500 12px / 1.6 var(--font-prose);
 }
 
 /* ---- Grouped bars / Matrix --------------------------------------------- */
 /* One raised pill slides to the chosen encoding. The pressed button hands
    its own fill to the pill once it is placed, but never its focus ring. */
 .release-chart-panel .segmented-control.has-sliding-indicator::after {
-  border-radius: 4px;
+  border-radius: var(--round);
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }

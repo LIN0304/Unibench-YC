@@ -1,0 +1,77 @@
+{
+  "beat": 0.5,
+  "cuts": {
+    "ask": 0,
+    "fall": 1.5,
+    "count": 4.5,
+    "name": 6.5,
+    "lock": 6.9,
+    "named": 7.5,
+    "blocks": 10,
+    "taller": 12,
+    "pick": 14,
+    "pair": 18,
+    "price": 20.5,
+    "trust": 24,
+    "check": 26,
+    "end": 29.5,
+    "over": 34
+  },
+  "lines": [
+    {
+      "at": 0.1,
+      "until": 1.5,
+      "says": "Which AI should you use?"
+    },
+    {
+      "at": 4.6,
+      "until": 6.5,
+      "says": "38 new models in three months."
+    },
+    {
+      "at": 7.6,
+      "until": 9.7,
+      "says": "UniBench. AI test scores, all in one place."
+    },
+    {
+      "at": 10.1,
+      "until": 11.9,
+      "says": "Every block is an AI model."
+    },
+    {
+      "at": 12,
+      "until": 13.9,
+      "says": "Taller is better."
+    },
+    {
+      "at": 14,
+      "until": 17.9,
+      "says": "New test. New winner."
+    },
+    {
+      "at": 18.2,
+      "until": 20.4,
+      "says": "Two models. Same score."
+    },
+    {
+      "at": 22.5,
+      "until": 23.95,
+      "says": "30× the price."
+    },
+    {
+      "at": 24,
+      "until": 25.9,
+      "says": "Don't trust us. Check."
+    },
+    {
+      "at": 26.2,
+      "until": 29.4,
+      "says": "Every score says who tested it."
+    },
+    {
+      "at": 30,
+      "until": 33.9,
+      "says": "UniBench. AI model scores you can check."
+    }
+  ]
+}

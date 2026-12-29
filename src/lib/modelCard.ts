@@ -200,7 +200,7 @@ const BASIS_LABEL: Record<RelationBasis, string> = {
   "curated-lineage": "Curated lineage",
 };
 
-const FALLBACK_DOMAIN_COLOR = "#8a909c";
+const FALLBACK_DOMAIN_COLOR = "#998e84";
 const MONTHS = [
   "Jan",
   "Feb",

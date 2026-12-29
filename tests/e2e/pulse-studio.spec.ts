@@ -201,7 +201,7 @@ for (const size of [
         uncovered: true,
       });
     }
-    // The field's headline never runs under the release rail beside it.
+    // The field reads downwards: the headline, the lenses, the release rail.
     if (size.width > 760) {
       await chapter(frame, 0);
       const field = await frame.evaluate(() => {
@@ -215,11 +215,11 @@ for (const size of [
           .querySelector(".hero-coordinate")!
           .getBoundingClientRect();
         return {
-          beside: title.right <= rail.left,
-          above: rail.bottom <= lenses.top,
+          lenses: title.bottom <= lenses.top,
+          rail: lenses.bottom <= rail.top,
         };
       });
-      expect(field).toEqual({ beside: true, above: true });
+      expect(field).toEqual({ lenses: true, rail: true });
     }
   });
 }
@@ -277,7 +277,7 @@ test("story dialogs on the home page are named for Frontier Pulse, never a coden
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pulse");
   const frame = await frameOf(page);
   await frame.locator("#frontier-open").click();
   await expect(frame.locator("#dialog-kind")).toHaveAttribute(

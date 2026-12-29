@@ -14,14 +14,14 @@ import "./reference.css";
 const FIRST_WIDTH = 1110;
 
 /**
- * The evidence-status field: one 8px cell per catalog record, in four
+ * The evidence-status field: one 8px dot per catalog record, in four
  * groups by evidence status, so the reader sees the whole catalog and how
- * much of it rests on each kind of reference. Filled cells had a public
+ * much of it rests on each kind of reference. Filled dots had a public
  * reference established; report-only records are hatched (never hollow:
  * hollow means a report left a value missing). The count of all records is
  * a numeral whose baseline sits under the frame's top rule (A8), and the
- * frame's baseline is the cover's bottom border (B5): the cells stand on
- * it. Cells are aria-hidden; the heads and the table say the same in words.
+ * frame's baseline is the cover's bottom border (B5): the dots stand on
+ * it. Dots are aria-hidden; the heads and the table say the same in words.
  */
 export function EvidenceStatusField({
   items = benchmarks,
@@ -144,7 +144,7 @@ export function EvidenceStatusNotes({
     <div className="ev-status-notes">
       <p className="ev-status-legend">
         <span>
-          <i className="ev-status-swatch" aria-hidden="true" /> One cell per
+          <i className="ev-status-swatch" aria-hidden="true" /> One dot per
           catalog record; filled where a public reference was established
         </span>
         <span>

@@ -7,7 +7,7 @@
 // (it is the cursor); the near plane cools hot → gold → flare → ember.
 //
 // Draw cost: ≤ 220 points, ≤ 30 × 6 streak cells and ≤ 12 × 13 beacon
-// cells, square fillRects batched by colour, no drawImage (the first blit in
+// cells, honeycomb cells batched by colour, no drawImage (the first blit in
 // a frame costs about 40 µs on the software canvas) and no allocation per
 // frame.
 //
@@ -30,6 +30,7 @@ import { PX, bayerAt, hash01, pxWalk, snap } from "../pixelGrammar";
 import type { Exclusion } from "./exclusion";
 import type { Beacon, FrameState } from "./types";
 import { COMPACT_WIDTH } from "./types";
+import { cellPath } from "./cells";
 
 const TOTAL = 220;
 const DESKTOP = [120, 70, 30] as const;
@@ -171,7 +172,9 @@ export function createStarfield(): Starfield {
           alpha = ba[i];
           ctx.globalAlpha = alpha;
         }
-        ctx.fillRect(bx[i], by[i], bs[i], bs[i]);
+        ctx.beginPath();
+        cellPath(ctx, bx[i] + bs[i] / 2, by[i] + bs[i] / 2, bs[i] / 2);
+        ctx.fill();
       }
     }
     blocks = 0;

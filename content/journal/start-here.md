@@ -19,7 +19,7 @@ Benchmarks are how the field argues about progress. But a single number travels 
 
 ## Three surfaces, one snapshot
 
-**Frontier Pulse** is the home page: an interactive story in eight chapters that moves from the release registry down to individual score cells. **The dashboard** is where the work happens, with a workspace for each job, from comparing models to checking an official API price. **The Journal** — where you are now — holds essays like this one, a roundup of tracked releases and a generated digest for every imported report.
+**Frontier Pulse** is an interactive story in eight chapters that moves from the release registry down to individual score cells. **The dashboard** is where the work happens, with a workspace for each job, from comparing models to checking an official API price. **The Journal** — where you are now — holds essays like this one, a roundup of tracked releases and a generated digest for every imported report.
 
 All three read the same local snapshot. The numbers in this article are not typed in by hand: each is computed from that snapshot when the page loads, and each links to the workspace where you can inspect the records behind it. Try one — {{fig:records}} is the size of the benchmark catalog.
 

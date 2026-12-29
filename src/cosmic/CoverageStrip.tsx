@@ -1,4 +1,4 @@
-import { asciiMeter, meterWords } from "./asciiMeter";
+import { LcdStrip, meterWords } from "./LcdMeter";
 
 /**
  * A partial state (docs/COSMIC.md §2.6.16): what share of a universe the
@@ -34,7 +34,6 @@ export function CoverageStrip({
   unverified?: number;
   className?: string;
 }) {
-  const meter = asciiMeter(count, total);
   return (
     <div
       className={`cs-coverage ${className}`.trim()}
@@ -43,9 +42,7 @@ export function CoverageStrip({
     >
       <p className="cs-coverage-head">
         <span className="cs-label cs-kicker">{label}</span>{" "}
-        {meter && (
-          <span className="cs-meter" data-meter={meter} aria-hidden="true" />
-        )}{" "}
+        <LcdStrip value={count} max={total} />{" "}
         <span>
           {meterWords(count, total)} {words}
         </span>

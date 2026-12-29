@@ -16,7 +16,7 @@ def transform(html: str) -> str:
     # integration layer owns every colour after that.
     replace(
         '<meta name="theme-color" content="#111612">',
-        '<meta name="theme-color" content="#0e0804">'
+        '<meta name="theme-color" content="#050403">'
         "<script>document.documentElement.dataset.theme='dark'</script>",
     )
     # Compare opens ranked by value, so its rank column reads 1, 2, 3. The
@@ -184,7 +184,7 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     # the canvas draws exactly as before.
     replace(
         "ctx.fillStyle=`rgba(${p.missing?missing:rgb},${p.a*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
-        "const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
+        "const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;if(p.r<1.5)ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));else{honeycell(p.x,p.y,p.r-.5);ctx.stroke();}}else if(p.r>=1.5){honeycell(p.x,p.y,p.r);ctx.fill();}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
     )
     # S3: the selection's crosshair takes the cursor ink once a module sets it.
     # Until the reader has chosen a cell (no cursor ink yet), the story's
@@ -262,11 +262,9 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
         "panel.style.transform=`translateY(${(i===act?-q*70:i===act+1?(1-q)*70:0)*amp}px)`",
         "panel.style.transform=`translateY(${(i===act?-q:i===act+1?(1-q):0)*(globalThis.__PULSE_TRAVEL__??70)*amp}px)`",
     )
-    # S7: a module may start the field's morph from a frame of its own.
-    replace(
-        "getFrame:()=>latestLayout,",
-        "getFrame:()=>latestLayout,morphFrom:f=>{if(Array.isArray(f)&&f.length===index.data.observations.length&&latestLayout&&!reduced()){lensTransition={frame:f,time:performance.now()};invalidate();return true;}return false;},",
-    )
+    # S7b: where a chapter's marks rest, whatever part of it is on screen, so a
+    # chapter entered near its end (scrolling back) is still laid out.
+    replace("getFrame:()=>latestLayout,", "getFrame:()=>latestLayout,getRest:a=>layouts[a],")
     # S8: a successful start is recorded as pjInit; data-ready waits for the
     # load event, when integration.js and every module have run.
     replace(
@@ -323,18 +321,7 @@ setTimeout(safe,4000);})();</script>""",
     )
 
     # Core motion hooks (spec §4.3, §4.7 and §7; owner: core-motion).
-    # H1b: a seeded morph is also the frame the story reports at once, so the
-    # landing's first painted field and __CONTINUUM__.getFrame() agree: both
-    # are the marks leaving the "2,022" numeral, never the settled field. A
-    # seed may name the time it must be complete by (`by`): it then starts on
-    # the first frame the story draws, so that frame is always its first,
-    # however late it comes, and still ends on time.
-    replace("morphFrom:f=>{if(", "morphFrom:(f,by)=>{if(")
-    replace(
-        "lensTransition={frame:f,time:performance.now()};invalidate();return true;",
-        "lensTransition={frame:f,time:by?null:performance.now(),by};latestLayout=f;invalidate();return true;",
-    )
-    # H13: the field's one morph verb (lens, Origins view, landing gather)
+    # H13: the field's one morph verb (lens, Origins view)
     # takes 600 ms instead of 850, inside the dashboard's settle budget, on
     # the clock it was started with (performance.now), so a frame that runs
     # late never shows the morph behind where it should be. Each frame reads
@@ -345,9 +332,7 @@ setTimeout(safe,4000);})();</script>""",
     replace("function draw(now){raf=0;", "function draw(now){const drawAt=performance.now();raf=0;")
     replace(
         "if(lensTransition){const t=reduced()?1:X.ease(X.clamp((now-lensTransition.time)/850));",
-        "if(lensTransition){const lensNow=drawAt;if(lensTransition.time===null){lensTransition.time=lensNow;"
-        "lensTransition.span=Math.max(1,Math.min(600,lensTransition.by-lensNow));}"
-        "const t=reduced()?1:X.ease(X.clamp((lensNow-lensTransition.time)/(lensTransition.span||600)));",
+        "if(lensTransition){const t=reduced()?1:X.ease(X.clamp((drawAt-lensTransition.time)/600));",
     )
     # H14: with motion off the pointer's easing is off too. The parallax it
     # feeds is already off; the story still eased the pointer frame by frame
@@ -465,29 +450,10 @@ setTimeout(safe,4000);})();</script>""",
         "if(s.layers.lattice&&s.act===1){",
         "if(s.layers.lattice&&s.act===1&&!globalThis.__PULSE_ON_MARKS__?.(w*.06,h*.42-36,w*.92,h*.74+30)){",
     )
-    # H23 (law 2, Absence's frame and share line): the story frames its two
-    # act-2 fields with corner brackets at 52-81% of the height and draws a
-    # share line under them at 81.5%, in the desktop layout's places. Where
-    # the integration layer has fitted the fields into a band of their own
-    # (__PULSE_FIELD_BAND__: a story y to its drawn px, or null), the
-    # brackets follow the fields they frame, and the bracket of the field of
-    # cells without a number closes on that field's own foot (.missing, a
-    # story y; the same 2% margin as its top), where the claim stands under
-    # it (900 x 500), not on the numeric field's. On a phone held sideways,
-    # where the fields stand beside the title, and on a short screen at a
-    # desktop width, where they stand beside the claim Absence rests in its
-    # low region, the band maps x too (.x, a story x to its drawn px), and
-    # the brackets follow it there (the x map fits the brackets, not only
-    # the marks, to the room, so they end at the text edge). While
-    # Absence's scrolled region gives way over the fields, the brackets fade
-    # with them (.keep, 1 at rest). The share line is drawn only
-    # where the fields stand in the story's own place at a desktop width:
-    # in a fitted band it fell on the fields' own marks or on the claim
-    # beside them, and on phones (the story maps the fields lower there, so
-    # the line ran under the claim at 390 x 844 and across a count's words
-    # at 320 x 640). Both are where the DOM split, the same 82% and 18% in
-    # words and an exact bar, is drawn on desktops; on phones the split
-    # gives way and the two counts carry the shares.
+    # H23 (Absence): the story framed its two act-2 fields with corner
+    # brackets and drew a share line under them, in one desktop layout's
+    # places. The fields are honeycombs with their own names, and the page's
+    # split above them carries the shares, so neither is drawn.
     replace(
         "bracket(w*.045,h*.52,w*.57,h*.29,rgb,.25);bracket(w*.675,h*.52,w*.275,h*.29,amber,.4);\n"
         "   const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);\n"
@@ -495,13 +461,7 @@ setTimeout(safe,4000);})();</script>""",
         "   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);\n"
         "   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);\n"
         "   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');",
-        "const fieldY=globalThis.__PULSE_FIELD_BAND__?.(),fy=v=>fieldY?fieldY(v):h*v,fx=v=>fieldY?.x?fieldY.x(v):w*v,keep=fieldY?.keep??1,my=fieldY?.missing>.52?Math.min(.81,fieldY.missing+.02):.81;\n"
-        "   if(keep>.01){bracket(fx(.045),fy(.52),fieldY?.x?fx(.615)-fx(.045):w*.57,fy(.81)-fy(.52),rgb,.25*keep);bracket(fx(.675),fy(.52),fieldY?.x?fx(.95)-fx(.675):w*.275,fy(my)-fy(.52),amber,.4*keep);}\n"
-        "   if(!fieldY&&w>760){const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);\n"
-        "   const share=index.numeric.length/index.data.observations.length;\n"
-        "   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);\n"
-        "   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);\n"
-        "   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');}",
+        "",
     )
     # Layers says so in the lattice's own row, as a fact about this story,
     # so its switch is not taken for a broken one. Origins' columns and
@@ -543,7 +503,7 @@ setTimeout(safe,4000);})();</script>""",
     )
     replace(
         "function draw(now){const drawAt=performance.now();",
-        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();\n"
+        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();let half=innerWidth>>1;addEventListener('resize',()=>{half=innerWidth>>1;});\n"
         "function draw(now){const drawAt=performance.now();",
     )
     replace(
@@ -552,7 +512,7 @@ setTimeout(safe,4000);})();</script>""",
     )
     replace(
         "$('#progress-label').textContent=Math.round(progress*100)+'%';document.documentElement.style.setProperty('--progress',progress);",
-        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:innerWidth>>1,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}",
+        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:half,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}",
     )
     replace(
         "panel.style.opacity=a;panel.classList.toggle('active',i===active);panel.inert=i!==active;panel.setAttribute('aria-hidden',String(i!==active));",
@@ -574,6 +534,42 @@ setTimeout(safe,4000);})();</script>""",
         "act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:act+local});",
         "act:position.field?.act??act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:position.field?.act??act+local});",
     )
+    # No square grid behind the field. A mark large enough to have a shape is
+    # a cell of the honeycomb; honeycell()'s r is half the cell's height.
+    replace(
+        "  // Orientation grid and report-group contours, not additional data marks.\n"
+        "  ctx.strokeStyle=`rgba(${fg},.048)`;const step=w<760?58:92,shift=(state.phase*34)%step;\n"
+        "  for(let x=-step;x<w+step;x+=step){ctx.beginPath();ctx.moveTo(x+shift,87);ctx.lineTo(x+shift,h-67);ctx.stroke();}"
+        "for(let y=87;y<h-67;y+=step){ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-35,y);ctx.stroke();}\n",
+        "  // Report-group contours, not additional data marks.\n",
+    )
+    # H25: chapter 00 is one picture (pulse/galaxy.js) with nothing behind it:
+    # no contours, no spokes and no small words or diamonds from the background
+    # layers. The marks stay the story's own (it finds the one under the
+    # pointer, morphs them and hands them to the scenes); only their painting
+    # is the module's, and without the module the story paints them itself.
+    contours = re.search(r"  if\(act===0\|\|act===7\)\{ctx\.strokeStyle=.*\n", html).group(0)
+    replace(contours, "")
+    replace("  // Report-group contours, not additional data marks.\n", "")
+    replace(
+        "});globalThis.__PULSE_MARKS_DRAWN__?.(points,state);\n  if(gl&&!ascii){",
+        "});globalThis.__PULSE_MARKS_DRAWN__?.(points,state);\n"
+        "  if(!ascii&&globalThis.__PULSE_PAINT__?.(ctx,points,state))gpuHost.style.display='none';else if(gl&&!ascii){",
+    )
+    replace("if(s.layers.vocabulary&&s.act===0){", "if(s.layers.vocabulary&&s.act===0&&!globalThis.__PULSE_PAINT__){")
+    replace("if(s.layers.providers&&s.act===0){", "if(s.layers.providers&&s.act===0&&!globalThis.__PULSE_PAINT__){")
+    replace("for(const p of points)if((p.selected||p.hover)&&", "for(const p of points)if((p.selected&&(state.act||!globalThis.__PULSE_PAINT__||pulseInk?.cursor)||p.hover)&&")
+    replace("s.layers.frontier&&(s.act===0||s.act===7)", "s.layers.frontier&&(s.act===0&&!globalThis.__PULSE_PAINT__||s.act===7)")
+    replace("s.layers.contextHorizon&&(s.act===0||s.act===4)", "s.layers.contextHorizon&&(s.act===0&&!globalThis.__PULSE_PAINT__||s.act===4)")
+    replace("Repeated labels are not extra observations.", "Repeated labels are not extra observations. Not drawn in this story: the galaxy of chapter 00 fills the ground it needs.")
+    replace("Recorded provider identities and their cell counts. Position is schematic, not performance.", "Recorded provider identities and their cell counts. Position is schematic, not performance. Not drawn in this story: chapter 00 lights a provider\u2019s own cells instead.")
+    replace(
+        " function draw(layout,state){if(disposed)return;",
+        " // One cell of the honeycomb, lying on a side; r is half its height.\n"
+        " function honeycell(x,y,r){const a=r*1.1547,b=a/2;ctx.beginPath();ctx.moveTo(x+a,y);ctx.lineTo(x+b,y+r);"
+        "ctx.lineTo(x-b,y+r);ctx.lineTo(x-a,y);ctx.lineTo(x-b,y-r);ctx.lineTo(x+b,y-r);ctx.closePath();}\n"
+        " function draw(layout,state){if(disposed)return;",
+    )
     # H12: the no-script source index is written from the snapshot, so it
     # names every report and its cells (the reference listed 17 reports and
     # 1,812 cells, before the 18th report was captured).
@@ -590,4 +586,10 @@ setTimeout(safe,4000);})();</script>""",
     )
     start, end = "<h2>Original source index</h2><ul>", "</ul></div></noscript>"
     replace(html[html.index(start):html.index(end) + len(end)], f"{start}{items}{end}")
+    # H26: the opening says what the picture is, counted from the snapshot.
+    replace(
+        "<p data-words>Benchmarks. Context. Decisions.<br>One connected intelligence field.</p>",
+        f"<p data-words>{len(snapshot['observations']):,} AI test results from {len(snapshot['sources'])} public reports.<br>"
+        "Follow one from its source to a decision.</p>",
+    )
     return html

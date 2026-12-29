@@ -29,7 +29,7 @@ type Where = "standalone" | "workspace" | "home" | "studio";
 const URLS: Record<Where, string> = {
   standalone: "/continuum/pulse.html?mode=home",
   workspace: "/continuum/pulse.html?mode=workspace",
-  home: "/",
+  home: "/pulse",
   studio: "/dashboard?view=continuum",
 };
 const ACTS = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -171,6 +171,20 @@ async function go(frame: Frame, act: number, local = 0) {
 }
 
 const sleep = (frame: Frame, ms: number) => frame.waitForTimeout(ms);
+
+// Reads the opening down. While the scroll plays the story, the page carries
+// the chapter; with motion off the chapter scrolls inside itself.
+async function readDown(frame: Frame, share: number) {
+  await go(frame, 0, share);
+  await frame.evaluate((share) => {
+    const panel = document.querySelector<HTMLElement>(".panel.hero")!;
+    if (getComputedStyle(panel).overflowY !== "auto") return;
+    // The page has brought up the chapter's foot by three quarters of its act.
+    panel.scrollTop =
+      Math.min(1, share / 0.75) * (panel.scrollHeight - panel.clientHeight);
+  }, share);
+  await settle(frame);
+}
 
 /* ---- Appendix A self-test --------------------------------------------- */
 
@@ -433,7 +447,7 @@ test.describe("T0 readiness", { tag: "@setup" }, () => {
     // fires; every module has run. The fail-safe lifts at 4 s, or a second
     // after the last module ran if that is later (its 250 ms look included).
     await page.route(
-      "**/continuum/fonts/ibm-plex-mono-latin-700-normal.woff2",
+      "**/continuum/fonts/inter-latin-wght-normal.woff2",
       () => undefined,
     );
     await page.addInitScript(readinessSampler);
@@ -607,13 +621,12 @@ function bootSampler() {
       });
     }
   };
-  const numeral = () => {
-    const total = w.__CONTINUUM__?.index?.data?.observations?.length;
-    const n = [...document.querySelectorAll(".hero-stats b")].find(
-      (f) => Number(f.textContent!.replace(/,/g, "")) === total,
-    );
-    const r = n?.getBoundingClientRect();
-    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  // The galaxy's heart: the middle of the ground the page keeps for it.
+  const heart = () => {
+    const r = document.querySelector(".pj-galaxy")?.getBoundingClientRect();
+    return r?.width
+      ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      : null;
   };
   const sample = () => {
     const b = document.body;
@@ -652,8 +665,9 @@ function bootSampler() {
     };
     const frame = lifted ? w.__CONTINUUM__?.getFrame?.() : null;
     if (x.worldP && lifted && !s.first && frame) {
-      const n = numeral();
+      const n = heart();
       let far = 0,
+        spread = 0,
         amax = 0;
       if (n)
         for (const p of frame) {
@@ -661,12 +675,26 @@ function bootSampler() {
             far,
             Math.hypot(p.x * innerWidth - n.x, p.y * innerHeight - n.y),
           );
+          spread = Math.max(
+            spread,
+            Math.hypot(
+              (p.x - frame[0].x) * innerWidth,
+              (p.y - frame[0].y) * innerHeight,
+            ),
+          );
           amax = Math.max(amax, p.alpha);
         }
-      s.first = { t: frameT, now: x.now, far, amax, numeral: Boolean(n) };
+      s.first = {
+        t: frameT,
+        now: x.now,
+        far,
+        spread,
+        amax,
+        heart: Boolean(n),
+      };
     }
-    // The field's frames through the landing, for the gather's end (5 s: a
-    // starved runner may paint its first frame after +650 ms late).
+    // The field's frames through the landing, for the opening's end (5 s: a
+    // starved runner may paint its first frame after +1,000 ms late).
     if (frame && s.liftedAt !== null && x.now - s.liftedAt < 5000)
       s.frames.push({
         t: frameT,
@@ -822,6 +850,12 @@ test.describe("T1 boot", { tag: ["@setup", "@core-motion"] }, () => {
             label,
           );
           await sleep(frame, motion === "on" ? 2200 : 900);
+          // The figures stand under the first screen: the opening is read
+          // down to them, and what they show on the way is on the record.
+          for (const share of [0.25, 0.5, 0.75]) {
+            await readDown(frame, share);
+            await sleep(frame, 400);
+          }
           const r = await frame.evaluate(bootReport);
           expect(
             r.enhMissing,
@@ -893,7 +927,7 @@ test.describe("T1 boot", { tag: ["@setup", "@core-motion"] }, () => {
 
 test.describe("T2 landing", { tag: "@core-motion" }, () => {
   for (const where of ["standalone", "home", "studio"] as const)
-    test(`T2 landing ${where} 1440x900: ends by +1,100 ms, the sweep shows from +800, the field gathers out of 2,022`, async ({
+    test(`T2 landing ${where} 1440x900: ends by +1,100 ms, the sweep shows from +800, the galaxy opens out of its heart`, async ({
       page,
     }) => {
       await page.addInitScript(bootSampler);
@@ -914,17 +948,18 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
             timeout: 15_000,
           })
           .not.toBeNull();
-      // The gather is judged on the first frame painted at or after +650 ms,
-      // however late a busy runner paints it.
+      // The opening is judged on the first frame painted at or after
+      // +1,000 ms, however late a busy runner paints it.
       await expect
         .poll(
           () =>
             frame.evaluate(() =>
               (window as any).__boot.frames.some(
-                (x: any) => x.t >= Number(document.body.dataset.pjLifted) + 650,
+                (x: any) =>
+                  x.t >= Number(document.body.dataset.pjLifted) + 1000,
               ),
             ),
-          { message: "a field frame painted from +650 ms", timeout: 15_000 },
+          { message: "a field frame painted from +1,000 ms", timeout: 15_000 },
         )
         .toBe(true);
       const r = await frame.evaluate(() => {
@@ -936,7 +971,7 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
         const last = (window as any).__CONTINUUM__
           .getFrame()
           .map((p: any) => [p.x * innerWidth, p.y * innerHeight]);
-        const at650 = s.frames.find((x: any) => x.t >= t0 + 650);
+        const opened = s.frames.find((x: any) => x.t >= t0 + 1000);
         const ends = [
           ...(
             s.endsRuns as Map<Animation, { name: string; at: number }>
@@ -989,10 +1024,10 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
           sweepSeen: s.samples.filter((x: any) => x.lifted && x.sweep !== null)
             .length,
           first: s.first,
-          gathered:
-            at650 && last
+          opened:
+            opened && last
               ? Math.max(
-                  ...at650.f.map((p: number[], i: number) =>
+                  ...opened.f.map((p: number[], i: number) =>
                     Math.hypot(p[0] - last[i][0], p[1] - last[i][1]),
                   ),
                 )
@@ -1028,19 +1063,19 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
       expect(r.sweepSeen, "the sweep was painted").toBeGreaterThan(0);
       expect(r.sweepEarly, "the sweep is hidden before +800 ms").toEqual([]);
       expect(r.sweepLate, "the sweep is whole from +1,000 ms").toEqual([]);
-      // The field's first painted frame is the gather's first: every mark on
-      // the numeral, unseen.
-      expect(r.first?.numeral, "the 2,022 numeral").toBe(true);
+      // The field's first painted frame is the opening's first: every mark
+      // in the galaxy's heart, unseen.
+      expect(r.first?.heart, "the galaxy's ground").toBe(true);
       expect(
         r.first.far,
-        "the first painted frame of #world sits on the numeral",
-      ).toBeLessThanOrEqual(40);
+        "the first painted frame of #world sits in the heart",
+      ).toBeLessThanOrEqual(4);
       expect(r.first.amax).toBeLessThanOrEqual(0.05);
       expect(
-        r.gathered,
-        `the field reaches the lens layout by +650 ms (field frames at ${r.fieldFrames}; ${r.timeline})`,
+        r.opened,
+        `the field reaches the lens layout by +1,000 ms (field frames at ${r.fieldFrames}; ${r.timeline})`,
       ).not.toBeNull();
-      expect(r.gathered!).toBeLessThanOrEqual(0.5);
+      expect(r.opened!).toBeLessThanOrEqual(0.5);
       if (where !== "standalone") {
         // Hosted, the story lifts on the host's word, never before the page
         // is complete; a host that has not spoken 500 ms after "modules" is
@@ -1090,6 +1125,47 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
       expect(timing.pings.map((p) => p.at)).toEqual(ACTS.map((i) => i / 8));
       for (const ping of timing.pings) expect(ping.lag).toBeLessThan(1);
     });
+
+  test("T2 landing 390x844: the galaxy opens out of its heart on a phone too", async ({
+    page,
+  }) => {
+    await page.addInitScript(bootSampler);
+    const frame = await openBooted(
+      page,
+      { where: "standalone", width: 390, height: 844 },
+      "phone",
+    );
+    const opened = () =>
+      frame.evaluate(() => {
+        const s = (window as any).__boot;
+        const t0 = Number(document.body.dataset.pjLifted);
+        const at = s.frames.find((x: any) => x.t >= t0 + 1000);
+        const last = (window as any).__CONTINUUM__
+          .getFrame()
+          .map((p: any) => [p.x * innerWidth, p.y * innerHeight]);
+        return {
+          first: s.first,
+          landing: s.landing,
+          off: at
+            ? Math.max(
+                ...at.f.map((p: number[], i: number) =>
+                  Math.hypot(p[0] - last[i][0], p[1] - last[i][1]),
+                ),
+              )
+            : null,
+        };
+      });
+    await expect
+      .poll(async () => (await opened()).off, { timeout: 15_000 })
+      .not.toBeNull();
+    const r = await opened();
+    expect(r.landing, "the landing played").toBe(true);
+    // A phone draws the field in its own frame, so the heart is judged by
+    // every mark standing in one place.
+    expect(r.first.spread, "the first painted frame").toBeLessThanOrEqual(1);
+    expect(r.first.amax).toBeLessThanOrEqual(0.05);
+    expect(r.off!, "at rest by +1,000 ms").toBeLessThanOrEqual(0.5);
+  });
 });
 
 /* ---- T3 stillness ------------------------------------------------------- */
@@ -2183,7 +2259,8 @@ function geometry() {
   };
   const panel = document.querySelector(".panel.active")!;
   return {
-    horizon: r(document.querySelector(".pj-horizon")),
+    // Hidden, it keeps the last place it had: only a line that shows counts.
+    horizon: r(document.querySelector(".pj-horizon:not([data-pj-off])")),
     bars: [...panel.querySelectorAll("#comparison-chart .bar-fill")]
       .slice(0, 8)
       .map(r),
@@ -3029,7 +3106,9 @@ test.describe("T12 Compare truth", { tag: "@context-compare" }, () => {
       document.addEventListener(
         "animationstart",
         (e) => {
-          if (e.animationName === "pj-grow-x") w.__grow.push(performance.now());
+          // A line of dots runs out from zero; a negative one still grows.
+          if (["pj-cc-run", "pj-grow-x"].includes(e.animationName))
+            w.__grow.push(performance.now());
         },
         true,
       );
@@ -3683,6 +3762,12 @@ test.describe("T17 chrome", { tag: "@chrome" }, () => {
         for (const b of document.querySelectorAll<HTMLElement>(
           ".side-index [data-go]",
         )) {
+          // The strip names every chapter and scrolls: each is a whole
+          // target once it is swiped into view.
+          b.scrollIntoView({ inline: "center", behavior: "instant" });
+          const name = b.querySelector(".pulse-index-name");
+          if (!name?.getClientRects().length)
+            bad.push(`[data-go=${b.dataset.go}] has no visible name`);
           const r = b.getBoundingClientRect();
           if (r.width < 34 || r.height < 32)
             bad.push(
@@ -3861,7 +3946,12 @@ test.describe("T18 lineage and workflow", { tag: "@lineage-workflow" }, () => {
       inGraph,
       "one amber element in the graph after a complete run (the ring)",
     ).toHaveLength(1);
-    expect(await audits.amber(frame, "#run-play")).toHaveLength(1);
+    // The next move is the one ember pill, and it wears no cursor colour.
+    await expect(frame.locator("#run-play")).toHaveCSS(
+      "background-color",
+      "rgb(255, 122, 26)",
+    );
+    expect(await audits.amber(frame, "#run-play")).toEqual([]);
   });
 });
 
@@ -4017,14 +4107,10 @@ test.describe("T20 noscript", { tag: "@core-motion" }, () => {
 
 /* ---- T21 the field's layout and keyboard path ---------------------------------------- */
 
-function fieldLayout() {
+// `lower`: read down to the figures, the companies, the releases and the dial.
+function fieldLayout(lower: boolean) {
   const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-  const t = box(".transport"),
-    stats = box(".hero-stats"),
-    orbit = box("#provider-orbit"),
-    rail = box("#frontier-rail"),
-    coord = box(".hero-coordinate"),
-    radar = box("#frontier-reactor");
+  const t = box(".transport");
   const selected = document
     .querySelector("#frontier-rail > button.selected")
     ?.getBoundingClientRect();
@@ -4036,20 +4122,28 @@ function fieldLayout() {
       a.top >= b.bottom
     );
   const bad: string[] = [];
-  if (t.top - stats.bottom < 8)
-    bad.push(
-      `.hero-stats ends ${(t.top - stats.bottom).toFixed(1)}px above the transport`,
-    );
-  if (orbit.height && t.top - orbit.bottom < 8)
-    bad.push(
-      `#provider-orbit ends ${(t.top - orbit.bottom).toFixed(1)}px above the transport`,
-    );
-  if (rail.bottom > coord.top + 0.5)
-    bad.push(
-      `the rail ends ${(rail.bottom - coord.top).toFixed(1)}px below .hero-coordinate's top`,
-    );
-  if (radar.width && meets(radar, rail)) bad.push("the radar meets the rail");
-  if (radar.width && (radar.width < 140 - 0.5 || radar.width > 220 + 0.5))
+  const parts = lower
+    ? [".hero-stats", "#provider-orbit", "#frontier-rail", "#frontier-reactor"]
+    : [".hero-title", ".hero-note p", ".pj-cta", ".pj-door", ".lens-switch"];
+  const top = document.querySelector(".masthead")!.getBoundingClientRect();
+  parts.forEach((part, i) => {
+    const b = box(part);
+    if (!b.height) return void bad.push(`${part} does not show`);
+    // Read down to the releases, the figures may already be leaving.
+    if (t.top - b.bottom < 8)
+      bad.push(
+        `${part} ends ${(t.top - b.bottom).toFixed(1)}px above the transport`,
+      );
+    if (!lower && top.bottom && b.top < top.bottom)
+      bad.push(`${part} starts under the masthead`);
+    if (b.left < 0 || b.right > innerWidth) bad.push(`${part} is cut`);
+    for (const other of parts.slice(0, i))
+      if (meets(b, box(other))) bad.push(`${part} meets ${other}`);
+  });
+  if (!lower) return bad;
+  const rail = box("#frontier-rail"),
+    radar = box("#frontier-reactor");
+  if (radar.width < 260 - 0.5 || radar.width > 320 + 0.5)
     bad.push(`the radar is ${radar.width.toFixed(1)}px`);
   if (
     !selected ||
@@ -4062,7 +4156,7 @@ function fieldLayout() {
 
 test.describe("T21 field layout", { tag: "@field" }, () => {
   for (const where of ["home", "studio"] as const)
-    test(`T21 ${where}: the flow column and the lane fit five laptop and desktop sizes`, async ({
+    test(`T21 ${where}: the first screen and the releases fit five laptop and desktop sizes`, async ({
       page,
     }) => {
       const found: string[] = [];
@@ -4079,9 +4173,11 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
           width,
           height,
         });
-        await go(frame, 0);
-        for (const x of await frame.evaluate(fieldLayout))
-          found.push(`${width}x${height}: ${x}`);
+        for (const share of [0, 0.85]) {
+          await readDown(frame, share);
+          for (const x of await frame.evaluate(fieldLayout, share > 0))
+            found.push(`${width}x${height} at ${share}: ${x}`);
+        }
       }
       expect(found, found.join("\n")).toEqual([]);
     });
@@ -4164,9 +4260,10 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
             .slice(0, 40),
           cls: String(a.className),
           x: r.left,
-          y: r.top,
+          // On the page: the opening scrolls to what has the focus.
+          y: r.top + a.closest(".panel.hero")!.scrollTop,
           right: r.right,
-          bottom: r.bottom,
+          bottom: r.bottom + a.closest(".panel.hero")!.scrollTop,
           lane: Boolean(a.closest("#frontier-rail")),
           radar: Boolean(a.closest("#frontier-reactor")),
           group,
@@ -4276,7 +4373,7 @@ test.describe(
 const QUOTED: Record<number, (string | RegExp)[]> = {
   0: [
     "Explore the dashboard",
-    "Scroll into the evidence",
+    "Start the story",
     "Open registry",
     "registry only",
     /\b\d[\d,]* evidence cells\b/,
@@ -4303,107 +4400,114 @@ test.describe("§1.3 quoted labels", { tag: "@all-units" }, () => {
     });
     const missing: string[] = [];
     for (const [act, labels] of Object.entries(QUOTED)) {
-      await go(frame, Number(act));
-      const absent = await frame.evaluate(
-        (labels) => {
-          // Painted and in the viewport: a box, visibility visible, an
-          // effective opacity (its own times every ancestor's) of at least
-          // 0.05, and not the page's screen-reader-only copy.
-          const shown = (el: Element) => {
-            const r = el.getBoundingClientRect();
-            if (
-              !(
-                r.width > 0 &&
-                r.height > 0 &&
-                r.bottom > 0 &&
-                r.top < innerHeight &&
-                r.right > 0 &&
-                r.left < innerWidth
+      // The field is read downwards: a label counts where the reader meets it.
+      let absent = labels.map((l) => (typeof l === "string" ? l : l.source));
+      for (const share of act === "0" ? [0, 0.4, 0.85] : [0]) {
+        if (act === "0") await readDown(frame, share);
+        else await go(frame, Number(act));
+        const unseen = await frame.evaluate(
+          (labels) => {
+            // Painted and in the viewport: a box, visibility visible, an
+            // effective opacity (its own times every ancestor's) of at least
+            // 0.05, and not the page's screen-reader-only copy.
+            const shown = (el: Element) => {
+              const r = el.getBoundingClientRect();
+              if (
+                !(
+                  r.width > 0 &&
+                  r.height > 0 &&
+                  r.bottom > 0 &&
+                  r.top < innerHeight &&
+                  r.right > 0 &&
+                  r.left < innerWidth
+                )
               )
-            )
+                return false;
+              if (
+                getComputedStyle(el).visibility !== "visible" ||
+                el.closest(".sr-only, dialog:not([open])")
+              )
+                return false;
+              let opacity = 1;
+              for (let e: Element | null = el; e; e = e.parentElement)
+                opacity *= Number(getComputedStyle(e).opacity);
+              return opacity >= 0.05 && inked(el);
+            };
+            // Some of its words are drawn in ink a reader can see: the text's
+            // fill colour (its colour unless -webkit-text-fill-color says
+            // otherwise) has an alpha of at least 0.05.
+            const alpha = (c: string) => {
+              if (c === "transparent") return 0;
+              const m = /(?:rgba?|color)\(([^)]+)\)/.exec(c);
+              if (!m) return 1;
+              const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+              const n = c.startsWith("color(") ? 5 : 4;
+              return parts.length >= n ? Number(parts[n - 1]) : 1;
+            };
+            const inked = (el: Element) => {
+              const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+              for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+                if (!n.textContent!.trim() || !n.parentElement) continue;
+                const s = getComputedStyle(n.parentElement);
+                if (alpha(s.webkitTextFillColor || s.color) >= 0.05)
+                  return true;
+              }
               return false;
-            if (
-              getComputedStyle(el).visibility !== "visible" ||
-              el.closest(".sr-only, dialog:not([open])")
-            )
-              return false;
-            let opacity = 1;
-            for (let e: Element | null = el; e; e = e.parentElement)
-              opacity *= Number(getComputedStyle(e).opacity);
-            return opacity >= 0.05 && inked(el);
-          };
-          // Some of its words are drawn in ink a reader can see: the text's
-          // fill colour (its colour unless -webkit-text-fill-color says
-          // otherwise) has an alpha of at least 0.05.
-          const alpha = (c: string) => {
-            if (c === "transparent") return 0;
-            const m = /(?:rgba?|color)\(([^)]+)\)/.exec(c);
-            if (!m) return 1;
-            const parts = m[1].split(/[\s,/]+/).filter(Boolean);
-            const n = c.startsWith("color(") ? 5 : 4;
-            return parts.length >= n ? Number(parts[n - 1]) : 1;
-          };
-          const inked = (el: Element) => {
-            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-            for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-              if (!n.textContent!.trim() || !n.parentElement) continue;
-              const s = getComputedStyle(n.parentElement);
-              if (alpha(s.webkitTextFillColor || s.color) >= 0.05) return true;
-            }
-            return false;
-          };
-          const all = [
-            ...document.querySelectorAll<HTMLElement>(".panel.active *"),
-          ];
-          return labels
-            .filter(({ source, text }) => {
-              // Chrome is set in capitals by CSS alone (docs/COSMIC.md): there
-              // the label is judged in capitals on screen, and its own text
-              // must still say it as written.
-              const drawn = (el: Element) => {
-                const t = (el as HTMLElement).innerText || "";
-                return !t.includes(text) && el.textContent!.includes(text)
-                  ? text.toUpperCase()
-                  : text;
-              };
-              const has = (el: Element) => {
-                const t = (el as HTMLElement).innerText || "";
-                return source
-                  ? new RegExp(source).test(t)
-                  : t.includes(drawn(el));
-              };
-              // The holder's own words once its permitted decorations are
-              // taken off: a leading kind glyph ("[::]", "[!=]") and a
-              // trailing arrow, with whitespace closed up.
-              const bare = (el: Element) =>
-                ((el as HTMLElement).innerText || "")
-                  .replace(/\s+/g, " ")
-                  .trim()
-                  .replace(/^\[[^\]\s]{1,3}\]\s*/, "")
-                  .replace(/\s*[↗→↓]$/, "")
-                  .trim();
-              const exact = (el: Element) =>
-                source
-                  ? new RegExp(`^(?:${source})$`).test(bare(el))
-                  : bare(el) === drawn(el);
-              // Judged where the words are drawn: the deepest element that
-              // holds the whole label (no child holds it too). An ancestor's
-              // innerText still carries the words of a child at opacity 0,
-              // so a label could pass on its container while unseen. That
-              // element must say the label and nothing more.
-              const holders = all.filter(
-                (el) => has(el) && ![...el.children].some(has) && exact(el),
-              );
-              return !holders.some(shown);
-            })
-            .map(({ source, text }) => source || text);
-        },
-        labels.map((l) =>
-          typeof l === "string"
-            ? { source: "", text: l }
-            : { source: l.source, text: "" },
-        ),
-      );
+            };
+            const all = [
+              ...document.querySelectorAll<HTMLElement>(".panel.active *"),
+            ];
+            return labels
+              .filter(({ source, text }) => {
+                // Chrome is set in capitals by CSS alone (docs/COSMIC.md): there
+                // the label is judged in capitals on screen, and its own text
+                // must still say it as written.
+                const drawn = (el: Element) => {
+                  const t = (el as HTMLElement).innerText || "";
+                  return !t.includes(text) && el.textContent!.includes(text)
+                    ? text.toUpperCase()
+                    : text;
+                };
+                const has = (el: Element) => {
+                  const t = (el as HTMLElement).innerText || "";
+                  return source
+                    ? new RegExp(source).test(t)
+                    : t.includes(drawn(el));
+                };
+                // The holder's own words once its permitted decorations are
+                // taken off: a leading kind glyph ("[::]", "[!=]") and a
+                // trailing arrow, with whitespace closed up.
+                const bare = (el: Element) =>
+                  ((el as HTMLElement).innerText || "")
+                    .replace(/\s+/g, " ")
+                    .trim()
+                    .replace(/^\[[^\]\s]{1,3}\]\s*/, "")
+                    .replace(/\s*[↗→↓]$/, "")
+                    .trim();
+                const exact = (el: Element) =>
+                  source
+                    ? new RegExp(`^(?:${source})$`).test(bare(el))
+                    : bare(el) === drawn(el);
+                // Judged where the words are drawn: the deepest element that
+                // holds the whole label (no child holds it too). An ancestor's
+                // innerText still carries the words of a child at opacity 0,
+                // so a label could pass on its container while unseen. That
+                // element must say the label and nothing more.
+                const holders = all.filter(
+                  (el) => has(el) && ![...el.children].some(has) && exact(el),
+                );
+                return !holders.some(shown);
+              })
+              .map(({ source, text }) => source || text);
+          },
+          labels.map((l) =>
+            typeof l === "string"
+              ? { source: "", text: l }
+              : { source: l.source, text: "" },
+          ),
+        );
+        absent = absent.filter((label) => unseen.includes(label));
+      }
       for (const label of absent) missing.push(`chapter ${act}: "${label}"`);
     }
     expect(missing, "quoted labels not on screen as written").toEqual([]);

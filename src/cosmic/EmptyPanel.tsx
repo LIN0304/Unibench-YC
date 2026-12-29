@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { FrameLine } from "./FrameLine";
 
 /**
  * Empty, unknown and error states (docs/COSMIC.md §2.6.16): a bracketed
@@ -9,14 +8,12 @@ import { FrameLine } from "./FrameLine";
  * a reader and a screen reader get.
  */
 export function EmptyPanel({
-  frame,
   reason,
   action,
   children,
   role,
   className = "",
 }: {
-  frame: string;
   reason: ReactNode;
   action?: { label: string; onClick: () => void };
   children?: ReactNode;
@@ -29,7 +26,6 @@ export function EmptyPanel({
       data-run="empty"
       role={role}
     >
-      <FrameLine label={frame} />
       <p className="cs-prompt">{reason}</p>
       {children}
       {action && (
@@ -48,8 +44,11 @@ export function EmptyPanel({
  */
 export function LoadingPanel({ words }: { words: string }) {
   return (
-    <div className="cs-empty cs-bracketed cs-loading" data-run="empty" role="status">
-      <FrameLine label="LOADING" />
+    <div
+      className="cs-empty cs-bracketed cs-loading"
+      data-run="empty"
+      role="status"
+    >
       <p>
         <span className="cs-spinner" aria-hidden="true" /> {words}
       </p>

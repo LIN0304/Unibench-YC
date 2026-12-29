@@ -159,7 +159,7 @@ test("galaxy, constellation and treemap modes preserve selection and survive ref
   await expect(
     page.getByRole("button", { name: "Constellation", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByRole("button", { name: "Honeycomb", exact: true }).click();
   await expect(page).toHaveURL(/map=treemap/);
   await expect(page.locator(".treemap-group")).toHaveCount(primaryGroups);
   await page.getByRole("button", { name: "Galaxy 3D", exact: true }).click();

@@ -766,12 +766,6 @@ kbd,
   gap: 12px;
   margin-top: 16px;
 }
-.pj-hero-actions .text-link {
-  margin-top: 0;
-  padding: 10px 2px;
-  border-bottom: 0;
-  color: var(--muted);
-}
 .pj-cta {
   display: inline-flex;
   align-items: center;

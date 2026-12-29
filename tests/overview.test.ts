@@ -127,8 +127,8 @@ describe("overview data", () => {
       latestDate: latest.publishedAt,
       catalogSnapshot: "2026-09-06",
     });
-    expect(shortDate("2026-09-03")).toBe("Sep 3");
-    expect(shortDate("2026-09-03", true)).toBe("Sep 3, 2026");
+    expect(shortDate("2026-09-03")).toBe("3 Sep");
+    expect(shortDate("2026-09-03", true)).toBe("3 Sep 2026");
     expect(shortDate(null)).toBe("Undated");
   });
 });

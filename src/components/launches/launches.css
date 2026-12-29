@@ -2,13 +2,7 @@
    loads with the view, after every global layer (docs/COSMIC.md). Ember is
    chrome, words carry every state, and the table keeps three columns of
    figures on a phone: the company and the type move under the name. */
-.design-v2 .main-content[data-workspace="launches"] {
-  --sans: var(--font-mono);
-  --mono: var(--font-mono);
-  font-family: var(--font-mono);
-}
 .lm {
-  --bg-under: var(--bg);
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -125,13 +119,13 @@
 .lm-new {
   margin-left: 10px;
   padding: 1px 6px;
-  border: 1px solid var(--bracket);
+  border: 1px solid var(--rule-hi);
   color: var(--ember-text);
   font-size: 12px;
   font-weight: 400;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   white-space: nowrap;
+  border-radius: 8px;
 }
 .lm-since {
   white-space: nowrap;

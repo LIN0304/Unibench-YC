@@ -16,6 +16,8 @@ const story = readFileSync(
 
 describe("chapterForHref", () => {
   it("maps every Frontier Pulse chapter link to its chapter", () => {
+    expect(chapterForHref("/pulse#v=4&act=compare")?.act).toBe(4);
+    // Links saved while the story stood at "/".
     expect(chapterForHref("/#v=4&act=compare")?.act).toBe(4);
     for (const chapter of pulseChapters)
       expect(chapterForHref(`/#v=4&act=${chapter.id}`)).toBe(chapter);

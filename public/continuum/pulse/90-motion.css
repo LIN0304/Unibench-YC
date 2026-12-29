@@ -192,8 +192,8 @@ html[data-theme] body[data-tone="paper"] {
 
 /* ---- The landing (§4.3): chapter 00, once, at the lift. Every landing
    motion, counts included, ends by +1,100 ms; the sweep's loop is the only
-   exclusion. The gather, the counts, the radar's rise, the beam and the
-   sweep's fade are scripted (pulse/motion.js, integration.js). ------------ */
+   exclusion. The galaxy's opening, the counts, the radar's rise, the beam
+   and the sweep's fade are scripted (galaxy.js, motion.js, integration.js). ------------ */
 /* Step 1: the poster's lines wipe up, the second 60 ms behind the first.
    The clip box is padded so no glyph is ever cut once it is shown, and it
    starts empty (below the descenders). The glyphs rise 0.12em inside the

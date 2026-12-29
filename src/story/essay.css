@@ -1,0 +1,223 @@
+/*
+ * The picture a Journal essay opens with (Essay.tsx). It runs from edge to
+ * edge of the page and stands still under the top bar; the steps are one
+ * list, beside the picture on a wide screen and above it on a narrow one.
+ */
+.essay {
+  --essay-edge: 28px;
+  --story-top: 62px;
+  --story-high: max(420px, 100svh - var(--story-top));
+  margin: 40px calc(0px - var(--essay-edge)) 56px;
+  border-block: 1px solid var(--rule-lo);
+  color: var(--text);
+  font-family: var(--font-prose);
+}
+@media (max-width: 1100px) {
+  .essay {
+    --essay-edge: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .essay {
+    --essay-edge: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .essay {
+    --essay-edge: 16px;
+    margin-block: 28px 40px;
+  }
+}
+
+/* One part of the line for each step, lit once the reader has reached it. */
+.essay-fuse {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 3px;
+  height: 2px;
+  pointer-events: none;
+}
+.essay-fuse i {
+  flex: 1;
+  border-radius: 2px;
+  background: linear-gradient(var(--ember), var(--ember));
+  background-color: var(--rule-hi);
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+  transition: background-size 620ms var(--out);
+}
+.essay-fuse i[data-on] {
+  background-size: 100% 100%;
+}
+
+.essay .essay-steps {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--essay-edge);
+  display: grid;
+  width: min(380px, 34%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  translate: 0 -50%;
+}
+.essay-steps li {
+  margin: 0;
+  padding: 0;
+  opacity: 0.62;
+  transition: opacity 420ms var(--out);
+}
+.essay-steps li[data-now] {
+  opacity: 1;
+}
+.essay-steps li:hover {
+  opacity: 1;
+}
+.essay-steps button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 540 clamp(18px, 1.7vw, 25px) / 1.2 var(--font-prose);
+  /* readability.css sets every button at 14px. */
+  font-size: clamp(18px, 1.7vw, 25px) !important;
+  letter-spacing: -0.038em;
+  text-align: left;
+  cursor: pointer;
+}
+.essay-steps li[data-now] button {
+  color: var(--text-strong);
+}
+.essay-count {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0;
+  transition:
+    background-color 420ms var(--out),
+    color 420ms var(--out);
+}
+.essay-count > span {
+  display: none;
+}
+.essay-steps li[data-now] .essay-count {
+  background: var(--ember);
+  color: var(--on-accent);
+}
+.essay-steps p {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0;
+  padding-left: 34px;
+  transition: grid-template-rows 520ms var(--out);
+}
+/* A folded line is not there: not for the eye, a search or a screen reader. */
+.essay-steps p > span {
+  overflow: hidden;
+  visibility: hidden;
+  color: var(--text);
+  font: 400 17px/1.5 var(--font-prose);
+  text-wrap: pretty;
+  transition: visibility 420ms;
+}
+.essay-steps li[data-now] p {
+  grid-template-rows: 1fr;
+}
+.essay-steps li[data-now] p > span {
+  visibility: visible;
+  padding-bottom: 16px;
+}
+.essay-note {
+  position: absolute;
+  right: var(--essay-edge);
+  bottom: 14px;
+  max-width: calc(100% - 2 * var(--essay-edge));
+  margin: 0;
+  color: var(--subtle);
+  font: 400 13px/1.35 var(--font-prose);
+  pointer-events: none;
+}
+.essay-end {
+  display: block;
+  height: 0;
+}
+
+/* Narrow: one step at a time, above the picture. All of them share one
+   place, as tall as the longest, so the picture never moves. */
+@media (max-width: 1140px) {
+  .essay {
+    container: essay / inline-size;
+  }
+}
+@container essay (max-width: 859px) {
+  .essay .essay-steps {
+    top: 0;
+    right: 0;
+    width: auto;
+    padding: 24px var(--essay-edge) 0;
+    translate: none;
+  }
+  .essay-steps li {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .essay-steps li[data-now] {
+    visibility: visible;
+    opacity: 1;
+  }
+  .essay-steps button {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 0;
+    font-size: clamp(27px, 7.4vw, 42px) !important;
+    line-height: 1.06;
+    letter-spacing: -0.05em;
+    cursor: default;
+  }
+  .essay-count,
+  .essay-steps li[data-now] .essay-count {
+    display: block;
+    width: auto;
+    height: auto;
+    background: none;
+    border-radius: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .essay-count > span {
+    display: inline;
+    color: var(--subtle);
+  }
+  .essay-steps p {
+    grid-template-rows: 1fr;
+    padding: 8px 0 0;
+  }
+  .essay-steps li p > span {
+    padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .essay :is(li, p, i, span) {
+    transition: none;
+  }
+}
+:root[data-motion="reduced"] .essay :is(li, p, i, span) {
+  transition: none;
+}

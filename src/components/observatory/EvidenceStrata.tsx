@@ -165,8 +165,8 @@ function reportName(report: Report) {
 }
 
 /* ---- Geometry ----------------------------------------------------------
-   A voxel is an isometric prism 8 units wide: a top diamond 8 × 4 and faces
-   5 tall. Cell i of a report sits at x = i mod 4, z = ⌊i / 4⌋ mod 4 in layer
+   A voxel is one honeycomb cell seen from above its corner: a six-sided lid
+   in a slot 8 × 4 units and faces 5 tall. Cell i of a report sits at x = i mod 4, z = ⌊i / 4⌋ mod 4 in layer
    ⌊i / 16⌋, drawn back to front so nearer voxels cover farther ones. A
    column's footprint spans −12…20 around its origin (32 units, centred on
    +4); its ground diamond, the plinth, runs from the back corner (+3) to the
@@ -181,16 +181,16 @@ function reportName(report: Report) {
    sits 16 units lower. y0 sits just low enough to leave room for the head's
    top tick, so "Expand layers" grows the chart downward: the top tick stays
    where it is while the floor, the labels and the layers glide down. */
-const VOXEL_TOP = "M0 0l4 -2 4 2 -4 2Z";
-const VOXEL_LEFT = "M0 0v5l4 2V2Z";
-const VOXEL_RIGHT = "M4 2v5l4 -2V0Z";
+const VOXEL_TOP = "M1.33 0L2.67 -2H5.33L6.67 0L5.33 2H2.67Z";
+const VOXEL_LEFT = "M2.67 2H5.33V7H2.67Z";
+const VOXEL_RIGHT = "M1.33 0L2.67 2V7L1.33 5ZM6.67 0L5.33 2V7L6.67 5Z";
 /* Not applicable: a slash at 45° from the left face across the whole lid.
    The prism's own edges run at ±27° or upright, so the slash never reads as
    one more edge of a hollow cell, and a cell at the back of a top layer,
    whose faces are hidden, still shows it on its lid. Drawn 1.5 units wide
    with square ends that stay inside the cell, so it reads as a bar, not a
    speck, at the smallest voxel. */
-const VOXEL_SLASH = "M0.6 3.4L5 -1";
+const VOXEL_SLASH = "M1.4 2.7L5 -0.9";
 const PLINTH = "M4 3L20 11L4 19L-12 11Z";
 /** Layer pitch in voxel units: stacked, and pulled apart by "Expand layers".
     The plot hands both to strata.css (PITCH_VARS), which lifts each layer
@@ -497,7 +497,7 @@ const StrataColumn = memo(function StrataColumn({
           y={top}
           width={2 * HALF_FOOT * s + 10}
           height={bottom - top}
-          rx="3"
+          rx="12"
           aria-hidden="true"
         />
       )}
@@ -973,7 +973,7 @@ export function EvidenceStrata({
           <span className="instrument-kicker">Evidence over time</span>
           <h2>Every observation leaves a trace.</h2>
           <p>
-            One voxel for each acquired score cell, sixteen to a layer, one
+            One cell for each acquired score, sixteen to a layer, one
             column per report in publication order.
           </p>
         </div>
@@ -1061,8 +1061,8 @@ export function EvidenceStrata({
                 role="region"
                 aria-label={
                   scrollable
-                    ? "Publication voxel chart, scroll horizontally for all reports"
-                    : "Publication voxel chart"
+                    ? "Publication cell chart, scroll horizontally for all reports"
+                    : "Publication cell chart"
                 }
               >
                 <svg
@@ -1071,7 +1071,7 @@ export function EvidenceStrata({
                   height={frame.height}
                   style={{ height: frame.height }}
                   role="img"
-                  aria-label={`${revealedCells.toLocaleString("en")} acquired score cells across ${through} of ${total} reports, one voxel per cell, sixteen to a layer. Height counts cells, not model performance. The report list below names every report.`}
+                  aria-label={`${revealedCells.toLocaleString("en")} acquired score cells across ${through} of ${total} reports, one cell per score, sixteen to a layer. Height counts cells, not model performance. The report list below names every report.`}
                 >
                   {/* The stage's origin is the head's zero, so expanding the
                     layers moves this one group and the layers inside it. */}

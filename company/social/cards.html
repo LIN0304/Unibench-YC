@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>UniBench share images</title>
+    <link rel="stylesheet" href="../style/house.css" />
+    <style>
+      .card { position: relative; display: none; overflow: hidden; }
+      .card:target { display: block; }
+      #share { width: 1200px; height: 630px; padding: 68px 76px; }
+      #banner { width: 1500px; height: 500px; padding: 0 0 0 490px; }
+      .logo { display: block; height: 52px; }
+      #share .headline { margin: 112px 0 0 -6px; font-size: 118px; }
+      #share p { margin-top: 30px; font-size: 32px; color: var(--unibench-muted); }
+      #share .address { position: absolute; right: 76px; top: 80px; font-size: 24px; }
+      #banner .headline { margin: 138px 0 0 -5px; font-size: 98px; }
+      #banner .address { margin-top: 30px; font-size: 25px; }
+      .big { position: absolute; }
+      #banner .big { left: 170px; top: 146px; width: 208px; }
+    </style>
+  </head>
+  <body>
+    <!-- Open with #share or #banner. scripts/build-company.mjs --media prints them. -->
+    <div class="card ground" id="share">
+      <img class="logo" src="../logo/unibench-logo.svg" alt="UniBench" />
+      <div class="headline"><span>AI model scores</span><span>you can check.</span></div>
+      <p>Every score links to the report it came from.</p>
+      <div class="label address">unibench-yc.vercel.app</div>
+    </div>
+    <div class="card ground" id="banner">
+      <img class="big" src="../icon/unibench-mark.svg" alt="UniBench" />
+      <div class="headline"><span>AI model scores</span><span>you can check.</span></div>
+      <div class="label address">unibench-yc.vercel.app</div>
+    </div>
+  </body>
+</html>

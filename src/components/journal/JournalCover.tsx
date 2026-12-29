@@ -17,9 +17,11 @@ import {
   scoreObservations,
 } from "../../lib/modelScores";
 import { evidenceDay } from "../../lib/journalFigures";
+import { hexPath } from "../../space/comb";
 import "./journal.css";
 
 interface Cell {
+  /** Its middle and its height. */
   x: number;
   y: number;
   size: number;
@@ -38,10 +40,9 @@ function reportGrid(sourceId: string) {
 }
 
 /**
- * A digest's cover is its report: one square per score cell, models ×
- * evaluations, laid out at the frame's real size in whole pixels, so a
- * thumbnail spends its whole frame on cells and draws them crisp instead of
- * shrinking a large drawing. Always shown whole, centred on the cover's
+ * A digest's cover is its report: a honeycomb with one cell per score,
+ * models × evaluations, laid out at the frame's real size, so a thumbnail
+ * spends its whole frame on cells instead of shrinking a large drawing. Always shown whole, centred on the cover's
  * ground; a pair the report has no cell for stays blank.
  */
 function reportCells(
@@ -54,56 +55,46 @@ function reportCells(
   const pad = Math.round(
     Math.max(4, Math.min(26, Math.min(width, height) * 0.1)),
   );
-  const fit = Math.min(
-    (width - pad * 2) / evaluations.length,
-    (height - pad * 2) / models.length,
-    22,
+  // Every other evaluation stands half a cell lower, so the cells interlock.
+  const [step, drop] = [Math.sqrt(3) / 2, evaluations.length > 1 ? 0.5 : 0];
+  const pitch = Math.max(
+    0.5,
+    Math.min(
+      (width - pad * 2) / ((evaluations.length - 1) * step + 1.16),
+      (height - pad * 2) / (models.length + drop),
+      22,
+    ),
   );
-  // Whole-pixel pitches from 4px up keep every edge on the pixel grid;
-  // below that the report is a texture and only its shape reads.
-  const pitch = fit >= 4 ? Math.floor(fit) : Math.max(0.5, fit);
-  const size = pitch >= 4 ? Math.round(pitch * 0.72) : pitch * 0.72;
-  const left = Math.round((width - pitch * evaluations.length) / 2);
-  const top = Math.round((height - pitch * models.length) / 2);
-  return rows.map((o) => ({
-    x: left + evaluations.indexOf(o.benchmarkId) * pitch,
-    y: top + models.indexOf(o.modelId) * pitch,
-    size,
-    ink: providerColor(frontierModelById.get(o.modelId)?.provider || ""),
-    state: cellState(o),
-  }));
+  const left = (width - (evaluations.length - 1) * step * pitch) / 2;
+  const top = (height - (models.length - 1 + drop) * pitch) / 2;
+  return rows.map((o) => {
+    const column = evaluations.indexOf(o.benchmarkId);
+    return {
+      x: left + column * step * pitch,
+      y: top + (models.indexOf(o.modelId) + (column % 2) / 2) * pitch,
+      size: pitch * 0.84,
+      ink: providerColor(frontierModelById.get(o.modelId)?.provider || ""),
+      state: cellState(o),
+    };
+  });
 }
 
 /**
  * One cell by what the report printed, as the evidence marks draw it:
  * filled for a number, hollow for not reported, dashed for a point plotted
- * without a number, slashed for not applicable. A 1px stroke from 5px cells
- * up (1.5px from 12px) sits on the pixel grid, so the kinds stay apart.
+ * without a number, slashed for not applicable.
  */
 function CoverCell({ cell }: { cell: Cell }) {
   const { x, y, size, state } = cell;
   const stroke = size >= 12 ? 1.5 : size >= 5 ? 1 : Math.max(0.6, size * 0.2);
-  const inset = stroke / 2;
-  const radius = Math.min(3, size / 4);
   if (state === "numeric")
-    return (
-      <rect
-        x={x}
-        y={y}
-        width={size}
-        height={size}
-        rx={radius}
-        className="jr-cover-cell"
-      />
-    );
+    return <path d={hexPath(x, y, size / 2)} className="jr-cover-cell" />;
+  const half = (size - stroke) / 2;
+  const run = half / Math.sqrt(3);
   return (
     <>
-      <rect
-        x={x + inset}
-        y={y + inset}
-        width={size - stroke}
-        height={size - stroke}
-        rx={radius}
+      <path
+        d={hexPath(x, y, half)}
         className="jr-cover-cell"
         data-state={state}
         strokeWidth={stroke}
@@ -115,10 +106,10 @@ function CoverCell({ cell }: { cell: Cell }) {
       />
       {state === "not-applicable" && (
         <line
-          x1={x + inset}
-          y1={y + size - inset}
-          x2={x + size - inset}
-          y2={y + inset}
+          x1={x - run}
+          y1={y + half}
+          x2={x + run}
+          y2={y - half}
           className="jr-cover-cell"
           data-state={state}
           strokeWidth={stroke}
@@ -173,7 +164,8 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
   const padY = Math.max(10, height * 0.16);
   const gap = undated.length && dated.length ? 10 : 0;
   const pitch = all.length ? (width - 2 * padX - gap) / all.length : 0;
-  const bar = Math.max(1.5, Math.min(10, pitch - 3));
+  /** A cell of a column: as wide as the space allows, and this tall. */
+  const tall = Math.max(1.6, Math.min(8, (pitch - 2) * 0.87));
   const mark = Math.max(3, Math.min(8, pitch - 2));
   const base = height - padY;
   const band = Math.max(0, base - padY);
@@ -189,6 +181,7 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
           height={height}
           viewBox={`0 0 ${width} ${height}`}
           focusable="false"
+          data-single-series=""
         >
           <line
             className="jr-cover-base"
@@ -199,40 +192,30 @@ function ReleaseThumb({ releases }: { releases: RoundupRelease[] }) {
           />
           {all.map((r, i) => {
             const x = padX + (i + 0.5) * pitch + (i >= dated.length ? gap : 0);
-            const style = {
-              "--ev-ink": providerColor(r.provider),
-            } as CSSProperties;
             const state = releaseState(r);
             if (state === "numeric") {
               const h = Math.max(1, (r.numeric / max) * band);
               return (
-                <rect
+                <path
                   key={r.id}
-                  className="jr-cover-bar ev-ink"
-                  style={style}
-                  x={x - bar / 2}
-                  y={base - h}
-                  width={bar}
-                  height={h}
-                  rx={Math.min(1.5, bar / 3)}
+                  className="jr-cover-bar"
+                  d={Array.from(
+                    { length: Math.max(1, Math.round(h / tall)) },
+                    (_, row) => hexPath(x, base - (row + 0.5) * tall, tall / 2),
+                  ).join("")}
                 />
               );
             }
             const kind = releaseMarks(r)[0];
             return (
-              <rect
+              <path
                 key={r.id}
-                className="jr-cover-hollow ev-ink"
+                className="jr-cover-hollow"
                 data-state={state === "none" ? "none-yet" : kind}
-                style={style}
                 strokeDasharray={
                   kind === "unlabeled-chart-point" ? "2 1.5" : undefined
                 }
-                x={x - mark / 2 + 0.6}
-                y={base - mark + 0.6 - 2}
-                width={mark - 1.2}
-                height={mark - 1.2}
-                rx={1}
+                d={hexPath(x, base - mark / 2 - 2, (mark - 1.2) / 2)}
               />
             );
           })}
@@ -266,8 +249,7 @@ function useTypeFit(
     // spill (a line breaks anywhere, so it never does); 1px allows for the
     // rounding of a fractional width. Down the cover, every line must sit
     // inside the inner box's padding: layout offsets, which no arrival or
-    // glide transform changes. The rules beside the word reach the cover's
-    // edges by design and are ground, so the cover itself is not compared.
+    // glide transform changes.
     const wide = (el: Element) => el.scrollWidth > el.clientWidth + 1;
     const fits = () => {
       const pad = getComputedStyle(inner);

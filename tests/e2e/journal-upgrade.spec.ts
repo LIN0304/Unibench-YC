@@ -81,7 +81,7 @@ const coverCrop = (page: Page) =>
       ...document.querySelectorAll<Element>(
         [
           ".jr .jr-cover-report .jr-cover-cell",
-          ".jr .jr-cover-thumb rect",
+          ".jr .jr-cover-thumb .jr-cover-cell",
           ".jr .release-dateline .jr-dl-bar",
           ".jr .release-dateline .jr-dl-marks .ev-mark",
         ].join(", "),
@@ -877,12 +877,15 @@ test("amber marks only place, selection, progress and the primary action", async
   test.setTimeout(360_000);
   // The declared state elements: the filter group's travelling indicator
   // (the pressed chip), the contents rail's travelling marker (the current
-  // section), and the reading progress bar (the reader's place).
+  // section), the reading progress bar (the reader's place), and in an
+  // essay's opening picture its progress line and the current step's number.
   const allow = [
     ".jr-filters.has-sliding-indicator",
     ".jr-toc ol.has-sliding-indicator",
     ".jr-progress",
     ".jr-progress i",
+    ".essay-fuse i",
+    ".essay-steps li[data-now] .essay-count",
   ];
   // Each page loads once and is scanned in both themes.
   for (const url of [INDEX, ROUNDUP, ASTRA, GEMINI, ESSAY, DOC]) {
@@ -1276,7 +1279,7 @@ test("marks, words and controls keep their floors at 390 and 1440 in both themes
         // Undated bin, the month ticks and every mark's outline.
         const lines = await contrastOf(
           page,
-          ".jr-dl-ruler, .jr-dl-rtick, .jr-dl-leader, .jr-dl-bracket, .jr-dl-bin, .jr-dl-mtick, .jr-mx-cell .ev-mark rect, .jr-dl-marks .ev-mark rect",
+          ".jr-dl-ruler, .jr-dl-rtick, .jr-dl-leader, .jr-dl-bracket, .jr-dl-bin, .jr-dl-mtick, .jr-mx-cell .ev-mark path, .jr-dl-marks .ev-mark path",
           { part: "stroke" },
         );
         if (url === ROUNDUP || url === INDEX)
@@ -1310,6 +1313,7 @@ test("reduced motion leaves every figure drawn and no value moving", async ({
             (bar) => {
               const cs = getComputedStyle(bar);
               return (
+                cs.clipPath === "none" &&
                 (cs.scale === "none" || cs.scale === "1") &&
                 bar.getAnimations().length === 0 &&
                 bar.getBoundingClientRect().height > 0
