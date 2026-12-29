@@ -424,7 +424,7 @@ for (const width of [1440, 1100, 800, 390, 320])
     await page.setViewportSize({ width, height: 844 });
     const server = await serve(page);
     server.models = null;
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = page.frameLocator(".continuum-frame");
     const title = frame.locator(".hero-title");
     await expect(title).toBeVisible();

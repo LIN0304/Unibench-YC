@@ -29,7 +29,7 @@ type Where = "standalone" | "workspace" | "home" | "studio";
 const URLS: Record<Where, string> = {
   standalone: "/continuum/pulse.html?mode=home",
   workspace: "/continuum/pulse.html?mode=workspace",
-  home: "/pulse",
+  home: "/pulse/studio",
   studio: "/dashboard?view=continuum",
 };
 const ACTS = [0, 1, 2, 3, 4, 5, 6, 7];

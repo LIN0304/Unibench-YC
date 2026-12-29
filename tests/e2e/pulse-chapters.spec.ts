@@ -24,7 +24,7 @@ async function home(
 ): Promise<Frame> {
   await page.setViewportSize({ width, height });
   if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;

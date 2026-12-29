@@ -18,7 +18,7 @@ One product, five surfaces, and one name for each:
 | --- | --- | --- |
 | **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
 | **Front door** | What the site does in one look, then the same 255 models from score to price to source. | `/` |
-| **Frontier Pulse** | The interactive story in eight chapters. | `/pulse` |
+| **Frontier Pulse** | How AI got better, in one scroll. | `/pulse` |
 | **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
 | **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
@@ -80,7 +80,7 @@ The **Observatory** holds the animated point field of all 527 catalog records an
 
 The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (columns of light as tall as their score, the last 60 days lit, four tests to choose from), what it costs (the same columns along a line of prices, and two with one score at four times the price), where a number comes from (one column comes close, with its number, its tester and its link), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (the lights close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. A 34-second film, tall or wide as the screen is, loads only on a tap. It has music and no voice: one short line of large type at a time carries it, on whole grounds of orange, black and cream. The names of the newest models fall and pile up; every model becomes one block, as tall as its score, and the winner changes with the test; one score is priced in honeycomb cells, four against one; and score cards say who tested them.
 
-**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a nearly black ground, ember light, the dashboard's type and controls, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
+**Pulse studio**, the story at `/pulse/studio`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a nearly black ground, ember light, the dashboard's type and controls, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
 - **Explore the dashboard** on the first chapter;
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);

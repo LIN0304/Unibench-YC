@@ -33,7 +33,6 @@ export interface FrontData {
   numeric: number;
   reports: number;
   through: string;
-  boards: Board[];
   /** When Epoch AI's file and the price pages were read. */
   readAt: string;
   /** The first of the sixty days that count as current, as of `readAt`. */

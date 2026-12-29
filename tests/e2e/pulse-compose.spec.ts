@@ -8,7 +8,7 @@ const PHONE = { width: 393, height: 683 };
 
 async function open(
   page: Page,
-  path: "/pulse" | "/dashboard?view=continuum",
+  path: "/pulse/studio" | "/dashboard?view=continuum",
   size: { width: number; height: number },
   motion: "reduce" | "no-preference" = "reduce",
 ) {
@@ -26,7 +26,7 @@ async function chapter(frame: Frame, act: number) {
   await expect(frame.locator("body")).toHaveAttribute("data-act", String(act));
 }
 
-for (const path of ["/pulse", "/dashboard?view=continuum"] as const)
+for (const path of ["/pulse/studio", "/dashboard?view=continuum"] as const)
   for (const [size, margin] of [
     [PHONE, 20],
     [{ width: 320, height: 640 }, 16],

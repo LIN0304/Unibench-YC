@@ -568,8 +568,8 @@ export default function Front() {
                 },
                 {
                   href: "/pulse",
-                  name: "Play the full story",
-                  line: "Eight chapters through the same results.",
+                  name: "Watch AI get better",
+                  line: "Every exam since ChatGPT, in one scroll.",
                 },
               ].map((door) => (
                 <li key={door.href}>

@@ -34,11 +34,14 @@
       // The front door's words stand in the page itself, so they show before
       // any script. Every other address starts empty (src/front/route.ts).
       if (
-        location.pathname === "/" &&
         !location.hash.startsWith("#v=4&") &&
         !new URLSearchParams(location.search).has("view")
-      )
-        document.documentElement.dataset.front = "";
+      ) {
+        if (location.pathname === "/")
+          document.documentElement.dataset.front = "";
+        if (/^\/pulse\/?$/.test(location.pathname))
+          document.documentElement.dataset.film = "";
+      }
     </script>
     <style>
       html {

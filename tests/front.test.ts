@@ -14,9 +14,10 @@ import {
 import type { Plan } from "../src/front/blocks";
 import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
-import { frontData } from "../src/front/source";
+import { boards, frontData } from "../src/front/source";
 import { scoreObservations } from "../src/lib/modelScores";
 import { RECENT, models as every, tests } from "../src/space/data";
+import board from "../src/story/boards.json";
 
 /** The blocks stand for the models somebody has run. */
 const records = every.filter(({ scores }) => Object.keys(scores).length > 0);
@@ -43,6 +44,7 @@ describe("the front door's address", () => {
 describe("the front door's figures", () => {
   it("are the records' own", () => {
     expect(data).toEqual(JSON.parse(JSON.stringify(frontData)));
+    expect(board).toEqual(JSON.parse(JSON.stringify(boards)));
     expect(data.numeric).toBe(
       scoreObservations.filter((o) => o.value !== null).length,
     );

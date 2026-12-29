@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
-import frontData from "../front/data.json";
 import releaseRegistry from "../lib/releaseRegistry";
 import pricing from "../lib/pricingFile";
 import {
@@ -40,6 +39,7 @@ import {
 } from "../lib/modelRange";
 import type { Preset } from "../lib/modelRange";
 import { priceLabel } from "../lib/liveSources";
+import boards from "./boards.json";
 import {
   alone,
   clouds,
@@ -162,7 +162,7 @@ const emptyCells = scoreObservations.flatMap((o, i) =>
 );
 /** A real dot with its name on: the front door's own first row. */
 const example = (() => {
-  const [board] = frontData.boards;
+  const [board] = boards;
   const [row] = board.rows;
   const o = scoreObservations.find(
     (item) =>
@@ -630,19 +630,17 @@ export function useFrontier(): Story {
         {
           title: "Still waiting for numbers.",
           line: `${words(bare.length, "release")} came out with no result we could collect.`,
-          draw: list(
-            [
-              {
-                label: "No published results yet",
-                items: bare.map((release) => ({
-                  index: releases.indexOf(release),
-                  label: release.name,
-                  value: release.provider,
-                  go: go(release),
-                })),
-              },
-            ],
-          ),
+          draw: list([
+            {
+              label: "No published results yet",
+              items: bare.map((release) => ({
+                index: releases.indexOf(release),
+                label: release.name,
+                value: release.provider,
+                go: go(release),
+              })),
+            },
+          ]),
         },
       ],
       asOf: `Releases checked ${dayDate(releaseRegistry.verifiedAt.slice(0, 10))}.`,

@@ -18,9 +18,3 @@ vec3 glass(vec3 tone, float at, float side, float deep) {
   float edge = .62 * smoothstep(-.2, .1, side) * (1. - smoothstep(.035, .055, deep));
   return mix(cut(tone, at * .6), shine(tone), max(edge, .2 * smoothstep(.35, .65, side)));
 }`;
-/** A whole cell: `p` from its middle, `r` to the middle of a side, corners up. */
-export const CRYSTAL_GLSL = `${CUT_GLSL}
-vec3 crystal(vec2 p, float r, vec3 tone, vec2 lamp) {
-  vec2 a = abs(p), side = a.x > a.x * .5 + a.y * .8660254 ? vec2(sign(p.x), 0.) : sign(p) * vec2(.5, .8660254);
-  return glass(tone, dot(p, lamp) / r, dot(side, lamp), .5 - dot(p, side) * .5 / r);
-}`;

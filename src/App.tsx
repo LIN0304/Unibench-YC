@@ -105,7 +105,7 @@ import type { View } from "./lib/views";
 import { Folder, TopicFolders } from "./components/TopicFolders";
 import { keepDepth, readDepth } from "./lib/depth";
 import type { Depth } from "./lib/depth";
-import { chapterForHref, readPulsePlace } from "./lib/pulse";
+import { chapterForHref } from "./lib/pulse";
 import AgentMonitor from "./components/monitor/AgentMonitor";
 import { FrontierLab } from "./components/frontier/FrontierLab";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
@@ -434,7 +434,7 @@ function sourceEvidenceParams(
 function SiteHome() {
   useSiteTheme();
   useEffect(() => {
-    document.title = "Frontier Pulse — UniBench";
+    document.title = "Pulse studio — UniBench";
   }, []);
   return <ContinuumFrame />;
 }
@@ -474,11 +474,6 @@ function ProductApp() {
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
   const [progressLine, setProgressLine] = useState<HTMLDivElement | null>(null);
   const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
-  // The rail's journal link returns to the chapter the reader left, if any.
-  const pulseHome = useMemo(
-    () => `/pulse${readPulsePlace()?.hash ?? ""}`,
-    [view],
-  );
   // Both keep their state once opened, so they stay mounted, hidden.
   const [frontierVisited, setFrontierVisited] = useState(false);
   const [monitorVisited, setMonitorVisited] = useState(false);
@@ -1189,9 +1184,9 @@ function ProductApp() {
                   ? [
                       <a
                         className="rail-button"
-                        href={pulseHome}
+                        href="/pulse"
                         aria-label="Frontier Pulse"
-                        title="Frontier Pulse — the story of these results, where you left off"
+                        title="Frontier Pulse — how AI got better, in one scroll"
                       >
                         <Newspaper size={17} strokeWidth={1.6} />
                         <span className="rail-label">Frontier Pulse</span>
@@ -1270,9 +1265,9 @@ function ProductApp() {
           <div className="topbar-actions">
             <a
               className="workspace-home-link"
-              href={pulseHome}
+              href="/pulse"
               aria-label="Back to Frontier Pulse"
-              title="Back to Frontier Pulse, the story of these results"
+              title="Back to Frontier Pulse, how AI got better in one scroll"
             >
               <House size={16} />
               <span>Frontier Pulse</span>
@@ -1391,7 +1386,7 @@ function ProductApp() {
                     }),
                     ...(label === "Learn"
                       ? [
-                          <a className="nav-item" href={pulseHome}>
+                          <a className="nav-item" href="/pulse">
                             <Newspaper size={18} />
                             <span>Frontier Pulse</span>
                           </a>,

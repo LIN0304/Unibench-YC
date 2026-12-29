@@ -5,7 +5,8 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/pulse", "destination": "/index.html" }
+    { "source": "/pulse", "destination": "/index.html" },
+    { "source": "/pulse/studio", "destination": "/index.html" }
   ],
   "functions": {
     "api/card.js": {

@@ -3,7 +3,8 @@
  * same helpers as the dashboard. This runs when the data changes
  * (npm run data:front), not in the browser: the front door loads the few
  * kilobytes it writes instead of every report. tests/front.test.ts fails
- * when data.json no longer says what this file says.
+ * when data.json no longer says what this file says. The boards are the
+ * simple Overview's and lie in a file of their own (src/story/boards.json).
  */
 import { domains } from "../data/ontology";
 import { valueWithUnit } from "../lib/frontierLab";
@@ -70,7 +71,7 @@ const candidates = sourceSummaries
  * that is not on the board yet if possible.
  */
 const shown = new Set<string>();
-const boards = SKILLS.flatMap((skill): Board[] => {
+export const boards = SKILLS.flatMap((skill): Board[] => {
   const [pick] = candidates
     .filter((c) => c.skill === skill)
     .sort(
@@ -142,7 +143,6 @@ export const frontData: FrontData = {
   numeric: collectionTotals.numeric,
   reports: collectionTotals.sources,
   through: snapshotThrough,
-  boards,
   readAt,
   from: window.from,
   makers: makers.length,

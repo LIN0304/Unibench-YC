@@ -52,6 +52,7 @@ const smallShaders: Plugin = {
               .replace(/\n\s+/g, "\n")
               .replace(/ ?([=*?:,;{}()<>/&|]) ?/g, "$1")
               .replace(/ ([+-]) (?![+-])/g, "$1")
+              .replace(/([;{}])\n(?!#)/g, "$1")
           : text,
       ),
       map: null,
@@ -60,11 +61,11 @@ const smallShaders: Plugin = {
 };
 
 /**
- * The entry only tells the front door from the product (src/main.tsx). The
- * page's head names the files of whichever it is, so nothing waits for the
- * entry to ask for them: the front door's sheet is there before its words
- * paint, and once it is idle it fetches the product, so the next page opens
- * at once.
+ * The entry only tells the front door and the Pulse film from the product
+ * (src/main.tsx). The page's head names the files of whichever it is, so
+ * nothing waits for the entry to ask for them: a small page's sheet is there
+ * before its words paint, and once it is idle it fetches the product, so the
+ * next page opens at once.
  */
 const pageFiles: Plugin = {
   name: "unibench-page-files",
@@ -97,22 +98,24 @@ const pageFiles: Plugin = {
         ]);
         return { js: js.map((f) => `/${f}`), css: css.map((f) => `/${f}`) };
       };
-      const [front, product] = [
+      const [front, film, product] = [
         filesOf("/src/front/Front.tsx"),
+        filesOf("/src/pulse/Film.tsx"),
         filesOf("/src/product.tsx"),
       ].map((files) => JSON.stringify(files));
       return [
         {
           tag: "script",
           injectTo: "head",
-          children: `(function(front,product){
+          children: `(function(front,film,product){
   function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;if(!/css$/.test(file))l.crossOrigin="";document.head.append(l)}
   function hint(files,js,css){files.js.forEach(function(f){add(js,f,js==="prefetch"&&"script")});files.css.forEach(function(f){add(css,f,"style")})}
-  if(!("front" in document.documentElement.dataset))return hint(product,"modulepreload","preload");
-  front.css.forEach(function(f){document.write('<link rel="stylesheet" crossorigin href="'+f+'">')});
-  front.js.forEach(function(f){add("modulepreload",f)});
+  var on=document.documentElement.dataset,small="front" in on?front:"film" in on&&film;
+  if(!small)return hint(product,"modulepreload","preload");
+  small.css.forEach(function(f){document.write('<link rel="stylesheet" crossorigin href="'+f+'">')});
+  small.js.forEach(function(f){add("modulepreload",f)});
   if(!(navigator.connection||{}).saveData)addEventListener("load",function(){setTimeout(hint,2500,product,"prefetch","prefetch")});
-})(${front},${product})`,
+})(${front},${film},${product})`,
         },
       ];
     },

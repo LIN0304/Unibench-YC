@@ -76,7 +76,7 @@ const lab = (frame: Frame): Promise<any> =>
 async function boot(page: Page, hash = ""): Promise<Frame> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`/pulse${hash}`);
+  await page.goto(`/pulse/studio${hash}`);
   const iframe = page.locator('iframe[title="Frontier Pulse"]');
   await expect(iframe).toBeVisible();
   const frame = await iframe
@@ -1102,7 +1102,7 @@ test("original evidence inspector opens exact dashboard evidence and official pr
   );
   expect(new URL(page.url()).searchParams.get("observation")).toBe(selected);
   await expect(page.getByRole("dialog")).toContainText(selected);
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   frame = (await page
     .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
@@ -1131,7 +1131,7 @@ for (const width of [375, 705, 768]) {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 818 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = (await page
       .locator('iframe[title="Frontier Pulse"]')
       .elementHandle()

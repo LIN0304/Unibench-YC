@@ -24,7 +24,7 @@ for (const width of [375, 818]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = await expectHome(page);
     await frame.getByRole("button", { name: "Open motion controls" }).click();
     await frame.getByRole("button", { name: "Reading view ↗" }).click();
@@ -47,7 +47,7 @@ for (const width of [375, 818]) {
   });
 }
 
-test("/pulse serves the recovered Pulse experience with local assets and current evidence", async ({
+test("/pulse/studio serves the recovered Pulse experience with local assets and current evidence", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -62,7 +62,7 @@ test("/pulse serves the recovered Pulse experience with local assets and current
       remote.push(url.href);
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await expectHome(page);
   const data = await frame.locator("#snapshot-data").textContent();
   const registry = JSON.parse(
@@ -87,7 +87,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   }, info) => {
     await page.setViewportSize({ width, height: 1080 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = await expectHome(page);
     const entry = frame.getByRole("link", { name: /^Open dashboard/ });
     await expect(entry).toBeVisible();
@@ -179,7 +179,7 @@ test("home and dashboard remain separate documents with native browser history",
 }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await expectHome(page);
   await frame.getByRole("link", { name: /^Open dashboard/ }).click();
   await expect(page.locator(".app-shell")).toBeVisible();
@@ -187,7 +187,9 @@ test("home and dashboard remain separate documents with native browser history",
     .getByRole("link", { name: "Back to Frontier Pulse", exact: true })
     .first()
     .click();
-  await expectHome(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Watch AI get better.",
+  );
   await page.goBack();
   await expect(page.locator(".app-shell")).toBeVisible();
   await page.goBack();
