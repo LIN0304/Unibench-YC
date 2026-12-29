@@ -146,6 +146,7 @@ const CommandPalette = lazy(() =>
 const StoryPage = lazy(() => import("./story/StoryPage"));
 const SpacePage = lazy(() => import("./space/SpacePage"));
 const EveryRelease = lazy(() => import("./since/EveryRelease"));
+const Leaderboard = lazy(() => import("./board/Board"));
 
 type Sort = "name" | "mentions" | "source" | "evidence";
 /** Rail order: moving further down it travels "forward", up it "back". */
@@ -172,7 +173,7 @@ function travelDirection(
   return b > a ? "forward" : "back";
 }
 /** Pages with one form, whether the reader asked for Simple or Everything. */
-const onePicture = (v: View) => v === "space" || v === "since";
+const onePicture = (v: View) => v === "space" || v === "since" || v === "board";
 /** Views without the catalog's ontology sidebar. */
 const instrumentViews: View[] = [
   "dashboard",
@@ -184,6 +185,7 @@ const instrumentViews: View[] = [
   "frontier",
   "space",
   "since",
+  "board",
   "models",
   "monitor",
   "model",
@@ -290,6 +292,10 @@ const viewTitles: Record<View, [string, string]> = {
   lineage: [
     "Benchmark graph",
     "Every benchmark in the catalog, grouped by capability and family, with each family's versions linked in order.",
+  ],
+  board: [
+    "Leaderboard",
+    "The models of the last 60 days, ranked in ten exams, set against each other one by one, and by what they cost.",
   ],
   since: [
     "Every release",
@@ -1532,6 +1538,13 @@ function ProductApp() {
             {view === "since" ? (
               <Suspense fallback={loading}>
                 <EveryRelease titleRef={storyTitleRef} />
+              </Suspense>
+            ) : view === "board" ? (
+              <Suspense fallback={loading}>
+                <Leaderboard
+                  titleRef={storyTitleRef}
+                  onOpenModel={openModelCard}
+                />
               </Suspense>
             ) : view === "space" ? (
               <Suspense fallback={loading}>

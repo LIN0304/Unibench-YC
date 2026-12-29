@@ -5,6 +5,7 @@ const TOPICS: Record<string, string[]> = {
   Discover: [
     "Overview",
     "Pulse studio",
+    "Leaderboard",
     "Frontier lab",
     "Model releases",
     "Every release",

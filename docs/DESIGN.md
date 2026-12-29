@@ -18,7 +18,7 @@ One product, five surfaces, and one name for each:
 | --- | --- | --- |
 | **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
 | **Front door** | What the site does in one look, then the same 255 models from score to price to source. | `/` |
-| **Frontier Pulse** | How AI got better, in one scroll. | `/pulse` |
+| **Frontier Pulse** | How AI got better and how we know, in one scroll. | `/pulse` |
 | **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
 | **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
@@ -319,6 +319,24 @@ Model scores opens on one question: what can the models of a given time do? (`sr
 ### Model releases and Every release
 
 **Model releases** (`?view=launches`) is one picture and one ranking (`src/components/deck/ModelBoard.tsx`): every model a cell over the axis of the chosen measure, stacked where numbers are close, and under it the same models line by line, ties sharing a place. Up to three can stand side by side. **Every release** (`?view=since`, `src/since/`) counts every model since ChatGPT on 30 November 2022, one cell each, growing outwards, by company and by year; behind it lies its own lattice, never a pattern of another size. Under it a skyline has a tower for each month and a block for each model, and says how many days pass from one to the next. What counts as one is said on the page; `npm run data:since` writes `data/releases/since-chatgpt.json`, and the live list adds what came out after it.
+
+### The Leaderboard
+
+Six pictures made of the same cells (`?view=board`, `src/board/`), on the stage of the Pulse film. `facts.ts` counts, `pictures.ts` says where each cell stands, `player.ts` flies them from one picture into the next.
+
+| Picture | What it answers |
+| --- | --- |
+| Ranking | Who is first in an exam, and which places the margin of error leaves open. |
+| All exams | How every model did in all ten, each exam on its own scale. |
+| Battles | Model against model: the share of the exams both sat that the row wins. |
+| Race | Which company led, quarter by quarter, with its best model so far. |
+| Price | The best score for the money, and what beats a model that costs more. |
+| Duel | Two models in one shape; colour shows who is ahead. |
+
+- **The sentence comes first**, and it is counted from the numbers under it: `finding()` writes it, `tableOf()` gives the same numbers as a table.
+- **An order is not certain.** The Ranking draws every place a margin of error leaves open, and says who else could be first.
+- **Only like with like.** Two models meet in exams both of them sat; no exam is averaged with another, and nothing missing is filled in.
+- **Lines pass under the cells**: each cell is cut out of the ink. Left alone the board lies flat, so a chart is exact; it tips a little with the scroll and the pointer.
 
 Nothing in the product is dragged sideways to be read: a choice moves the picture, never a scrollbar.
 

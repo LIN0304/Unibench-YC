@@ -163,6 +163,7 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
   expect(await inTopic("Discover")).toEqual([
     "Overview",
     "Pulse studio",
+    "Leaderboard",
     "Frontier lab",
     "Model releases",
     "Every release",

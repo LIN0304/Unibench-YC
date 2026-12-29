@@ -5,6 +5,7 @@ export const viewIds = [
   "reviews",
   "frontier",
   "launches",
+  "board",
   "live",
   "observatory",
   "space",

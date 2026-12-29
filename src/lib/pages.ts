@@ -16,6 +16,7 @@ import {
   Scan,
   Share2,
   ShieldCheck,
+  Trophy,
   Workflow,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -27,6 +28,7 @@ export const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "continuum", label: "Pulse studio", icon: House },
   { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
   { id: "frontier", label: "Frontier lab", icon: Atom },
+  { id: "board", label: "Leaderboard", icon: Trophy },
   { id: "launches", label: "Model releases", icon: CalendarRange },
   { id: "since", label: "Every release", icon: History },
   { id: "live", label: "Fetch & pricing", icon: Radio },
@@ -50,6 +52,7 @@ export const navigationGroups: { label: string; ids: View[] }[] = [
     ids: [
       "dashboard",
       "continuum",
+      "board",
       "frontier",
       "launches",
       "since",
