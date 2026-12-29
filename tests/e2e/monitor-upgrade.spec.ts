@@ -14,6 +14,7 @@ import {
   textFloor,
   weightAudit,
 } from "./helpers/audit";
+import { railButton } from "./helpers/rail";
 
 // The Agent monitor, upgraded: every step routed by one declared evaluation
 // in one report, with its exact competition rank; the publisher's own report
@@ -383,10 +384,6 @@ test("the plan draws once and never redraws when a step changes state", async ({
   page,
 }) => {
   test.setTimeout(150_000);
-  const rail = (name: string) =>
-    page
-      .getByRole("navigation", { name: "Workspace navigation", exact: true })
-      .getByRole("button", { name, exact: true });
   // Every animation that starts inside the monitor from now on.
   const recordStarts = () =>
     page.evaluate(() => {
@@ -412,7 +409,7 @@ test("the plan draws once and never redraws when a step changes state", async ({
   // first frame that shows the map already has its final layout.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/dashboard");
-  await expect(rail("Agent monitor")).toBeVisible();
+  await expect(await railButton(page, "Agent monitor")).toBeVisible();
   await recordStarts();
   // Each distinct layout (mode and map height) seen in an animation frame
   // while the map is shown, for 4s from the click, and what the map was
@@ -442,7 +439,7 @@ test("the plan draws once and never redraws when a step changes state", async ({
     };
     requestAnimationFrame(tick);
   });
-  await rail("Agent monitor").click();
+  await (await railButton(page, "Agent monitor")).click();
   await arrived(page);
   await page.waitForTimeout(500);
   const layouts = await page.evaluate(
@@ -521,10 +518,10 @@ test("the plan draws once and never redraws when a step changes state", async ({
   // Revisit: the view is kept mounted and hidden, and shows exactly as it
   // was left. Nothing in it starts an animation: not the blocks, not the
   // lineage of the moved selection, not a completed step's check.
-  await rail("Overview").click();
+  await (await railButton(page, "Overview")).click();
   await expect(page.locator(".agent-monitor")).not.toBeVisible();
   await recordStarts();
-  await rail("Agent monitor").click();
+  await (await railButton(page, "Agent monitor")).click();
   await expect(page.locator(".agent-monitor")).toBeVisible();
   settled(await sampleFrames(page, probe, { every: 50, for: 1000 }));
   expect(await starts()).toEqual([]);

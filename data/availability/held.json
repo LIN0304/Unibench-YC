@@ -1,0 +1,148 @@
+{
+  "checkedAt": "2026-12-29",
+  "note": "Models their makers have announced but not opened to the public. The site names them in one strip and shows them nowhere else. Take a line out on the day anyone can use the model.",
+  "held": [
+    {
+      "name": "GPT-Ada",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-ada"
+      ],
+      "date": "2026-12-21",
+      "access": "Partners OpenAI invites, and a private preview in GitHub Copilot and Microsoft Foundry",
+      "source": "https://blog.github.com/changelog/2026-12-21-gpt-ada-is-now-in-private-preview-for-github-copilot/"
+    },
+    {
+      "name": "GPT-6.2 Cyber",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-6.2-cyber"
+      ],
+      "date": "2026-12-21",
+      "access": "Security teams OpenAI has vetted",
+      "source": "https://unite.ai/openai-releases-gpt-6-2-cyber-for-vetted-security-teams"
+    },
+    {
+      "name": "Gemini Titanium",
+      "maker": "Google",
+      "ids": [
+        "gemini-titanium"
+      ],
+      "date": "2026-12-16",
+      "access": "Security partners Google has vetted",
+      "source": "https://9to5google.com/2026/12/16/gemini-titanium/"
+    },
+    {
+      "name": "Claude Mythos 5.2",
+      "maker": "Anthropic",
+      "ids": [
+        "claude-mythos-5-2"
+      ],
+      "date": "2026-11-09",
+      "access": "A small set of vetted organizations",
+      "source": "https://www.anthropic.com/claude/mythos"
+    },
+    {
+      "name": "GPT-6 Cyber",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-6-cyber"
+      ],
+      "date": "2026-11-05",
+      "access": "Security teams OpenAI has vetted",
+      "source": "https://cyberscoop.com/openai-gpt-6-cyber-security-model/"
+    },
+    {
+      "name": "GPT-6 Rosalind",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-6-rosalind",
+        "gpt-6-rosalind-research"
+      ],
+      "date": "2026-10",
+      "access": "Approved life science organizations",
+      "source": "https://help.openai.com/en/articles/20001193"
+    },
+    {
+      "name": "Gemini 3.8 Flash Cyber",
+      "maker": "Google",
+      "ids": [
+        "gemini-3.8-flash-cyber"
+      ],
+      "date": "2026-09-02",
+      "access": "Governments and partners Google trusts",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/"
+    },
+    {
+      "name": "Claude Mythos 5.1",
+      "maker": "Anthropic",
+      "ids": [
+        "claude-mythos-5-1"
+      ],
+      "date": "2026-09-01",
+      "access": "A small set of vetted organizations",
+      "source": "https://www.anthropic.com/claude/mythos"
+    },
+    {
+      "name": "Gemini 3.5 Flash Cyber",
+      "maker": "Google",
+      "ids": [
+        "gemini-3.5-flash-cyber"
+      ],
+      "date": "2026-07-21",
+      "access": "Governments and partners Google trusts",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-6-flash-3-5-flash-lite-3-5-flash-cyber/"
+    },
+    {
+      "name": "Claude Mythos 5",
+      "maker": "Anthropic",
+      "ids": [
+        "claude-mythos-5",
+        "claude-mythos"
+      ],
+      "date": "2026-06-09",
+      "access": "A small set of vetted organizations",
+      "source": "https://www.anthropic.com/claude/mythos"
+    },
+    {
+      "name": "GPT-5.5-Cyber",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-5.5-cyber"
+      ],
+      "date": "2026-05",
+      "access": "Security teams OpenAI has vetted",
+      "source": "https://openai.com/index/scaling-trusted-access-for-cyber-defense/"
+    },
+    {
+      "name": "GPT-Rosalind",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-rosalind"
+      ],
+      "date": "2026-04-16",
+      "access": "Approved life science organizations",
+      "source": "https://openai.com/index/introducing-gpt-rosalind/"
+    },
+    {
+      "name": "GPT-5.4-Cyber",
+      "maker": "OpenAI",
+      "ids": [
+        "gpt-5.4-cyber"
+      ],
+      "date": "2026-04-14",
+      "access": "Security teams OpenAI has vetted",
+      "source": "https://siliconangle.com/2026/04/14/openai-launches-gpt-5-4-cyber-model-vetted-security-professionals/"
+    },
+    {
+      "name": "Claude Mythos Preview",
+      "maker": "Anthropic",
+      "ids": [
+        "claude-mythos-preview"
+      ],
+      "date": "2026-04-07",
+      "access": "A small set of vetted organizations",
+      "source": "https://www.anthropic.com/glasswing"
+    }
+  ]
+}

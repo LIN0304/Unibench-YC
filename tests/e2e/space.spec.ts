@@ -54,6 +54,16 @@ async function stand(page: Page, at: number) {
     )
     .toBe(Math.round(at));
 }
+/** Older models are not on the page until the reader adds them. */
+async function add(page: Page, name: string) {
+  await page.getByRole("button", { name: "Add a model" }).click();
+  const picker = page.getByRole("dialog");
+  await picker.getByLabel("Search older models").fill(name);
+  // The very name that was typed stands first.
+  await picker.locator(".deck-old").first().click();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+}
 const follow = (page: Page, name: string) =>
   page
     .getByRole("combobox", { name: "Follow a model or a maker" })
@@ -160,51 +170,55 @@ test("the picture changes shape between two stops, words and all", async ({
   await expect.poll(async () => Math.max(...(await shown()))).toBe(0);
 });
 
-test("the last three months come first, and any dates are one move away", async ({
+test("the last 60 days come first, and an older model joins when it is asked for", async ({
   page,
 }) => {
   await page.setViewportSize(SCREENS[0]);
   await open(page);
-  const bar = page.locator(".space-bar");
-  const preset = (name: string) =>
-    bar.getByRole("button", { name, exact: true });
-  await expect(preset("3 months")).toHaveAttribute("aria-pressed", "true");
-  const first = page.getByRole("slider", { name: "First release day" });
-  const last = page.getByRole("slider", { name: "Last release day" });
-  const day = async () => Number(await first.getAttribute("aria-valuenow"));
-  const recent = await day();
+  // Nothing to drag: no slider, and no table to push sideways.
+  await expect(page.getByRole("slider")).toHaveCount(0);
+  await expect(page.locator(".space-bar")).toContainText("models");
+  const deck = page.locator(".deck-comb");
+  const cells = deck.locator(".deck-cell");
+  const lines = page.locator(".rank > li > button");
+  const before = await cells.count();
+  expect(before).toBeGreaterThan(5);
+  await expect(page.locator(".space-bar [role=status] strong")).toHaveText(
+    String(before),
+  );
+
+  // Any measure puts its best first, for the eye and for the keyboard.
+  await page
+    .getByRole("group", { name: "Order by" })
+    .getByRole("button", { name: "Price", exact: true })
+    .click();
+  const prices = () =>
+    lines
+      .locator("b")
+      .evaluateAll((all) =>
+        all
+          .map((el) => Number(el.textContent!.replace(/[$,]/g, "")))
+          .filter(Number.isFinite),
+      );
+  await expect
+    .poll(async () => {
+      const said = await prices();
+      return (
+        said.length > 5 && said.every((v, i) => i === 0 || said[i - 1] <= v)
+      );
+    })
+    .toBe(true);
+
+  // An older one is found by name, added, and taken out again.
+  await add(page, "GPT-5.4");
+  await expect(cells).toHaveCount(before + 1);
+  while (await page.locator(".deck-more").count())
+    await page.locator(".deck-more").click();
+  await expect(lines).toHaveCount(before + 1);
+  await expect(lines.filter({ hasText: "added by you" })).toHaveCount(1);
   expect(
-    Number(await last.getAttribute("aria-valuenow")) - recent,
-  ).toBeLessThan(93);
-  await first.focus();
-  await page.keyboard.press("ArrowLeft");
-  expect(await day()).toBe(recent - 7);
-  await expect(preset("3 months")).toHaveAttribute("aria-pressed", "false");
-  await page.keyboard.press("Home");
-  await expect(preset("All")).toHaveAttribute("aria-pressed", "true");
-  const oldest = await day();
-  await preset("6 months").click();
-  expect(await day()).toBeLessThan(recent);
-
-  // The whole range slides, and stops at the newest model.
-  const track = (await page.locator(".space-track").boundingBox())!;
-  const middle = await page.locator(".space-window").boundingBox();
-  await page.mouse.move(middle!.x + middle!.width / 2, track.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(track.x + track.width * 0.4, track.y + 20, {
-    steps: 6,
-  });
-  await page.mouse.up();
-  const moved = await day();
-  expect(moved).toBeLessThan(recent - 200);
-  expect(moved).toBeGreaterThan(oldest);
-
-  // The table under the picture keeps to the same dates.
-  await page.getByText("Read it as a table").click();
-  const rows = page.locator(".space-table tbody tr");
-  const some = await rows.count();
-  await preset("All").click();
-  await expect.poll(() => rows.count()).toBeGreaterThan(some);
+    await deck.evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
 });
 
 test("a model can be picked in the picture, followed, and let go", async ({
@@ -246,6 +260,7 @@ test("a model can be picked in the picture, followed, and let go", async ({
 
   // An older model shows the new one that beats it, for less.
   await stand(page, 3);
+  await add(page, "GPT-5.4");
   await follow(page, "GPT-5.4");
   await expect(card).toContainText("for a million tokens written");
   await expect(card.locator("[data-better]")).toContainText(
@@ -349,8 +364,7 @@ test("without WebGL the numbers are still there", async ({ page }) => {
       .locator(".space-scroll")
       .evaluate((el) => el.clientHeight / innerHeight),
   ).toBeLessThanOrEqual(1);
-  await page.getByText("Read it as a table").click();
-  await expect(page.locator(".space-table tbody tr").first()).toBeVisible();
+  await expect(page.locator(".rank > li > button").first()).toBeVisible();
 });
 
 test("the site leads there, and it leads on", async ({ page }) => {

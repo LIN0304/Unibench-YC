@@ -264,6 +264,7 @@ input[type="checkbox"] {
   display: grid;
   place-items: center;
   border-radius: 50%;
+  corner-shape: round;
   border: 1px solid var(--line-strong);
   color: var(--muted);
   font-family: var(--mono);
@@ -339,6 +340,7 @@ input[type="checkbox"] {
   height: 5px;
   display: inline-block;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--positive);
 }
 .icon-button {
@@ -348,6 +350,7 @@ input[type="checkbox"] {
   height: 31px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
   transition:
     color var(--duration),
@@ -369,6 +372,7 @@ input[type="checkbox"] {
   color: var(--muted);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   box-shadow: 0 1px 0 var(--line);
   background: var(--fill);
 }
@@ -576,6 +580,7 @@ input[type="checkbox"] {
   min-height: 33px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
@@ -630,6 +635,7 @@ input[type="checkbox"] {
 .button-count {
   padding: 1px 4px;
   border-radius: var(--round);
+  corner-shape: round;
   background: #ffffff22;
   font: 12px var(--mono);
 }
@@ -817,6 +823,7 @@ input[type="checkbox"] {
   border: 1px solid transparent;
   background: var(--fill);
   border-radius: var(--round);
+  corner-shape: round;
   padding: 2px;
   gap: 2px;
 }
@@ -830,6 +837,7 @@ input[type="checkbox"] {
   font-size: 12px;
   color: var(--muted);
   border-radius: var(--round);
+  corner-shape: round;
   /* Not box-shadow: it draws the focus ring, which must appear and leave
      at once rather than fade (as for buttons in polish.css). */
   transition:
@@ -960,6 +968,7 @@ button.legend-item[aria-pressed="true"] {
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   overflow: hidden;
 }
 .map-controls button {
@@ -1167,6 +1176,7 @@ button.legend-item[aria-pressed="true"] {
   min-width: 140px;
   border: 1px solid var(--line);
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--surface-strong);
   padding: 0 9px;
   height: 31px;
@@ -1202,6 +1212,7 @@ button.legend-item[aria-pressed="true"] {
   background: var(--surface);
   color: var(--muted);
   border-radius: var(--round);
+  corner-shape: round;
   padding: 6px 28px 6px 10px;
   font-size: 12px;
   cursor: pointer;
@@ -1229,6 +1240,7 @@ button.legend-item[aria-pressed="true"] {
   padding: 4px 6px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   font-size: 12px;
   color: var(--muted);
@@ -1353,6 +1365,7 @@ button.legend-item[aria-pressed="true"] {
   border: 1px solid
     color-mix(in srgb, var(--domain-color, var(--code)) 25%, transparent);
   border-radius: var(--round);
+  corner-shape: round;
 }
 .domain-badge::before {
   content: "";
@@ -1369,6 +1382,7 @@ button.legend-item[aria-pressed="true"] {
   font: 12px var(--mono);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--muted);
   white-space: nowrap;
@@ -1391,6 +1405,7 @@ button.legend-item[aria-pressed="true"] {
   width: 4px;
   height: 4px;
   border-radius: 50%;
+  corner-shape: round;
   background: currentColor;
 }
 .evidence-badge.partial,
@@ -1441,6 +1456,7 @@ button.legend-item[aria-pressed="true"] {
   color: var(--muted);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .pagination button:hover,
@@ -1566,6 +1582,7 @@ button.legend-item[aria-pressed="true"] {
   height: 4px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
+  corner-shape: round;
   background: var(--surface);
 }
 .taxonomy-path > *:not(:last-child)::after {
@@ -1859,7 +1876,6 @@ button.legend-item[aria-pressed="true"] {
   align-items: center;
   justify-content: center;
   background: #151b1966;
-  backdrop-filter: blur(3px);
   animation: fade-in 150ms ease-out;
 }
 .modal {

@@ -3,12 +3,23 @@ import type { CSSProperties } from "react";
 import type { Benchmark } from "../../lib/catalog";
 import { benchmarks } from "../../lib/catalog";
 import { countScale, positionOn } from "../../lib/cohort";
-import { discoveryPartition } from "../../lib/referenceData";
+import { PARTS, PART_OWN, PART_REST } from "../../lib/inks";
+import { AUTHOR_SOURCE, discoveryPartition } from "../../lib/referenceData";
 import { DimensionHead } from "../evidence/DimensionHead";
 import "./reference.css";
 
 export const PARTITION_WORDS =
   "catalog records by where they were found · a count, not a ranking";
+
+/** A hub keeps its colour whatever part of the catalog is shown. */
+const inkOf = new Map(
+  discoveryPartition().map(({ name }, index) => [
+    name,
+    name === AUTHOR_SOURCE ? PART_OWN : (PARTS[index] ?? PART_REST),
+  ]),
+);
+const ink = (name: string) =>
+  ({ "--ink": inkOf.get(name) ?? PART_REST }) as CSSProperties;
 
 /**
  * Where every catalog record was found: one bar of twelve segments, one per
@@ -16,8 +27,9 @@ export const PARTITION_WORDS =
  * primary source. The bar sits on a count head whose last tick contains the
  * total (countScale), so its end is a measured count, not the frame. The
  * strip rides the header panel's bottom border (B5); the list under it
- * names the segments in the same order. Segments alternate two neutral
- * inks: the order carries identity, and no hub is coloured as better.
+ * names the segments in the same order. The eight largest hubs have a colour
+ * each, the small ones after them share a grey, and the records with no hub
+ * are the light end.
  */
 export function DiscoveryPartition({
   items = benchmarks,
@@ -46,14 +58,19 @@ export function DiscoveryPartition({
           className="discovery-bar"
           style={{ "--share": positionOn(scale, total) } as CSSProperties}
         >
-          {segments.map((segment, index) => (
+          {segments.map((segment) => (
             <span
               key={segment.name}
               className="discovery-segment"
               data-name={segment.name}
               data-count={segment.count}
-              data-tone={index % 2 ? "b" : "a"}
-              style={{ "--part": segment.count / total } as CSSProperties}
+              title={`${segment.name}: ${segment.count.toLocaleString("en")}`}
+              style={
+                {
+                  ...ink(segment.name),
+                  "--part": segment.count / total,
+                } as CSSProperties
+              }
             />
           ))}
         </div>
@@ -135,6 +152,7 @@ export function DiscoveryLabels({
           <span
             key={segment.name}
             className="discovery-label"
+            style={ink(segment.name)}
             data-name={segment.name}
             data-count={segment.count}
           >
@@ -169,11 +187,11 @@ export function DiscoveryLegend({
       <li className="discovery-order" aria-hidden="true">
         Left to right
       </li>
-      {segments.map((segment, index) => (
+      {segments.map((segment) => (
         <li key={segment.name} data-hub={segment.hub || undefined}>
           <i
             className="discovery-swatch"
-            data-tone={index % 2 ? "b" : "a"}
+            style={ink(segment.name)}
             aria-hidden="true"
           />
           <span className="discovery-name">{segment.name}</span>{" "}

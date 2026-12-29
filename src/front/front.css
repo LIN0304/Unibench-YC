@@ -136,16 +136,7 @@ body:has(> #root > .front) {
   min-height: 36px;
   margin: 0 6px 0 10px;
   padding: 0 16px;
-  border-radius: 99px;
-  background: var(--text-strong);
-  color: #0b0907;
-  font-weight: 520;
-  transition:
-    background 0.16s ease-out,
-    transform 0.16s var(--out);
-}
-.front-bar-top nav a:last-child:active {
-  transform: scale(0.97);
+  color: var(--text-strong);
 }
 .front-motion {
   display: grid;
@@ -153,6 +144,7 @@ body:has(> #root > .front) {
   width: 38px;
   height: 38px;
   border-radius: 50%;
+  corner-shape: round;
   color: var(--subtle);
   transition: color 0.16s ease-out;
 }
@@ -161,11 +153,8 @@ body:has(> #root > .front) {
   color: var(--lock);
 }
 @media (hover: hover) and (pointer: fine) {
-  .front-bar-top :is(nav a:not(:last-child), button):hover {
+  .front-bar-top :is(nav a, button):hover {
     color: var(--text-strong);
-  }
-  .front-bar-top nav a:last-child:hover {
-    background: #fff;
   }
 }
 /* How far down the page the picture has come. */
@@ -358,8 +347,6 @@ body:has(> #root > .front) {
   border-radius: 99px;
   background: rgba(255, 246, 238, 0.1);
   box-shadow: inset 0 0 0 1px rgba(255, 246, 238, 0.1);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
   color: var(--text-strong);
   font-size: 15px;
   font-weight: 520;
@@ -371,7 +358,7 @@ body:has(> #root > .front) {
 }
 .front a.front-button.primary {
   background: var(--ember);
-  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
+  box-shadow: none;
   color: #140700;
 }
 .front-button svg {
@@ -420,8 +407,6 @@ body:has(> #root > .front) {
   border-radius: 99px;
   background: rgba(20, 17, 15, 0.6);
   box-shadow: inset 0 0 0 1px var(--rule-lo);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
 }
 .front-tests::before {
   content: "";
@@ -509,16 +494,8 @@ body:has(> #root > .front) {
 .front-number {
   /* It stands in the light of its own column (source in blocks.ts). */
   margin-top: 7cqh;
-  color: var(--text-strong);
   font-size: min(29cqw, 38cqh);
-  font-weight: 560;
-  line-height: 1;
-  letter-spacing: -0.065em;
-  font-variant-numeric: tabular-nums;
-}
-.front-number i {
-  color: var(--ember);
-  font-style: normal;
+  font-weight: 400;
 }
 .front-facts div {
   display: grid;
@@ -640,8 +617,6 @@ body:has(> #root > .front) {
 }
 .front-video::backdrop {
   background: rgba(3, 2, 2, 0.86);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
 }
 .front-video video {
   display: block;
@@ -660,9 +635,8 @@ body:has(> #root > .front) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
   color: var(--text-strong);
 }
 
@@ -859,6 +833,8 @@ body:has(> #root > .front) {
     padding-top: var(--head);
   }
   .scene-words p {
+    /* Clear of the first name over the picture beside it. */
+    max-width: 36ch;
     margin-top: 8px;
     font-size: 14px;
     line-height: 1.4;
@@ -942,10 +918,9 @@ body:has(> #root > .front) {
 
 /* ---- Motion ------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* Words come out of a soft focus, a line after a line. */
+  /* Words rise into place, a line after a line. */
   :root:not(.motion-reduced) .scene:not(.scene-scores) .scene-words > *,
   :root:not(.motion-reduced) .front-number {
-    filter: blur(calc((1 - var(--seen, 1)) * 10px));
     transform: translateY(calc((1 - var(--seen, 1)) * 26px));
   }
   :root:not(.motion-reduced) .scene:not(.scene-scores) .scene-words p {

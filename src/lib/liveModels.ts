@@ -6,14 +6,17 @@
 import { useSyncExternalStore } from "react";
 import {
   KIND_WORDS,
+  isMainCompany,
   sinceTime,
   type Feed,
   type LiveModel,
   type ModelPrice,
 } from "../../supabase/functions/_shared/model-feed.js";
+import { isHeld, modelKey, today, windowOn } from "./publicModels";
 
 export {
   KIND_WORDS,
+  isMainCompany,
   money,
   priceWords,
   sinceTime,
@@ -56,7 +59,9 @@ export function readFeed(json: unknown): Feed<LiveModel> | null {
       typeof model?.id === "string" &&
       typeof model.name === "string" &&
       typeof model.company === "string" &&
-      /^https:\/\//.test(model.url),
+      /^https:\/\//.test(model.url) &&
+      // A model on its maker's list alone may still be for a chosen few.
+      (model.from?.includes("openrouter") || !isHeld(model.name, model.id)),
   );
   return models.length && Number.isFinite(Date.parse(feed.checkedAt))
     ? { ...feed, models }
@@ -112,6 +117,27 @@ function subscribe(listener: () => void) {
     document.removeEventListener("visibilitychange", schedule);
     clearTimeout(timer);
   };
+}
+
+/** The day a model reached an API, counted from the epoch; 0 for no date. */
+export const sinceDay = ({ since }: LiveModel) =>
+  Math.floor(sinceTime(since) / DAY_MS);
+/**
+ * What a page shows without being asked: a main company's models from the
+ * last sixty days, and whatever the reader added.
+ */
+export function currentModels(
+  models: readonly LiveModel[],
+  mine: readonly string[],
+  day = today(),
+): LiveModel[] {
+  const { from } = windowOn(day);
+  const own = new Set(mine);
+  return models.filter(
+    (model) =>
+      own.has(modelKey(model.name)) ||
+      (isMainCompany(model.company) && sinceDay(model) >= from),
+  );
 }
 
 export const useLiveModels = () => useSyncExternalStore(subscribe, () => state);

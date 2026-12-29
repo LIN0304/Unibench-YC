@@ -24,7 +24,7 @@
   for (const id of ["#matrix", "#comparison-chart", "#lineage-graph", "#workflow-graph"]) { const node = $(id); if (node) new MutationObserver(stale).observe(node, { childList: true, subtree: true }); }
   // A chapter that has just opened is still settling into its place: read again until it has.
   for (const name of ["anchors", "arrive", "motion"]) on(name, () => { stale(); for (const ms of [150, 400, 950]) setTimeout(() => { stale(); scenes.kick(); }, ms); });
-  addEventListener("resize", stale); document.addEventListener("scroll", (e) => { if (e.target !== document) stale(); }, { capture: true, passive: true });
+  addEventListener("resize", stale); document.addEventListener("scroll", (e) => { if (e.target !== document) { stale(); scenes.kick(); } }, { capture: true, passive: true });
   document.fonts?.ready.then(stale);
   const floor = () => { const bar = $(".transport"); return !bar.offsetHeight ? innerHeight : getComputedStyle(bar).position === "fixed" ? bar.offsetTop : bar.getBoundingClientRect().top; }; // nothing is drawn over the tools at the foot; from layout, so tools that are sliding in read at rest
   const ceiling = () => Math.max(0, ...$$(".masthead, .side-index").map((n) => n.getBoundingClientRect()).filter((r) => r.width > r.height).map((r) => r.bottom)); // on a phone the rail lies under the masthead
@@ -122,8 +122,9 @@
     const head = step1(t) * sources.length, s = Math.min(sources.length - 1, Math.floor(head)), seen = part(t, 0.03, 0.08) * (1 - part(t, 0.94, 1)), read = totals.slice(0, s + 1).reduce((a, b) => a + b, 0);
     const [x0, x1] = m.xs[s];
     if (Number.isFinite(x0)) {
-      const g = ctx.createLinearGradient(0, m.tops[s] - 90, 0, m.tops[s]); g.addColorStop(0, "rgb(255 138 34 / 0)"); g.addColorStop(1, "rgb(255 138 34 / .3)"); ctx.globalAlpha = seen; ctx.fillStyle = g; const top = Math.max(m.roof, m.tops[s] - 90);
-      ctx.fillRect(x0 - 2, top, x1 - x0 + 4, Math.max(0, m.tops[s] - 3 - top)); ctx.fillStyle = HOT; ctx.fillRect(x0 - 2, m.tops[s] - 4, x1 - x0 + 4, 2);
+      // Above the column being read, three bars that thin out: the reading head, seen from the side.
+      ctx.fillStyle = EMBER; for (let n = 0; n < 3; n++) { const y = m.tops[s] - 12 - n * 9; if (y < m.roof) break; ctx.globalAlpha = seen * (0.6 - n * 0.18); const cut = ((x1 - x0) * (n + 1)) / 10; ctx.fillRect(x0 - 2 + cut, y, x1 - x0 + 4 - cut * 2, 3 - n * 0.75); }
+      ctx.globalAlpha = seen; ctx.fillStyle = HOT; ctx.fillRect(x0 - 2, m.tops[s] - 4, x1 - x0 + 4, 2);
     }
     if (!m.best || m.best.room < 96) return;
     const size = Math.min(76, m.best.room * 0.42), y = m.roof + size * 0.62, x = m.best.x, name = sources[s].name;
@@ -147,7 +148,7 @@
     const head = part(t, 0.06, 0.9) * m.rows.length, seen = part(t, 0.02, 0.08);
     inside(m.clip, () => m.rows.forEach((row, n) => {
       const k = clamp(head - n), here = head >= n && head < n + 1 && t < 0.92; if (k <= 0 && !here) return; const { box } = row;
-      if (here) { ctx.globalAlpha = seen * 0.12; ctx.fillStyle = EMBER; ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2 + 1, box.w, box.h - 2); ctx.globalAlpha = seen; ctx.fillStyle = LOCK; ctx.fillRect(Math.max(m.clip.l, box.x - box.w / 2), box.y - box.h / 2 + 1, 4, box.h - 2); }
+      if (here) { ctx.globalAlpha = seen * 0.12; ctx.fillStyle = EMBER; ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2 + 1, box.w, box.h - 2); ctx.globalAlpha = seen; ctx.fillStyle = LOCK; ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2 + 1, box.w, 2); }
       for (const { b, range, o } of row.runs) {
         const left = b.x - b.w / 2, y = b.y + b.h / 2 - 5, long = b.w * out(k); if (range) { dot(left + long, y, 4.5, HOT, seen); continue; }
         const cols = Math.max(1, Math.round(long / 6)); for (let c = 0; c < cols; c++) dot(left + c * 6 + 3, y, c >= cols - 1 ? 3 : 2, c >= cols - 1 ? HOT : RAMP[Math.round(mix(4, Math.max(6, tint[at.get(o.id)]), c / cols))], seen);

@@ -1,7 +1,6 @@
 /*
  * The shell around a page that is one picture (the simple pages, the model
- * space): no grille, no status, and only the current group of the rail is
- * open. Loaded with those pages only.
+ * space): no grille and no status. Loaded with those pages only.
  */
 .app-shell.design-v2[data-depth="simple"] {
   --story-top: 62px;

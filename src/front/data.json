@@ -146,54 +146,54 @@
   },
   {
    "skill": "Safety",
-   "test": "CyberGym Pass@1 final submission",
-   "testId": "cybergym-pass-1-final-submission-gemini-3-8-flash-flash-cyber",
-   "report": "Gemini 3.8 Flash / Flash Cyber",
-   "reportId": "gemini-3-8-flash-flash-cyber",
-   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/",
-   "date": "2026-09-02",
-   "of": 5,
+   "test": "FORTRESS adversarial",
+   "testId": "fortress-adversarial-inkling-small",
+   "report": "Inkling-Small",
+   "reportId": "inkling-small",
+   "url": "https://thinkingmachines.ai/news/inkling-small/",
+   "date": "2026-07-30",
+   "of": 10,
    "rows": [
     {
-     "modelId": "gemini-3-8-flash-cyber",
-     "model": "Gemini 3.8 Flash Cyber",
-     "maker": "Google",
-     "value": "86.2%",
-     "share": 0.862
-    },
-    {
-     "modelId": "gpt-5-5-cyber",
-     "model": "GPT-5.5-Cyber",
-     "maker": "OpenAI",
-     "value": "85.6%",
-     "share": 0.856
-    },
-    {
-     "modelId": "claude-mythos-5",
-     "model": "Claude Mythos 5",
+     "modelId": "claude-haiku-4-5",
+     "model": "Claude Haiku 4.5",
      "maker": "Anthropic",
+     "value": "91.3%",
+     "share": 0.913
+    },
+    {
+     "modelId": "minimax-m2-7",
+     "model": "MiniMax M2.7",
+     "maker": "MiniMax",
+     "value": "86.3%",
+     "share": 0.863
+    },
+    {
+     "modelId": "gpt-5-6-luna",
+     "model": "GPT-5.6 Luna",
+     "maker": "OpenAI",
      "value": "83.8%",
      "share": 0.838
     },
     {
-     "modelId": "gpt-5-6-sol",
-     "model": "GPT-5.6 Sol",
-     "maker": "OpenAI",
-     "value": "83.6%",
-     "share": 0.836
+     "modelId": "inkling",
+     "model": "Inkling",
+     "maker": "Thinking Machines Lab",
+     "value": "78.0%",
+     "share": 0.78
     },
     {
-     "modelId": "gemini-3-5-flash-cyber",
-     "model": "Gemini 3.5 Flash Cyber",
-     "maker": "Google",
-     "value": "77.5%",
-     "share": 0.775
+     "modelId": "nvidia-nemotron-3-ultra",
+     "model": "NVIDIA Nemotron 3 Ultra",
+     "maker": "NVIDIA",
+     "value": "77.6%",
+     "share": 0.776
     }
    ]
   }
  ],
  "readAt": "2026-12-25",
- "from": 20718,
+ "from": 20753,
  "makers": 10,
  "tests": [
   {
@@ -471,12 +471,11 @@
   "Gemini Helium|2|20805|7.5|88.8||93.6|72.7",
   "Muse Glimmer 1.5|4|20805||74.7||90.3|12.5",
   "Claude Opus 5.6|3|20808|20||||89.1",
-  "Claude Sonnet 5.6|3|20808|10||||72.4",
-  "GPT-Ada|0|20808||94.4|91.1|96.4|78.9"
+  "Claude Sonnet 5.6|3|20808|10||||72.4"
  ],
  "pair": {
-  "old": 156,
-  "now": 218,
+  "old": 239,
+  "now": 240,
   "maker": "OpenAI",
   "page": {
    "name": "OpenAI",

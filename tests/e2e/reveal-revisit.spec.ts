@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { railButton } from "./helpers/rail";
 
 // Block arrivals (useScrollReveal in src/lib/motion.ts) play once per
 // element. App keeps the Agent monitor and the Frontier lab mounted while
@@ -14,15 +15,13 @@ import { expect, test, type Page } from "@playwright/test";
 // stylesheets: the views' own guards and reveals may change, and the checks
 // hold either way.
 
-const rail = (page: Page, name: string) =>
-  page
-    .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("button", { name, exact: true });
-
 type Frame = { t: number; blocks: { opacity: number; running: string[] }[] };
 
-/** A rail button, as a selector the page can click itself. */
-const railButton = (label: string) => `.rail-button[aria-label="${label}"]`;
+/** A rail button, as a selector the page can click itself, its topic open. */
+const pressable = async (page: Page, label: string) => {
+  await railButton(page, label);
+  return `.rail-button[aria-label="${label}"]`;
+};
 /** The Motion switch in the header. */
 const motionSwitch = ".motion-toggle";
 const monitorBlocks = ".mission-command, .mission-flight";
@@ -238,12 +237,12 @@ test("the Agent monitor arrives on its first visit and rests on every revisit", 
   // Two round trips: the view is hidden, never unmounted, and each return
   // shows every block at rest from the first frame.
   for (const trip of [1, 2]) {
-    await rail(page, "Overview").click();
+    await (await railButton(page, "Overview")).click();
     await expect(page.locator(".agent-monitor")).toBeHidden();
     await expect(page.locator(".ov-kpi").first()).toBeVisible();
     const frames = await sampleAfter(
       page,
-      railButton("Agent monitor"),
+      await pressable(page, "Agent monitor"),
       "$__arrived",
     );
     expectAtRest(frames, `revisit ${trip}`);
@@ -281,7 +280,7 @@ test("the Agent monitor is played on a first visit from the rail too", async ({
   // fold: they arrive when the reader reaches them.
   await page.locator(".ov-kpi").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".ov-kpi.reveal-in").first()).toBeVisible();
-  await rail(page, "Agent monitor").click();
+  await (await railButton(page, "Agent monitor")).click();
   await expectMonitorPlayed(page);
   for (const selector of [".mission-command", ".mission-flight"])
     await expect(page.locator(selector)).toHaveAttribute("data-grown", "", {
@@ -362,7 +361,7 @@ test("entrances the kept views run themselves rest on a revisit too", async ({
     page.evaluate(() => (window as unknown as { __own: string[] }).__own);
 
   // First visits: an entrance plays.
-  await rail(page, "Frontier lab").click();
+  await (await railButton(page, "Frontier lab")).click();
   const lab = page.getByTestId("frontier-lab");
   await expect(lab).toBeVisible({ timeout: 20_000 });
   // The choreography leaves the lab to its own section reveals.
@@ -371,7 +370,7 @@ test("entrances the kept views run themselves rest on a revisit too", async ({
     .poll(own)
     .toEqual(expect.arrayContaining([expect.stringMatching(/^fl-section/)]));
   await keepOnScreen(page, "[data-testid='frontier-lab'] .fl-section", "__lab");
-  await rail(page, "Agent monitor").click();
+  await (await railButton(page, "Agent monitor")).click();
   await expect(page.locator(".agent-monitor")).toBeVisible();
   await expect
     .poll(own)
@@ -381,17 +380,17 @@ test("entrances the kept views run themselves rest on a revisit too", async ({
   await keepOnScreen(page, ".agent-monitor .mission-command > *", "__monitor");
 
   // Revisits, each from Overview: nothing restarts.
-  await rail(page, "Overview").click();
+  await (await railButton(page, "Overview")).click();
   await expect(lab).toBeHidden();
   expectAtRest(
-    await sampleAfter(page, railButton("Frontier lab"), "$__lab"),
+    await sampleAfter(page, await pressable(page, "Frontier lab"), "$__lab"),
     "frontier revisit",
   );
   await expect(lab.locator(".reveal-in, .reveal-pending")).toHaveCount(0);
-  await rail(page, "Overview").click();
+  await (await railButton(page, "Overview")).click();
   await expect(page.locator(".agent-monitor")).toBeHidden();
   expectAtRest(
-    await sampleAfter(page, railButton("Agent monitor"), "$__monitor"),
+    await sampleAfter(page, await pressable(page, "Agent monitor"), "$__monitor"),
     "monitor revisit",
   );
 });
@@ -407,7 +406,7 @@ test("a view App remounts brings new blocks, and they still arrive", async ({
   await expect(kpi).toHaveAttribute("data-grown", "", { timeout: 5_000 });
   const first = await kpi.elementHandle();
 
-  await rail(page, "Agent monitor").click();
+  await (await railButton(page, "Agent monitor")).click();
   await expect(page.locator(".agent-monitor")).toBeVisible();
   await expect(page.locator(".mission-command")).toHaveAttribute(
     "data-grown",
@@ -415,7 +414,7 @@ test("a view App remounts brings new blocks, and they still arrive", async ({
     { timeout: 5_000 },
   );
   await resetArrivals(page);
-  await rail(page, "Overview").click();
+  await (await railButton(page, "Overview")).click();
   // Overview unmounts when left: its blocks now are new elements.
   await expect(kpi).toBeVisible();
   expect(await first!.evaluate((el) => el.isConnected)).toBe(false);
@@ -452,12 +451,12 @@ for (const source of ["system", "switch"] as const)
       await expect(page.locator("html")).toHaveClass(/motion-reduced/);
     for (const visit of ["first visit", "revisit"]) {
       if (visit === "revisit") {
-        await rail(page, "Overview").click();
+        await (await railButton(page, "Overview")).click();
         await expect(page.locator(".agent-monitor")).toBeHidden();
       }
       const frames = await sampleAfter(
         page,
-        railButton("Agent monitor"),
+        await pressable(page, "Agent monitor"),
         monitorBlocks,
       );
       expectAtRest(frames, `${source}, ${visit}`);
@@ -472,14 +471,14 @@ for (const source of ["switch", "system"] as const)
   }) => {
     await page.goto("/dashboard?view=monitor");
     await expectMonitorArrives(page);
-    await rail(page, "Overview").click();
+    await (await railButton(page, "Overview")).click();
     await expect(page.locator(".agent-monitor")).toBeHidden();
     if (source === "switch") {
       await page.locator(motionSwitch).click();
       await expect(page.locator("html")).toHaveClass(/motion-reduced/);
     } else await page.emulateMedia({ reducedMotion: "reduce" });
     expectAtRest(
-      await sampleAfter(page, railButton("Agent monitor"), monitorBlocks),
+      await sampleAfter(page, await pressable(page, "Agent monitor"), monitorBlocks),
       "revisit under reduced motion",
     );
     await expect(page.locator(".reveal-pending")).toHaveCount(0);
@@ -517,12 +516,12 @@ test("a view first seen under reduced motion returns at rest once motion is back
   );
   await expect(page.locator("html")).not.toHaveClass(/motion-reduced/);
   // The reader has seen the monitor: coming back shows it as it was.
-  await rail(page, "Overview").click();
+  await (await railButton(page, "Overview")).click();
   await expect(page.locator(".agent-monitor")).toBeHidden();
   await page.locator(".ov-kpi").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".ov-kpi.reveal-in").first()).toBeVisible();
   expectAtRest(
-    await sampleAfter(page, railButton("Agent monitor"), monitorBlocks),
+    await sampleAfter(page, await pressable(page, "Agent monitor"), monitorBlocks),
     "revisit with motion",
   );
   await expect(page.locator(".agent-monitor .reveal-in")).toHaveCount(0);

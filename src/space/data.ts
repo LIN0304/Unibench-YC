@@ -2,9 +2,11 @@
  * What the model space draws: every model Epoch AI ran, its scores, what its
  * maker charges and, where METR measured it, how long a task it can finish.
  * scripts/build-independent.mjs writes the file; nothing here is averaged and
- * a missing number stays missing.
+ * a missing number stays missing. A model its maker has not opened to
+ * everyone is left out (src/lib/publicModels.ts).
  */
 import file from "../../data/independent/models.json";
+import { isHeld, modelKey, today, windowOn } from "../lib/publicModels";
 
 export type TestId =
   | "maths"
@@ -59,7 +61,6 @@ export const dateOf = (day: number) =>
 
 const data = file as unknown as {
   readAt: string;
-  recent: { from: string; to: string; releases: number; before: number };
   pricePages: Record<string, PricePage>;
   tests: SpaceTest[];
   models: Omit<SpaceModel, "day" | "index">[];
@@ -68,11 +69,16 @@ export const readAt = data.readAt;
 export const pricePages = data.pricePages;
 export const tests = data.tests;
 export const testById = new Map(tests.map((test) => [test.id, test]));
-export const models: SpaceModel[] = data.models.map((model, index) => ({
-  ...model,
-  day: dayOf(model.date),
-  index,
-}));
+export const models: SpaceModel[] = data.models
+  .filter(({ name, id }) => !isHeld(name, id))
+  .map((model, index) => ({ ...model, day: dayOf(model.date), index }));
+/** "Claude Opus 4.8", without the note a name can carry in brackets. */
+export const shortName = (name: string) => name.replace(/ \([^)]*\)$/, "");
+/**
+ * What an added model is saved as (useMyModels). Two versions of one name
+ * keep apart: "GPT-4o (May 2024)" is not the one of November.
+ */
+export const keyOf = ({ name }: { name: string }) => modelKey(name);
 
 export interface Range {
   from: number;
@@ -80,13 +86,24 @@ export interface Range {
 }
 export const FIRST = models[0].day;
 export const LAST = models.at(-1)!.day;
-/** The last three months, or less when models come faster. */
-export const RECENT: Range = {
-  from: dayOf(data.recent.from),
-  to: dayOf(data.recent.to),
-};
+/**
+ * The sixty days a visitor sees without asking, counted back from `day`. When
+ * nothing here is that new, the newest sixty days of the file: `late` says so.
+ */
+export function sixtyDays(day: number): Range & { late: boolean } {
+  // A clock that runs behind the newest model counts from that model's day.
+  const { from } = windowOn(Math.max(day, LAST));
+  const late = from > LAST;
+  return { from: late ? windowOn(LAST).from : from, to: LAST, late };
+}
+export const { late, ...RECENT } = sixtyDays(today());
 export const within = (model: SpaceModel, range: Range) =>
   model.day >= range.from && model.day <= range.to;
+/** Models a visitor added, by index: drawn like the ones of the sixty days. */
+export type Added = ReadonlySet<number>;
+export const NONE: Added = new Set();
+export const inView = (model: SpaceModel, range: Range, added: Added) =>
+  within(model, range) || added.has(model.index);
 export const recent = models.filter((model) => within(model, RECENT));
 
 /** The makers with the most models have a row each; the rest share one. */

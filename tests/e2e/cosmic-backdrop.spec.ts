@@ -138,7 +138,11 @@ async function openHarness(page: Page, mode: Mode, options: Options = {}) {
   await expect(page.getByTestId("cs-harness")).toBeVisible();
 }
 
-const probe = (page: Page) => page.evaluate(() => window.__cosmicBackdrop!());
+// The backdrop hands its probe over once it has mounted, a moment after the page around it.
+const probe = async (page: Page) => {
+  await page.waitForFunction(() => Boolean(window.__cosmicBackdrop));
+  return page.evaluate(() => window.__cosmicBackdrop!());
+};
 /** The page's counters, with WebGL contexts summed over the page and its workers. */
 const counters = async (page: Page) => {
   const state = await page.evaluate(() => ({ ...window.__bd }));

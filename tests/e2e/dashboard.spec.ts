@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { menuButton, railButton } from "./helpers/rail";
 
 async function openAtlas(page: Page, query = "?view=explore") {
   const runtimeErrors: string[] = [];
@@ -17,16 +18,14 @@ async function chooseView(page: Page, name: string) {
     });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await page
-      .getByRole("navigation", { name: "Mobile workspaces", exact: true })
-      .getByRole("button", { name, exact: true })
-      .click();
+    const menu = page.getByRole("navigation", {
+      name: "Mobile workspaces",
+      exact: true,
+    });
+    await (await menuButton(menu, name)).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   } else {
-    await page
-      .getByRole("navigation", { name: "Workspace navigation", exact: true })
-      .getByRole("button", { name, exact: true })
-      .click();
+    await (await railButton(page, name)).click();
   }
 }
 

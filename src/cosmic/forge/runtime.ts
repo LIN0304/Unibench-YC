@@ -13,7 +13,7 @@
 // (field/cells.ts) and posts them back. A cell's brightness sets how full it
 // is drawn and its own hue picks the ink (ember, flare, gold or hot); the
 // ink's strength follows the brightness too, and the matter fades out toward
-// every edge of its slot and round the atom, over a warm bloom. While the
+// every edge of its slot and round the atom. While the
 // reader scrolls fast, cells fill up whole, in Bayer order.
 //
 // Clocks: everything moves on the host's flow clock and the scroll position;
@@ -188,9 +188,6 @@ export async function createForge(
   let copy: readonly Rect[] = [];
   const view: ForgeView = { cols: 1, rows: 1, compact: false, centerY: 0.5, atomRows: 4 };
   let viewKey = "";
-  /** The atom's centre and radius in slot px (the bloom). */
-  let bloomY = 0;
-  let bloomR = 0;
   /** Per-cell edge and vignette reach, rebuilt with the view. */
   let edge = new Float32Array(1);
   // The newest world's cells (GL rows, bottom-up) and a spent buffer to
@@ -246,8 +243,6 @@ export async function createForge(
     view.centerY = Math.round(place.centerY * 1000) / 1000;
     view.atomRows = Math.round((place.radius / CELL_H) * 10) / 10;
     viewKey = `${cols} ${rows} ${compact} ${view.centerY} ${view.atomRows}`;
-    bloomY = view.centerY * rect.height;
-    bloomR = place.radius;
     // Edge and vignette reach per cell: desktops fade the slot's left third
     // into the copy column and its other edges into the ground; phones fade
     // all four edges; both thin the matter far from the atom.
@@ -437,29 +432,11 @@ export async function createForge(
     },
   };
 
-  // Clears a glyph canvas and lays the warm bloom the matter sits in: a
-  // soft flare glow round the atom (the reference's hero core), so the
-  // slot has no hard edge and the hottest cells read gold, not grey.
+  /** Clears a glyph canvas. */
   function beginPass(c: CanvasRenderingContext2D, w: number, h: number, dpr: number) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // An ellipse that reaches zero before every edge of the slot, so the
-    // glow never shows the slot's rectangle.
-    const cx = rect.width / 2;
-    const rx = Math.max(8, Math.min(bloomR * 1.9, cx - 2));
-    const ry = Math.max(8, Math.min(bloomR * 1.6, bloomY - 2, rect.height - bloomY - 2));
-    const strength = compact ? 0.14 : 0.2;
-    const glow = c.createRadialGradient(0, 0, 0, 0, 0, rx);
-    glow.addColorStop(0, `rgba(255,138,34,${strength})`);
-    glow.addColorStop(0.45, `rgba(255,122,26,${strength * 0.38})`);
-    glow.addColorStop(1, "rgba(255,122,26,0)");
-    c.save();
-    c.translate(cx, bloomY);
-    c.scale(1, ry / rx);
-    c.fillStyle = glow;
-    c.fillRect(-rx, -rx, rx * 2, rx * 2);
-    c.restore();
   }
 
   // One row of cells from `cells` (a world), in slot-relative CSS px; GL rows

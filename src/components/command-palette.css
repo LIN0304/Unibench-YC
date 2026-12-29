@@ -12,8 +12,7 @@
   padding: 0;
   border: 1px solid var(--rule-hi);
   border-radius: var(--panel-radius);
-  background: #12100ee6;
-  backdrop-filter: blur(24px) saturate(1.4);
+  background: #12100e;
   color: var(--text);
   font-family: var(--font-prose);
   box-shadow:
@@ -26,7 +25,6 @@
   background:
     linear-gradient(transparent, transparent),
     rgba(3, 2, 2, 0.6);
-  backdrop-filter: blur(8px);
 }
 /* A fixed frame: while the reader types, results change inside a still
    box and the footer stays at the bottom, instead of the dialog's edge and

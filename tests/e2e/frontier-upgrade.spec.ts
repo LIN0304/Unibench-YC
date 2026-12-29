@@ -611,20 +611,29 @@ test("missing kinds are counted apart in the totals and plates", async ({
   page,
 }) => {
   await open(page);
+  type Cell = {
+    sourceId: string;
+    benchmarkId: string;
+    modelId: string;
+    numbers: number;
+  };
   const facts = await lib<{
     kinds: Record<string, number>;
-    notReported: { sourceId: string; benchmarkId: string; modelId: string };
-    plotted: { sourceId: string; benchmarkId: string; modelId: string };
+    notReported: Cell;
+    plotted: Cell;
     release: { id: string; notReported: number } | null;
   }>(
     page,
     `(() => {
-      const rows = scores.scoreObservations;
+      // What the lab counts: every cell of a model the public can use.
+      const rows = scores.openObservations;
       const kinds = lab.kindCounts(rows);
-      // A cell of this kind in a cohort with a scale (two numbers or more).
+      // A cell of this kind in a cohort with a scale (two numbers or more), or, where no cohort of public models has one, beside a number.
       const pick = (state) => {
-        const o = rows.find((o) => cohort.cellState(o) === state && rows.filter((p) => p.sourceId === o.sourceId && p.benchmarkId === o.benchmarkId && p.value !== null).length >= 2);
-        return { sourceId: o.sourceId, benchmarkId: o.benchmarkId, modelId: o.modelId };
+        const numbers = (o) => rows.filter((p) => p.sourceId === o.sourceId && p.benchmarkId === o.benchmarkId && p.value !== null).length;
+        const own = rows.filter((o) => cohort.cellState(o) === state);
+        const o = own.find((o) => numbers(o) >= 2) || own.find((o) => numbers(o) === 1);
+        return { sourceId: o.sourceId, benchmarkId: o.benchmarkId, modelId: o.modelId, numbers: numbers(o) };
       };
       const featured = [...cards.cardInputs.registry].sort((a, b) => (b.releasedAt || "").localeCompare(a.releasedAt || "") || a.name.localeCompare(b.name)).slice(0, 8);
       const release = featured.map((r) => ({ id: r.id, notReported: lab.kindCounts(rows.filter((o) => r.scoreModelIds.includes(o.modelId)))["not-reported"] })).find((r) => r.notReported > 0) || null;
@@ -678,7 +687,8 @@ test("missing kinds are counted apart in the totals and plates", async ({
   await page
     .getByRole("button", { name: /^Show all \d+ release entries$/ })
     .click();
-  for (const width of [1024, 1920]) {
+  const empty: number[] = [];
+  for (const width of [1024, 1600, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     const list = await page.locator(".fl-release-list").evaluate((el) => {
       const cards = [...el.querySelectorAll(".fl-release-card")];
@@ -698,8 +708,10 @@ test("missing kinds are counted apart in the totals and plates", async ({
     });
     expect(list.background, `${width}`).toBe("rgba(0, 0, 0, 0)");
     expect(list.ruled, `${width}`).toBe(true);
-    expect(list.empty, `${width}`).toBeGreaterThan(0);
+    empty.push(list.empty);
   }
+  // At one of these widths at least the last row is not full.
+  expect(Math.max(...empty)).toBeGreaterThan(0);
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   // B plates say which kind of missing, in words and in its own mark.
@@ -724,8 +736,12 @@ test("missing kinds are counted apart in the totals and plates", async ({
     await expect(b).toContainText(note);
     await expect(page.locator(".fl-delta")).toContainText("Not comparable");
     // The ruler places only numeric cells, never hollow, and lists the rest
-    // in words.
+    // in words. One number is no scale, so there it is not drawn.
     const ruler = page.getByTestId("frontier-threshold-ruler");
+    if (cell.numbers < 2) {
+      await expect(ruler).toHaveCount(0);
+      continue;
+    }
     const cells = await ruler
       .locator(".fl-ruler-cell")
       .evaluateAll((els) =>
@@ -947,42 +963,17 @@ test("the A and B marks share one cohort scale only when a delta exists", async 
     }
   }
 
-  // Configurations named in parentheses keep their model: the pair is
-  // named in full, never as "Fable 5.1, fewer safeguards)".
-  const mythos = await lib<{
-    source: string;
-    benchmark: string;
-    a: { id: string; name: string; value: string };
-    b: { id: string; name: string; value: string };
-  } | null>(
-    page,
-    `(() => {
-      const rows = scores.scoreObservations;
-      const paren = scores.frontierModels.filter((m) => / \\(/.test(m.name));
-      for (const a of rows) {
-        if (a.value === null || !paren.some((m) => m.id === a.modelId)) continue;
-        const b = rows.find((o) => o.sourceId === a.sourceId && o.benchmarkId === a.benchmarkId && o.value !== null && o.modelId !== a.modelId && paren.some((m) => m.id === o.modelId));
-        if (!b) continue;
-        const name = (id) => paren.find((m) => m.id === id).name;
-        return { source: a.sourceId, benchmark: a.benchmarkId, a: { id: a.modelId, name: name(a.modelId), value: a.displayValue }, b: { id: b.modelId, name: name(b.modelId), value: b.displayValue } };
-      }
-      return null;
-    })()`,
-  );
-  expect(mythos).not.toBeNull();
+  // A configuration nobody outside its maker's partners can use has numbers
+  // in this report, and the lab does not offer it under any name. (That a
+  // name in parentheses stays whole is held by tests/frontier-names.test.ts.)
   await page.getByRole("button", { name: "Unpin A", exact: true }).click();
-  await chooseCohort(page, mythos!.source, mythos!.benchmark);
-  const observation = page.getByLabel("Protocol observation B", {
-    exact: true,
-  });
-  await observation.selectOption(mythos!.a.id);
-  await page.getByRole("button", { name: "Pin B as A", exact: true }).click();
-  await observation.selectOption(mythos!.b.id);
-  const sentence = page.locator(".fl-delta > p");
-  await expect(sentence).toContainText(
-    `A ${mythos!.a.value} for ${mythos!.a.name} and B ${mythos!.b.value} for ${mythos!.b.name}, two of the`,
-  );
-  await expect(sentence).not.toContainText("))");
+  await chooseCohort(page, "openai-gpt-6-astra-2026-09-03", "exploitgym");
+  const offered = await page
+    .getByLabel("Protocol observation B", { exact: true })
+    .locator("option")
+    .allTextContents();
+  expect(offered.length).toBeGreaterThan(1);
+  expect(offered.join()).not.toMatch(/Mythos|Not public yet/);
 });
 
 /* ---- 7 ------------------------------------------------------------------ */
@@ -1227,7 +1218,7 @@ test("amber marks only the selected release, the B choice and the primary action
       expect(lines.min, `${theme} ${width} bracket`).toBeGreaterThanOrEqual(3);
       const marks = await contrastOf(
         page,
-        ".fl-evidence-totals .ev-mark path",
+        ".fl-evidence-totals .ev-mark circle",
         {
           part: "stroke",
         },

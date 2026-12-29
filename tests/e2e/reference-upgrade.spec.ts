@@ -10,6 +10,7 @@ import {
   targets,
   textFloor,
 } from "./helpers/audit";
+import { railButton } from "./helpers/rail";
 
 // Ontology, Sources and Evidence: every count derived from the snapshot, a
 // field of one cell per catalog record, one evidence chain that prints each
@@ -206,13 +207,11 @@ test("the evidence field draws one cell per record in four labelled groups that 
     // Figures are set at figure size, digits included (never a 12px digit
     // inside a large box).
     const sizes = await page
-      .locator(
-        ".ev-status-total [aria-hidden], .ev-status-count:not([data-words]) [aria-hidden]",
-      )
+      .locator(".ev-status-total [aria-hidden], .ev-status-count [aria-hidden]")
       .evaluateAll((els) =>
         els.map((el) => parseFloat(getComputedStyle(el).fontSize)),
       );
-    expect(sizes).toHaveLength(4);
+    expect(sizes).toHaveLength(5);
     // --type-figure is at least 2rem.
     const rem = await page.evaluate(() =>
       parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -253,7 +252,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
       "catalog records by evidence status · a record is counted once",
     );
 
-    // B5: the cells stand on the cover's bottom border.
+    // The cells stand on one line, clear of the cover's cut corners.
     const baseline = await page.evaluate(() => {
       const cover = document.querySelector(".ref-cover")!;
       const box = cover.getBoundingClientRect();
@@ -265,7 +264,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
       );
       return { inner: box.bottom - border, lowest };
     });
-    expect(Math.abs(baseline.lowest - baseline.inner)).toBeLessThanOrEqual(1);
+    expect(baseline.inner - baseline.lowest).toBeGreaterThanOrEqual(16);
 
     // The table lists the four counts.
     await page.getByText("Show as table").click();
@@ -324,7 +323,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
   }
 });
 
-test("report-only records are hatched and small counts are written in words", async ({
+test("report-only records are hatched and every count is a numeral", async ({
   page,
 }) => {
   // Several widths and both themes on a busy machine.
@@ -365,17 +364,14 @@ test("report-only records are hatched and small counts are written in words", as
     page.locator(".ev-status-legend .ev-status-swatch[data-report-only]"),
   ).toHaveCount(1);
 
-  // Counts from ten are numerals; under ten, words.
+  // One row of numbers: every count is a numeral.
   const heads = await page.locator(".ev-status-group").evaluateAll((nodes) =>
     nodes.map((node) => ({
       count: Number(node.getAttribute("data-count")),
       text: node.querySelector(".ev-status-count")!.textContent,
     })),
   );
-  for (const head of heads)
-    if (head.count < 10) expect(head.text).not.toMatch(/\d/);
-    else expect(head.text).toContain(String(head.count));
-  expect(heads.find((head) => head.count === 6)?.text).toBe("six");
+  for (const head of heads) expect(head.text).toContain(String(head.count));
   await expect(
     page.locator(".ev-chain-note").filter({ hasText: "crosswalk rows" }),
   ).toContainText("Two reports have no crosswalk rows");
@@ -1121,6 +1117,8 @@ test("the discovery partition accounts for all 527 records on a scale that conta
   // Arrival with motion on: the bar grows from zero, and its in-place
   // labels show only once it has reached them.
   await open(page, "ontology", { still: false });
+  // Its page is under another topic of the menu, which is opened first.
+  await railButton(page, "Sources");
   await page.waitForTimeout(1500);
   const arrival = await sampleFrames(
     page,

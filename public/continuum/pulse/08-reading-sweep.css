@@ -34,7 +34,7 @@
 /* A selection locks on: a ring closes onto it, once. */
 @keyframes pj-lock {
   from {
-    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--accent) 0%, transparent);
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 
@@ -216,7 +216,7 @@
     width: calc((100% - var(--pj-track-start, 8%) - var(--pj-track-end, 8%)) * var(--pj-flow, 0));
     min-width: 18px;
     background:
-      radial-gradient(circle at calc(100% - 9px) 50%, var(--accent) 0 4px, color-mix(in srgb, var(--accent) 40%, transparent) 5px, transparent 9px) no-repeat,
+      linear-gradient(var(--hot, #fff6e8), var(--hot, #fff6e8)) calc(100% - 6px) 50% / 3px 12px no-repeat,
       linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, transparent), var(--accent)) left center / calc(100% - 9px) 2px no-repeat;
   }
   .pulse-enhanced[data-pj-motion="on"] #workflow-graph::after {

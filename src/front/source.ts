@@ -16,15 +16,17 @@ import {
   snapshotThrough,
   sourceSummaries,
 } from "../lib/overview";
+import { isHeld } from "../lib/publicModels";
 import {
-  RECENT,
+  dayOf,
   makers,
   models,
   pricePages,
   readAt,
-  recent,
   rowOf,
+  sixtyDays,
   testById,
+  within,
 } from "../space/data";
 import type { TestId } from "../space/data";
 import { resultDomain } from "../story/cells";
@@ -46,15 +48,20 @@ const candidates = sourceSummaries
       .filter((e) => e.benchmark.direction === "higher")
       .map(({ benchmark }) => {
         const set = resultsFor(source.id, benchmark.id);
+        // A model nobody outside can use is in the report, not on this board.
+        const open = set.ranked.filter(
+          ({ observation, model }) => !isHeld(observation.modelId, model?.name),
+        );
         return {
           source,
           benchmark,
           set,
-          makers: new Set(set.ranked.map((r) => r.model?.provider)).size,
+          open,
+          makers: new Set(open.map((r) => r.model?.provider)).size,
           skill: resultDomain(set.ranked[0].observation),
         };
       })
-      .filter((c) => c.set.ranked.length >= ROWS && c.makers >= 3),
+      .filter((c) => c.open.length >= ROWS && c.makers >= 3),
   );
 
 /**
@@ -76,7 +83,7 @@ const boards = SKILLS.flatMap((skill): Board[] => {
         a.benchmark.name.localeCompare(b.benchmark.name),
     );
   if (!pick) return [];
-  const { source, benchmark, set } = pick;
+  const { source, benchmark, set, open } = pick;
   shown.add(source.id);
   const { max } = resultScale(set);
   return [
@@ -88,8 +95,8 @@ const boards = SKILLS.flatMap((skill): Board[] => {
       reportId: source.id,
       url: source.url,
       date: source.publishedAt!,
-      of: set.ranked.length,
-      rows: set.ranked.slice(0, ROWS).map(({ observation, model, value }) => ({
+      of: open.length,
+      rows: open.slice(0, ROWS).map(({ observation, model, value }) => ({
         modelId: observation.modelId,
         model: model?.name ?? observation.modelId,
         maker: model?.provider ?? "Unknown",
@@ -105,16 +112,20 @@ const boards = SKILLS.flatMap((skill): Board[] => {
 const TESTS: TestId[] = ["maths", "program", "science", "facts"];
 const [STORY] = TESTS;
 
+/** The sixty days up to the day the numbers were read. */
+const window = sixtyDays(dayOf(readAt));
+const current = models.filter((m) => within(m, window));
 /**
- * An older model and one from the last three months with the same score, to
- * the percent, where the older one costs the most times more.
+ * Two current models with the same score, to the percent, where one costs the
+ * most times more.
  */
-const [pair] = models
-  .filter((m) => m.day < RECENT.from && m.price && m.scores[STORY])
+const [pair] = current
+  .filter((m) => m.price && m.scores[STORY])
   .flatMap((old) =>
-    recent
+    current
       .filter(
         (now) =>
+          now !== old &&
           now.price &&
           now.scores[STORY] &&
           now.scores[STORY][0] >= old.scores[STORY]![0] &&
@@ -131,7 +142,7 @@ export const frontData: FrontData = {
   through: snapshotThrough,
   boards,
   readAt,
-  from: RECENT.from,
+  from: window.from,
   makers: makers.length,
   tests: TESTS.map((id) => {
     const { label, name, url } = testById.get(id)!;

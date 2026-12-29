@@ -12,9 +12,10 @@ const COSMIC = {
   text: "rgb(230, 224, 218)",
   // The one primary action: an ember fill.
   accent: "rgb(255, 122, 26)",
-  // One typeface for everything.
   font: '"Inter Variable"',
 };
+/** Titles, on both sides (src/cosmic/kit.css, pulse/99-kit.css). */
+const DISPLAY = '"Newsreader Display"';
 
 // A "light" left in localStorage by an earlier version changes neither.
 for (const stored of ["dark", "light"] as const) {
@@ -43,6 +44,10 @@ for (const stored of ["dark", "light"] as const) {
         };
       });
       expect(dashboard).toEqual(COSMIC);
+      await expect(page.locator("h1.page-title")).toHaveCSS(
+        "font-family",
+        new RegExp(`^${DISPLAY}`),
+      );
 
       await page.goto("/continuum/pulse.html");
       await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
@@ -60,12 +65,10 @@ for (const stored of ["dark", "light"] as const) {
           background: body.backgroundColor,
           text: body.color,
           font: body.fontFamily.split(",")[0].trim(),
-          faces: [
-            ".hero-title .kinetic-letter",
-            "#search-open",
-            "#progress-label",
-            ".eyebrow > span",
-          ].map(face),
+          title: face(".hero-title .kinetic-letter"),
+          faces: ["#search-open", "#progress-label", ".eyebrow > span"].map(
+            face,
+          ),
           prose: face(".hero-note p"),
           fonts: ['400 18px "Inter Variable"', '600 64px "Inter Variable"'].map(
             (font) => document.fonts.check(font),
@@ -82,6 +85,7 @@ for (const stored of ["dark", "light"] as const) {
         font: pulse.font,
       }).toEqual(dashboard);
       expect(new Set(pulse.faces)).toEqual(new Set([COSMIC.font]));
+      expect(pulse.title).toBe(DISPLAY);
       expect(pulse.prose).toBe(COSMIC.font);
       expect(pulse.fonts).toEqual([true, true]);
 

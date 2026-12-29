@@ -1,12 +1,12 @@
 /* Frontier Pulse · the chapters beside the scenes (pulse/chapters.js). The
-   tools are drawn with the scenes' own marks: cells and dots in one ember ink,
-   figures large enough to follow a picture that filled the window. The
-   selected cell is light, and warm once the reader has chosen it. */
+   tools are drawn in one ember ink, with figures large enough to follow a
+   picture that filled the window. The selected mark is light, and warm once
+   the reader has chosen it. */
 .pulse-enhanced {
   --pick: var(--text-strong);
-  /* A line of small dots, one every 9px (or 6px in a table cell). */
-  --dots: radial-gradient(circle, #000 1.8px, transparent 2.4px) 0 50% / 9px 100%;
-  --dots-near: radial-gradient(circle, #000 1.8px, transparent 2.4px) 0 50% / 6px 100%;
+  /* A line of small marks: one every 9px (or 7px in a table cell). */
+  --dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5'%3E%3Cpath d='M1.4 .4h2.6L5.4 2.5 4 4.6H1.4L0 2.5z'/%3E%3C/svg%3E") 0 50% / 9px 5px repeat-x;
+  --dots-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5'%3E%3Cpath d='M1.4 .4h2.6L5.4 2.5 4 4.6H1.4L0 2.5z'/%3E%3C/svg%3E") 0 50% / 7px 5px repeat-x;
 }
 
 .pulse-enhanced[data-pj-chosen~="cell"] { --pick: var(--lock); }
@@ -15,8 +15,8 @@
 [data-sc-lit] { transition: color 200ms, border-color 200ms, background-color 200ms; }
 .pulse-enhanced .absence .pj-kind[data-sc-lit] { color: var(--hot); background: var(--lock-plate); border-radius: 8px; box-shadow: 0 0 0 4px var(--lock-plate); }
 
-/* 04: a value is a large dot at the end of a line of small ones, as the scene
-   before it drew them. The middle of the dot stands at the value. */
+/* 04: a value is a large dot at the end of a line of small marks. The middle
+   of the dot stands at the value. */
 .pulse-enhanced .panel.compare #comparison-chart .bar-fill {
   --head: var(--ember);
   height: 20px;
@@ -39,7 +39,6 @@
   height: 20px;
   border-radius: 50% !important;
   background: var(--head);
-  box-shadow: 0 0 22px 2px color-mix(in srgb, var(--head) 55%, transparent);
   content: "";
 }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .bar-fill { --head: var(--pick); }
@@ -49,24 +48,23 @@
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill { height: 12px; width: 12px !important; margin: -6px 0 0 -1px; border-radius: 50% !important; background: var(--head); }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill::before,
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill::after { content: none; }
-/* The line runs out from zero; the dot comes last, round all the way. */
+/* The line runs out from zero; the cell comes last. */
 @keyframes pj-cc-run {
   from { clip-path: inset(-12px 100% -12px -12px); }
   to { clip-path: inset(-12px); }
 }
 body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .bar-row:not([data-pj-kind="range"], [data-pj-sign="negative"]) .bar-fill { animation-name: pj-cc-run; }
 
-/* What is drawn as a dot is round. */
 .pulse-enhanced #comparison-chart .spectrum-dot::before,
 .pulse-enhanced #comparison-chart .spectrum-dot::after,
 .pulse-enhanced #scenario-studio .pj-sc-dot { border-radius: 50% !important; }
 /* One measure, one ink: a result that passes the cutoff is lit, whoever made the model. */
-.pulse-enhanced #scenario-studio .pj-sc-dot:not([data-pj-ghost]) { background: var(--ember); box-shadow: 0 0 14px rgb(255 122 26 / 0.55); }
+.pulse-enhanced #scenario-studio .pj-sc-dot:not([data-pj-ghost]) { background: var(--ember); }
 
-/* A slider holds a value too: a line of dots that ends in the thumb. The top
-   layer is the ground with holes in it, because a mask would cut the thumb. */
+/* A slider holds a value too: a run of short bars that ends in the thumb. The
+   top layer is the ground between them, because a mask would cut the thumb. */
 .pulse-enhanced {
-  --holes: radial-gradient(circle, transparent 1.9px, var(--surface) 2.5px) 0 50% / 9px 100%;
+  --holes: linear-gradient(90deg, transparent 6px, var(--surface) 6px) 0 50% / 9px 100%;
   --rest: linear-gradient(var(--rule-hi), var(--rule-hi));
 }
 .pulse-enhanced .transport #story-scrub::-webkit-slider-runnable-track {
@@ -86,15 +84,15 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
 .pulse-enhanced .transport #story-scrub::-webkit-slider-thumb,
 .pulse-enhanced #tool-content input[type="range"]::-webkit-slider-thumb,
 .pulse-enhanced .panel.horizon .policy-control input[type="range"]::-webkit-slider-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin-top: -4px;
   border-radius: 50% !important;
 }
 .pulse-enhanced .transport #story-scrub::-moz-range-thumb,
 .pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50% !important;
 }
 /* So is the place in the story. */
@@ -105,12 +103,12 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
 .pulse-enhanced .hero #frontier-rail > button > small::before,
 .pulse-enhanced #matrix th > i.pj-dot { border-radius: 50% !important; }
 
-/* 03: a value's line is the same run of dots, dim until the row is read. */
+/* 03: a value's line is the same run of cells, dim until the row is read. */
 .pulse-enhanced .panel.context #matrix td > button > .pj-cx-track:not([data-kind="range"], [data-zero]) { height: 5px; background: linear-gradient(90deg, #4a2410, #8a4519); -webkit-mask: var(--dots-near); mask: var(--dots-near); }
 .pulse-enhanced .panel.context #matrix td > button.selected > .pj-cx-track:not([data-kind="range"], [data-zero]) { background: var(--text-strong); }
 .pulse-enhanced .panel.context #matrix td > button > .pj-cx-track[data-kind="range"]::after { border-radius: 50% !important; }
 
-/* 07: the results that pass, as the same runs of dots. */
+/* 07: the results that pass, as the same runs of cells. */
 .pulse-enhanced .panel.horizon .scenario-candidates .ev-bar { background: linear-gradient(90deg, #a5501c, #ff7a1a); -webkit-mask: var(--dots-near); mask: var(--dots-near); }
 
 .pulse-enhanced .panel.horizon .pj-sc-calls { display: block; width: 100%; height: 64px; margin-top: 10px; }

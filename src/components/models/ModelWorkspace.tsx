@@ -32,7 +32,7 @@ import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { useFlip } from "../../lib/flip";
 import type { FlipOptions } from "../../lib/flip";
 import {
-  frontierModels,
+  openModels as frontierModels,
   frontierModelById,
   dateNumber,
   dateString,
@@ -41,7 +41,7 @@ import {
   scoreBenchmarkById,
   scoreBenchmarks,
   scoreCsv,
-  scoreObservations,
+  openObservations as scoreObservations,
   scoreSourceById,
   scoreSources,
   timelineMax,
@@ -72,6 +72,7 @@ import {
 } from "../../lib/modelRange";
 import { Timeline } from "./Timeline";
 import { SourceProfiles } from "./SourceProfiles";
+import { PixelValue } from "../../cosmic/PixelNumber";
 import { CompanyMark } from "../CompanyMark";
 import { VisualPanelBoundary } from "../VisualPanelBoundary";
 import { DimensionHead } from "../evidence/DimensionHead";
@@ -325,7 +326,7 @@ export function ModelWorkspace() {
   }, [scoreDetail]);
   const windowRows = useMemo(
     () => [
-      ...observationsInWindow(start, end),
+      ...observationsInWindow(start, end, scoreObservations),
       ...(includeUndated ? scoreObservations.filter((o) => !o.date) : []),
     ],
     [start, end, includeUndated],
@@ -1202,9 +1203,13 @@ export function ModelWorkspace() {
                     undefined
                   }
                 >
-                  {selectedActiveScore
-                    ? reportedLabel(selectedActiveScore)
-                    : "—"}
+                  {!selectedActiveScore ? (
+                    "—"
+                  ) : cellState(selectedActiveScore) === "numeric" ? (
+                    <PixelValue>{reportedLabel(selectedActiveScore)}</PixelValue>
+                  ) : (
+                    reportedLabel(selectedActiveScore)
+                  )}
                 </strong>
                 <small>
                   {selectedActiveScore

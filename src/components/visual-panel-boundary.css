@@ -5,6 +5,7 @@
 .visual-panel-recovery > div { display: flex; flex-wrap: wrap; gap: 10px; }
 .visual-panel-recovery button { min-height: 40px; padding: 10px 16px; border: 1px solid transparent; background: var(--fill); color: var(--text); cursor: pointer; transition: background-color var(--motion-ack) ease, border-color var(--motion-ack) ease;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .visual-panel-recovery button:first-child { background: var(--ember); color: var(--accent-ink, #1d1a18); border-color: var(--accent); }
 .visual-panel-recovery button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

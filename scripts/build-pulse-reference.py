@@ -140,7 +140,27 @@ def integrated_snapshot(original, current, inputs):
     return result
 
 
-def adapted_registry(releases, prices, snapshot, live_registry):
+def plain_name(name):
+    """The same key src/lib/publicModels.ts compares by."""
+    return re.sub(r"[^a-z0-9]+", "", re.sub(r"\([^)]*\)", "", re.sub(r"^[^/]*/", "", name.lower())))
+
+
+def without_held_names(models, order, held):
+    """Every number stays in the record, so the counts stay whole. A model its
+    maker has not opened to the public goes without its name, lettered in the
+    order the site reads the reports (src/lib/modelScores.ts)."""
+    closed = {plain_name(name) for row in held["held"] for name in (row["name"], *row["ids"])}
+    names, letters = {}, {}
+    for model in order:
+        if plain_name(model["id"]) not in closed and plain_name(model["name"]) not in closed:
+            continue
+        nth = letters.get(model["provider"], 0)
+        letters[model["provider"]] = nth + 1
+        names[model["id"]] = f"Not public yet ({model['provider']} {chr(65 + nth)})"
+    return [{**model, "name": names[model["id"]]} if model["id"] in names else model for model in models], set(names)
+
+
+def adapted_registry(releases, prices, snapshot, live_registry, held_ids=frozenset()):
     known_models = {model["id"] for model in snapshot["models"]}
     by_price = {model["modelId"]: model for model in prices["models"]}
     models, seen = [], set()
@@ -148,6 +168,8 @@ def adapted_registry(releases, prices, snapshot, live_registry):
         if entry["id"] in seen:
             raise ValueError(f"Duplicate release identity: {entry['id']}")
         seen.add(entry["id"])
+        if entry["id"] in held_ids:
+            continue
         identities = entry["scoreModelIds"]
         if not isinstance(identities, list) or any(identity not in known_models for identity in identities):
             raise ValueError(f"Unresolved release configuration: {entry['id']}")
@@ -214,14 +236,16 @@ def build_payload(*, apply_hooks=True):
     html = original_bytes.decode("utf-8")
     original = embedded_json(html, "snapshot-data")
     paths = sorted((ROOT / "data/scores").glob("*.json"))
-    metadata_paths = [ROOT / "data/frontier/registry.json", ROOT / "data/pricing/models.json", ROOT / "data/live/source-registry.json"]
+    metadata_paths = [ROOT / "data/frontier/registry.json", ROOT / "data/pricing/models.json", ROOT / "data/live/source-registry.json", ROOT / "data/availability/held.json"]
     inputs = [{"path": str(path.relative_to(ROOT)), "sha256": digest(path.read_bytes())} for path in [*paths, *metadata_paths]]
     current = merge_datasets([json.loads(path.read_text()) for path in paths])
     snapshot = integrated_snapshot(original, current, inputs)
+    held = json.loads((ROOT / "data/availability/held.json").read_text())
+    snapshot["models"], held_ids = without_held_names(snapshot["models"], current["models"], held)
     releases = json.loads((ROOT / "data/frontier/registry.json").read_text())
     pricing = json.loads((ROOT / "data/pricing/models.json").read_text())
     live_registry = json.loads((ROOT / "data/live/source-registry.json").read_text())
-    registry = adapted_registry(releases, pricing, snapshot, live_registry)
+    registry = adapted_registry(releases, pricing, snapshot, live_registry, held_ids)
     html = replace_json(html, "snapshot-data", snapshot)
     html = replace_json(html, "frontier-data", registry)
     html = factual_labels(html, snapshot)

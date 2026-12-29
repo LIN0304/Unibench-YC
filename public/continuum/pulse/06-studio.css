@@ -33,7 +33,7 @@
     height: var(--pj-bar);
     padding: 0 16px 0 12px;
     justify-content: flex-end;
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    background: var(--bg);
   }
   .pulse-in-workspace .masthead nav {
     gap: 2px;

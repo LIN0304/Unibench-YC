@@ -17,10 +17,12 @@
   -webkit-mask: var(--mark-url) center / contain no-repeat;
 }
 .company-mark.text-identifier {
-  border: 1px dashed currentColor;
-  font: 400 12px/1 var(--mono, monospace);
-  letter-spacing: 0;
+  /* No drawing on file: the maker's letters stand on a disc. */
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 50%;
+  corner-shape: round;
+  font: 600 12px/1 var(--mono, monospace);
+  letter-spacing: -0.04em;
   /* Two letters are one mark: they never break onto two lines. */
   white-space: nowrap;
-  border-radius: var(--round);
 }

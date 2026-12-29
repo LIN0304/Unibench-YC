@@ -1,6 +1,7 @@
-// THE LIGHTS OF THE BACKDROP. Everything the field and the forge draw is a
-// point of light in a place of the site's honeycomb (src/space/comb.ts). A
-// brighter place is a larger light with a wider glow, never another shape.
+// THE CELLS OF THE BACKDROP. Everything the field and the forge draw is a cut
+// hexagon in a place of the site's honeycomb (src/space/comb.ts). A brighter
+// place is a larger cell, never another shape, and it ends at its own edge:
+// nothing glows.
 //
 // Two ways to paint one, for two costs. A whole world of cells (the forge,
 // the 2D nebula) stamps pictures of them, each drawn once here at every size
@@ -53,15 +54,20 @@ export function initCells(): boolean {
     for (let step = 1; step < CELL_STEPS; step += 1) {
       const full = step / (CELL_STEPS - 1);
       const [x, y] = [(step + 0.5) * SPRITE, (row + 0.5) * SPRITE];
-      const reach = (SPRITE / 2) * (0.3 + 0.7 * full);
-      const light = ctx.createRadialGradient(x, y, 0, x, y, reach);
-      light.addColorStop(0, ink);
-      light.addColorStop(0.2, `${ink}e0`);
-      light.addColorStop(0.32, `${ink}48`);
-      light.addColorStop(0.6, `${ink}12`);
-      light.addColorStop(1, `${ink}00`);
-      ctx.fillStyle = light;
-      ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
+      const a = CELL_A * 0.94 * (0.16 + 0.84 * full);
+      ctx.fillStyle = `${ink}${Math.round(255 * (0.4 + 0.6 * full)).toString(16).padStart(2, "0")}`;
+      ctx.beginPath();
+      cellPath(ctx, x, y, a);
+      ctx.closePath();
+      ctx.fill();
+      // The lower half stands in its own shade.
+      ctx.fillStyle = "#05040366";
+      ctx.beginPath();
+      ctx.moveTo(x - a, y);
+      ctx.lineTo(x - a / 2, y + a * TALL);
+      ctx.lineTo(x + a / 2, y + a * TALL);
+      ctx.lineTo(x + a, y);
+      ctx.fill();
     }
   });
   sheet = canvas;

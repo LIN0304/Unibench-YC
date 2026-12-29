@@ -692,7 +692,7 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   padding: 5px 12px 6px;
   border: 1px solid var(--line-strong);
   border-radius: 0;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: var(--bg);
   color: var(--text);
 }
 /* One height whichever report it shows (the tallest report's, measured),

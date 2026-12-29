@@ -59,6 +59,10 @@ const COMPANIES = {
   "z-ai": "Z.ai",
 };
 
+const MAIN = new Set(Object.values(COMPANIES));
+/** One of the companies whose models the site shows without being asked. */
+export const isMainCompany = (company) => MAIN.has(company);
+
 /*
  * models.dev lists 300+ providers, most of which resell. These are makers'
  * own APIs. Some also host other companies' models, so those carry a pattern

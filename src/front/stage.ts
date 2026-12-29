@@ -9,7 +9,6 @@ import { LOCK, inkRgb01 } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import {
   BLOCK,
-  GLOW,
   LINE,
   TILE_FORM,
   batch,
@@ -101,7 +100,6 @@ export function createStage(
     blocks: batch(BLOCK, n),
     large: batch(BLOCK, 8),
     threads: batch(LINE, n + 32),
-    glows: batch(GLOW, 1),
   };
 
   let plan: Plan | null = null;
@@ -349,11 +347,6 @@ export function createStage(
     };
     camera = cameraOf(look, lerp(a.haze, b.haze, t));
     camera.seconds = still ? 0 : (time % 1e6) / 1000;
-    camera.focus = {
-      at: camera.far,
-      reach: lerp(a.focus.reach, b.focus.reach, t),
-      blur: lerp(a.focus.blur, b.focus.blur, t),
-    };
     // No tile of the company mark is darker than another.
     const own = lerp(a.tiles ? 1 : 0, b.tiles ? 1 : 0, t);
     camera.edge = 0.9 * (1 - own);
@@ -536,7 +529,7 @@ export function createStage(
         0,
         front,
       );
-      say("new", "Last 3 months", middle, {
+      say("new", "Last 60 days", middle, {
         y: middle.y + 14,
         tone: "title",
         alpha: word(one) * risen,

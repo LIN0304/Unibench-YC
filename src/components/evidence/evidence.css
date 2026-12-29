@@ -136,6 +136,7 @@
   height: 8px;
   margin-top: -4px;
   border-radius: 50%;
+  corner-shape: round;
   translate: 0 clamp(0px, 2.5 * (10.4px - var(--ev-ghost-dx)), 10px);
 }
 
@@ -171,6 +172,7 @@
   height: 10px;
   margin-top: -5px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--ev-ink-drawn);
 }
 /* A true zero is a printed 0, not a missing value: a 3px tick, distinct
@@ -324,11 +326,11 @@
   color: var(--ev-ink-drawn);
   vertical-align: middle;
 }
-.ev-mark :is(path, line) {
+.ev-mark :is(circle, line) {
   fill: var(--ev-mark-ground, transparent);
   stroke: currentColor;
 }
-.ev-mark[data-state="numeric"] path {
+.ev-mark[data-state="numeric"] circle {
   fill: currentColor;
 }
 

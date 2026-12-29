@@ -439,7 +439,7 @@ export function ComparisonView({
         <tbody role="rowgroup" className="cx-scores">
           {group(
             "Scores",
-            `Each test has its own scale, so a score on one says nothing about another. Opens on models from the last ${recentWords}.`,
+            `Each test has its own scale, so a score on one says nothing about another. Opens on models from the last ${recentWords} of the copied reports.`,
             models.length > 0 && (
               <div
                 className="cx-follow"

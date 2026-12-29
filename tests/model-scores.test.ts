@@ -398,7 +398,11 @@ describe("score CSV", () => {
     expect(second[header.indexOf("reported_model_label")]).toBe(
       "Claude Fable 5.1",
     );
-    expect(second[header.indexOf("model")]).toContain("Mythos");
+    // The number is another configuration's, and that one is not open to the
+    // public: the file says so, and leaves its name out.
+    expect(second[header.indexOf("model")]).toMatch(
+      /^Not public yet \(Anthropic [A-Z]\)$/,
+    );
     expect(second[header.indexOf("reported_value")]).toBe(
       substituted.displayValue,
     );

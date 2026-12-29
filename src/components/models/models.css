@@ -56,6 +56,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
+  corner-shape: round;
   background: currentColor;
 }
 /* The views strip and the undated switch share one bar. The strip itself
@@ -207,6 +208,7 @@
 /* Bars / Profiles / 3D: one raised pill slides to the chosen view. */
 .score-theater-heading .segmented-control.has-sliding-indicator::after {
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }
@@ -249,6 +251,7 @@
   background: var(--bg);
   border: 1px solid var(--line-strong);
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--text);
   padding: 8px 10px;
   width: 100%;
@@ -383,7 +386,8 @@
   border-bottom: 1px solid var(--score-grid);
   text-align: left;
   position: relative;
-  border-radius: var(--round);
+  /* A row of a table: its rule runs straight to both ends. */
+  border-radius: 0;
 }
 .exact-score-bars > button:last-child {
   border-bottom: 0;
@@ -490,6 +494,7 @@
   height: 12px;
   margin: -6px 0 0 -6px;
   border-radius: 50%;
+  corner-shape: round;
   animation-name: score-dot-in;
 }
 .exact-score-bars .exact-score-track > i.score-dot::after {
@@ -635,6 +640,7 @@
   background: color-mix(in srgb, var(--provider-color) 9%, var(--bg));
   color: var(--text);
   border-radius: var(--round);
+  corner-shape: round;
 }
 .model-provider-label {
   color: var(--muted);
@@ -699,7 +705,6 @@
   align-items: flex-start;
   margin: 17px -19px 0;
   padding: 13px 19px;
-  background: linear-gradient(90deg, var(--accent-soft), transparent);
   border-block: 1px solid var(--line);
   text-align: left;
 }
@@ -710,10 +715,9 @@
 }
 .model-focus-current > strong {
   color: var(--accent-dark);
-  font: 400 clamp(31px, 3.1vw, 47px) var(--mono);
-  line-height: 1.3;
-  letter-spacing: -0.065em;
-  margin-top: 5px;
+  font-size: clamp(52px, 4.6vw, 64px);
+  line-height: 1.1;
+  margin-top: 12px;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
@@ -832,6 +836,7 @@
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   font-size: 13px;
 }
 .model-compare-tray > .text-button {
@@ -870,6 +875,7 @@
   color: var(--muted);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   padding: 7px 9px;
   background: var(--fill);
 }
@@ -888,6 +894,7 @@
   border: 1px solid var(--line-strong);
   background: var(--bg);
   border-radius: var(--round);
+  corner-shape: round;
   padding: 0 11px;
   color: var(--muted);
 }
@@ -983,6 +990,7 @@
   width: 32px;
   height: 32px;
   border-radius: var(--round);
+  corner-shape: round;
   font-size: 12px;
 }
 /* Every tile holds room for the longest name block at the name column's
@@ -1031,6 +1039,7 @@
   height: 4px;
   width: 4px;
   border-radius: 50%;
+  corner-shape: round;
   flex-shrink: 0;
 }
 .model-card-count,
@@ -1100,6 +1109,7 @@
   height: 30px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .model-pagination button:hover:not(:disabled) {
@@ -1339,11 +1349,7 @@
 .score-spatial {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    var(--surface-muted),
-    var(--surface) 74%
-  );
+  background: var(--surface);
 }
 .score-stage-top {
   display: flex;
@@ -1411,6 +1417,7 @@
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   font-size: 13px;
 }
 .stage-key > button.selected {
@@ -1452,6 +1459,7 @@
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   padding: 5px 7px;
   white-space: nowrap;
 }
@@ -1501,7 +1509,6 @@
 }
 .score-evidence-dialog::backdrop {
   background: #0c0704d9;
-  backdrop-filter: blur(7px);
 }
 .score-evidence-dialog[open] {
   animation: observatory-in 240ms var(--ease) both;
@@ -1656,11 +1663,6 @@
   to {
     clip-path: inset(0 0 0 0);
   }
-}
-/* Reports' evidence rail: its chips snap to the content edge, not to the
-   panel's border. */
-.model-directory .provider-filter-rail {
-  scroll-padding-inline: 22px;
 }
 @media (min-width: 1700px) {
   .observatory-layout {
@@ -2033,8 +2035,7 @@
     height: 43px;
   }
   .model-directory .provider-filter-rail {
-    padding-inline-start: 15px;
-    scroll-padding-inline: 15px;
+    padding-inline: 15px;
   }
   .model-directory-grid {
     padding: 4px 15px 24px;

@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import {
-  fixtureNumeric,
-  fixtureObservations,
+  // The timeline counts what the public can use.
+  fixtureOpenObservations as fixtureObservations,
   fixtureSources,
   fixtureTimelineEnd,
 } from "../score-fixture";
@@ -65,6 +65,9 @@ const firstDay = Math.min(
 );
 const lastDay = dayOf(fixtureTimelineEnd);
 const spanDays = lastDay - firstDay + 1;
+const fixtureNumeric = fixtureObservations.filter(
+  (o) => o.value !== null,
+).length;
 const numericOf = (id: string) =>
   fixtureObservations.filter((o) => o.sourceId === id && o.value !== null)
     .length;
@@ -364,7 +367,7 @@ test("one stem per report date and an undated bin account for every numeric cell
   const bin = page.locator(".timeline-v2-bin");
   await expect(bin).toHaveAttribute("data-numeric", String(undatedNumeric));
   await expect(bin).toHaveAttribute("data-reports", String(undated.length));
-  expect(undatedNumeric).toBe(400);
+  expect(undatedNumeric).toBe(399);
   expect(undated.length).toBe(6);
   // Counts may be summed: every numeric cell is on a stem or in the bin.
   expect(stems.stems.reduce((n, s) => n + s.count, 0) + undatedNumeric).toBe(
@@ -537,7 +540,7 @@ test("one stem per report date and an undated bin account for every numeric cell
     "no benchmark table on the retrieved page",
   );
   await expect(list.filter({ hasText: "Gemini 3.8 Flash" })).toContainText(
-    "60 plotted without a number",
+    "57 plotted without a number",
   );
   expect(errors).toEqual([]);
 });

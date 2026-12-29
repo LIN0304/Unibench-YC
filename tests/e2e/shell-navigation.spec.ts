@@ -1,9 +1,12 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { menuButton } from "./helpers/rail";
 
 const destinations = [
   ["Overview", "dashboard"],
   ["Pulse studio", "continuum"],
   ["Frontier lab", "frontier"],
+  ["Model releases", "launches"],
+  ["Every release", "since"],
   ["Observatory", "observatory"],
   ["Model space", "space"],
   ["Model scores", "models"],
@@ -37,11 +40,11 @@ for (const [label, view] of destinations) {
     await page.goto("/dashboard?view=models");
     const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
     await expect(nav).toBeVisible();
-    await clickVisible(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true }), page);
+    await clickVisible(await menuButton(nav, view === "compare" ? "Comparison workspace" : label), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true })).toHaveAttribute("aria-current", "page");
-    // The model space is one picture with its own title, not a page under the shared one.
-    if (view === "space") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    // These two are one picture with their own title, not a page under the shared one.
+    if (view === "space" || view === "since") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
     else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
@@ -59,12 +62,12 @@ for (const [label, view] of destinations) {
     await clickVisible(page.getByRole("button", { name: "Toggle navigation", exact: true }), page);
     const dialog = page.getByRole("dialog", { name: "Workspace menu" });
     await expect(dialog).toBeVisible();
-    await clickVisible(dialog.getByRole("navigation", { name: "Mobile workspaces" }).getByRole("button", { name: label, exact: true }), page);
+    await clickVisible(await menuButton(dialog.getByRole("navigation", { name: "Mobile workspaces" }), label), page);
     await expect(dialog).toBeHidden();
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(page.getByRole("button", { name: "Toggle navigation", exact: true })).toHaveAttribute("aria-expanded", "false");
-    // The model space is one picture with its own title, not a page under the shared one.
-    if (view === "space") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    // These two are one picture with their own title, not a page under the shared one.
+    if (view === "space" || view === "since") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
     else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
@@ -99,10 +102,10 @@ test("switching workspace returns to the start and preserves within-view control
   await page.locator(".workspace-footer").scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(100);
   const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
-  await clickVisible(nav.getByRole("button", { name: "Evidence", exact: true }), page);
+  await clickVisible(await menuButton(nav, "Evidence"), page);
   await expect(page.locator(".page-title")).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  await clickVisible(nav.getByRole("button", { name: "Model scores", exact: true }), page);
+  await clickVisible(await menuButton(nav, "Model scores"), page);
   await expect(page).toHaveURL(/model=gpt-6-astra/);
   await expect(page.locator(".page-title")).toBeInViewport();
 });

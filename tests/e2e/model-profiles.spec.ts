@@ -1,9 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
+import { fixtureHeld } from "../score-fixture";
 
 const datasets = readdirSync("data/scores")
   .filter((name) => name.endsWith(".json"))
   .map((name) => JSON.parse(readFileSync(`data/scores/${name}`, "utf8")));
+// What the page draws: every cell of the models the public can use.
+for (const dataset of datasets)
+  dataset.observations = dataset.observations.filter(
+    (row: { modelId: string }) => !fixtureHeld.has(row.modelId),
+  );
 const source = "openai-gpt-6-astra-2026-09-03";
 const observations = datasets
   .flatMap((dataset) => dataset.observations)

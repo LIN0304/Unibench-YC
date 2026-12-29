@@ -14,7 +14,7 @@ import type { ScaleSpec } from "./modelCard.types";
 import {
   frontierModelById,
   scoreBenchmarkById,
-  scoreObservations,
+  openObservations as scoreObservations,
   scoreSourceById,
 } from "./modelScores";
 import type {

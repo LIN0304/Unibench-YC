@@ -300,8 +300,9 @@ test("the release dateline shows every release, the undated bin and the ones wit
   const figure = page.locator('.release-dateline[data-variant="banner"]');
   await expect(figure).toHaveAttribute("aria-hidden", "true");
   const slots = figure.locator(".jr-dl-slot");
-  await expect(slots).toHaveCount(26);
-  await expect(figure).toHaveAttribute("data-releases", "26");
+  // Every release the public can use: 24 of the registry's 26.
+  await expect(slots).toHaveCount(24);
+  await expect(figure).toHaveAttribute("data-releases", "24");
   await expect(figure).toHaveAttribute("data-undated", "5");
 
   // Ten releases with nothing imported: a hollow mark, no bar.
@@ -326,7 +327,7 @@ test("the release dateline shows every release, the undated bin and the ones wit
   await expect(
     hy4.locator('.ev-mark[data-state="unlabeled-chart-point"]'),
   ).toHaveCount(1);
-  await expect(figure.locator(".jr-dl-bar")).toHaveCount(15);
+  await expect(figure.locator(".jr-dl-bar")).toHaveCount(13);
   // Five undated releases wait apart, after the break, never on the ruler.
   await expect(figure.locator(".jr-dl-slot:not([data-dated])")).toHaveCount(5);
   await expect(figure.locator(".jr-dl-bin-label")).toHaveText("Undated · 5");
@@ -350,11 +351,11 @@ test("the release dateline shows every release, the undated bin and the ones wit
   await expect(caption).toContainText(
     "HY4 Preview: 2 plotted without a number",
   );
-  await expect(caption).toContainText("numeric results imported · 15 releases");
+  await expect(caption).toContainText("numeric results imported · 13 releases");
 
   // Its equivalent, the release list, says the same release by release.
   const list = page.locator(".jr-release");
-  await expect(list).toHaveCount(26);
+  await expect(list).toHaveCount(24);
   await expect(list.filter({ hasText: "No imported scores yet" })).toHaveCount(
     10,
   );
@@ -362,7 +363,7 @@ test("the release dateline shows every release, the undated bin and the ones wit
     page.locator('.jr-release[data-release="hy4-preview"]'),
   ).toContainText("2 plotted without a number · no numeric result");
   const facts = page.locator(".jr-roundup .jr-facts");
-  await expect(facts).toContainText("With numeric results15");
+  await expect(facts).toContainText("With numeric results13");
   await expect(facts).toContainText("Cells but no number1");
   await expect(facts).toContainText("Nothing imported yet10");
   await expect(facts).toContainText("Date not confirmed5");
@@ -490,9 +491,9 @@ test("the release dateline shows every release, the undated bin and the ones wit
   );
   expect(await toSrgb(page, outline)).toEqual(await toSrgb(page, strong));
 
-  // The lead story draws the same 26 slots.
+  // The lead story draws the same 24 slots.
   await open(page, INDEX);
-  await expect(page.locator(".jr-featured .jr-dl-slot")).toHaveCount(26);
+  await expect(page.locator(".jr-featured .jr-dl-slot")).toHaveCount(24);
   expect(errors).toEqual([]);
 });
 
@@ -536,11 +537,13 @@ test("digests keep each missing kind apart in words and marks", async ({
       'dd[data-kind="unlabeled-chart-point"] .ev-mark[data-state="unlabeled-chart-point"]',
     ),
   ).toHaveCount(1);
-  // Its matrix draws those 60 cells dashed, never hollow.
+  // Its matrix draws those cells dashed, never hollow: 57 of the 60. The other
+  // three belong to models the public cannot use, and the digest says so.
+  await expect(page.locator(".jr-held")).toHaveCount(1);
   const grid = page.locator(".jr-mx-grid");
   await expect(
     grid.locator('.ev-mark[data-state="unlabeled-chart-point"]'),
-  ).toHaveCount(60);
+  ).toHaveCount(57);
   await expect(grid.locator('.ev-mark[data-state="not-reported"]')).toHaveCount(
     0,
   );
@@ -582,9 +585,11 @@ test("the report matrix labels every row and column and has a table equivalent",
   const errors = await open(page, ASTRA);
   const matrix = page.locator("figure.jr-matrix");
   await expect(matrix).toHaveCount(1);
-  // Rows: every model named, in the digest's order, each a card link.
+  // Rows: every model the public can use, in the digest's order, each a card
+  // link; the digest counts the two others in words.
   const names = matrix.locator(".jr-mx-name a.mc-link");
-  await expect(names).toHaveCount(8);
+  await expect(names).toHaveCount(6);
+  await expect(page.locator(".jr-held")).toContainText("2 models");
   const chips = await page
     .locator(".jr-model-chips a.jr-chip-link")
     .allTextContents();
@@ -675,13 +680,14 @@ test("the report matrix labels every row and column and has a table equivalent",
     `${number} ${keyed[Number(number) - 1][1]}`,
   );
 
-  // Its cells, kind by kind, are the digest's facts.
+  // Its cells, kind by kind, are the digest's facts, less the three numbers
+  // of the two models the public cannot use.
   const grid = matrix.locator(".jr-mx-grid");
-  await expect(grid.locator('.ev-mark[data-state="numeric"]')).toHaveCount(149);
+  await expect(grid.locator('.ev-mark[data-state="numeric"]')).toHaveCount(146);
   await expect(grid.locator('.ev-mark[data-state="not-reported"]')).toHaveCount(
     91,
   );
-  await expect(matrix.locator(".jr-mx-legend")).toContainText("149 numeric");
+  await expect(matrix.locator(".jr-mx-legend")).toContainText("146 numeric");
   await expect(matrix.locator(".jr-mx-legend")).toContainText(
     "91 not reported",
   );
@@ -693,15 +699,15 @@ test("the report matrix labels every row and column and has a table equivalent",
   expect(captionBox!.y).toBeGreaterThanOrEqual(gridBox!.y + gridBox!.height);
 
   // The table equivalent: one row per evaluation, one column per model,
-  // a link for each of the report's 240 cells. It is built when opened;
+  // a link for each of those models' 237 cells. It is built when opened;
   // closed, no hidden link weighs on the page.
   await expect(matrix.locator("table.jr-matrix-table")).toHaveCount(0);
   await matrix.getByText("Every cell as a table").click();
   const table = matrix.locator("table.jr-matrix-table");
   await expect(table.locator('tbody th[scope="row"]')).toHaveCount(40);
-  await expect(table.locator('thead th[scope="col"]')).toHaveCount(9);
-  await expect(table.locator("td a.mc-link")).toHaveCount(240);
-  await expect(table.locator("td.jr-mx-none")).toHaveCount(80);
+  await expect(table.locator('thead th[scope="col"]')).toHaveCount(7);
+  await expect(table.locator("td a.mc-link")).toHaveCount(237);
+  await expect(table.locator("td.jr-mx-none")).toHaveCount(3);
   // Its rows are the key's columns, in the same order, by the same names.
   expect(
     await table.locator("tbody th [data-verbatim]").allTextContents(),
@@ -978,7 +984,7 @@ test("every report-matrix cell is reachable by keyboard as a model card link", a
   await summary.focus();
   await page.keyboard.press("Enter");
   const links = matrix.locator("table.jr-matrix-table td a.mc-link");
-  await expect(links).toHaveCount(240);
+  await expect(links).toHaveCount(237);
   // Every link names model, evaluation and the cell as reported.
   const names = await links.evaluateAll((links) =>
     links.map((link) => {
@@ -1279,7 +1285,7 @@ test("marks, words and controls keep their floors at 390 and 1440 in both themes
         // Undated bin, the month ticks and every mark's outline.
         const lines = await contrastOf(
           page,
-          ".jr-dl-ruler, .jr-dl-rtick, .jr-dl-leader, .jr-dl-bracket, .jr-dl-bin, .jr-dl-mtick, .jr-mx-cell .ev-mark path, .jr-dl-marks .ev-mark path",
+          ".jr-dl-ruler, .jr-dl-rtick, .jr-dl-leader, .jr-dl-bracket, .jr-dl-bin, .jr-dl-mtick, .jr-mx-cell .ev-mark circle, .jr-dl-marks .ev-mark circle",
           { part: "stroke" },
         );
         if (url === ROUNDUP || url === INDEX)

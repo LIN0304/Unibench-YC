@@ -133,9 +133,7 @@
   display: flex;
   flex-direction: column;
   container: galaxy-field / inline-size;
-  background:
-    radial-gradient(ellipse at 50% 54%, #161311, transparent 62%),
-    var(--gx-field);
+  background: var(--gx-field);
 }
 .galaxy-stage {
   position: relative;
@@ -209,6 +207,7 @@
   padding: 2px 5px;
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   background: transparent;
   color: var(--gx-strong);
   font-size: 14px;
@@ -236,6 +235,7 @@
   height: 7px;
   flex-shrink: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--system-color);
 }
 .benchmark-galaxy .galaxy-system-label.is-unresolved {
@@ -316,6 +316,7 @@
   height: 7px;
   flex-shrink: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--system-color);
 }
 .galaxy-place-words[data-resolved="false"] > i {
@@ -328,6 +329,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--gx-muted);
 }
 .galaxy-field-tag:not([data-state="ready"]) .galaxy-status-dot {
@@ -368,6 +370,7 @@
   flex-shrink: 0;
   align-self: center;
   border-radius: 50%;
+  corner-shape: round;
 }
 .galaxy-hover > strong {
   min-width: 0;
@@ -405,6 +408,7 @@
   align-self: center;
   border: 2px solid var(--gx-accent);
   border-radius: 50%;
+  corner-shape: round;
 }
 .galaxy-selected-echo > strong {
   min-width: 0;
@@ -564,6 +568,7 @@
   color: var(--gx-text);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   font-size: 14px;
   font-weight: 500;
@@ -674,6 +679,7 @@
   flex-shrink: 0;
   align-self: center;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--system-color);
 }
 .benchmark-galaxy .galaxy-systems-index .galaxy-systems-unresolved button > i {
@@ -781,6 +787,7 @@
   min-height: 42px;
   border: 1px solid var(--gx-line-mark);
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--gx-strong);
   background-color: var(--gx-surface);
   font-size: 14px;
@@ -829,11 +836,13 @@
   border: 1px solid var(--gx-line-strong);
   background: var(--gx-surface);
   border-radius: 50%;
+  corner-shape: round;
 }
 .galaxy-selected-icon > span {
   width: 24px;
   height: 24px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--planet-color);
 }
 .galaxy-selected-icon > i {
@@ -842,6 +851,7 @@
   height: 12px;
   border: 1px solid var(--planet-color);
   border-radius: 50%;
+  corner-shape: round;
   transform: rotate(-25deg);
   opacity: 0.7;
 }
@@ -900,8 +910,9 @@
 .galaxy-legend-planet {
   width: 9px;
   height: 9px;
+  background: linear-gradient(transparent 50%, rgba(5, 4, 3, 0.36) 50%), #e6ddd5;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 28%, #f4ece5, #9f9287 60%, #433f3c);
+  corner-shape: round;
   flex-shrink: 0;
 }
 .galaxy-legend-ring {
@@ -910,6 +921,7 @@
   height: 6px;
   border: 1px solid var(--gx-muted);
   border-radius: 50%;
+  corner-shape: round;
   transform: rotate(-28deg);
   flex-shrink: 0;
 }
@@ -919,6 +931,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  corner-shape: round;
   border: 1px solid var(--gx-muted);
   left: 2px;
   top: -2px;

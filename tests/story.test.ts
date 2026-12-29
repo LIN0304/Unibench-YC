@@ -6,7 +6,7 @@ import { benchmarkReviews, researchRecords } from "../src/lib/benchmarkReviews";
 import { essaysWithPicture, journalPosts } from "../src/lib/journal";
 import { identityName } from "../src/lib/modelCardData";
 import {
-  frontierModels,
+  openModels,
   scoreObservations,
   scoreSourceById,
 } from "../src/lib/modelScores";
@@ -63,7 +63,7 @@ const stories: Record<string, Story> = {
   evidence: tell(useEvidence),
   journal: tell(useJournal),
 };
-for (const model of frontierModels)
+for (const model of openModels)
   stories[`model ${model.id}`] = tell(() => useModelCard(model.id));
 
 const area = (W: number, H: number, phone: boolean): Area => {
@@ -90,6 +90,7 @@ const places = new Set([
   "launches",
   "continuum",
   "space",
+  "since",
 ]);
 const posts = new Set(journalPosts.map((post) => post.slug));
 const hubs = new Set(benchmarks.map((b) => b.source));

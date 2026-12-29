@@ -97,12 +97,9 @@
     --pj-field-deck: 1.0625rem;
   }
 }
-/* ---- Ground: the glow is neutral and still; the lone "01" goes. -------- */
+/* ---- Ground: no glow behind the field; the lone "01" goes. -------------- */
 .pulse-enhanced .hero::before {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 4%, transparent), transparent 72%);
-  animation: none;
-  transform: none;
-  opacity: 1;
+  content: none;
 }
 .pulse-enhanced .hero .huge-outline {
   display: none;
@@ -499,7 +496,7 @@
   padding: 0 14px 0 12px;
   border: 1px solid var(--pj-ctl-border, var(--line-strong));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: var(--surface);
   color: var(--text);
   font: 540 14px/1.2 var(--sans);
   letter-spacing: -0.005em;
@@ -509,7 +506,7 @@
    too.) */
 .pulse-enhanced .hero #provider-orbit > button:hover {
   border-color: var(--accent-hairline);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: var(--surface);
   color: var(--text-strong);
 }
 .pulse-enhanced .hero .provider-orbit > button > svg,
@@ -523,11 +520,13 @@
 .pulse-enhanced .hero .provider-orbit > button > .provider-initial {
   display: inline-grid;
   place-items: center;
-  width: auto;
-  min-width: 15px;
-  color: var(--muted);
+  /* No drawing on file: the maker's letters stand on a hexagon cell. */
+  width: 24px;
+  height: 20px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   font: 600 12px/1 var(--code-font);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 .pulse-enhanced .hero .provider-orbit > button > span {
   color: inherit;
@@ -547,7 +546,7 @@
    Never a fill. */
 .pulse-enhanced .hero #provider-orbit > button[aria-pressed="true"] {
   border-color: var(--text-strong);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: var(--surface);
   color: var(--text-strong);
   box-shadow: inset 0 0 0 0.5px var(--text-strong);
 }
@@ -568,13 +567,13 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   color: var(--text-strong);
 }
 
-/* Out of a scroller's view (field.js): transparent, never half-cut. A row
-   or chip out of view also lets the pointer through, so a click on what
-   looks like empty ground never picks a release or a provider. */
+/* Out of a scroller's view (field.js): transparent, never half-cut. A chip
+   out of view also lets the pointer through, so a click on what looks like
+   empty ground never picks a provider. */
 .pulse-enhanced .hero [data-pj-out]:not(:focus-visible, :focus-within) {
   opacity: 0;
 }
-.pulse-enhanced .hero :is(.frontier-rail > button, .provider-orbit > button)[data-pj-out]:not(:focus-visible) {
+.pulse-enhanced .hero .provider-orbit > button[data-pj-out]:not(:focus-visible) {
   pointer-events: none;
 }
 .pulse-enhanced[data-pj-motion="on"] .hero :is(.hero > .eyebrow, .hero-title .type-line, .hero-note p, .pj-hero-actions, .pj-lens-caption, .hero-stats > div) {
@@ -588,13 +587,6 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   transition-duration: var(--motion-ack);
   transition-timing-function: var(--ease-standard);
 }
-/* A row the story has just rewritten starts out as its release was (at
-   once), never fading from shown to waiting (field.js). */
-.pulse-enhanced[data-pj-motion="on"] .hero .frontier-rail > button[data-pj-fresh],
-.pulse-enhanced.cinematic[data-pj-motion="on"]:not(.read-mode) .hero .frontier-rail > button[data-pj-fresh] > :not(:first-child) {
-  transition: none;
-}
-
 /* ---- The lane: the frontier, open and not carded. ---------------------- */
 .pulse-enhanced .hero .frontier-rail {
   display: grid;
@@ -858,7 +850,7 @@ body[data-pj-chosen~="release"] .hero .frontier-rail.pj-marked::before {
   height: clamp(66px, 40cqw, 88px);
   gap: 1px;
   border: 1px solid var(--line-strong);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--surface);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--bg) 70%, transparent);
   color: var(--text);
 }
@@ -954,7 +946,7 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
   padding: 3px 6px;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  background: var(--bg);
   box-shadow: none;
   color: var(--text-strong);
   font: 540 12px/1.35 var(--sans);
@@ -1397,54 +1389,27 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
   .pulse-in-workspace.cinematic:not(.read-mode) .hero .hero-stats {
     border-top: 0;
   }
-  /* The rail: its head reads as one line over the strip, with the registry
-     action beside it (the masthead's own registry button is hidden on
-     phones), and the releases scroll sideways under it with the strip's
-     whole width, so the next release always shows past the one in view.
-     The head spans the strip's columns but is only as wide as the rail's
-     view (a size container), and sticks at its left edge, so it never
-     scrolls away with the releases. A swipe comes to rest on a release's
-     start. */
+  /* The rail: its head reads as one line, with the registry action beside it
+     (the masthead's own registry button is hidden on phones). Under it every
+     release is one cell with its date, all in sight; the open one's name and
+     state stand under the cells. */
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail {
     display: grid;
-    grid-template-rows: auto auto;
-    grid-template-columns: repeat(8, max-content);
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    justify-content: start;
-    /* 4px of room at each side for a release's focus ring, drawn out into
-       the column's gutter so the releases keep the column's text edge; the
-       same 4px between releases, so the one before a release that comes to
-       rest at that edge ends exactly where the strip is cut. */
-    gap: 0 4px;
-    margin-inline-start: -4px;
-    margin-block-end: 20px;
-    padding: 0 4px 4px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-block: 16px 20px;
+    padding: 0 0 26px;
     border: 0;
     border-top: 1px solid var(--line-strong);
-    container-type: inline-size;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-padding-inline-start: 4px;
-    /* A swipe always comes to rest on a release's start, as a carousel's
-       does, so no release is left cut at the strip's start. */
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    overflow: visible;
     max-height: none;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head {
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    grid-row: 1;
     grid-column: 1 / -1;
-    justify-self: start;
-    width: 100cqi;
-    box-sizing: border-box;
     min-width: 0;
     max-width: none;
     margin: 0;
-    padding: 8px 0;
+    padding: 8px 0 4px;
     border: 0;
     background: none;
   }
@@ -1454,102 +1419,60 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
     align-items: center;
     min-height: 36px;
   }
-  /* Where the strip is too narrow for the head's date line beside its
-     action, the undated count takes its own line (never a broken phrase). */
-  @container (max-width: 330px) {
-    .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head .pj-rail-meta .pj-sep {
-      display: none;
-    }
-    .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head .pj-rail-undated {
-      display: block;
-    }
+  .pulse-enhanced.cinematic:not(.read-mode) .hero #frontier-rail > button {
+    position: static;
+    display: grid;
+    grid-template: 1fr / 1fr;
+    place-items: center;
+    min-width: 0;
+    max-width: none;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
   }
-  /* The strip's sideways fade (the scrollers' own, 03-instrument) softens
-     its end, never the head over it: the head's band (--pj-rail-band,
-     field.js) is a mask layer of its own. A release peeking in there shows
-     its date alone (below), so the fade is only the last 8px of ground, and
-     the date reads whole. */
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more] {
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-size: 100% var(--pj-rail-band, 0px), 100% 100%;
-    mask-size: 100% var(--pj-rail-band, 0px), 100% 100%;
+  .pulse-enhanced.cinematic:not(.read-mode) .hero #frontier-rail > button > span:first-child {
+    grid-area: 1 / 1;
+    padding: 0;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    text-align: center;
+    white-space: nowrap;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more="end"] {
-    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
-    mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
+  .pulse-enhanced.cinematic:not(.read-mode) .hero #frontier-rail > button > :is(b, small) {
+    position: absolute;
+    grid-area: auto;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    font-size: 1px;
+    line-height: 1;
+    white-space: nowrap;
   }
-  /* A swipe comes to rest on a release's start, so the strip's start
-     edge cuts nothing and keeps no fade (it would thin the date there). A
-     release passing that edge mid-swipe waits, transparent over its whole
-     remnant (field.js), so no fragment of a name is left at the edge. */
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more="start"] {
-    -webkit-mask-image: none;
-    mask-image: none;
+  .pulse-enhanced.cinematic:not(.read-mode) .hero #frontier-rail > button.selected > :is(b, small) {
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-width: calc(100% - 110px);
+    height: 20px;
+    clip-path: none;
+    color: var(--text-strong);
+    font-size: 14px;
+    line-height: 20px;
+    text-overflow: ellipsis;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more="both"] {
-    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
-    mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
+  .pulse-enhanced.cinematic:not(.read-mode) .hero #frontier-rail > button.selected > small {
+    right: 0;
+    left: auto;
+    max-width: none;
+    color: var(--muted);
+    font-size: 13px;
   }
-  /* Every release is one width, which field.js sets from the strip's
-     (--pj-strip-w): as many whole as fit, at least 176px each and sharing
-     the strip (the longest names take two lines), and the next always
-     peeking in with its date. Before it is measured, each is as wide as its
-     name, within 176-236px. Its lines stack from the top, and it is as tall
-     as its own lines: the selection's outline frames the release's words,
-     not the strip's tallest neighbour. The name starts 62px in, so a
-     release peeking in at rest (PEEK, 58px) shows its date alone. */
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button {
-    grid-row: 2;
-    align-self: start;
-    scroll-snap-align: start;
-    grid-template-columns: 44px minmax(0, 1fr);
-    align-content: start;
-    column-gap: 12px;
-    min-width: var(--pj-strip-w, 176px);
-    max-width: var(--pj-strip-w, 236px);
-    padding: 8px 6px;
-    border-bottom: 0;
-    border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  }
-  /* A release peeking in at the strip's end is the cue that more follow:
-     a tap on it reaches the strip, which brings it in whole (field.js); a
-     release in view whole is picked by a tap. Only its date reads while it
-     peeks, so the strip's end never cuts a word, mid-swipe either; its
-     words come in as it does. */
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button[data-pj-peek]:not(:focus-visible) {
-    pointer-events: none;
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button[data-pj-peek]:not(:focus-visible) > :not(:first-child) {
-    opacity: 0;
-  }
-  .pulse-enhanced.cinematic[data-pj-motion="on"]:not(.read-mode) .hero .frontier-rail > button > :not(:first-child) {
-    transition: opacity var(--motion-ack) var(--ease-standard);
-  }
-  /* The strip's end is padded so that its last rest is a release's start
-     too (field.js measures --pj-strip-end): the ground after the last
-     release is the list's own end, and nothing is left cut at the start. */
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button:last-of-type {
-    margin-inline-end: var(--pj-strip-end, 0px);
-  }
-  /* The name keeps to its own row, with the status on the row under it. A
-     long name wraps inside its release (never running on under the next
-     one as the strip scrolls). */
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button > b {
-    grid-row: 1;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button > small {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-    text-align: left;
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button > .pj-rail-configs {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: start;
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button > .pj-rail-configs,
+  .pulse-enhanced .hero .frontier-rail.pj-marked::before {
+    display: none;
   }
   .pulse-enhanced .hero .pj-tether {
     display: none;

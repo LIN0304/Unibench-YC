@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import frontData from "../front/data.json";
-import releaseRegistry from "../../data/frontier/registry.json";
-import pricing from "../../data/pricing/models.json";
+import releaseRegistry from "../lib/releaseRegistry";
+import pricing from "../lib/pricingFile";
 import {
   collectionTotals,
   dayDate,
@@ -20,13 +20,13 @@ import {
 import { byId } from "../lib/catalog";
 import {
   frontierModelById,
-  frontierModels,
+  openModels as frontierModels,
   scoreBenchmarkById,
   scoreObservations,
   scoreSourceById,
 } from "../lib/modelScores";
 import type { ScoreObservation } from "../lib/modelScores";
-import { cohortPeers, getModelCard, identityName } from "../lib/modelCardData";
+import { cohortPeers, heldBack, openCard } from "../lib/modelCardData";
 import { valueWithUnit } from "../lib/frontierLab";
 import { MISSING } from "../lib/inks";
 import { useReducedMotion } from "../lib/motion";
@@ -46,7 +46,6 @@ import {
   lanes,
   list,
   matrix,
-  orbit,
   overTime,
   rows,
   skyline,
@@ -54,8 +53,7 @@ import {
 } from "./figures";
 import type { Group } from "./figures";
 import { numeral } from "./numerals";
-import { slopes } from "./scenes";
-import { run } from "./scenes";
+import { run, slopes } from "./scenes";
 import {
   domainLabel,
   glow,
@@ -138,6 +136,7 @@ function standings(
             ? [0, 25, 50, 75, 100].map((n) => ({ at: n, label: `${n}%` }))
             : [],
         mark: only ? index(set.ranked[at]?.observation.id ?? "") : undefined,
+        ranked: !only || at < most,
       },
     ),
   };
@@ -194,10 +193,11 @@ export function useOverview(): Story {
     });
     return {
       cells: resultCells,
+      unit: "result",
       steps: [
         {
           title: "AI test scores, with their sources.",
-          line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each dot is one result. Tap it to see its source.`,
+          line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each pixel is one of them. Tap it to see its source.`,
           draw: numeral(num(collectionTotals.numeric), byReport, {
             call: example,
             without: {
@@ -216,8 +216,8 @@ export function useOverview(): Story {
           ? [
               {
                 title: "How a score is made.",
-                line: "A published score as 100 cells. One cell is one point, not one question.",
-                via: "vortex" as const,
+                unit: "One cell is one point in a hundred",
+                line: "A hundred cells go in. Those that come out orange add up to the published score.",
                 draw: run({
                   index: position.get(model.observation.id)!,
                   score: model.value,
@@ -240,11 +240,12 @@ export function useOverview(): Story {
                     </Pick>
                     {!reduced && (
                       <button
-                        className="cs-button"
+                        className="icon-button"
+                        aria-label="Run it again"
+                        title="Run it again"
                         onClick={() => setAgain(again + 1)}
                       >
-                        <RotateCcw size={16} aria-hidden="true" />
-                        Run it again
+                        <RotateCcw size={17} aria-hidden="true" />
                       </button>
                     )}
                   </>
@@ -270,7 +271,6 @@ export function useOverview(): Story {
         {
           title: "What they measure.",
           line: "The same results, grouped by the skill each test looks at.",
-          via: "vortex",
           draw: clouds(byCapability),
           link: {
             label: "See every capability",
@@ -280,7 +280,6 @@ export function useOverview(): Story {
         {
           title: "The newest scores.",
           line: `${newest.set.benchmark?.name}, as reported by ${scoreSourceById.get(report)?.name}.`,
-          via: "gather",
           draw: newest.draw,
           link: {
             label: "See the models in 3D",
@@ -393,7 +392,10 @@ function skillOverTime(preset: Preset, wanted: string) {
     skill,
     pair,
     count: modelsIn(range).length,
-    words: preset === "recent" ? `the last ${recentWords}` : rangeWords(range),
+    words:
+      preset === "recent"
+        ? `the last ${recentWords} of these reports`
+        : rangeWords(range),
     draw: overTime(
       marks.map((m) => ({
         index: position.get(m.observation.id)!,
@@ -443,6 +445,7 @@ export function useModels(): Story {
       now.set.benchmark?.direction === "lower" ? "Lower" : "Higher";
     return {
       cells: resultCells,
+      unit: "result",
       steps: [
         {
           title: `What ${preset === "recent" ? "new" : "these"} models can do.`,
@@ -503,7 +506,6 @@ export function useModels(): Story {
         {
           title: "How much we know.",
           line: "Results per model. More cells mean more evidence, not a better model.",
-          via: "wave",
           draw: rows(
             modelDepth.slice(0, 14).map(({ model, numeric }) => ({
               label: model.name,
@@ -516,7 +518,6 @@ export function useModels(): Story {
         {
           title: "Who makes them.",
           line: `${words(frontierModels.length, "model")} from ${words(companies.length, "company", "companies")}, by published results.`,
-          via: "vortex",
           draw: clouds(companies),
         },
       ],
@@ -601,6 +602,7 @@ export function useFrontier(): Story {
     const bare = releases.filter((_, i) => !results[i].length);
     return {
       cells,
+      unit: "release",
       steps: [
         {
           title: "The latest releases.",
@@ -623,13 +625,11 @@ export function useFrontier(): Story {
         {
           title: "Launched with proof.",
           line: `${words(proven.length, "release")} have numbers you can check. One cell is one result.`,
-          via: "rain",
           draw: skyline(proven, { cap: 20 }),
         },
         {
           title: "Still waiting for numbers.",
           line: `${words(bare.length, "release")} came out with no result we could collect.`,
-          via: "fold",
           draw: list(
             [
               {
@@ -642,7 +642,6 @@ export function useFrontier(): Story {
                 })),
               },
             ],
-            "wait",
           ),
         },
       ],
@@ -671,8 +670,7 @@ export function useFrontier(): Story {
 
 export function useModelCard(id: string): Story {
   return useMemo(() => {
-    const name = identityName(id);
-    const { card } = getModelCard(id);
+    const open = openCard(id);
     const own = scoreObservations.filter((o) => o.modelId === id);
     const next: Story["next"] = [
       {
@@ -691,13 +689,15 @@ export function useModelCard(id: string): Story {
         go: { to: "page", view: "reviews" },
       },
     ];
-    if (!name || !card)
+    if (!open)
       return {
         cells: [],
         steps: [
           {
             title: "Model not found.",
-            line: "This link does not match a model we know.",
+            line: heldBack(id)
+              ? "It is announced, but not open to the public yet."
+              : "This link does not match a model we know.",
             draw: (_, n) => ({
               spots: new Float32Array(n * 4),
               labels: [],
@@ -713,6 +713,7 @@ export function useModelCard(id: string): Story {
         everything: "The full model list.",
         next,
       };
+    const { name } = open;
     const reports = new Set(own.map((o) => o.sourceId));
     const price = pricing.models.find(
       (p) => p.modelId === id && p.priceStatus === "verified" && p.output,
@@ -743,20 +744,26 @@ export function useModelCard(id: string): Story {
     const index = new Map(own.map((o, i) => [o.id, i]));
     peers.forEach((r, i) => index.set(r.observation.id, own.length + i));
     const numeric = own.filter((o) => o.value !== null).length;
+    const byTheirReport: Group[] = groupBy(own, (o) => o.sourceId).map(
+      ({ key, members }) => ({
+        label: scoreSourceById.get(key)?.name ?? key,
+        members,
+        go: { to: "report", id: key },
+      }),
+    );
     const steps: Story["steps"] = [
       {
         title: name,
         line: own.length
           ? `${words(numeric, "result")} from ${words(reports.size, "report")}.${cost}`
           : "Out now. We add its first results as soon as a report has them.",
-        draw: own.length ? orbit({ most: own.length }) : alone(waiting),
+        draw: own.length ? clouds(byTheirReport) : alone(waiting),
       },
     ];
     if (own.length)
       steps.push({
         title: "Where it was tested.",
         line: "Results by skill. An empty cell is a gap in the report.",
-        via: "tunnel",
         draw: rows(
           groupBy(own, resultDomain).map(({ key, members }) => ({
             label: domainLabel(key),
@@ -774,13 +781,13 @@ export function useModelCard(id: string): Story {
       steps.push({
         title: "Where it stands.",
         line: `${scoreBenchmarkById.get(best.benchmarkId)?.name}, in ${scoreSourceById.get(best.sourceId)?.name}. One test, not a verdict.`,
-        via: "wave",
         draw: place.draw,
         link: { label: "Open this report", go: reportGo(best) },
       });
     }
     return {
       cells,
+      unit: "result",
       steps,
       asOf,
       everything: `Every result for ${name}, with units, conditions and sources.`,
@@ -922,6 +929,7 @@ export function useCompare(chosen: readonly string[]): Story {
     );
     return {
       cells,
+      unit: "result",
       steps: [
         {
           title: "Two tests, side by side.",
@@ -935,7 +943,6 @@ export function useCompare(chosen: readonly string[]): Story {
         {
           title: "Who reports each one.",
           line: "The same two tests, report by report.",
-          via: "fold",
           draw: matrix(
             groups.map((g) => ({ label: g.label })),
             shared.map(({ key }) => ({

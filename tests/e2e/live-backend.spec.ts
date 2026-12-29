@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { menuButton } from "./helpers/rail";
 import { fixtureModels } from "../score-fixture";
 
 // These read the running local service. No request interception or source fetches.
@@ -81,7 +82,12 @@ test("real prices and mobile navigation remain readable on the dark shell", asyn
   await page
     .getByRole("button", { name: "Toggle navigation", exact: true })
     .click();
-  await page.getByRole("button", { name: "Frontier lab", exact: true }).click();
+  await (
+    await menuButton(
+      page.getByRole("navigation", { name: "Mobile workspaces", exact: true }),
+      "Frontier lab",
+    )
+  ).click();
   await expect(
     page.getByRole("heading", {
       level: 1,

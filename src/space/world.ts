@@ -13,10 +13,10 @@ import type { Act } from "./acts";
 import {
   FIRST,
   LAST,
-  RECENT,
   beatenBy,
   bestBuys,
   makers,
+  inView,
   models,
   records,
   testById,
@@ -24,14 +24,13 @@ import {
   valueWords,
   within,
 } from "./data";
-import type { AxisId, Range, SpaceModel } from "./data";
+import type { Added, AxisId, Range, SpaceModel } from "./data";
 import { cellKey, cellOf, comb } from "./comb";
 import type { Cell } from "./comb";
 import {
   BLOCK,
   CELL,
   DOT_FORM,
-  GLOW,
   LINE,
   batch,
   createPainter,
@@ -79,6 +78,8 @@ export interface Setting {
   /** The room each act's words leave for the picture. */
   areas: Area[];
   range: Range;
+  /** Older models the reader added: they shine like the new ones. */
+  added: Added;
   follow: Follow;
   /** What the reader put on the axes of the last act. */
   axes: Axes;
@@ -203,10 +204,12 @@ export function createWorld(
     cells: batch(CELL, 6000),
     blocks: batch(BLOCK, n + knots.length),
     threads: batch(LINE, knots.length + n * 3),
-    glows: batch(GLOW, n),
   };
 
   let setting: Setting | null = null;
+  /** In the sixty days, or added by the reader. */
+  const shines = (model: SpaceModel) =>
+    inView(model, setting!.range, setting!.added);
   let room: Room = { w: 600, h: 400, d: 600, phone: false };
   let layouts: Layout[] = [];
   /**
@@ -269,13 +272,15 @@ export function createWorld(
       sides[1].half === wall &&
       combed === long.join();
     winners = LOOM.map((test) => {
-      const taking = models.filter((m) => within(m, range) && m.scores[test]);
+      const taking = models.filter((m) => shines(m) && m.scores[test]);
       const best = Math.max(...taking.map((m) => m.scores[test]![0]));
       return taking
         .filter((m) => m.scores[test]![0] === best)
         .map((m) => m.index);
     });
-    layouts = acts.map((a) => layoutOf(a.shape, axesOf(a), range, room));
+    layouts = acts.map((a) =>
+      layoutOf(a.shape, axesOf(a), range, room, setting!.added),
+    );
     const city = layouts[acts.findIndex((a) => a.shape === "city")];
     for (let i = 0; i < n; i += 1)
       cityHigh = Math.max(
@@ -311,8 +316,7 @@ export function createWorld(
           if (!size[i]) continue;
           const cell = cellOf(at[i * 3 + u], at[i * 3 + v], side.half);
           const c = side.index.get(cellKey(cell, side.half));
-          if (c !== undefined)
-            heat[within(model, range) ? "lit" : "old"][c] += 1;
+          if (c !== undefined) heat[shines(model) ? "lit" : "old"][c] += 1;
         }
         // Four in a cell is as bright as it gets.
         for (const part of [heat.lit, heat.old])
@@ -399,7 +403,7 @@ export function createWorld(
         );
       if (dim !== "y" && layouts.length) {
         const missing = models.some(
-          (m) => within(m, range) && valueOn(m, axis) === null,
+          (m) => shines(m) && valueOn(m, axis) === null,
         );
         if (missing)
           want(
@@ -427,12 +431,9 @@ export function createWorld(
             "seam",
             {
               dim,
-              text:
-                range.from === RECENT.from && range.to === RECENT.to
-                  ? room.phone
-                    ? "Last 3 months, wider"
-                    : "Last three months, drawn wider"
-                  : "Your dates, drawn wider",
+              text: room.phone
+                ? "Last 60 days, wider"
+                : "Last 60 days, drawn wider",
               line: 1,
               seam: true,
             },
@@ -493,17 +494,13 @@ export function createWorld(
    * the size of the room, never with the blocks in flight.
    */
   const stepsOf = (kind: Trace, share = 1): [number, number, number][] => {
-    const { range } = setting!;
     const at = now[kind];
     const goal = layouts[acts.findIndex((a) => a.trace?.includes(kind))].at;
     for (let k = 0; k < at.length; k += 1) at[k] = lerp(at[k], goal[k], share);
     const list =
       kind === "records"
         ? records("maths")
-        : bestBuys(
-            "maths",
-            models.filter((m) => within(m, range)),
-          );
+        : bestBuys("maths", models.filter(shines));
     const [L, K] = [-room.w / 2 + 1, -room.d / 2 + 1];
     const put = (i: number): [number, number, number] =>
       kind === "records"
@@ -525,18 +522,20 @@ export function createWorld(
 
   /** The names worth saying in this act, most telling first. */
   const tellers = (a: Act): SpaceModel[] => {
-    const { range, follow } = setting!;
-    const lit = models.filter((m) => within(m, range));
+    const { follow } = setting!;
+    // An older model has no name here until the reader adds it.
+    const lit = models.filter(shines);
     const axes = axesOf(a);
     if (a.shape === "city" || (a.shape === "loom" && !follow.maker)) return [];
     if (follow.maker)
-      return models.filter((m) => m.maker === follow.maker).reverse();
+      return lit.filter((m) => m.maker === follow.maker).reverse();
     const best = (test: AxisId) =>
       lit
         .filter((m) => (valueOn(m, test) ?? -1) >= 0)
         .sort((x, y) => valueOn(y, test)! - valueOn(x, test)!);
     const list: SpaceModel[] = [];
-    if (a.id === "scores") list.push(...records("maths").reverse());
+    if (a.id === "scores")
+      list.push(...records("maths").filter(shines).reverse());
     if (a.id === "price" || a.id === "walls")
       list.push(...bestBuys("maths", lit).reverse());
     if (a.id === "facts")
@@ -783,7 +782,7 @@ export function createWorld(
         travelled = Math.max(travelled, Math.abs(goal - now.at[k]));
       }
       const mine = follow.maker ? model.maker === follow.maker : false;
-      const inside = within(model, range);
+      const inside = shines(model);
       const picked = i === follow.model || i === hover;
       const bright = follow.maker
         ? mine
@@ -819,9 +818,9 @@ export function createWorld(
     for (const state of ticks.values()) state.toAlpha = 0;
     wantTicks(a, 1 - t);
     if (next !== from) wantTicks(b, t);
-    const { panels, walls, threads: wires, blocks, glows } = scene;
+    const { panels, walls, threads: wires, blocks } = scene;
     panels.count = walls.count = wires.count = 0;
-    blocks.count = glows.count = scene.cells!.count = 0;
+    blocks.count = scene.cells!.count = 0;
     const seen = {
       x: smooth(
         clamp((Math.abs(Math.cos((pose.yaw * Math.PI) / 180)) - 0.12) / 0.3),
@@ -860,7 +859,6 @@ export function createWorld(
         : [{ x: 0, z: 0, age: Math.max(0, age - BUILD_MS * 0.4) / 1000 }],
     };
     camera.seconds = still ? 0 : time / 1000;
-    camera.focus = { at: camera.far, reach: reach * 2.2, blur: city * 0.4 };
     camera.window = {
       x: area.x - 30,
       y: area.y - 10,
@@ -1109,7 +1107,7 @@ export function createWorld(
       }
     }
 
-    // The models and their glow. Every one is a point of light.
+    // The models. Every one is a cut hexagon.
     const open = loom;
     for (let i = 0; i < n; i += 1) {
       const s = now.size[i];
@@ -1126,14 +1124,6 @@ export function createWorld(
       const rush = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tz - z);
       if (rush > 4)
         line(wires, [x, y, z], [tx, ty, tz], ink, 0.12 + 0.3 * bright, 1.4);
-      const shine = pick * 0.4;
-      if (shine > 0.02 && glows.count < n) {
-        glows.data.set(
-          [x, y, z, s * (2.5 + pick), ...(pick > 0.5 ? CREAM : EMBER), shine],
-          glows.count * GLOW,
-        );
-        glows.count += 1;
-      }
     }
 
     // The threads: one model's results, test by test.
@@ -1152,11 +1142,7 @@ export function createWorld(
         const alpha =
           open *
           lerp(
-            lerp(
-              0.02,
-              chosen ? 0.06 : champions.has(i) ? 0.62 : 0.06,
-              bright,
-            ),
+            lerp(0.02, chosen ? 0.06 : champions.has(i) ? 0.62 : 0.06, bright),
             1,
             pick,
           );
@@ -1188,22 +1174,8 @@ export function createWorld(
               skips ? 3 : 0,
             );
           }
-          // The best on each test shines; every other result is a small dot.
+          // The best on each test is larger; every other result is a small dot.
           const won = chosen ? 0 : Number(winners[column][0] === i);
-          if (won && out > 0.5 && glows.count < n) {
-            glows.data.set(
-              [
-                threads[k * 3],
-                threads[k * 3 + 1],
-                threads[k * 3 + 2],
-                knotSize * 5,
-                ...EMBER,
-                0.7 * (out * 2 - 1) * open,
-              ],
-              glows.count * GLOW,
-            );
-            glows.count += 1;
-          }
           if (column !== homes[i] && (bright > 0.05 || pick > 0.05)) {
             const s =
               knotSize *

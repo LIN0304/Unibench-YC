@@ -8,13 +8,13 @@ import {
   IdCard,
   Search,
 } from "lucide-react";
-import registryData from "../../../data/frontier/registry.json";
+import registryData from "../../lib/releaseRegistry";
 import fixedSources from "../../../data/live/source-registry.json";
 import { downloadFile, safeUrl } from "../../lib/catalog";
 import {
-  frontierModels,
+  openModels as frontierModels,
   scoreBenchmarks,
-  scoreObservations,
+  openObservations as scoreObservations,
   scoreSources,
 } from "../../lib/modelScores";
 import {

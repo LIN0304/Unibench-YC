@@ -3762,12 +3762,15 @@ test.describe("T17 chrome", { tag: "@chrome" }, () => {
         for (const b of document.querySelectorAll<HTMLElement>(
           ".side-index [data-go]",
         )) {
-          // The strip names every chapter and scrolls: each is a whole
-          // target once it is swiped into view.
-          b.scrollIntoView({ inline: "center", behavior: "instant" });
+          // The strip holds every chapter at once, each a whole target with
+          // its number and its name for assistive technology; the open one
+          // shows its name (at 320 the line under the strip says it).
           const name = b.querySelector(".pulse-index-name");
-          if (!name?.getClientRects().length)
+          const open = b.getAttribute("aria-current") === "true";
+          if (open && innerWidth > 340 && !name?.getClientRects().length)
             bad.push(`[data-go=${b.dataset.go}] has no visible name`);
+          if (!/[a-z]{3}/i.test(b.getAttribute("aria-label") ?? ""))
+            bad.push(`[data-go=${b.dataset.go}] has no accessible name`);
           const r = b.getBoundingClientRect();
           if (r.width < 34 || r.height < 32)
             bad.push(

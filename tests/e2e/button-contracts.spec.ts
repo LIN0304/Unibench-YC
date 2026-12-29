@@ -8,7 +8,11 @@ import {
 import { readFileSync } from "node:fs";
 import { readFile as readFileAsync } from "node:fs/promises";
 import type { ReleaseRegistry } from "../../src/lib/frontierLab";
-import { fixtureObservations, fixtureSources } from "../score-fixture";
+import {
+  fixtureObservations,
+  fixtureSources,
+  isOpenRelease,
+} from "../score-fixture";
 
 const registry: ReleaseRegistry = JSON.parse(
   readFileSync(
@@ -16,6 +20,8 @@ const registry: ReleaseRegistry = JSON.parse(
     "utf8",
   ),
 );
+// The page lists, counts and exports only what the public can use.
+registry.models = registry.models.filter(isOpenRelease);
 const deepseek = "deepseek-v4-1-flash-2026-09-10";
 const terminal = `terminal-bench-2-1-pass-1-scaffolds-${deepseek}`;
 const deepSwe = `deepswe-v1-1-resolved-scaffolds-${deepseek}`;

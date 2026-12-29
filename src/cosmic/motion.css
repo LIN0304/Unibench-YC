@@ -9,7 +9,7 @@
  */
 
 /* A block comes into focus as it arrives ("dither" in CHOREOGRAPHY,
-   lib/motion.ts): it rises a little out of a soft blur. One smooth curve, no
+   lib/motion.ts): it rises a little as it fades in. One smooth curve, no
    steps. The extra :root raises the rule over motion.css's generic .reveal-in
    timing, which loads later. */
 :root .reveal-in[data-reveal="dither"] {
@@ -20,7 +20,6 @@
 @keyframes cs-dither-in {
   from {
     opacity: 0;
-    filter: blur(8px);
     transform: translateY(18px);
   }
 }
@@ -72,7 +71,7 @@
   width: 14px;
   height: 12px;
   background: var(--ember);
-  mask: var(--cell-full) center / contain no-repeat;
+  mask: var(--dot) center / contain no-repeat;
   animation: cs-spinner 640ms ease-in-out infinite alternate;
 }
 @keyframes cs-spinner {

@@ -1,0 +1,231 @@
+/*
+ * The kit of controls and type (docs/COSMIC.md, Controls). It loads after
+ * every other sheet and its selectors outweigh theirs (:root repeated): a
+ * page sets a control's size and words, never its shape.
+ *
+ * A button is a capsule: one flat face, one hairline, ends as round as on an
+ * iPhone; an icon alone is a circle. It is quiet until it is chosen or it is
+ * the one thing to do on the view. The honeycomb belongs to the charts and to
+ * the ground behind them, never to a control, a mark or a panel.
+ */
+@property --kit-face {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #14110e;
+}
+@property --kit-edge {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #3b332c;
+}
+/* The ring of the control the keyboard is on, and of none inside it. */
+@property --kit-ring {
+  syntax: "*";
+  inherits: false;
+}
+:root :is(button, a, select, input, summary):focus-visible {
+  --kit-ring: var(--focus-ring);
+}
+
+/* ---- The capsule -------------------------------------------------------- */
+:root:root:root:root:root :is(
+    .button, .cs-button, .command-button, .icon-button, .cs-tab, .cs-hex,
+    .fl-button, .fl-chip, .galaxy-action, .live-button, .domain-badge,
+    .story-link, .space-link.primary, .front-button, .front-tests button,
+    .mc-link-button, .ov-chip, .ov-prompt, .obs-camera-action, .jr-lead-releases,
+    .mission-edit, .mission-export, .mission-primary, .follow-toggle, .row-action,
+    .timeline-v2-play, .timeline-v2-step, .timeline-v2-reset,
+    .timeline-v2-presets button, .timeline-v2-chip-month button,
+    .jr-filters button, .run-control-buttons button, .rv-dossier-kicker button,
+    .rv-featured button, .rv-filter-summary button, .rv-pagination button,
+    .strata-publication-nav button, .obs-domain-band button, .obs-layout-tabs button,
+    .routing-modes button, .segmented-control button, .mr-presets button,
+    .provider-filter-rail button, .model-card-compare,
+    .space [role="group"] button, .pagination button, .filter-chip, .front-motion,
+    .front-bar-top nav a:last-child, .front-video button, .mr-more, .mr-empty button, select,
+    .search-field, .live-search, .model-search, .rv-search, .jr-search input, .cs-input
+  ) {
+  border: 1px solid var(--kit-edge);
+  border-radius: var(--round);
+  corner-shape: round;
+  background: var(--kit-mark, none) var(--kit-face) border-box;
+  box-shadow: var(--kit-ring, none);
+  transition:
+    --kit-face 140ms ease-out,
+    --kit-edge 140ms ease-out,
+    color 140ms ease-out,
+    transform 160ms var(--out);
+}
+
+/* ---- States ------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  :root :is(button, a, select, summary):hover:not(:disabled) {
+    --kit-face: #211b16;
+    --kit-edge: #6b5c50;
+  }
+}
+:root :is(button, a):active:not(:disabled) {
+  --kit-face: #0f0c0a;
+}
+/* The one thing to do on a view. */
+:root:root :is(.primary, .fl-primary, .live-primary, .mission-primary) {
+  --kit-face: var(--ember);
+  --kit-edge: var(--ember);
+  color: #140700;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:root :is(.primary, .fl-primary, .live-primary, .mission-primary):hover:not(:disabled) {
+    --kit-face: #ff9242;
+    --kit-edge: #ff9242;
+  }
+}
+:root:root :is(.primary, .fl-primary, .live-primary, .mission-primary):active:not(:disabled) {
+  --kit-face: #ec6a0e;
+  --kit-edge: #ec6a0e;
+}
+/* Chosen: raised, and its edge clear of the ground (3:1 and up). */
+:root:root:root:root:root :is(button, a):is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-current]:not([aria-current="false"])
+  ) {
+  --kit-face: #342b24;
+  --kit-edge: #8d7d70;
+}
+:root:root:root:root:root :is(
+    .cs-tab, .cs-hex, .icon-button, .ov-chip, .fl-chip, .domain-badge, .jr-filters button,
+    .obs-domain-band button, .obs-layout-tabs button, .routing-modes button,
+    .segmented-control button, .mr-presets button, .provider-filter-rail button, .rv-featured button,
+    .space [role="group"] button, .front-tests button, .timeline-v2-presets button,
+    .timeline-v2-chip-month button, .topbar [role="group"] button
+  ):is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-current]:not([aria-current="false"])
+  ) {
+  color: var(--text-strong);
+}
+:root:root :is(button, select, input):disabled {
+  --kit-face: #0b0908;
+  --kit-edge: #221d19;
+}
+:root .cs-tab::after {
+  content: none;
+}
+
+/* A field waits to be filled: a clearer edge (3:1 and up). */
+:root:root :is(.search-field, .live-search, .model-search, .rv-search, .jr-search input, .cs-input, select) {
+  --kit-face: #0c0a08;
+  --kit-edge: var(--field-line);
+}
+:root:root :is(.search-field, .live-search, .model-search, .rv-search):focus-within,
+:root:root :is(.jr-search input, .cs-input, select):focus-visible {
+  --kit-edge: var(--lock);
+}
+/* A list to choose from keeps its chevron. */
+:root:root:root:root:root:root:root:root select:not([multiple], [size]) {
+  --kit-mark: var(--chevron) right 16px center / 10px 6px no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+}
+
+/* One choice of a few lies in a track, as long as its choices. */
+:root:root:root:root:root :is(
+    .segmented-control, .routing-modes, .obs-layout-tabs, .timeline-v2-presets, .obs-zoom,
+    .topbar [role="group"], .space [role="group"], .front-tests
+  ) {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  corner-shape: round;
+  background: #0f0c0a;
+  box-shadow: inset 0 0 0 1px #2c2520;
+}
+:root:root:root:root:root:root :is(
+    .segmented-control, .routing-modes, .obs-layout-tabs, .timeline-v2-presets, .obs-zoom,
+    .topbar [role="group"], .space [role="group"], .front-tests
+  ) button:not([aria-pressed="true"], :hover) {
+  border-color: transparent;
+  background: none;
+}
+/* The light that slides from one choice to the next. */
+:root:root:root:root:root .has-sliding-indicator:is(.segmented-control, .routing-modes, .obs-layout-tabs, .ov-chips, .jr-filters, .rv-featured)::after {
+  border-radius: var(--round);
+  corner-shape: round;
+  background: #342b24;
+  box-shadow: inset 0 0 0 1px #8d7d70;
+}
+:root:root:root:root:root:root .has-sliding-indicator:is([data-indicator="placed"], [data-indicator="ready"]):is(.segmented-control, .routing-modes, .obs-layout-tabs, .ov-chips, .jr-filters, .rv-featured)
+  button[aria-pressed="true"] {
+  border-color: transparent;
+  background: none;
+}
+.front-tests.front-tests::before {
+  content: none;
+}
+
+/* ---- Type --------------------------------------------------------------- */
+/* What is said large is said in the serif: titles, and numbers that stand
+   alone. One weight; size and space do the rest. */
+:root:root:root:root:root :is(
+    .page-title, .page-title > span, .cs-display, .story-words :is(h1, h2), .story-end strong,
+    .hive h1 > *, .space-words :is(h1, h2), .space-end h2,
+    .front h1, .front h2,
+    .modal-header h2, .monitor-dialog-header h2, .fl-section-head h2, .fl-plate-title,
+    .fl-selected-identity h4, .fl-value, .fl-delta strong, .fl-output-status strong, .fl-release-card strong, .fl-plate-name,
+    .ov-kpi-numeral, .ov-head-figure, h3.obs-record-swap, h3.strata-swap, .strata-count-pair strong,
+    .kinetic-observatory h2, .strata-header h2, .mr h2, .mr-every-head h3, .model-directory-heading h2, .score-kicker, .model-focus-name,
+    .model-focus-current strong, .mc-name, .mc-numeral, .mc-section-head, .mc-figure-value,
+    .mc-results-title, .mc-kicker, .mc-rate-figure,
+    .rv-intro-copy h2, .rv-dossier-head h3, .rv-scope-heading h4, .rv-inventory strong, .galaxy-headline, .inspector-title,
+    .ref-section-title, .prose-panel h3, .cs-prompt, .cx-start h2, .release-title, .release-scope-numeral,
+    .live-metric-figure, .live-section-heading h2, .live-intro h2, .live-price-name h3, .mission-goal, .ev-status-total, .ev-status-count,
+    .deck-focus h2, .jr-featured-body h2, .jr-cover-word, .panel-title, .visual-panel-recovery h3
+  ) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+:root:root:root .page-title {
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1.04;
+}
+
+/* ---- Corners ------------------------------------------------------------ */
+:root {
+  /* The paper a chart is drawn on: fine cells, one hair thick. */
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='24.249'%3E%3Cpath d='M0 12.124h7l7-12.124h14l7 12.124h7M7 12.124l7 12.125h14l7-12.125' fill='none' stroke='%23fff6ee' stroke-opacity='.075'/%3E%3C/svg%3E");
+}
+@supports (corner-shape: squircle) {
+  :root {
+    --panel-radius: 18px;
+    --control-radius: 16px;
+  }
+  /* A corner eases into its sides instead of starting at once; what is a
+     circle says so itself. */
+  :where(:root) *,
+  :where(:root) *::before,
+  :where(:root) *::after {
+    corner-shape: squircle;
+  }
+}
+
+.alloy-paint {
+  position: absolute;
+}
+
+@media (forced-colors: active) {
+  :root:root:root:root:root :is(.button, .cs-button, .command-button, .icon-button, .cs-tab, .cs-hex, .front-button, .story-link) {
+    border: 1px solid ButtonText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root:root:root:root :is(button, a, select) {
+    transition: none;
+  }
+}

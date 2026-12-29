@@ -214,18 +214,6 @@
   color: inherit;
 }
 .pulse-enhanced .lineage .trace-node > .pj-lw-count > span:not(.sr-only) { font-size: inherit; }
-/* Its light, on the ground around it: soft to nothing on every side. */
-.pulse-enhanced .lineage .lineage-graph > .trace-node:not([data-trace="observation"])::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--pj-lineage-pad) - var(--pj-lw-cell) * 0.9);
-  left: calc(var(--pj-lineage-pad) - var(--pj-lw-cell) * 0.823);
-  width: calc(var(--pj-lw-cell) * 2.8);
-  height: calc(var(--pj-lw-cell) * 2.8);
-  background: radial-gradient(closest-side, rgb(255 122 26 / 0.3), rgb(255 122 26 / 0.1) 55%, transparent);
-  pointer-events: none;
-}
 .pulse-enhanced .lineage .trace-node:is(:hover, [data-sc-lit]) > .pj-lw-count {
   background: var(--hot, #fff6e8);
 }
@@ -383,7 +371,7 @@
   margin-left: 0;
   padding: calc(var(--pj-lineage-pad) * 1.25);
   border-color: var(--pj-lineage-rule);
-  background: radial-gradient(120% 80% at 0 calc(var(--pj-lineage-pad) + var(--pj-lw-cell) / 2), rgb(255 122 26 / 0.17), transparent 62%), var(--surface);
+  background: linear-gradient(118deg, rgb(255 122 26 / 0.14) 0 22%, rgb(255 122 26 / 0.05) 22% 38%, transparent 38%), var(--surface);
 }
 .pulse-enhanced .lineage .trace-node[data-trace="observation"] > small {
   grid-row: 1;

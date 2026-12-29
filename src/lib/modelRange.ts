@@ -50,17 +50,10 @@ export const presetRange = (preset: Preset): ModelRange => {
   const from = dateNumber(monthsBefore(pace.to, 6)) + 1;
   return { from: Math.max(EARLIEST, from), to: RECENT.to };
 };
-/** "3 months", or the exact number of days once the pace shortens it. */
-const days = RECENT.to - RECENT.from + 1;
-export const recentWords =
-  dateNumber(monthsBefore(pace.to, 3)) + 1 === RECENT.from
-    ? "three months"
-    : `${days} days`;
+/** "60 days", as it is printed. */
+export const recentWords = `${RECENT.to - RECENT.from + 1} days`;
 export const PRESETS: { id: Preset; label: string }[] = [
-  {
-    id: "recent",
-    label: recentWords === "three months" ? "3 months" : `${days} days`,
-  },
+  { id: "recent", label: recentWords },
   { id: "half", label: "6 months" },
   { id: "all", label: "All" },
 ];

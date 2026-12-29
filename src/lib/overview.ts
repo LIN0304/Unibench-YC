@@ -3,6 +3,8 @@ import { capabilityCount, domains } from "../data/ontology";
 import {
   frontierModelById,
   frontierModels,
+  isHeldModel,
+  openModels,
   scoreBenchmarkById,
   scoreBenchmarks,
   scoreObservations,
@@ -90,9 +92,8 @@ export const sourceSummaryById = new Map(
  * tick and the last Evidence-over-time column). One id, so two reports that
  * share a date never both claim it.
  */
-export const newestSourceId = sourceSummaries.find(
-  (s) => s.source.publishedAt,
-)?.source.id;
+export const newestSourceId = sourceSummaries.find((s) => s.source.publishedAt)
+  ?.source.id;
 
 /** The newest dated report that contains numeric results. */
 export const latestSourceId =
@@ -143,6 +144,8 @@ export interface ResultSet {
   benchmark: ScoreBenchmark | undefined;
   ranked: ResultRow[];
   missing: ScoreObservation[];
+  /** Cells of models nobody outside can use: counted here, never ranked. */
+  held: number;
   min: number;
   max: number;
   signed: boolean;
@@ -155,10 +158,27 @@ export function barExtent(values: number[], unit: string) {
   return { min, max, signed: min < 0 };
 }
 
+const heldCells = (sourceId: string, benchmarkId: string) =>
+  scoreObservations.filter(
+    (o) =>
+      o.sourceId === sourceId &&
+      o.benchmarkId === benchmarkId &&
+      isHeldModel(o.modelId),
+  ).length;
+
+/** "2 models in this report are not open to the public yet, so they are not listed." */
+export const heldWords = (held: number) =>
+  held
+    ? `${held === 1 ? "1 model" : `${held} models`} in this report ${held === 1 ? "is" : "are"} not open to the public yet, so ${held === 1 ? "it is" : "they are"} not listed.`
+    : "";
+
 export function resultsFor(sourceId: string, benchmarkId: string): ResultSet {
   const benchmark = scoreBenchmarkById.get(benchmarkId);
   const rows = scoreObservations.filter(
-    (o) => o.sourceId === sourceId && o.benchmarkId === benchmarkId,
+    (o) =>
+      o.sourceId === sourceId &&
+      o.benchmarkId === benchmarkId &&
+      !isHeldModel(o.modelId),
   );
   const direction = benchmark?.direction === "lower" ? 1 : -1;
   const ranked = rows
@@ -184,6 +204,7 @@ export function resultsFor(sourceId: string, benchmarkId: string): ResultSet {
     benchmark,
     ranked,
     missing: rows.filter((o) => o.value === null),
+    held: heldCells(sourceId, benchmarkId),
     ...extent,
   };
 }
@@ -262,7 +283,7 @@ export interface ModelDepth {
 }
 
 /** Models with the most published numeric results: reporting depth only. */
-export const modelDepth: ModelDepth[] = frontierModels
+export const modelDepth: ModelDepth[] = openModels
   .map((model) => {
     const rows = scoreObservations.filter(
       (o) => o.modelId === model.id && o.value !== null,
@@ -315,8 +336,9 @@ export const scoreDatasetFiles = Object.values(
     eager: true,
     import: "default",
   }) as Record<string, { observations?: unknown[] }>,
-).filter((d) => Array.isArray(d.observations) && d.observations.length > 0)
-  .length;
+).filter(
+  (d) => Array.isArray(d.observations) && d.observations.length > 0,
+).length;
 
 /**
  * The day the newest score report was retrieved: the status pill's

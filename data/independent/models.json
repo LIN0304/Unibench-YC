@@ -58,10 +58,10 @@
   }
  },
  "recent": {
-  "from": "2026-09-22",
+  "from": "2026-10-23",
   "to": "2026-12-21",
-  "releases": 38,
-  "before": 31
+  "releases": 26,
+  "before": 19
  },
  "sources": {
   "epoch": {

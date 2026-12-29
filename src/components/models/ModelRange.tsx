@@ -11,7 +11,10 @@ import ledgerIndex from "../../../data/releases/ledger-index.json";
 import { safeUrl } from "../../lib/catalog";
 import { baseName, marksIn, modelsIn, skillsIn } from "../../lib/capability";
 import type { Mark, Pair, Skill } from "../../lib/capability";
-import { frontierModelById, scoreObservations } from "../../lib/modelScores";
+import {
+  frontierModelById,
+  openObservations as scoreObservations,
+} from "../../lib/modelScores";
 import type { ScoreObservation } from "../../lib/modelScores";
 import {
   EARLIEST,
@@ -26,13 +29,13 @@ import {
 } from "../../lib/modelRange";
 import type { ModelRange as Range } from "../../lib/modelRange";
 import { middleOf } from "../../lib/releasePace";
-import { decodeLedgerIndex } from "../../lib/releases";
+import { openIndex } from "../../lib/releases";
 import { shortDate } from "../../lib/overview";
 import { CompanyMark } from "../CompanyMark";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { CapabilityChart } from "./CapabilityChart";
-import { ReleaseStrip } from "./ReleaseStrip";
-import type { Release } from "./ReleaseStrip";
+import { MonthHives } from "./MonthHives";
+import type { Release } from "./MonthHives";
 import "./model-range.css";
 
 const count = (n: number, one: string, many = `${one}s`) =>
@@ -42,8 +45,8 @@ const releases: (Release & { name: string })[] = (() => {
   const scored = new Set(
     scoreObservations.filter((o) => o.value !== null).map((o) => o.modelId),
   );
-  type Raw = Parameters<typeof decodeLedgerIndex>[0];
-  return decodeLedgerIndex(ledgerIndex as unknown as Raw)
+  type Raw = Parameters<typeof openIndex>[0];
+  return openIndex(ledgerIndex as unknown as Raw)
     .entries.flatMap((e) =>
       e.placementCheck === "confirmed" && e.placementDate
         ? [
@@ -124,9 +127,6 @@ export function ModelRange({
   onRange: (range: Range) => void;
   onInspect: (observation: ScoreObservation) => void;
 }) {
-  // While an edge is dragged only this part follows; the page follows once.
-  const [draft, setDraft] = useState<Range | null>(null);
-  const live = draft ?? range;
   const [skillId, setSkillId] = useState("coding");
   /** The test a reader chose for a skill; the rest open on the fullest. */
   const [chosen, setChosen] = useState<Record<string, string>>({});
@@ -135,15 +135,14 @@ export function ModelRange({
   const [everySkill, setEverySkill] = useState(false);
   /** The chart whose whole list the reader opened. */
   const [longList, setLongList] = useState("");
-  const [width, measure] = useWidth();
   const [chartWidth, measureChart] = useWidth();
   const chart = useRef<HTMLDivElement>(null);
   const setChart = useCallback((node: HTMLDivElement | null) => {
     chart.current = node;
   }, []);
 
-  const skills = useMemo(() => skillsIn(live), [live]);
-  const models = useMemo(() => modelsIn(live), [live]);
+  const skills = useMemo(() => skillsIn(range), [range]);
+  const models = useMemo(() => modelsIn(range), [range]);
   const skill = skills.find((s) => s.id === skillId) ?? skills[0];
   const follow = (id: string) => setFollowed((now) => (now === id ? null : id));
   const lit = pointed ?? followed;
@@ -159,19 +158,20 @@ export function ModelRange({
     own.pairs.find((p) => p.marks.some((m) => m.modelId === following)) ??
     own.pairs[0];
   const pair = skill && pairOf(skill);
-  const marks = useMemo(() => (pair ? marksIn(pair, live) : []), [pair, live]);
+  const marks = useMemo(
+    () => (pair ? marksIn(pair, range) : []),
+    [pair, range],
+  );
   const ranked = pair ? byScore(pair, marks) : [];
   const listed =
     ranked.length > 8 && pair?.key !== longList ? ranked.slice(0, 6) : ranked;
   const older = pair ? pair.marks.length - marks.length : 0;
 
-  const preset = presetOf(live);
-  const inside = releases.filter((r) => r.day >= live.from && r.day <= live.to);
+  const preset = presetOf(range);
+  const inside = releases.filter(
+    (r) => r.day >= range.from && r.day <= range.to,
+  );
   const waiting = inside.filter((r) => !r.scored);
-  const commit = (next: Range) => {
-    setDraft(null);
-    onRange(next);
-  };
   const model = following ? frontierModelById.get(following) : undefined;
   const profile = following
     ? skills.filter((s) =>
@@ -180,7 +180,7 @@ export function ModelRange({
     : 0;
 
   return (
-    <section className="mr" aria-labelledby="mr-title" ref={measure}>
+    <section className="mr" aria-labelledby="mr-title">
       <header className="mr-head">
         <div>
           <h2 id="mr-title">
@@ -188,7 +188,7 @@ export function ModelRange({
           </h2>
           <p>
             <strong>{count(models.length, "model")}</strong> with published
-            scores, released {rangeWords(live)}.
+            scores, released {rangeWords(range)}.
           </p>
         </div>
         <div className="mr-presets" role="group" aria-label="Release dates">
@@ -197,7 +197,7 @@ export function ModelRange({
               key={id}
               type="button"
               aria-pressed={preset === id}
-              onClick={() => commit(presetRange(id))}
+              onClick={() => onRange(presetRange(id))}
             >
               {label}
             </button>
@@ -205,16 +205,12 @@ export function ModelRange({
         </div>
       </header>
 
-      {width > 0 && (
-        <ReleaseStrip
-          releases={releases}
-          range={live}
-          last={LAST}
-          width={width}
-          onChange={setDraft}
-          onDone={commit}
-        />
-      )}
+      <MonthHives
+        releases={releases}
+        range={range}
+        last={LAST}
+        onChange={onRange}
+      />
       <div className="mr-note">
         <p>
           <span>
@@ -226,9 +222,9 @@ export function ModelRange({
         </p>
         {preset === "recent" && (
           <p>
-            Opens on the last {recentWords}: {pace.releases} releases, after{" "}
-            {pace.before} in the {recentWords} before. The faster they come, the
-            shorter this gets.
+            Opens on the {recentWords} up to the newest model in these reports:{" "}
+            {pace.releases} releases, after {pace.before} in the {recentWords}{" "}
+            before.
           </p>
         )}
       </div>
@@ -240,6 +236,7 @@ export function ModelRange({
               <button
                 key={s.id}
                 type="button"
+                className="cs-hex"
                 aria-pressed={s.id === skill.id}
                 onClick={() => setSkillId(s.id)}
               >
@@ -288,7 +285,7 @@ export function ModelRange({
                   <CapabilityChart
                     pair={pair}
                     marks={marks}
-                    range={live}
+                    range={range}
                     width={chartWidth}
                     followed={lit}
                     onFollow={follow}
@@ -365,7 +362,7 @@ export function ModelRange({
             <ul className="mr-panels" data-all={everySkill || undefined}>
               {skills.map((s) => {
                 const own = pairOf(s);
-                const rows = byScore(own, marksIn(own, live));
+                const rows = byScore(own, marksIn(own, range));
                 const has = rows.findIndex((m) => m.modelId === following);
                 // The followed model is always one of the five on show.
                 const top =
@@ -460,7 +457,7 @@ export function ModelRange({
                   )}${waiting.length > 8 ? ` and ${waiting.length - 8} more` : ""}.`
               : "No confirmed release falls in it either."}
           </p>
-          <button type="button" onClick={() => commit(presetRange("recent"))}>
+          <button type="button" onClick={() => onRange(presetRange("recent"))}>
             Back to the last {recentWords}
           </button>
         </div>

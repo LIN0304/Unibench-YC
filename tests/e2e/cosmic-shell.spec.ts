@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { amberScan, cursorShape, weightAudit } from "./helpers/audit";
+import { railButton } from "./helpers/rail";
 
 // The cosmic shell (docs/COSMIC.md; SPEC §8 U1, acceptance 1-8): the page
 // title can be read from the first frame, the ambient chrome is finite and
@@ -41,9 +42,9 @@ test("a page's title can be read from the first frame, whatever brought it", asy
   await page.goto("/dashboard?view=dashboard");
   await expect(page.locator("h1.page-title")).toHaveText("Overview");
   const title = "Frontier intelligence, mapped.";
-  await page
-    .locator('.rail-button[aria-label="Benchmark catalog"]')
-    .evaluate((el: HTMLElement) => el.click());
+  await (
+    await railButton(page, "Benchmark catalog")
+  ).evaluate((el: HTMLElement) => el.click());
   await expect(page.locator("h1.page-title")).toHaveText(title);
   await page.waitForTimeout(900);
   const seen = await page.evaluate(() =>
@@ -87,7 +88,7 @@ test("a page's title is plain words in one typeface, with nothing drawn on it", 
   await page.goto("/dashboard?view=sources");
   const title = page.locator("h1.page-title");
   await expect(title).toHaveText("Intelligence starts at the source.");
-  await expect(title).toHaveCSS("font-family", /^"Inter Variable"/);
+  await expect(title).toHaveCSS("font-family", /^"Newsreader Display"/);
   await expect(title).toHaveCSS("text-transform", "none");
   await expect(title.locator("[aria-hidden], svg, i")).toHaveCount(0);
 });
@@ -207,8 +208,9 @@ test("Search everything: the gauge counts the options shown of every searchable 
     .click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
   const gauge = palette.locator(".palette-gauge-words");
+  // The menu's folders say how many entries they hold; one is Help, not a page.
   const total: number = await page.evaluate(
-    `Promise.all([import("/src/lib/catalog.ts"), import("/src/lib/journal.ts"), import("/src/lib/pulse.ts"), import("/src/lib/overview.ts"), import("/src/lib/modelScores.ts"), import("/data/frontier/registry.json")]).then(([catalog, journal, pulse, overview, scores, registry]) => catalog.benchmarks.length + journal.journalPosts.length + pulse.pulseChapters.length + overview.sourceSummaries.length + scores.frontierModels.length + registry.default.models.filter((m) => !m.scoreModelIds.length).length + document.querySelectorAll("nav.icon-rail button.rail-button:not([aria-label='Keyboard shortcuts and help'])").length)`,
+    `Promise.all([import("/src/lib/catalog.ts"), import("/src/lib/journal.ts"), import("/src/lib/pulse.ts"), import("/src/lib/overview.ts"), import("/src/lib/modelScores.ts"), import("/src/lib/releaseRegistry.ts")]).then(([catalog, journal, pulse, overview, scores, registry]) => catalog.benchmarks.length + journal.journalPosts.length + pulse.pulseChapters.length + overview.sourceSummaries.length + scores.openModels.length + registry.default.models.filter((m) => !m.scoreModelIds.length).length + [...document.querySelectorAll("nav.icon-rail .topic-count")].reduce((sum, el) => sum + Number(el.textContent), 0) - 1)`,
   );
   for (const query of ["", "terminal", "b0125", "zzzzqx"]) {
     await palette.getByRole("combobox").fill(query);
@@ -273,13 +275,9 @@ test("the rail's current place is the only cream in the rail at rest, and it car
     });
   expect(await amberScan(page, "nav.icon-rail")).toEqual([]);
   expect(await amberScan(page, "header.topbar")).toEqual([]);
-  await expect(rail(page).locator(".rail-section-label").first()).toHaveText(
-    "Discover",
-  );
-  await expect(rail(page).locator(".rail-section-label").first()).toHaveCSS(
-    "text-transform",
-    "none",
-  );
+  const topic = rail(page).locator(".rail-section-label").first();
+  await expect(topic).toHaveAccessibleName("Discover");
+  await expect(topic).toHaveCSS("text-transform", "none");
 });
 
 test("a page header is its title and its sentence: nothing decorative is drawn around them", async ({

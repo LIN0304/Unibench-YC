@@ -24,7 +24,7 @@ import {
   dateNumber,
   dateString,
   scoreBenchmarkById,
-  scoreObservations,
+  openObservations as scoreObservations,
   scoreSources,
   timelineMax,
   timelineMin,

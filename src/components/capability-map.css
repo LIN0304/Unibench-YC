@@ -119,6 +119,7 @@
   border: 1px solid #6b5f55;
   border-top-color: #ebded3;
   border-radius: 50%;
+  corner-shape: round;
   transform: rotate(-35deg) scaleY(0.65);
 }
 
@@ -138,6 +139,7 @@
    choice reads without JS. Its keyboard focus keeps the global ring. */
 .map-panel .segmented-control.has-sliding-indicator::after {
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }
@@ -224,15 +226,11 @@
   border-radius: 0;
   background: var(--surface);
   background-image: none;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  overflow: hidden;
 }
 
-/* Phones keep a 760px plot in a scroller (k ≈ 1.03 there); from a 600px
-   frame the plot fits it and --map-k compensates its type. A wide frame
+/* The plot always fits its frame, and --map-k compensates its type: a frame
+   under 560px takes the tall arrangement (CapabilityMap.tsx). A wide frame
    gives the plot its full width while the whole figure (numeral, plot,
    plate and its line: up to 163px beyond the plot, measured at 1,440 and
    1,920) still fits one screen under the top bar;
@@ -240,7 +238,7 @@
 .design-v2 .map-panel .map-figure .map-svg {
   display: block;
   width: 100%;
-  min-width: 760px;
+  min-width: 0;
   max-width: none;
   height: auto;
   min-height: 0;
@@ -248,7 +246,10 @@
   margin: 0;
   overflow: hidden;
 }
-@container map (min-width: 600px) {
+.design-v2 .map-panel .map-figure .ontology-map[data-tall] > .map-svg {
+  aspect-ratio: 560 / 960;
+}
+@container map (min-width: 560px) {
   .design-v2 .map-panel .map-figure .map-svg {
     min-width: 0;
     width: 100%;
@@ -483,14 +484,10 @@
   scroll-margin: calc(var(--topbar-h) + 8px) 32px 16px;
 }
 .design-v2 .map-panel .map-svg .treemap-group > .treemap-tile {
-  fill: color-mix(
-    in srgb,
-    var(--ember) calc(12% + var(--heat, 0) * 36%),
-    transparent
-  );
-  fill-opacity: 1;
+  fill: url("#alloy-glass");
+  fill-opacity: calc(0.34 + var(--heat, 0) * 0.5);
   stroke: none;
-  transition: fill 160ms ease-out;
+  transition: fill-opacity 160ms ease-out;
 }
 .design-v2 .map-panel .map-svg .treemap-hit {
   fill: transparent;
@@ -498,23 +495,20 @@
 }
 .design-v2 .map-panel .map-svg .treemap-edge {
   fill: none;
-  stroke: var(--ember);
-  stroke-width: 1.5px;
+  stroke: url("#alloy-rim");
+  stroke-width: 2px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 .design-v2 .map-panel .map-svg .treemap-tile.is-unresolved {
-  fill: color-mix(in srgb, var(--muted) 22%, transparent);
+  fill: url("#alloy-smoke");
+  fill-opacity: 1;
 }
 .design-v2 .map-panel .map-svg .treemap-edge.is-unresolved {
-  stroke: var(--muted);
+  stroke: url("#alloy-steel");
 }
 .design-v2 .map-panel .map-svg .treemap-group:hover > .treemap-tile {
-  fill: color-mix(
-    in srgb,
-    var(--ember) calc(24% + var(--heat, 0) * 36%),
-    transparent
-  );
+  fill-opacity: calc(0.5 + var(--heat, 0) * 0.5);
 }
 .design-v2 .map-panel .map-svg .treemap-group[data-indexed] > .treemap-edge {
   stroke: var(--text-strong);
@@ -647,8 +641,7 @@
   min-width: 0;
   padding: 0 20px;
 }
-.design-v2 .map-panel .map-notes > p,
-.design-v2 .map-panel .map-caption > .map-scroll-hint {
+.design-v2 .map-panel .map-notes > p {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -702,11 +695,6 @@
   padding-left: 9px;
   border-left: 1px solid var(--line-strong);
   overflow-wrap: anywhere;
-}
-.design-v2 .map-panel .map-caption > .map-scroll-hint {
-  padding: 0 20px;
-  color: var(--text);
-  font: 560 12px/1.5 var(--sans);
 }
 
 /* The treemap index: every tile too small to carry its name, as a list
@@ -762,8 +750,7 @@
   .design-v2 .map-panel .map-selection {
     padding: 0 4px;
   }
-  .design-v2 .map-panel :is(.map-notes, .treemap-index-block),
-  .design-v2 .map-panel .map-caption > .map-scroll-hint {
+  .design-v2 .map-panel :is(.map-notes, .treemap-index-block) {
     padding: 0 12px;
   }
 }
@@ -837,9 +824,7 @@
 
 /* ---- 7. Catalog table: fits beside the inspector ----------------------- */
 /* From a 520px panel the table drops its 720px floor: names and badges
-   wrap and Mentions takes 72px. Below, it keeps its scroller and fades its
-   right edge only while more columns remain (edge classes from
-   useScrollEdgeFades). */
+   wrap and Mentions takes 72px. Below, each record is a plate. */
 .design-v2 .catalog-panel {
   container: catalog / inline-size;
 }
@@ -904,23 +889,110 @@
     width: 88px;
   }
 }
+/* On a phone each record is a plate: its name over the whole width, then
+   its capability, its evidence and how many reports mention it. The table
+   keeps its roles (App.tsx), so it is still read as a table. */
 @container catalog (max-width: 519px) {
-  .design-v2 .catalog-panel .table-scroll:not(.is-scrolled-end) {
-    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  .design-v2 .catalog-panel .benchmark-table,
+  .design-v2 .catalog-panel .benchmark-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody {
+    gap: 6px;
+    padding: 6px 12px 12px;
+  }
+  .design-v2 .catalog-panel .benchmark-table thead tr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .design-v2 .catalog-panel .benchmark-table thead th {
+    height: auto;
+    padding: 4px 0;
+    border: 0;
+    background: none;
   }
   .design-v2
     .catalog-panel
-    .table-scroll.is-scrolled-start:not(.is-scrolled-end) {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 24px,
-      #000 calc(100% - 24px),
-      transparent
+    .benchmark-table
+    thead
+    th:is(:first-child, :nth-child(3), :last-child) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .design-v2 .catalog-panel .benchmark-table thead button {
+    min-height: 40px;
+    padding: 0;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody tr {
+    display: grid;
+    grid-template: auto auto / 34px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 8px 10px 12px;
+    border-bottom: 2px solid var(--rule-lo);
+    background: var(--surface-raised);
+    clip-path: polygon(
+      12px 0,
+      100% 0,
+      100% calc(100% - 12px),
+      calc(100% - 12px) 100%,
+      0 100%,
+      0 12px
     );
   }
-  .design-v2 .catalog-panel .table-scroll.is-scrolled-start.is-scrolled-end {
-    mask-image: linear-gradient(to right, transparent, #000 24px);
+  .design-v2 .catalog-panel .benchmark-table tbody tr.selected-row {
+    border-bottom-color: var(--lock);
+    background: var(--plate);
+    box-shadow: none;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(2) {
+    grid-column: 2 / 4;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(4) {
+    grid-area: 2 / 3;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(5) {
+    grid-area: 2 / 4;
+    min-width: 40px;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:last-child {
+    grid-area: 1 / 4;
+    justify-self: end;
+  }
+  .design-v2 .catalog-panel .benchmark-table .benchmark-name {
+    white-space: normal;
+    text-align: left;
+  }
+  .design-v2 .catalog-panel .benchmark-table .report-count-bar {
+    display: none;
+  }
+}
+
+/* Too narrow for the capability and the evidence side by side: the evidence
+   and the count take a line of their own. */
+@container catalog (max-width: 389px) {
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(3) {
+    grid-column: 2 / 5;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(4) {
+    grid-area: 3 / 2;
+  }
+  .design-v2 .catalog-panel .benchmark-table tbody td:nth-child(5) {
+    grid-area: 3 / 4;
   }
 }
 
@@ -956,12 +1028,20 @@
   color: var(--text-strong);
 }
 
+/* A capability is a tag with room at both points; the evidence is said in
+   words behind a dot, with no plate of its own. */
+.design-v2 .catalog-panel .benchmark-table .domain-badge {
+  padding: 4px 13px;
+}
+.design-v2 .catalog-panel .benchmark-table .evidence-badge {
+  padding: 0;
+  border: 0;
+  background: none;
+}
 /* A report-only record is a state of the evidence, not a caution: neutral
    words, and a ring for a dot, as the map draws the same records. */
 .design-v2 .catalog-panel .evidence-badge.warning {
   color: var(--text);
-  background: var(--surface-muted);
-  border-color: var(--line);
 }
 .design-v2 .catalog-panel .evidence-badge.warning .evidence-dot {
   width: 7px;
@@ -991,8 +1071,9 @@
 .design-v2.app-shell .stats-strip .stat {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: end;
+  column-gap: 12px;
+  grid-template-rows: auto 1fr;
+  align-items: start;
   min-width: 0;
   padding: 0;
   border: 0;

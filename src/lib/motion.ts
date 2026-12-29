@@ -736,8 +736,7 @@ export function useScrollProgress(
   }, [line, header, key]);
 }
 
-const EDGE_SELECTOR =
-  ".strata-scroll, .provider-filter-rail, .view-tabs, .table-scroll, .edge-fade-x";
+const EDGE_SELECTOR = ".view-tabs, .table-scroll, .edge-fade-x";
 
 /**
  * Keeps horizontal scrollers' edge fades honest: `is-scrolled-start` once

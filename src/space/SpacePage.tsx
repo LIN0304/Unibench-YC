@@ -2,8 +2,8 @@
  * The model space: one room, one dot for every AI model, and seven ways of
  * standing in it. The scroll walks between them; the dots are the same all
  * the way (world.ts). This file holds what is written around the picture:
- * the words of each stop, the time control, one model's card, and the same
- * numbers as a table for anyone who would rather read them.
+ * the words of each stop, which models stand in it, one model's card, and the
+ * same numbers as a comb of cells for anyone who would rather read them.
  */
 import {
   useCallback,
@@ -14,27 +14,35 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
+import { HeldStrip } from "../components/deck/HeldStrip";
+import { ModelBoard } from "../components/deck/ModelBoard";
+import type { DeckItem, DeckMeasure } from "../components/deck/ModelBoard";
+import { ModelPicker } from "../components/deck/ModelPicker";
 import { prefersReducedMotion } from "../lib/motion";
+import { toggleMyModel, useMyModels } from "../lib/publicModels";
 import { acts } from "./acts";
 import { Card } from "./Card";
-import { RangeBar } from "./RangeBar";
 import {
-  FIRST,
-  LAST,
   RECENT,
   axisLabel,
   dayOf,
   dayWords,
   dollars,
+  inView,
+  keyOf,
+  late,
   leaders,
   models,
   pricePages,
   readAt,
+  recent,
+  shortName,
   tests,
   within,
 } from "./data";
-import type { AxisId, Range, SpaceModel, TestId } from "./data";
+import type { AxisId, SpaceModel, TestId } from "./data";
+import { priceScale } from "./layout";
 import type { Axes } from "./layout";
 import { createWorld } from "./world";
 import type { Area, Follow, Setting, World } from "./world";
@@ -48,17 +56,53 @@ const STACKED =
   "(max-width: 559.9px), (max-width: 899.9px) and (orientation: portrait)";
 const NOBODY: Follow = { model: -1, maker: "" };
 
-const halfYear = (() => {
-  const date = new Date(LAST * 86_400_000);
-  date.setUTCMonth(date.getUTCMonth() - 6);
-  return dayOf(date.toISOString().slice(0, 10)) + 1;
-})();
-const PRESETS: { label: string; range: Range }[] = [
-  { label: "3 months", range: RECENT },
-  { label: "6 months", range: { from: halfYear, to: LAST } },
-  { label: "All", range: { from: FIRST, to: LAST } },
+/** What the models under the room can be put in order by. */
+const MEASURES: DeckMeasure[] = [
+  ...tests.map(({ id, label, name, what }) => ({
+    id,
+    label,
+    what: `${name}: ${what[0].toLowerCase()}${what.slice(1)}`,
+    say: (value: number) => `${Math.round(value)}%`,
+    share: (value: number) => value / 100,
+    marks: [0, 25, 50, 75, 100],
+    counts: true,
+  })),
+  {
+    id: "price",
+    label: "Price",
+    what: "What a million tokens written cost, the lowest first.",
+    say: dollars,
+    share: priceScale,
+    marks: [0.01, 0.1, 1, 10, 100],
+    low: true,
+    counts: true,
+    none: "No price",
+  },
+  {
+    id: "date",
+    label: "Newest",
+    what: "When each model came out, the last one first.",
+    say: (day) => dayWords(day, true).replace(/ \d{4}$/, ""),
+    share: (day) => (day - RECENT.from) / (RECENT.to - RECENT.from),
+    marks: [0, 1, 2, 3, 4].map(
+      (step) => RECENT.from + Math.round((step / 4) * (RECENT.to - RECENT.from)),
+    ),
+  },
 ];
-const same = (a: Range, b: Range) => a.from === b.from && a.to === b.to;
+const deckItem = (model: SpaceModel, mine: boolean): DeckItem => ({
+  key: keyOf(model),
+  name: shortName(model.name),
+  maker: model.maker,
+  note: `${model.maker}, ${dayWords(model.day, true)}`,
+  mine,
+  values: {
+    date: model.day,
+    price: model.price?.[0] ?? null,
+    ...Object.fromEntries(
+      tests.map(({ id }) => [id, model.scores[id]?.[0] ?? null]),
+    ),
+  },
+});
 
 const AXES: AxisId[] = [
   "date",
@@ -83,6 +127,9 @@ const byMaker = [...new Set(models.map(({ maker }) => maker))].sort((a, b) =>
   a.localeCompare(b),
 );
 const newestFirst = [...models].reverse();
+const olderOnes = newestFirst
+  .filter((model) => !within(model, RECENT))
+  .map((model) => ({ ...model, key: keyOf(model) }));
 
 /** Who does best at one test, among the models of the chosen dates. */
 function Leaders({
@@ -128,7 +175,16 @@ export default function SpacePage({
   const world = useRef<World | null>(null);
   const [failed, setFailed] = useState(false);
   const [act, setAct] = useState(0);
-  const [range, setRange] = useState(RECENT);
+  const [picking, setPicking] = useState(false);
+  const mine = useMyModels();
+  /** Older models the reader added, by index. */
+  const added = useMemo(
+    () =>
+      new Set(
+        olderOnes.filter(({ key }) => mine.includes(key)).map((m) => m.index),
+      ),
+    [mine],
+  );
   const [follow, setFollow] = useState(NOBODY);
   const [axes, setAxes] = useState<Axes>(acts.at(-1)!.axes);
   const [look, setLook] = useState("Corner");
@@ -234,8 +290,9 @@ export default function SpacePage({
     };
   }, []);
   useEffect(() => {
-    if (place) world.current?.set({ ...place, range, follow, axes });
-  }, [place, range, follow, axes]);
+    if (place)
+      world.current?.set({ ...place, range: RECENT, added, follow, axes });
+  }, [place, added, follow, axes]);
 
   const open = !!picked;
   useEffect(() => {
@@ -269,9 +326,13 @@ export default function SpacePage({
     world.current?.aim(to.yaw, to.pitch);
   };
 
-  const inRange = useMemo(
-    () => newestFirst.filter((model) => within(model, range)),
-    [range],
+  const shown = useMemo(
+    () => newestFirst.filter((model) => inView(model, RECENT, added)),
+    [added],
+  );
+  const cells = useMemo(
+    () => shown.map((model) => deckItem(model, added.has(model.index))),
+    [shown, added],
   );
   const pages = useMemo(
     () => [
@@ -305,7 +366,7 @@ export default function SpacePage({
           {failed && (
             <p className="space-failed" role="status">
               This browser cannot draw the 3D room. Every number in it is in the
-              table below.
+              cells below.
             </p>
           )}
           {acts.map(({ id, title, line }, i) => (
@@ -337,7 +398,7 @@ export default function SpacePage({
                       <span>{test.label}</span>
                       <Leaders
                         test={test.id}
-                        among={inRange}
+                        among={shown}
                         picked={follow.model}
                         onPick={(model) => {
                           setFollow({ model, maker: "" });
@@ -393,6 +454,12 @@ export default function SpacePage({
           {picked && (
             <Card
               model={picked}
+              added={added.has(picked.index)}
+              onAdd={
+                within(picked, RECENT)
+                  ? undefined
+                  : () => toggleMyModel(keyOf(picked))
+              }
               onClose={() => setFollow(NOBODY)}
               onOpen={onOpenModel}
             />
@@ -409,22 +476,23 @@ export default function SpacePage({
           </nav>
           <div className="space-bar">
             <ul className="space-key" aria-label="What the marks mean">
-              <li data-mark="lit">In your dates</li>
-              <li data-mark="old">Outside them</li>
+              <li data-mark="lit">Last 60 days</li>
+              <li data-mark="old">Older: press to add</li>
               <li data-mark="open">Anyone can download it</li>
             </ul>
-            <div role="group" aria-label="Models from the last">
-              {PRESETS.map(({ label, range: to }) => (
-                <button
-                  key={label}
-                  aria-pressed={same(range, to)}
-                  onClick={() => setRange(to)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <RangeBar range={range} onChange={setRange} />
+            <p className="space-count" role="status">
+              <strong>{recent.length}</strong> models
+              {added.size > 0 && (
+                <>
+                  {" "}
+                  <strong>+ {added.size}</strong> yours
+                </>
+              )}
+            </p>
+            <button className="cs-button" onClick={() => setPicking(true)}>
+              <Plus size={16} aria-hidden="true" />
+              Add a model
+            </button>
             <label className="space-follow">
               <span className="sr-only">Follow a model or a maker</span>
               <select
@@ -450,7 +518,10 @@ export default function SpacePage({
                   ))}
                 </optgroup>
                 <optgroup label="Models, newest first">
-                  {newestFirst.map((model) => (
+                  {(picked && !shown.includes(picked)
+                    ? [picked, ...shown]
+                    : shown
+                  ).map((model) => (
                     <option key={model.index} value={`m${model.index}`}>
                       {model.name}
                     </option>
@@ -463,57 +534,23 @@ export default function SpacePage({
       </div>
 
       <div className="space-end">
+        <h2>Every number, best first.</h2>
+        <p className="space-sub">
+          {recent.length} models from{" "}
+          {late ? "the newest 60 days we have" : "the last 60 days"}
+          {added.size > 0 && ` and ${added.size} you added`}.
+        </p>
+        <ModelBoard
+          items={cells}
+          measures={MEASURES}
+          label="Models"
+          onAdd={() => setPicking(true)}
+          onDrop={toggleMyModel}
+        />
         <button className="space-link primary" onClick={onOpenScores}>
           Compare models report by report
         </button>
-        <details>
-          <summary>Read it as a table</summary>
-          <p role="status">
-            {inRange.length} models, {dayWords(range.from)} to{" "}
-            {dayWords(range.to)}. The dates follow the control above.
-          </p>
-          <div
-            className="space-table"
-            tabIndex={0}
-            role="region"
-            aria-label="Models as a table"
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Model</th>
-                  <th scope="col">Maker</th>
-                  <th scope="col">Released</th>
-                  <th scope="col">Price, 1M tokens written</th>
-                  {tests.map(({ id, label }) => (
-                    <th scope="col" key={id}>
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {inRange.map((model) => (
-                  <tr key={model.index}>
-                    <th scope="row">{model.name}</th>
-                    <td>{model.maker}</td>
-                    <td>{dayWords(model.day, true)}</td>
-                    <td>
-                      {model.price ? dollars(model.price[0]) : "No price found"}
-                    </td>
-                    {tests.map(({ id }) => (
-                      <td key={id}>
-                        {model.scores[id]
-                          ? `${model.scores[id][0]}%`
-                          : "Not tested"}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <HeldStrip />
         <details>
           <summary>Where the numbers come from</summary>
           <p>
@@ -551,8 +588,8 @@ export default function SpacePage({
           <p>
             Task length is METR’s estimate of how long a job, timed on experts,
             a model finishes half the time. METR has stopped updating it, so
-            nothing from the last three months has one, and it calls values
-            above 16 hours unreliable.
+            nothing from the last 60 days has one, and it calls values above 16
+            hours unreliable.
           </p>
           <p>
             Scores: Epoch AI, “Capabilities &amp; benchmarking”,{" "}
@@ -599,6 +636,9 @@ export default function SpacePage({
           </p>
         </details>
       </div>
+      {picking && (
+        <ModelPicker models={olderOnes} onClose={() => setPicking(false)} />
+      )}
     </div>
   );
 }

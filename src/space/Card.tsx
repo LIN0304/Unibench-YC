@@ -37,10 +37,15 @@ export function settingWords(model: SpaceModel): string {
 
 export function Card({
   model,
+  added,
+  onAdd,
   onClose,
   onOpen,
 }: {
   model: SpaceModel;
+  added: boolean;
+  /** Only an older model is added or taken out. */
+  onAdd?: () => void;
   onClose: () => void;
   onOpen: (id: string) => void;
 }) {
@@ -51,6 +56,11 @@ export function Card({
     <section className="space-card" aria-label={model.name} tabIndex={-1}>
       <header>
         <h3>{model.name}</h3>
+        {onAdd && (
+          <button className="cs-button" aria-pressed={added} onClick={onAdd}>
+            {added ? "Added" : "Add it"}
+          </button>
+        )}
         <button aria-label="Close" onClick={onClose}>
           <X size={18} />
         </button>

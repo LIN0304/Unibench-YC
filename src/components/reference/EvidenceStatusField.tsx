@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import type { Benchmark } from "../../lib/catalog";
 import { benchmarks } from "../../lib/catalog";
 import {
-  countWords,
   evidenceStatusPartition,
   statusFieldLayout,
 } from "../../lib/referenceData";
@@ -94,18 +93,12 @@ export function EvidenceStatusField({
             >
               <p className="ev-status-head">
                 <span className="ev-status-label">{group.label}</span>
-                {group.count >= 10 ? (
-                  <CountValue
-                    as="span"
-                    className="ev-status-count"
-                    value={group.count}
-                    from={10}
-                  />
-                ) : (
-                  <span className="ev-status-count" data-words="">
-                    {countWords(group.count)}
-                  </span>
-                )}
+                <CountValue
+                  as="span"
+                  className="ev-status-count"
+                  value={group.count}
+                  from={0}
+                />
               </p>
               <div className="ev-status-cells" aria-hidden="true">
                 {Array.from({ length: group.count }, (_, cell) => (

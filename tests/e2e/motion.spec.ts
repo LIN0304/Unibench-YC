@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { sampleFrames } from "./helpers/audit";
+import { railButton } from "./helpers/rail";
 
 // Scroll choreography (useScrollReveal) and scroll-linked motion
 // (useScrollProgress). Blocks below the fold wait, then arrive as the reader
@@ -173,7 +174,7 @@ test("page changes travel the rail's way and one indicator follows the selection
   const supported = await page.evaluate(
     () => "startViewTransition" in document,
   );
-  await page.locator('.rail-button[aria-label="Model scores"]').click();
+  await (await railButton(page, "Model scores")).click();
   if (supported)
     expect(await html.evaluate((node) => node.dataset.vt)).toBe("forward");
   await expect(page.locator(".page-title")).toHaveText("Model intelligence");
@@ -184,7 +185,7 @@ test("page changes travel the rail's way and one indicator follows the selection
     )
     .toBeLessThan(1);
 
-  await page.locator('.rail-button[aria-label="Overview"]').click();
+  await (await railButton(page, "Overview")).click();
   if (supported)
     expect(await html.evaluate((node) => node.dataset.vt)).toBe("back");
   await expect(page.locator(".page-title")).toHaveText("Overview");

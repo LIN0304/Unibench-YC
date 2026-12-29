@@ -56,7 +56,7 @@
 .hero-stats span { font-size: 10px; line-height: 1.5; max-width: 102px; }
 .provider-orbit { bottom: 84px; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--line); }
 .provider-orbit button { min-height: 34px; font-size: 10px; }
-.frontier-rail { top: 182px; right: 6vw; width: clamp(240px, 26vw, 350px); gap: 0; background: color-mix(in srgb, var(--bg) 97%, transparent); padding: 16px 18px; border: 1px solid var(--line); max-height: 400px; overflow-y: auto; scrollbar-width: thin; }
+.frontier-rail { top: 182px; right: 6vw; width: clamp(240px, 26vw, 350px); gap: 0; background: var(--bg); padding: 16px 18px; border: 1px solid var(--line); max-height: 400px; overflow-y: auto; scrollbar-width: thin; }
 .frontier-rail-head { font-size: 10px; letter-spacing: .06em; padding-bottom: 12px; gap: 12px; }
 .frontier-rail-head button { font-size: 9px; min-height: 28px; white-space: nowrap; }
 .frontier-rail > button { min-height: 34px; padding: 8px 0; gap: 2px 10px; grid-template-columns: 40px minmax(0,1fr) auto; align-items: baseline; opacity: 1; transform: none; }
@@ -79,12 +79,12 @@
 .section-heading h2, .compact-heading h2 { font-size: clamp(44px, 5.4vw, 86px); line-height: 1; }
 .section-heading > p, .compact-heading > p, .compact-heading > div { padding: 12px 0 12px 20px; background: linear-gradient(90deg, transparent, var(--bg) 14%); }
 .context-tools button, .origin-modes button, .filter-row button { font-size: 11px; min-height: 36px; }
-.matrix-shell { background: color-mix(in srgb, var(--bg) 97%, transparent); }
+.matrix-shell { background: var(--bg); }
 .source-card { background: var(--surface); }
 .section-baseline { gap: 16px; }
 .section-baseline > div { display: flex; gap: 20px; }
 .section-baseline button { font-size: 11px; min-height: 34px; }
-.scenario-output { background: color-mix(in srgb, var(--bg) 98%, transparent); }
+.scenario-output { background: var(--bg); }
 .transport { gap: 16px; font-size: 11px; }
 .transport button { min-height: 36px; font-size: 11px; }
 .transport > span:nth-child(2) { width: 145px; flex-shrink: 0; }
@@ -92,7 +92,7 @@
 .transport .semantic-legend #semantic-label { display: none; }
 .transport .semantic-legend > span:last-child { font-size: 10px; }
 dialog { box-shadow: 0 24px 100px #0008; }
-dialog::backdrop { background: #050805c9; backdrop-filter: blur(8px); }
+dialog::backdrop { background: #050805c9; }
 .dialog-actions { gap: 10px; }
 .dialog-actions > button, .dialog-actions > a { min-height: 38px; display: inline-flex; align-items: center; }
 .frontier-card h3 { line-height: 1.2; }

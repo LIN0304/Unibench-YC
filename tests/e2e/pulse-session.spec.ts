@@ -2,6 +2,7 @@ import { expect, test, type Frame, type Locator, type Page } from "@playwright/t
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fixtureObservations } from "../score-fixture";
+import { railButton } from "./helpers/rail";
 
 const report = "deepseek-v4-1-flash-2026-09-10";
 const first = fixtureObservations.find((row) => row.sourceId === report && row.modelId === "deepseek-v4-1-flash")!;
@@ -69,7 +70,7 @@ test("scanner, scenario baseline and notebook survive home → dashboard → hom
   await click(frame.getByRole("link", { name: /^Open dashboard/ }));
   // The dashboard opens on its Overview; the journal session continues in the studio.
   await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "dashboard");
-  await click(page.getByRole("navigation", { name: "Workspace navigation", exact: true }).getByRole("button", { name: "Pulse studio", exact: true }));
+  await click(await railButton(page, "Pulse studio"));
   await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "continuum");
   frame = await frameOf(page);
   expect((await state(frame)).policy).toMatchObject({ items: 4, usd: 0.25 });

@@ -8,23 +8,13 @@ import {
   useSources,
 } from "../src/story/catalog";
 import type { Area, Figure, View } from "../src/story/figures";
-import { flight, mark } from "../src/story/flight";
-import type { Spot, Way } from "../src/story/flight";
+import { glide } from "../src/story/flight";
+import type { Spot, Spots } from "../src/story/flight";
 import { useMonitor } from "../src/story/operations";
 import { useFrontier, useModels, useOverview } from "../src/story/results";
 import { PART, run } from "../src/story/scenes";
 import type { Story } from "../src/story/types";
 
-const WAYS: Way[] = [
-  "fly",
-  "tunnel",
-  "vortex",
-  "wave",
-  "rain",
-  "fold",
-  "gather",
-  "burst",
-];
 const desktop: Area = {
   x: 54,
   y: 190,
@@ -43,7 +33,6 @@ const phone: Area = {
   H: 782,
   phone: true,
 };
-const room = { W: desktop.W, H: desktop.H };
 
 /** The scene of the front page, for any score. */
 const exam = (score: number, area = desktop) =>
@@ -62,20 +51,17 @@ function painted(figure: Figure, t: number, color = "#abcdef") {
   const cells: Filled[] = [];
   const outlines: string[] = [];
   const places: number[][] = [];
-  const paper = new Proxy(
-    {},
-    { get: () => () => undefined, set: () => true },
-  ) as unknown as CanvasRenderingContext2D;
   const view: View = {
+    ink: new Proxy(
+      {},
+      { get: () => () => undefined, set: () => true },
+    ) as unknown as CanvasRenderingContext2D,
     t,
-    seconds: 1,
-    moves: t < 1,
-    spots: figure.spots,
     color: () => color,
     fade: () => undefined,
-    strength: () => 1,
-    glow: () => undefined,
-    solid: (x, y, side, fill, { alpha = 1, hollow } = {}) => {
+    glint: -1,
+    hair: 1,
+    cell: (x, y, side, fill, { alpha = 1, hollow } = {}) => {
       if (hollow) {
         outlines.push(fill);
         places.push([x, y, side]);
@@ -92,7 +78,7 @@ function painted(figure: Figure, t: number, color = "#abcdef") {
       });
     },
   };
-  figure.under?.(paper, view);
+  figure.under?.(view);
   return { cells, outlines };
 }
 
@@ -108,78 +94,73 @@ function tell(hook: () => Story): Story {
 
 describe("how marks travel", () => {
   const n = 90;
-  const a = new Float32Array(n * 4);
-  const b = new Float32Array(n * 4);
+  const a: Spots = new Float32Array(n * 4);
+  const b: Spots = new Float32Array(n * 4);
   for (let i = 0; i < n; i += 1) {
     a.set([40 + i * 11, 60 + (i % 9) * 70, 4 + (i % 5), 1], i * 4);
     b.set([1180 - i * 9, 700 - (i % 7) * 60, 9, i % 6 ? 1 : 0], i * 4);
   }
   // Two that have no way to go.
   b.set(a.subarray(0, 8), 0);
-  const q: Spot = {
-    x: 0,
-    y: 0,
-    side: 0,
-    alpha: 0,
-    wide: 1,
-    high: 1,
-    tile: 0,
-    spin: 0,
-    near: 0,
-  };
-  const at = (way: Way, i: number, p: number) => {
-    flight(way, q, i, p, a, b, room);
-    return { ...q };
+  const at = (i: number, p: number, from: Spots | null = a) => {
+    const q: Spot = { x: 0, y: 0, side: 0, alpha: 0, done: 0 };
+    glide(q, i, n, p, from, b);
+    return q;
   };
 
-  it.each(WAYS)("%s starts and ends exactly in place", (way) => {
+  it("starts and ends exactly in place", () => {
     for (let i = 0; i < n; i += 1)
       for (const [p, there] of [
         [0, a],
         [1, b],
       ] as const) {
         const [x, y, side, alpha] = there.subarray(i * 4, i * 4 + 4);
-        expect(at(way, i, p)).toEqual({
-          x,
-          y,
-          side,
-          alpha,
-          wide: 1,
-          high: 1,
-          tile: 0,
-          spin: 0,
-          near: 0,
-        });
+        expect(at(i, p)).toEqual({ x, y, side, alpha, done: p });
       }
   });
 
-  it.each(WAYS)("%s never jumps, vanishes into nowhere or flashes", (way) => {
-    for (let i = 0; i < n; i += 1)
-      for (let p = 0; p <= 1; p += 0.01) {
-        const s = at(way, i, p);
-        expect(Object.values(s).every(Number.isFinite), `${i} at ${p}`).toBe(
-          true,
-        );
-        expect(s.side).toBeGreaterThanOrEqual(0);
+  it("goes straight there, without turning back or jumping", () => {
+    for (let i = 2; i < n; i += 1) {
+      const [from, to] = [at(i, 0), at(i, 1)];
+      const far = Math.hypot(to.x - from.x, to.y - from.y);
+      let last = from;
+      for (let p = 0.01; p <= 1.001; p += 0.01) {
+        const s = at(i, p);
+        // On the line between the two places.
+        const off =
+          (s.x - from.x) * (to.y - from.y) - (s.y - from.y) * (to.x - from.x);
+        expect(Math.abs(off) / far, `${i} at ${p}`).toBeLessThan(0.01);
+        expect(s.done).toBeGreaterThanOrEqual(last.done);
+        expect(Math.hypot(s.x - last.x, s.y - last.y)).toBeLessThan(far * 0.06);
         expect(s.alpha).toBeGreaterThanOrEqual(0);
         expect(s.alpha).toBeLessThanOrEqual(1);
+        last = s;
       }
-  });
-
-  it.each(WAYS)("%s leaves a mark alone that has nowhere to go", (way) => {
-    const rest = at(way, 0, 0);
-    for (let p = 0; p <= 1; p += 0.1) expect(at(way, 0, p)).toEqual(rest);
-  });
-
-  it("builds the company mark out of full tiles only", () => {
-    for (const n of [7, 44, 527, 2022]) {
-      const tiles = Array.from({ length: n }, (_, i) => mark(i, n, room));
-      const shown = tiles.filter(([, , , alpha]) => alpha);
-      expect(shown.length % 7).toBe(0);
-      expect(new Set(shown.map(([x, y]) => `${x} ${y}`)).size).toBe(
-        shown.length,
-      );
     }
+  });
+
+  it("leaves a mark alone that has nowhere to go", () => {
+    for (let p = 0; p <= 1; p += 0.1) {
+      const { done, ...s } = at(0, p);
+      const { done: _, ...rest } = at(0, 0);
+      expect(done).toBeLessThanOrEqual(1);
+      expect(s).toEqual(rest);
+    }
+  });
+
+  it("grows a new mark in its own place", () => {
+    for (const p of [0, 0.4, 0.8, 1]) {
+      const s = at(7, p, null);
+      expect([s.x, s.y]).toEqual([b[28], b[29]]);
+      expect(s.side).toBeCloseTo(b[30] * s.done, 5);
+    }
+    expect(at(7, 0, null).alpha).toBe(0);
+  });
+
+  it("sets off in the order of the story", () => {
+    const order = Array.from({ length: n }, (_, i) => at(i, 0.45).done);
+    expect(order).toEqual([...order].sort((x, y) => y - x));
+    expect(order[0]).toBeGreaterThan(order[n - 1]);
   });
 });
 
@@ -208,7 +189,10 @@ describe("the test run on the front page", () => {
     expect(score.value).toBe("57.9%");
     for (let t = 0; t < 1; t += 0.05) {
       const { cells, outlines } = painted(figure, t, INK);
-      const waiting = cells.filter((c) => c.fill !== INK).length;
+      // The faint marks are the places the questions left.
+      const waiting = cells.filter(
+        (c) => c.fill !== INK && c.alpha === 1,
+      ).length;
       if (waiting) expect(t).toBeLessThan(score.at!);
       expect(outlines.length).toBeLessThanOrEqual(43);
     }
@@ -246,24 +230,22 @@ describe("scenes", () => {
       for (const area of [desktop, phone])
         for (const step of steps) {
           const figure = step.draw(area, cells.length);
-          const { scene, live, spots } = figure;
-          if (scene) {
-            expect(scene.seconds).toBeLessThanOrEqual(8);
-            const out = spots.slice();
-            scene.move?.(1, out);
-            for (let i = 0; i < out.length; i += 1)
-              expect(Math.abs(out[i] - spots[i])).toBeLessThan(0.01);
-          }
+          const { live, spots } = figure;
+          expect(spots.every(Number.isFinite), step.title).toBe(true);
+          // A drawing of its own is short, and nothing is moved by it.
+          if (figure.under && figure.seconds)
+            expect(figure.seconds, step.title).toBeLessThanOrEqual(4);
+          if (figure.seconds) expect(figure.under, step.title).toBeDefined();
           // Nothing waits for a moment that never comes.
           for (const label of figure.labels)
             if (label.at !== undefined) {
-              expect(scene, label.text).toBeDefined();
+              expect(figure.seconds, label.text).toBeGreaterThan(0);
               expect(label.at).toBeLessThan(1);
             }
           if (live) {
             const out = spots.slice();
             for (const seconds of [0, 3.3, 977]) {
-              live(seconds, out, { x: 1, y: -1 });
+              live(seconds, out);
               expect(out.every(Number.isFinite), step.title).toBe(true);
             }
           }

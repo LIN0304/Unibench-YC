@@ -27,7 +27,10 @@ import {
   scaleFor,
 } from "./cohort";
 import { formatDay } from "./modelCardLayout";
-import { frontierModelById, scoreObservations } from "./modelScores";
+import {
+  frontierModelById,
+  openObservations as scoreObservations,
+} from "./modelScores";
 import { isOlder } from "./modelRange";
 
 export const MAX_TESTS = 6;

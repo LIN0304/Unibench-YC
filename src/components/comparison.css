@@ -321,10 +321,6 @@
 .cx-results .company-mark {
   margin-top: 2px;
 }
-/* At this size the letters fill the mark, so they stand without a box. */
-.cx-results .company-mark.text-identifier {
-  border: 0;
-}
 .cx-value {
   color: var(--text-strong);
   font: 560 15px/1.3 var(--font-prose);

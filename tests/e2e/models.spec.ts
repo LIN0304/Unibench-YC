@@ -1,8 +1,9 @@
-import { fixtureTimelineEnd } from "../score-fixture";
+import { fixtureHeld, fixtureTimelineEnd } from "../score-fixture";
 import { readFileSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { menuButton } from "./helpers/rail";
 
 const datasets = readdirSync(resolve("data/scores"))
   .filter((name) => name.endsWith(".json"))
@@ -11,7 +12,13 @@ const datasets = readdirSync(resolve("data/scores"))
   );
 const observations = datasets.flatMap((d) => d.observations);
 const sources = datasets.flatMap((d) => d.sources);
-const models = new Map(datasets.flatMap((d) => d.models).map((m) => [m.id, m]));
+const models = new Map(
+  datasets
+    .flatMap((d) => d.models)
+    .filter((m) => !fixtureHeld.has(m.id))
+    .map((m) => [m.id, m]),
+);
+const openCount = observations.filter((o) => models.has(o.modelId)).length;
 const astraSource = sources.find(
   (s) => s.id === "openai-gpt-6-astra-2026-09-03",
 );
@@ -129,18 +136,14 @@ test("mobile workspace navigation reaches ontology and returns to model scores w
     exact: true,
   });
   await expect(mobileNavigation).toBeVisible();
-  await mobileNavigation
-    .getByRole("button", { name: "Ontology", exact: true })
-    .click();
+  await (await menuButton(mobileNavigation, "Ontology")).click();
   await expect(page).toHaveURL(/view=ontology/);
   await expect(page.locator(".ontology-domain")).toHaveCount(14);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(mobileNavigation).toBeVisible();
-  await mobileNavigation
-    .getByRole("button", { name: "Model scores", exact: true })
-    .click();
+  await (await menuButton(mobileNavigation, "Model scores")).click();
   await expect(page.getByLabel("Score source report")).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(mobileNavigation).not.toBeVisible();
@@ -150,7 +153,7 @@ test("mobile workspace navigation reaches ontology and returns to model scores w
 test("selects a different report and keeps its exact protocol and configuration values", async ({
   page,
 }) => {
-  await openModels(page);
+  await openModels(page, "&released=all");
   await page.getByLabel("Score source report").selectOption(solSource.id);
   await page.getByLabel("Score evaluation").selectOption("terminal-bench-2-1");
   await bars(page);
@@ -159,8 +162,11 @@ test("selects a different report and keeps its exact protocol and configuration 
   await expect(page.locator(".score-source-context")).toContainText(
     "2026-07-09",
   );
-  await expect(page.locator(".missing-score-note")).toContainText(
-    "Claude Mythos Preview",
+  // The report left one configuration without a number. It is one that nobody
+  // outside its maker's partners can use, so the page does not name it.
+  // (A report's own title may still carry the word: it is a source's name.)
+  await expect(page.locator(".exact-score-bars")).not.toContainText(
+    /Mythos|Not public yet/,
   );
 });
 
@@ -209,27 +215,30 @@ test("keeps global shortcuts behind score evidence and returns focus on Escape",
   await expect(initiator).toBeFocused();
 });
 
-test("shows the actual Mythos configuration and its qualification when inspecting a score", async ({
+test("a configuration nobody outside can use is in no ranking and under no name", async ({
   page,
 }) => {
-  await openModels(page);
+  await openModels(page, "&released=all");
   await page.getByLabel("Score evaluation").selectOption("exploitgym");
   await bars(page);
-  await modelBar(page, "Claude Mythos (Fable 5.1, fewer safeguards)").click();
-  const evidence = page.getByRole("region", {
-    name: "Selected score evidence",
-  });
-  await expect(evidence).toContainText(
-    "Claude Mythos (Fable 5.1, fewer safeguards)",
+  await expect(
+    page.locator(".exact-score-bars > button").first(),
+  ).toBeVisible();
+  // The report prints 30.4% for it, in the column labelled Claude Fable 5.1.
+  await expect(page.locator(".exact-score-bars")).not.toContainText("30.4%");
+  // (A report's own title may still carry the word: it is a source's name.)
+  await expect(page.locator(".exact-score-bars")).not.toContainText(
+    /Mythos|Not public yet/,
   );
-  await expect(evidence).toContainText("30.4%");
-  await expect(evidence).toContainText("Column label Claude Fable 5.1");
+  await scoreTab(page, "All models");
+  await page.getByLabel("Search all models").fill("mythos");
+  await expect(page.locator(".model-directory-card")).toHaveCount(0);
 });
 
 test("filters by inclusive dates and restores source, protocol and dates through reload", async ({
   page,
 }) => {
-  await openModels(page, "&replay=1");
+  await openModels(page, "&replay=1&released=all");
   await page.getByLabel("Publication window end date").fill("2026-07-09");
   await expect(
     page.getByRole("heading", { name: "No reported values in this window" }),
@@ -411,7 +420,7 @@ test("drills from a model card into only that exact model's scores with a remova
     .getByRole("button", { name: "Clear model score filter", exact: true })
     .click();
   await expect(page.locator(".ledger-total")).toContainText(
-    `${observations.length.toLocaleString("en")} cells`,
+    `${openCount.toLocaleString("en")} cells`,
   );
 });
 

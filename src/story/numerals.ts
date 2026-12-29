@@ -1,15 +1,15 @@
 /*
  * A number written with the very things it counts: 1,664 results stand as
- * the digits 1,664, one point of light each. The digits are thin round
- * strokes filled from a honeycomb of places, so any count finds its room,
- * and a point is smaller the nearer it stands to a stroke's edge, which
- * keeps the curves smooth. Pure functions, like the other figures.
+ * the digits 1,664, one plate of pixel alloy each (cosmic/pixelAlloy.ts). The
+ * digits are round strokes filled from a square grid of places, so any count
+ * finds its room. Too few to write with stand in a row under their number,
+ * which is then laid from plates of its own. Pure functions, like the other
+ * figures.
  */
-import { MISSING } from "../lib/inks";
+import { ROWS, grain, plate, plates } from "../cosmic/pixelAlloy";
 import { blank, put, rest, textWidth } from "./figures";
 import { clamp } from "./flight";
-import type { Area, Draw, Group } from "./figures";
-import type { StoryGo } from "./types";
+import type { Area, Call, Draw, Group } from "./figures";
 
 type Line = readonly (readonly [number, number])[];
 /** Every digit as strokes through a box one wide and one high. */
@@ -139,9 +139,9 @@ export function write(text: string, n: number, w: number, h: number): Written {
   const key = [text, n, Math.round(w), Math.round(h)].join();
   const known = written.get(key);
   if (known) return known;
-  // Never wider than high; a narrow room may stretch them.
+  // Never wider than high.
   const digit = Math.min(w / wideOf(text), h / 1.08);
-  const high = Math.min(h, digit * (digit < 100 ? 2.7 : 2));
+  const high = Math.min(h, digit * 1.9);
   const drawn = (pen: number) => {
     let left = 0;
     return [...text].flatMap((c) => {
@@ -163,9 +163,9 @@ export function write(text: string, n: number, w: number, h: number): Written {
   const pen = digit * Math.min(STROKE[1], Math.max(STROKE[0], even));
   const lines = drawn(pen);
   const wide = digit * wideOf(text);
-  /** The places of a honeycomb this fine that lie under a stroke. */
+  /** The places of a grid this fine that lie under a stroke. */
   const inside = (pitch: number) => {
-    const row = (pitch * Math.sqrt(3)) / 2;
+    const row = pitch;
     const across = Math.ceil(wide / pitch) + 1;
     const down = Math.ceil((high * 1.2) / row) + 1;
     const far = new Float32Array(across * down).fill(Infinity);
@@ -179,12 +179,11 @@ export function write(text: string, n: number, w: number, h: number): Written {
         const from = Math.max(0, Math.ceil((Math.min(y1, y2) - reach) / row));
         const to = Math.min(down - 1, (Math.max(y1, y2) + reach) / row);
         for (let r = from; r <= to; r += 1) {
-          const shift = r % 2 ? 0.5 : 0;
-          const first = (Math.min(x1, x2) - reach) / pitch - shift;
-          const last = (Math.max(x1, x2) + reach) / pitch - shift;
+          const first = (Math.min(x1, x2) - reach) / pitch;
+          const last = (Math.max(x1, x2) + reach) / pitch;
           for (let c = Math.max(0, Math.ceil(first)); c <= last; c += 1) {
             if (c >= across) break;
-            const [x, y] = [(c + shift) * pitch, r * row];
+            const [x, y] = [c * pitch, r * row];
             const t = clamp(((x - x1) * dx + (y - y1) * dy) / long);
             const away = Math.hypot(x - x1 - dx * t, y - y1 - dy * t);
             const k = r * across + c;
@@ -196,12 +195,12 @@ export function write(text: string, n: number, w: number, h: number): Written {
     far.forEach((away, k) => {
       if (away > reach) return;
       const r = Math.floor(k / across);
-      const x = ((k % across) + (r % 2 ? 0.5 : 0)) * pitch;
+      const x = (k % across) * pitch;
       found.push({ x, y: r * row, far: reach > 0 ? away / reach : 0 });
     });
     return found;
   };
-  // The widest honeycomb that still has a place for everyone: about as wide
+  // The widest grid that still has a place for everyone: about as wide
   // as an even share of the strokes' own ground, or finer until all fit.
   const ground = pen * longOf(lines);
   let low = Math.sqrt(ground / Math.max(1, n)) * 0.9;
@@ -224,14 +223,6 @@ export function write(text: string, n: number, w: number, h: number): Written {
   return made;
 }
 
-/** The light falls from the upper left: from pale to deep. */
-const FALL = Array.from({ length: 9 }, (_, i) => {
-  const t = i / 8;
-  const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
-  const [r, g, b] = [mix(255, 243), mix(168, 98), mix(104, 18)];
-  return `#${((r << 16) | (g << 8) | b).toString(16)}`;
-});
-
 /**
  * The number itself, over a line of what was left out, if anything was. The
  * marks stand group by group from left to right.
@@ -243,21 +234,20 @@ export const numeral =
     {
       without,
       call,
-      cells,
     }: {
       /** Marks that belong to the page but are not part of the number. */
       without?: Group;
-      /** One mark that says what it is. */
-      call?: { index: number; text: string; value?: string; go?: StoryGo };
-      cells?: boolean;
+      call?: Call;
     } = {},
   ): Draw =>
   (area, n) => {
     const figure = blank(n);
-    figure.cells = cells;
     const above = call ? 40 : 0;
     const below = without ? (area.phone ? 74 : 86) : 10;
     const members = groups.flatMap((group) => group.members);
+    figure.lead = new Set(members);
+    if (members.length < ENOUGH * text.replace(/\D/g, "").length)
+      return few(figure, text, members, area, call);
     const { seats, pitch, w, h } = write(
       text,
       members.length,
@@ -266,8 +256,7 @@ export const numeral =
     );
     const left = area.x + (area.phone ? (area.w - w) / 2 : 0);
     const top = area.y + above + (area.h - above - below - h) * 0.4;
-    const size = (far: number) =>
-      pitch * (cells ? 0.86 : 1.02 - 0.42 * far * far);
+    figure.alloy = { x: left, y: top, w, h, marks: true };
     // The mark with a name stands on top, where its line reaches it.
     const group = call && groups.find((g) => g.members.includes(call.index));
     if (call && group) {
@@ -283,24 +272,9 @@ export const numeral =
         index,
         left + seats[i].x,
         top + seats[i].y,
-        size(seats[i].far),
+        pitch * 0.88,
       ),
     );
-    const shade = new Map<number, string>();
-    members.forEach((index, i) => {
-      const { x, y } = seats[i];
-      const down = clamp((x / w) * 0.25 + (y / h) * 0.75);
-      shade.set(index, FALL[Math.round(down * (FALL.length - 1))]);
-    });
-    for (const index of without?.members ?? []) shade.set(index, MISSING);
-    figure.heat = (index) => shade.get(index);
-    // A breath runs through the digits from left to right.
-    figure.live = (seconds, out) =>
-      members.forEach((index, i) => {
-        const { x, y, far } = seats[i];
-        const wave = Math.sin(seconds * 1.7 - (x + y * 0.5) * 0.014);
-        out[index * 4 + 2] = size(far) * (0.93 + 0.07 * wave);
-      });
     if (without?.members.length)
       strip(figure, without, area, top + h + (text.includes(",") ? 44 : 30));
     if (call) lead(figure, call, area, top - 30);
@@ -343,15 +317,75 @@ export const numeral =
     }
   };
 
+/** This many marks a digit write a number that can be read. */
+const ENOUGH = 60;
+
+/** The number large, and those it counts in a row under it. */
+function few(
+  figure: ReturnType<typeof blank>,
+  text: string,
+  members: readonly number[],
+  area: Area,
+  call?: Call,
+) {
+  const set = plates(text);
+  if (!set) return rest(figure, area);
+  const step = Math.min(30, (area.w * 0.86) / members.length);
+  const foot = step + (call ? 46 : 12);
+  const unit = Math.min(
+    area.w / set.w,
+    Math.min(320, area.h - foot - 40) / set.h,
+  );
+  // A large plate is cut again, so it stays a pixel.
+  const cut = Math.max(1, Math.round(unit / 9));
+  const side = unit / cut;
+  const [w, h] = [set.w * unit, set.h * unit];
+  const [x, y] = [area.x, area.y + (area.h - h - 40 - foot) * 0.4];
+  figure.alloy = { x, y, w, h, marks: false };
+  figure.seconds = 0.8;
+  figure.under = ({ ink, t, fade, glint, hair }) =>
+    set.at.forEach(([c, r], i) => {
+      for (let k = 0; k < cut * cut; k += 1) {
+        const [px, py] = [
+          c * cut + (k % cut) + 0.5,
+          r * cut + Math.floor(k / cut) + 0.5,
+        ];
+        const [u, v] = [px / cut / set.w, py / cut / ROWS];
+        const seed = i * cut * cut + k;
+        const own = clamp((t * 1.6 - u * 0.35 - grain(seed) * 0.25) / 0.6);
+        if (own <= 0) continue;
+        fade(0.35 + 0.65 * own);
+        const size = side * 0.88 * (0.3 + 0.7 * own);
+        plate(ink, x + px * side, y + py * side, size, hair, u, v, seed, glint);
+      }
+    });
+  const line = y + h + 40 + step / 2;
+  members.forEach((index, i) =>
+    put(figure, index, area.x + (i + 0.5) * step, line, step * 0.62),
+  );
+  if (call) {
+    const at = area.x + (members.indexOf(call.index) + 0.5) * step;
+    const end = at > area.x + area.w / 2;
+    figure.lines.push([at, line + step * 0.31 + 5, at, line + step / 2 + 20]);
+    figure.labels.push({
+      x: at,
+      y: line + step / 2 + 32,
+      text: call.text,
+      value: call.value,
+      go: call.go,
+      members: [call.index],
+      align: end ? "end" : "start",
+      max: end ? at - area.x : area.x + area.w - at,
+    });
+    figure.mark = call.index;
+  }
+  return rest(figure, area);
+}
+
 /** A name, and a line from it down to its mark. */
 function lead(
   figure: ReturnType<typeof blank>,
-  {
-    index,
-    text,
-    value,
-    go,
-  }: { index: number; text: string; value?: string; go?: StoryGo },
+  { index, text, value, go }: Call,
   area: Area,
   y: number,
 ) {

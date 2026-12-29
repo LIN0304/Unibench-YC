@@ -18,10 +18,10 @@
   .release-bar-fill,
   .ev-bar
 ) {
-  mask: var(--comb) 0 0 / auto 100% repeat-x;
+  mask: var(--ticks) 0 0 / auto 100% repeat-x;
 }
 :root .source-health-segment::before {
-  mask: var(--comb) 0 0 / auto 100% repeat-x;
+  mask: var(--ticks) 0 0 / auto 100% repeat-x;
 }
 :root :is(.ov-track i.is-negative, .ev-bar[data-sign="negative"]) {
   mask-position: 100% 0;
@@ -38,14 +38,6 @@
   height: 9px;
   margin-top: -4.5px;
   color: var(--ember);
-  /* A few pixels long, too short for cells: the bar itself ends like one. */
-  clip-path: polygon(
-    0 0,
-    calc(100% - min(100%, 4px)) 0,
-    100% 50%,
-    calc(100% - min(100%, 4px)) 100%,
-    0 100%
-  );
 }
 :root .design-v2 .release-view .release-bar-fill {
   height: 12px;
@@ -67,16 +59,25 @@
   --ev-ink: var(--ember);
 }
 
+/* In a ranking the subject is ember and its rivals are grey: the first of a
+   list, or the model the reader opened. */
+:root .ov-result:not([data-lead]) .ov-track,
+:root .exact-score-bars > button:not(.selected) .exact-score-track {
+  --bar: var(--rival);
+  --ev-ink: var(--rival);
+  --ev-ink-drawn: var(--rival);
+}
+
 /* 2. A strip standing up: a column of counts. */
 :root :is(.ov-column-stack i) {
-  mask: var(--comb-up) 50% 100% / 100% auto repeat-y;
+  mask: var(--ticks-up) 50% 100% / 100% auto repeat-y;
 }
 :root .ov-column-stack .is-missing {
-  mask-image: var(--comb-line);
+  mask-image: var(--ticks-line);
 }
 /* One cell wide, one on top of the other. */
 :root :is(.rc-dl-bar, .jr-dl-bar, .timeline-v2-seg) {
-  mask: var(--cell-full) 50% 100% / 100% auto repeat-y;
+  mask: var(--dot) 50% 100% / 100% auto repeat-y;
 }
 
 /* 3. One cell: a mark beside a name, a lamp, a grip. */
@@ -100,7 +101,7 @@
 :root :is(.ov-post-cat, .jr-pill, .domain-badge)::before,
 :root .rate-ladder-mark:not([data-mark="input"])::before {
   border-radius: 0;
-  mask: var(--cell-full) center / contain no-repeat;
+  mask: var(--dot) center / contain no-repeat;
 }
 :root :is(.ov-more i, .jr-filters button i),
 :root :is(.ov-post-cat, .jr-pill)::before {
@@ -119,12 +120,12 @@
   background: var(--ember);
 }
 :root .ov-legend .is-missing.is-missing {
-  mask-image: var(--cell-line);
+  mask-image: var(--ring);
 }
 
 /* A place in a list, not a value: hollow, in its own ink. */
 :root .design-v2 .release-view .release-domain-label i {
-  mask-image: var(--cell-line);
+  mask-image: var(--ring);
 }
 :root .rate-ladder-key i {
   background: var(--ember);
@@ -138,14 +139,14 @@
 }
 :root .release-option[aria-pressed="false"] .release-option-check {
   background: var(--muted);
-  mask-image: var(--cell-line);
+  mask-image: var(--ring);
 }
 :root :is(.graph-legend i:not(.legend-lineage, .legend-arrow), .mission-phase > .mn-lamp, .dag-node-lamp > i) {
   width: 12px;
   height: 11px;
   border: 0;
   background: var(--muted);
-  mask: var(--cell-line) center / contain no-repeat;
+  mask: var(--ring) center / contain no-repeat;
 }
 :root .dag-node-lamp > i {
   width: 9px;
@@ -158,11 +159,11 @@
 }
 :root .graph-legend .legend-blocked {
   background: var(--negative);
-  mask-image: var(--cell-dash);
+  mask-image: var(--ring-dash);
 }
 :root :is(.mission-phase > .mn-lamp[data-lit], .dag-node-lamp > i[data-on]) {
   background: var(--hot);
-  mask-image: var(--cell-full);
+  mask-image: var(--dot);
 }
 :root :is(.mission-phase.is-failed > .mn-lamp, .dag-node.failed .dag-node-lamp > i) {
   background: repeating-linear-gradient(
@@ -170,11 +171,11 @@
     var(--negative) 0 1.5px,
     transparent 1.5px 3px
   );
-  mask-image: var(--cell-full);
+  mask-image: var(--dot);
 }
 :root .dag-node.blocked .dag-node-lamp > i {
   background: var(--negative);
-  mask-image: var(--cell-dash);
+  mask-image: var(--ring-dash);
 }
 
 /* 4. The section rail: a hairline per section, long and lit where the reader
@@ -210,6 +211,7 @@
 :root .cs-pixel-numeral > i {
   margin: 0.5px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--ember);
   box-shadow: none;
 }

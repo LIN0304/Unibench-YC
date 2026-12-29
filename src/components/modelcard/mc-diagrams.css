@@ -683,6 +683,7 @@
   border: 1px solid transparent;
   border-left: 3px solid var(--mc-domain-drawn, var(--mc-domain));
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--text);
   font-size: 12px;
   line-height: 1.4;
@@ -856,6 +857,7 @@
   margin: 0;
   padding: 7px 10px;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .mc-family-section .mc-fnode .mc-fnode-link .mc-link-name {
   display: flex;
@@ -1304,6 +1306,7 @@
   padding: 0 8px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
@@ -1359,6 +1362,7 @@
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--text);
   font-size: 14px;
   font-weight: 560;

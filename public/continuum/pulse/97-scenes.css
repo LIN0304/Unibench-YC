@@ -54,7 +54,7 @@ body.pulse-enhanced.in-scene :is(.transport:not(:active, :has(:focus-visible)), 
 .sc-stop strong { display: block; margin-block: 0.12em 0.22em; font: 540 max(1.5rem, min(clamp(2.6rem, 11vw, 9rem), 19vh, calc(104vw / var(--n))))/1.04 var(--face); letter-spacing: -0.05em; overflow-wrap: anywhere; }
 .sc-stop p { max-width: 40ch; font: 400 clamp(1.05rem, 1.7vw, 1.6rem)/1.5 var(--font-sans, "Inter Variable", Inter, sans-serif); }
 
-.scene-skip { position: absolute; right: 6vw; bottom: clamp(20px, 4vh, 40px); min-height: 44px; padding: 0 20px; font: 500 0.875rem var(--face); color: var(--mp-strong); background: var(--glass); border: 0; border-radius: var(--round); backdrop-filter: blur(18px); pointer-events: auto; cursor: pointer; }
+.scene-skip { position: absolute; right: 6vw; bottom: clamp(20px, 4vh, 40px); min-height: 44px; padding: 0 20px; font: 500 0.875rem var(--face); color: var(--mp-strong); background: var(--glass); border: 0; border-radius: var(--round); pointer-events: auto; cursor: pointer; }
 /* It comes when the tools have gone, never under them. */
 .scene-skip { opacity: 0; transition: opacity 200ms; }
 .in-scene .scene-skip { opacity: 1; }

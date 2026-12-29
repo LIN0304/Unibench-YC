@@ -112,8 +112,7 @@ export function useLineage(): Story {
       steps.push({
         title: `${line.label} keeps changing.`,
         line: "A score only counts for its own version.",
-        via: "gather",
-        draw: chain(chainOf, { side: 84, grow: true }),
+        draw: chain(chainOf),
         control: (
           <Pick label="Family" value={line.id} onChange={setChosen}>
             {lines.map((f) => (
@@ -126,6 +125,7 @@ export function useLineage(): Story {
       });
     return {
       cells,
+      unit: "test",
       steps,
       asOf,
       everything: "The full graph view.",

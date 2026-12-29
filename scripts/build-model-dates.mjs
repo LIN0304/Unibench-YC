@@ -32,13 +32,13 @@ const confirmed = new Map(
     .map((e) => [e.id, e.placementDate]),
 );
 const dates = {};
-for (const { id, releasedAt } of scores.frontierModels) {
+for (const { id, releasedAt } of scores.openModels) {
   const date = confirmed.get(id) ?? releasedAt;
   if (date) dates[id] = date;
 }
 // The range ends at the newest model with a published number.
 const scored = new Set(
-  scores.scoreObservations
+  scores.openObservations
     .filter((o) => o.value !== null)
     .map((o) => o.modelId),
 );

@@ -88,6 +88,7 @@
   padding: 0 14px;
   border: 1px solid var(--accent);
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--accent-soft);
   color: var(--text-strong);
   font: 600 14px/1.2 var(--sans);
@@ -210,6 +211,7 @@
 /* Chart | Table: one raised pill slides to the chosen view. */
 .mc-results .mc-view.has-sliding-indicator::after {
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0003;
 }
@@ -684,6 +686,7 @@
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: color-mix(in srgb, var(--surface-strong) 60%, transparent);
   color: var(--text);
   font-size: 14px;

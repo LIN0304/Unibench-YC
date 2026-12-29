@@ -133,7 +133,7 @@
           x = mix(x, x2, go); y = mix(y, y2, f * f * (3 - 2 * f)) - Math.sin(Math.PI * f) * h * 0.05; s = mix(s, pile.size * 0.8, go); if (to) { const k = loose(i); x = mix(x, to[0], k); y = mix(y, to[1], k); s = mix(s, to[2], k); }
           cell(x, y, s * (1 + near * 0.5), read ? null : RAMP[3], 1, read ? kind[i] : 1);
         }
-        if (scan > 0 && scan < 1) { const g = ctx.createLinearGradient(edge - w * 0.09, 0, edge, 0); g.addColorStop(0, "rgb(255 138 34 / 0)"); g.addColorStop(1, "rgb(255 138 34 / .22)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(edge - w * 0.09, 0, w * 0.09, h); ctx.fillStyle = HOT; ctx.fillRect(edge, 0, 2, h); }
+        if (scan > 0 && scan < 1) { wake(edge, 0, -w * 0.07, h, EMBER, 1); ctx.globalAlpha = 1; ctx.fillStyle = HOT; ctx.fillRect(edge, 0, 2, h); }
         veil(w / 2, h * (w < 760 ? 0.53 : 0.47), w * (w < 760 ? 0.85 : 0.5), h * (w < 760 ? 0.24 : 0.32), part(p, 0.05, 0.1) * (1 - part(p, 0.48, 0.52)) * 0.92);
         lid(area.top, soft(part(p, 0.49, 0.54)) * (1 - soft(part(p, 0.97, 1))) * 0.96);
         say(1, `Read so far: ${count.format(numeric)} with a number, ${count.format(empty)} without`);
@@ -258,7 +258,7 @@
           if (tall) { const text = `${name(r)}  ${shown(r)}`; label(text, x0, y - s / 2 - 8, { size: 12, color: ink, alpha }); names.push([y - s / 2 - 15, x0 + text.length * 7.2 + 5]); } // a phone has one line for both
           else { label(name(r), x0 - 22, y, { size: Math.min(15 * ui, step * 0.72), align: "right", color: ink, alpha }); label(shown(r), X(r.value) + (on ? s : -s), y, { align: on ? "left" : "right", size: Math.min(14 * ui, step * 0.72), weight: 700, color: on ? HOT : "#8d7a66", alpha }); }
         });
-        const lx = X(line0); ctx.globalAlpha = show; const g = ctx.createLinearGradient(lx - 90, 0, lx, 0); g.addColorStop(0, "rgb(255 208 138 / 0)"); g.addColorStop(1, "rgb(255 208 138 / .14)"); ctx.fillStyle = g; ctx.fillRect(lx - 90, top - 20, 90, foot - top + 20); ctx.fillStyle = LOCK;
+        const lx = X(line0); if (!tall) wake(lx, top - 20, -64, foot - top + 20, LOCK, show); ctx.globalAlpha = show; ctx.fillStyle = LOCK;
         // The line is what goes on: it becomes the cutoff of the last chapter.
         if (gate) { ctx.globalAlpha = 1; ctx.fillRect(mix(lx, gate.x, after) - 1, mix(top - 20, gate.y - gate.h / 2, after), 3, mix(foot + 24 - top, gate.h, after)); return say(3, `${pass} of ${rows.length} pass`); }
         let from = top - 20; for (const [y, end] of names) if (lx > x0 - 5 && lx < end) { ctx.fillRect(lx - 1, from, 3, y - from); from = y + 14; } // the line opens around a name, never runs through it
@@ -270,14 +270,6 @@
 
   /* ---- The canvas ------------------------------------------------------- */
   const canvas = make("canvas", "scene-canvas"), ctx = canvas.getContext("2d");
-  // The light round what is lit: the picture itself, shrunk twice and laid over it. No filter, so it is cheap and every browser has it.
-  const near = make("canvas"), far = make("canvas"), [soft1, soft2] = [near, far].map((c) => c.getContext("2d"));
-  function bloom() {
-    const layer = (pen, from, n) => { const c = pen.canvas, bw = Math.max(1, Math.round(canvas.width / n)), bh = Math.max(1, Math.round(canvas.height / n)); if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; } else pen.clearRect(0, 0, bw, bh); pen.imageSmoothingQuality = "medium"; pen.drawImage(from, 0, 0, bw, bh); };
-    layer(soft1, canvas, 8); soft1.globalCompositeOperation = "source-atop"; soft1.fillStyle = "rgb(210 34 0 / .72)"; soft1.fillRect(0, 0, near.width, near.height); soft1.globalCompositeOperation = "source-over"; layer(soft2, near, 28); // the glow is ember, whatever glows
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-    ctx.globalAlpha = 0.34; ctx.drawImage(near, 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 0.5; ctx.drawImage(far, 0, 0, canvas.width, canvas.height); ctx.restore();
-  }
   let ui = 1; // labels grow with a window larger than a laptop's
   canvas.setAttribute("aria-hidden", "true");
   // The path of a box `pw` by `ph`; `cut` takes its corners off until, at 1, it is a cell of the honeycomb.
@@ -290,12 +282,17 @@
   const cell = (x, y, s, color, alpha = 1, mark = 0) => {
     if (alpha <= 0.004 || s <= 0) return;
     ctx.globalAlpha = alpha;
-    if (color) { ctx.fillStyle = color; if (s < 3) ctx.fillRect(x - s / 2, y - s / 2, s, s); else { hexed(x, y, s * SIDE, s); ctx.fill(); } return; }
+    if (color) { ctx.fillStyle = color; if (s < 3) ctx.fillRect(x - s / 2, y - s / 2, s, s); else { hexed(x, y, s * SIDE, s); ctx.fill(); if (s > 8) shade(x, y, s, alpha); } return; }
     // Without a number: hollow; dashed when it was plotted without one; slashed when it does not apply.
     const b = Math.max(1, s * 0.12), t = s - b; ctx.strokeStyle = MISSING; ctx.lineWidth = b; if (mark === 2 && s > 5) ctx.setLineDash([s * 0.29, s * 0.2]);
     hexed(x, y, t * SIDE, t); if (mark === 3) { ctx.moveTo(x - t * SIDE / 4, y + t / 2); ctx.lineTo(x + t * SIDE / 4, y - t / 2); } ctx.stroke(); if (mark === 2) ctx.setLineDash([]);
   };
-  const dot = (x, y, r, color, alpha = 1) => { if (alpha <= 0.004 || r <= 0) return; ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (color) { ctx.fillStyle = color; ctx.fill(); } else { ctx.strokeStyle = MISSING; ctx.lineWidth = Math.max(1, r * 0.2); ctx.stroke(); } };
+  // One key light, from above: the lower half of a cell large enough to have a form stands in its own shade. The edge between them is hard.
+  const shade = (x, y, s, alpha) => { const a = (s * SIDE) / 2, b = s / 2; ctx.globalAlpha = alpha * 0.3; ctx.fillStyle = "#050403"; ctx.beginPath(); ctx.moveTo(x - a, y); ctx.lineTo(x + a, y); ctx.lineTo(x + a / 2, y + b); ctx.lineTo(x - a / 2, y + b); ctx.closePath(); ctx.fill(); };
+  // What a moving line leaves behind it: five bars, thinner and further apart the longer ago it passed.
+  const wake = (x, y, long, high, color, alpha) => { if (alpha <= 0.004) return; ctx.fillStyle = color; for (let n = 1; n <= 5; n++) { ctx.globalAlpha = alpha * (0.34 - n * 0.055); ctx.fillRect(x + (long * n * (n + 1)) / 30, y, Math.max(1, 6 - n), high); } };
+  // A value: a cell, `r` from its middle to a flat side.
+  const dot = (x, y, r, color, alpha = 1) => { if (alpha <= 0.004 || r <= 0) return; ctx.globalAlpha = alpha; if (r < 1.5) { if (color) { ctx.fillStyle = color; ctx.fillRect(x - r, y - r, r * 2, r * 2); } return; } hexed(x, y, r * 2 * SIDE, r * 2); if (color) { ctx.fillStyle = color; ctx.fill(); if (r > 3.5) shade(x, y, r * 2, alpha); } else { ctx.strokeStyle = MISSING; ctx.lineWidth = Math.max(1, r * 0.2); ctx.stroke(); } };
   // A value on its scale: a line of small dots from the zero, and one large dot at the value itself. The page draws its bars the same way (98-chapters.css).
   const STEP = 9, HEAD = 20;
   const track = (from, to, y, head, mine, alpha = 1) => { // the selected one is cream once the reader has chosen it, as on the page
@@ -318,7 +315,7 @@
     if (alpha <= 0.01) return; ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.font = `${weight === 700 ? 560 : weight} ${size.toFixed(1)}px "Inter Variable", Inter, system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
     if (squash < 1) { const k = 1 - squash; ctx.save(); ctx.translate(x, y); ctx.transform(mix(1, 0.866, k), 0.5 * k, -0.866 * k, mix(1, 0.5, k), 0, 0); ctx.fillText(text, 0, 0); ctx.restore(); } else ctx.fillText(text, x, y);
   };
-  // Words that stand on a full wall: the cells go out behind them. (Painted over, they would still feed the glow.)
+  // Words that stand on a full wall: the cells go out behind them. (Cut away, not painted over: the ground behind them moves.)
   const veil = (x, y, rx, ry, alpha) => { if (alpha <= 0) return; ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.translate(x, y); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgb(0 0 0 / ${alpha})`); g.addColorStop(0.55, `rgb(0 0 0 / ${alpha * 0.86})`); g.addColorStop(1, "rgb(0 0 0 / 0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); };
   // The same for words at the top: quiet ground down to `foot`, then the picture again.
   const lid = (foot, alpha) => { if (alpha <= 0) return; const down = foot + Math.max(48, h * 0.09), g = ctx.createLinearGradient(0, 0, 0, down); g.addColorStop(0, `rgb(0 0 0 / ${alpha})`); g.addColorStop((foot - 20) / down, `rgb(0 0 0 / ${alpha * 0.94})`); g.addColorStop(1, "rgb(0 0 0 / 0)"); ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, down); ctx.restore(); };
@@ -510,13 +507,13 @@
     if (!at || at.scene < 0) {
       if (open >= 0) close(); away(at?.tail ? landing(at.tail) : 0);
       const k = at && !at.tail && at.read > 0.004 ? at.act : -1, chapter = chapters[k]; if (within >= 0 && within !== k) hush(); if (!chapter) return;
-      if (w !== view.w || h !== view.h) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); bloom(); return;
+      if (w !== view.w || h !== view.h) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); return;
     }
     if (within >= 0) hush();
     if (at.scene !== open) { if (open >= 0) close(); open = at.scene; p = goal; written = ""; sections[open].classList.add("on"); sections[open].setAttribute("aria-label", SCENES[open].label); sections[open].stage.inert = false; }
     const dt = Math.min(64, now - was || 16); was = now; p = Math.abs(goal - p) > 0.45 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 70)); if (Math.abs(goal - p) < 0.0004) p = goal;
     if (w !== view.w || h !== view.h) { size(); written = ""; kept.length = 0; }
-    const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); bloom(); speak(scene, p);
+    const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); speak(scene, p);
     canvas.style.opacity = (soft(part(p, 0, 0.035)) * left).toFixed(3); sections[open].stage.style.opacity = leaving ? (1 - clamp(at.tail / 0.12)).toFixed(3) : ""; sections[open].stage.inert = leaving;
     body.classList.toggle("in-scene", p > 0.03 && !leaving); away(leaving ? landing(at.tail) : soft(part(p, 0, 0.08)));
     if (p !== goal || !look.again || (landed(open) && look.down < 2)) kick();
@@ -536,7 +533,7 @@
   set();
   document.fonts?.load('560 20px "Inter Variable"').then(kick, () => {});
   globalThis.__PULSE_SCENES__ = {
-    paint: { cell, dot, hive, hexed, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui: () => ui },
+    paint: { cell, dot, wake, hive, hexed, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui: () => ui },
     view, placed: () => placed, marks: (k) => kept[k], risen: () => risen, pageFor, chapters: (list) => { chapters = list; kick(); }, kick,
     state: () => ({ live, scene: open, p, goal }), cost: (k, at) => { if (!w) size(); write(k); const t = performance.now(); for (let i = 0; i < 20; i++) { ctx.clearRect(0, 0, w, h); SCENES[k].draw(at, w, h, say(SCENES[k]), SCENES[k].area, SCENES[k].tags, SCENES[k].stops, hand); speak(SCENES[k], at + i * 1e-4); } return (performance.now() - t) / 20; }, at: (k, part) => { const o = app.getOffsets(); const from = knots[k][1] + LEAD * H; return o[k] + from + part * (knots[k][3] - from); } };
 })();

@@ -362,53 +362,25 @@
 }
 
 /* 4b. The bars on a phone ------------------------------------------------------ */
-/* The strip names every chapter; what does not fit is one swipe away, and
-   the fade at its end says so. */
+/* The strip holds every chapter: a cell each, and the open one says its
+   name (20-chrome.css). Nothing is past the edge. */
 @media (max-width: 760px) {
   body.pulse-enhanced[data-pj-chrome="home"] .side-index {
-    gap: 0;
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    scroll-padding-inline: 48px;
+    gap: 1px;
+    padding-inline: min(var(--pj-edge), 12px);
+    overflow: hidden;
   }
-  body.pulse-enhanced[data-pj-chrome="home"] .side-index::-webkit-scrollbar {
-    display: none;
-  }
-  body.pulse-enhanced[data-pj-chrome="home"] .side-index::after {
-    content: "";
-    position: sticky;
-    z-index: 3;
-    top: 0;
-    right: calc(-1 * var(--pj-edge-end));
-    bottom: auto;
-    left: auto;
-    flex: none;
-    width: 40px;
-    height: 100%;
-    margin-left: -20px;
-    background: linear-gradient(90deg, transparent, var(--bg));
-    pointer-events: none;
-  }
-  body.pulse-enhanced[data-pj-chrome="home"] .side-index button,
-  body.pulse-enhanced[data-pj-chrome="home"] .side-index button[aria-current="true"] {
-    flex: none;
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button {
+    flex: 1 1 0;
     min-width: 0;
-    padding: 0 10px;
-  }
-  body.pulse-enhanced[data-pj-chrome="home"] .side-index button .pulse-index-name {
-    position: static;
-    display: inline;
     padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    color: inherit;
-    font: 400 13px/1 var(--face);
-    letter-spacing: 0;
-    opacity: 1;
-    transform: none;
-    translate: none;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button[aria-current="true"] {
+    flex: 0 0 auto;
+    padding: 0 16px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button:not([aria-current="true"]) .pulse-index-name {
+    display: none;
   }
   /* The tools stand on the screen's foot from edge to edge, in the text's own
      column: five controls of one height, none across the frame. */
@@ -487,15 +459,8 @@
   }
   .pulse-enhanced.cinematic:not(.read-mode) .panel.context .matrix-caption > .context-tools {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 6px;
-    margin-inline: calc(-1 * var(--pj-cc-pad));
-    padding-inline: var(--pj-cc-pad);
-    overflow-x: auto;
-    scrollbar-width: none;
-    scroll-padding-inline: var(--pj-cc-pad);
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
   }
   .pulse-enhanced .panel.context .context-tools > button {
     flex: none;

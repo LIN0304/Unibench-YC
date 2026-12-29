@@ -106,6 +106,7 @@
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
@@ -124,6 +125,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--pill);
 }
 .jr-filters button small {
@@ -139,12 +141,13 @@
   background: var(--text-strong);
 }
 .jr-filters button[aria-pressed="true"] small {
-  color: var(--bg);
+  color: inherit;
 }
 /* One selected surface travels between categories (useSlidingIndicator).
    Until it is placed, the chip draws its own. */
 .jr-filters.has-sliding-indicator::after {
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--text-strong);
 }
 .jr-filters:is([data-indicator="placed"], [data-indicator="ready"])
@@ -162,6 +165,7 @@
 /* The ring follows the chip's pill rather than polish.css's 4px corner. */
 .design-v2 .jr-filters button:focus-visible {
   border-radius: var(--round);
+  corner-shape: round;
 }
 .jr-filters[data-indicator="ready"] button {
   transition:
@@ -192,6 +196,7 @@
   padding: 0 42px 0 38px;
   border: 1px solid var(--rule-hi);
   border-radius: var(--round);
+  corner-shape: round;
   outline: 0;
   background: var(--surface-sunken);
   color: var(--text-strong);
@@ -205,6 +210,7 @@
 .design-v2 .jr .jr-search input:focus-visible {
   border-color: var(--line-strong);
   border-radius: var(--round);
+  corner-shape: round;
 }
 .jr-search input::placeholder {
   color: var(--subtle);
@@ -217,6 +223,7 @@
   width: 26px;
   height: 26px;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
 }
 .jr-search button:hover {
@@ -233,6 +240,7 @@
   width: fit-content;
   padding: 3px 9px 3px 7px;
   border-radius: var(--round);
+  corner-shape: round;
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-label);
@@ -351,6 +359,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--cat);
 }
 .jr-cover-word {
@@ -428,8 +437,8 @@
   overflow: hidden;
   margin-bottom: 28px;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
@@ -555,8 +564,8 @@
   height: 100%;
   overflow: hidden;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
@@ -641,6 +650,7 @@
   min-height: 36px;
   padding: 0 12px 0 8px;
   border-radius: var(--round);
+  corner-shape: round;
   font-size: 14px;
   font-weight: 400;
   color: var(--text);
@@ -686,6 +696,7 @@
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background-color: var(--fill);
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
@@ -1002,8 +1013,8 @@
    the caption carries the same word for assistive technology. */
 .jr-code {
   overflow: hidden;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--control-radius);
   background: var(--surface-sunken);
 }
@@ -1030,8 +1041,8 @@
 .jr-table {
   overflow-x: auto;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background: var(--surface);
   scrollbar-width: thin;
@@ -1237,6 +1248,7 @@
   padding: 8px 14px 8px 10px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   transition:
     background-color var(--dur-fast) ease,
@@ -1256,6 +1268,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--round);
+  corner-shape: round;
 }
 /* The ring is drawn by the focused link's own hit area, which is the whole
    chip, so amber sits on the focused control and nowhere else. */
@@ -1344,10 +1357,10 @@
   display: grid;
   gap: 6px;
   padding: 18px 20px;
-  border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--round);
+  corner-shape: round;
   text-align: left;
   background: var(--surface);
   transition: background-color var(--motion-ack) var(--ease-standard);
@@ -1499,8 +1512,8 @@
   padding: 22px 22px 20px;
   overflow: hidden;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
@@ -1579,8 +1592,8 @@
   gap: 14px;
   padding: 20px;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background-color: var(--surface);
   color: inherit;
@@ -1603,6 +1616,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
+  corner-shape: round;
   font-size: 14px;
   font-weight: 600;
   color: var(--muted);
@@ -1611,8 +1625,8 @@
   background: var(--fill);
 }
 .jr-step.is-next .jr-step-n {
+  background: #3a2414;
   color: var(--text-strong);
-  box-shadow: inset 0 0 0 1px var(--rule-hi);
 }
 .jr-step-state {
   font-size: var(--type-label);
@@ -1665,8 +1679,8 @@
 .jr-desk-list {
   overflow: hidden;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background: var(--surface);
 }
@@ -1907,8 +1921,8 @@
   margin-top: 48px !important;
   padding: 22px;
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background: var(--surface);
 }
@@ -2023,6 +2037,7 @@ a.jr-fig {
   width: 4px;
   height: 4px;
   border-radius: 50%;
+  corner-shape: round;
   /* Even and neutral: a kind glyph, not a level meter, so it never reads as
      "full" beside a count of 0. */
   background: var(--muted);

@@ -161,6 +161,7 @@ body {
   background: var(--surface);
   border-color: var(--line);
   border-radius: var(--round);
+  corner-shape: round;
   padding: 7px 10px;
 }
 .command-label {
@@ -268,6 +269,7 @@ body {
 }
 .design-v2 .button {
   border-radius: var(--round);
+  corner-shape: round;
   border-color: var(--line-strong);
   background: var(--surface);
   min-height: 40px;
@@ -361,10 +363,12 @@ body {
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   padding: 3px;
 }
 .design-v2 .segmented-control button {
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
 }
 .design-v2 .segmented-control button[aria-pressed="true"],
@@ -420,6 +424,7 @@ body {
   background-color: var(--surface-muted);
   border-color: var(--line-strong);
   border-radius: var(--round);
+  corner-shape: round;
 }
 .design-v2 .search-field:focus-within {
   border-color: var(--accent);
@@ -437,6 +442,7 @@ body {
 }
 .design-v2 .inspector .evidence-pill {
   border-radius: var(--round);
+  corner-shape: round;
 }
 .design-v2 .source-card {
   transition:
@@ -502,7 +508,6 @@ body {
 }
 .design-v2 .native-dialog::backdrop {
   background: #0e0804d9;
-  backdrop-filter: blur(5px);
 }
 .design-v2 .modal-header {
   border-color: var(--line);
@@ -879,7 +884,7 @@ body {
 }
 
 /* The journal and the instruments share one navigation and material system. */
-.app-shell.design-v2 { --rail-width: 224px; }
+.app-shell.design-v2 { --rail-width: 236px; }
 .design-v2 .icon-rail {
   align-items: stretch;
   padding: 0 12px;
@@ -962,7 +967,7 @@ body {
 .design-v2[data-workspace="explore"] { --sidebar-width: 208px; }
 .mobile-menu-heading, .navigation-dismiss { display: none; }
 @media (min-width: 1101px) and (max-width: 1450px) {
-  .app-shell.design-v2 { --rail-width: 216px; }
+  .app-shell.design-v2 { --rail-width: 220px; }
   .design-v2 .status-pill { display: none; }
   .design-v2 .main-content, .design-v2.model-shell .models-page { padding-inline: 24px; }
 }
@@ -1004,7 +1009,7 @@ body {
   .design-v2 .mobile-global-nav .nav-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; text-align: left; }
   .design-v2 .mobile-global-nav .nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-dark); }
   .design-v2 .mobile-global-nav .rail-section-label { margin: 0 0 5px; }
-  .design-v2 .navigation-dismiss { display: block; position: fixed; inset: 62px 0 0; z-index: 33; background: #140b04b3; backdrop-filter: blur(3px); }
+  .design-v2 .navigation-dismiss { display: block; position: fixed; inset: 62px 0 0; z-index: 33; background: #140b04b3; }
   .design-v2 .compare-tray { left: 16px; right: 16px; }
 }
 @media (max-width: 760px) {

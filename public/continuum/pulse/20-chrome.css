@@ -478,9 +478,7 @@ body.pulse-enhanced .side-index.pj-ind-jump::before {
     padding: 0 var(--pj-edge-end) 0 var(--pj-edge);
     transform: none;
     border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    background: var(--bg);
   }
   body[data-pj-chrome="home"] .side-index::after {
     content: none;
@@ -638,8 +636,6 @@ body.read-mode[data-pj-chrome="home"] .side-index {
 }
 body.read-mode[data-pj-chrome="home"] .masthead {
   background: var(--bg);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 /* The studio stepper: the same indicator, horizontal. The current step no
@@ -1156,7 +1152,6 @@ body[data-pj-motion="on"] #tool-dialog :is(.dialog-header button, .pj-tool-butto
 }
 .pulse-enhanced #tool-dialog::backdrop {
   background: rgba(10, 5, 2, 0.88);
-  backdrop-filter: none;
 }
 /* Enter: the pinned keyframes on the disclose token, filling backwards only
    (a filling animation would keep the exit transition from starting). Exit:
@@ -1863,7 +1858,7 @@ body[data-pj-motion="on"] #hover-card:not([hidden]) {
   min-height: 32px;
   padding: 0 12px;
   border-color: var(--line);
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  background: var(--surface);
   color: var(--text);
   font: 540 14px/1 var(--sans);
 }

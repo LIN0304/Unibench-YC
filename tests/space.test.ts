@@ -1,4 +1,7 @@
+import "./clock";
 import { describe, expect, it } from "vitest";
+import { readAt } from "../src/front/data.json";
+import { PUBLIC_DAYS } from "../src/lib/sixtyDays";
 import {
   FIRST,
   LAST,
@@ -46,11 +49,12 @@ describe("the numbers", () => {
     expect(valueWords(unpriced, "price")).toBe("No price found");
   });
 
-  it("opens on the last three months", () => {
-    expect(RECENT.to).toBe(LAST);
-    expect(RECENT.to - RECENT.from).toBeGreaterThanOrEqual(89);
-    expect(RECENT.to - RECENT.from).toBeLessThanOrEqual(92);
-    expect(recent.length).toBeGreaterThan(20);
+  it("opens on the last sixty days, counted from today", () => {
+    // The day a model comes out is the first of its sixty.
+    const day = Date.parse(readAt) / 864e5;
+    expect(RECENT.from).toBe(day - PUBLIC_DAYS + 1);
+    expect(day - RECENT.to).toBeLessThan(10);
+    expect(recent.length).toBeGreaterThan(15);
     expect(recent.every((model) => within(model, RECENT))).toBe(true);
   });
 
@@ -91,7 +95,7 @@ describe("what the page says", () => {
     );
     // "Under three years".
     expect((last.day - first.day) / 365.25).toBeLessThan(3);
-    // "Old models cost more for less": most of them, counted here again.
+    // "Most old models cost more for less", counted here again.
     const old = models.filter(
       (model) => model.day < RECENT.from && model.price && model.scores.maths,
     );
@@ -109,7 +113,7 @@ describe("what the page says", () => {
       beaten: beaten.length,
     });
     expect(said("price")).toContain(`${beaten.length} of ${old.length} older`);
-    expect(beaten.length / old.length).toBeGreaterThan(0.8);
+    expect(beaten.length / old.length).toBeGreaterThan(0.55);
     // "Some can reason but know little."
     expect(story.gap.scores.maths![0]).toBeGreaterThan(70);
     expect(story.gap.scores.facts![0]).toBeLessThan(25);

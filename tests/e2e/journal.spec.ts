@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { fixtureSources } from "../score-fixture";
+import { fixtureSources, isOpenRelease } from "../score-fixture";
 
 // Seven repository articles, the essays in content/journal, one release
 // roundup and one digest per imported report.
@@ -11,7 +11,7 @@ const essays = readdirSync(resolve("content/journal")).filter((f) =>
 const posts = 7 + essays + 1 + fixtureSources.length;
 const releases = JSON.parse(
   readFileSync(resolve("data/frontier/registry.json"), "utf8"),
-).models.length as number;
+).models.filter(isOpenRelease).length as number;
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
@@ -78,7 +78,7 @@ test("the masthead is a title, a sentence and four real counts, with nothing dra
   ).toHaveCount(0);
 });
 
-test("article prose is Inter at 17px on a 68ch measure; headings are Plex Mono", async ({
+test("article prose is Inter at 17px on a 68ch measure; headings are the display serif", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=journal&post=when-a-model-leaves-the-api");
@@ -110,7 +110,7 @@ test("article prose is Inter at 17px on a 68ch measure; headings are Plex Mono",
       .locator(selector)
       .first()
       .evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(family, selector).toMatch(/^"Inter Variable"/);
+    expect(family, selector).toMatch(/^"Newsreader Display"/);
   }
   // Six sections, one fuel cell each, named by their headings.
   await expect(page.locator(".jr-prose h2")).toHaveCount(6);

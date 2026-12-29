@@ -11,7 +11,6 @@ import {
   ArrowDown,
   ArrowDownToLine,
   ArrowUpRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Grid2X2,
@@ -396,10 +395,6 @@ export default function KineticObservatory({
                 </option>
               ))}
           </select>
-          {/* The select draws no arrow of its own (a native arrow sits
-              inside its text box and can cut a count): this one sits in
-              its padding. */}
-          <ChevronDown size={15} aria-hidden="true" />
         </label>
         <div className="obs-ledger-actions">
           <button

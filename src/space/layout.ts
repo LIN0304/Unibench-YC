@@ -4,8 +4,8 @@
  * x to the right, y up, z towards the reader's left when they look from the
  * side. Pure functions, so the tests can hold them to the data.
  */
-import { FIRST, LAST, makers, models, valueOn, within } from "./data";
-import type { AxisId, Range, SpaceModel, TestId } from "./data";
+import { FIRST, LAST, NONE, inView, makers, models, valueOn } from "./data";
+import type { Added, AxisId, Range, SpaceModel, TestId } from "./data";
 import { DOT_FORM } from "./gl";
 
 /** How thick a model is in the first act, for its width. */
@@ -230,6 +230,7 @@ export function layoutOf(
   axes: Axes,
   range: Range,
   room: Room,
+  added: Added = NONE,
 ): Layout {
   const at = new Float32Array(models.length * 3);
   const size = new Float32Array(models.length);
@@ -267,7 +268,7 @@ export function layoutOf(
       at[i] = loomX(test, room);
       at[i + 1] = along("y", test, room, model.scores[test]![0] / 100);
       at[i + 2] = -along("z", "date", room, time(model.day));
-      size[model.index] = within(model, range) ? lit * 0.7 : old * 0.5;
+      size[model.index] = inView(model, range, added) ? lit * 0.7 : old * 0.5;
     }
     return { at, size, form: DOT_FORM };
   }
@@ -292,7 +293,7 @@ export function layoutOf(
               (side / 2 - 8 - luck(model.index + d * 311) * (shelf(room) - 22));
       } else at[i + d] = along(dim, axis, room, scale[dim](value));
     });
-    size[model.index] = !stands ? 0 : within(model, range) ? lit : old;
+    size[model.index] = !stands ? 0 : inView(model, range, added) ? lit : old;
   }
   return { at, size, form: DOT_FORM };
 }

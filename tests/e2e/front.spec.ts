@@ -228,7 +228,7 @@ test("the scroll walks the same picture through every scene", async ({
   await expect.poll(at).toBeCloseTo(1, 1);
   const names = page.locator(".front-names");
   await expect(names).toContainText(`$${older[3]}`);
-  await expect(names).toContainText(`$${Number(newer[3]).toFixed(2)}`);
+  await expect(names).toContainText(`$${newer[3]}`);
   await rest(page, 2);
   await expect.poll(at).toBeCloseTo(2, 1);
   await expect(page.locator(".front-number")).toHaveText(

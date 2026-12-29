@@ -1,0 +1,272 @@
+/*
+ * Every release since ChatGPT (EveryRelease.tsx): the number, the choices,
+ * the hive and the one cell being read. On a desktop the hive stands beside
+ * its choices and both fit the window; on a phone it comes after them.
+ */
+.hive {
+  display: grid;
+  gap: 24px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-prose);
+}
+.hive :is(h1, h2, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+.hive ul {
+  list-style: none;
+}
+.hive > * {
+  min-width: 0;
+}
+.hive h1 {
+  display: grid;
+  gap: 2px;
+  outline: none;
+}
+.hive-number {
+  color: var(--ember);
+  font: 400 clamp(92px, 26vw, 140px) / 0.9 var(--font-display);
+}
+.hive-title {
+  color: var(--text-strong);
+  font: 400 clamp(28px, 7vw, 40px) / 1.08 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.hive-head p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.hive .hive-live {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  align-items: baseline;
+  gap: 9px;
+  margin-top: 8px;
+  color: var(--text);
+}
+.hive-live::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--subtle);
+}
+.hive-live[data-status="ready"]::before {
+  background: linear-gradient(var(--flare) 50%, #a8480a 50%);
+  animation: hive-tick 2s steps(1) infinite;
+}
+@keyframes hive-tick {
+  50% {
+    background: linear-gradient(var(--hot) 50%, #ebe3dc 50%);
+  }
+}
+
+.hive-controls {
+  display: grid;
+  gap: 18px;
+}
+.hive-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hive .cs-hex {
+  flex: 0 0 auto;
+  border: 0;
+}
+.hive .cs-hex:disabled {
+  color: var(--missing);
+  cursor: default;
+}
+.hive .cs-hex svg {
+  display: inline;
+  vertical-align: -2px;
+}
+.hive .cs-hex i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--bead);
+}
+
+.hive-picture {
+  position: relative;
+}
+/* The paper it is drawn on. */
+.hive-picture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper) 50% 0;
+  -webkit-mask: radial-gradient(closest-side, #000 60%, transparent);
+  mask: radial-gradient(closest-side, #000 60%, transparent);
+  pointer-events: none;
+}
+.hive-picture canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  font-family: var(--font-prose);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.hive-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+.hive-card .cs-hex {
+  width: 48px;
+  min-height: 42px;
+  padding: 0;
+}
+.hive-card p {
+  display: grid;
+  gap: 2px;
+  min-height: 72px;
+  align-content: center;
+  text-align: center;
+}
+.hive-card strong {
+  color: var(--text-strong);
+  font: 400 24px/1.15 var(--font-display);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.hive-card span {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.hive :is(.hive-card, .deck-held) a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hi);
+  text-underline-offset: 3px;
+}
+.hive :is(.hive-card, .deck-held) a svg {
+  display: inline;
+  margin-left: 2px;
+  color: var(--ember-text);
+  vertical-align: -1px;
+}
+.hive h2 {
+  margin: 26px 0 8px;
+  color: var(--text-strong);
+  font: 400 24px/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.hive li button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule-lo);
+  background: none;
+  color: var(--text-strong);
+  font: 500 15px/1.35 var(--font-prose);
+  text-align: left;
+  cursor: pointer;
+}
+.hive li button span + span {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.hive li button[aria-pressed="true"] {
+  border-bottom-color: var(--lock);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hive li button:hover {
+    border-bottom-color: var(--ember);
+  }
+}
+.hive-none {
+  color: var(--muted);
+}
+.hive-foot {
+  display: grid;
+  gap: 0;
+}
+.hive :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 3px;
+}
+
+@media (max-width: 999.9px) {
+  .hive .cs-hex {
+    min-height: 44px;
+  }
+}
+/* On a phone the years stand in one line, without their counts. */
+@media (max-width: 559.9px) {
+  .hive {
+    gap: 20px;
+  }
+  .hive-controls {
+    gap: 14px;
+  }
+  .hive-years {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .hive-years .cs-hex {
+    padding: 0 12px;
+  }
+  .hive-years .hive-wide,
+  .hive .hive-years small {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .hive {
+    grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 48px;
+    padding: 36px 40px 72px;
+  }
+  .hive > * {
+    grid-column: 1;
+  }
+  .hive-picture {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    position: sticky;
+    top: 84px;
+    align-self: start;
+  }
+  .hive-number {
+    font-size: clamp(120px, 10vw, 152px);
+  }
+  .hive-title {
+    font-size: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hive-live::before {
+    animation: none;
+  }
+}
+:root.motion-reduced .hive-live::before {
+  animation: none;
+}

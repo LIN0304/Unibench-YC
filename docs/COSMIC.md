@@ -1,6 +1,6 @@
 # Cosmic: UniBench's instrument design rules
 
-One idea holds the whole site together: **light in the dark**. The ground is nearly black. Data is the only thing that gives light, and it gives it in one colour, the company's ember. Everything else, the words, the buttons and the panels, is one typeface, Inter, on quiet glass with round corners. Data is drawn in the same warm family. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
+One idea holds the whole site together: **light in the dark**. The ground is nearly black. Data is the only thing that gives light, and it gives it in one colour, the company's ember. Everything else, the words, the buttons and the panels, is one typeface, Inter, on quiet plates cut like the cells of a honeycomb. Data is drawn in the same warm family. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
 
 The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in the code and which tests enforce it.
 
@@ -11,9 +11,11 @@ The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in
 | Tokens | `src/cosmic/tokens.css` | Colour, type, space, line and motion tokens; the legacy aliases; the metric-matched fallback face for code |
 | Base | `src/cosmic/base.css` | The ground (one flat colour), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
 | Primitives | `src/cosmic/primitives.css` | Panel skins, meters, numerals, the `cs-` control, table, tooltip, panel and empty-state skins, round corners, and the plain-case regions (last rule) |
-| Motion | `src/cosmic/motion.css` | Keyframes (honeycomb arrival, lock flash, power-on, loading cell) and the reduced-motion net |
-| Honeycomb | `src/cosmic/comb.css`, `src/cosmic/combMask.ts` | Every bar, meter, legend mark and arrival in honeycomb. `combMask.ts` works out the stencils; the sheets carry them as data URIs (`--comb`, `--cell-full`, `--cell-line`, `--cell-dash`), and `tests/comb-mask.test.ts` holds the two together, in Frontier Pulse too |
-| Light | `src/space/lens.ts` | The one lens every picture is seen through: bloom, depth of field and film. The home page, the Model space, the film (`src/space/gl.ts`) and the simple pages (`src/story/solid.ts`) all end in it |
+| Motion | `src/cosmic/motion.css` | Keyframes (a block's arrival, lock flash, power-on, loading cell) and the reduced-motion net |
+| Marks and bars | `src/cosmic/comb.css`, `src/cosmic/stencils.ts` | Every bar, meter and legend mark. `stencils.ts` works out the stencils; the sheets carry them as data URIs (`--ticks`, `--ticks-up`, `--ticks-line`, `--dot`, `--ring`, `--ring-dash`), and `tests/stencils.test.ts` holds the two together, in Frontier Pulse too |
+| Light | `src/space/lens.ts` | The one lens every picture is seen through: it prints light as film does, black staying black and orange orange. Nothing spreads: light ends where a face ends. The home page, the Model space and the film (`src/space/gl.ts`) end in it |
+| Control kit | `src/cosmic/kit.css`, `public/continuum/pulse/99-kit.css` | The one capsule every control is, its states, the corners (`--panel-radius`, `--control-radius`, `--round`) and what is set in the serif. It loads after every other sheet |
+| Numbers | `src/cosmic/pixelAlloy.ts`, `PixelNumber.tsx` | Digits laid from plates of metal, for a number that stands alone |
 | Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
 | Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `CHOSEN`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
 | Pure helpers | `src/cosmic/{pixelGrammar,hash01}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
@@ -87,7 +89,7 @@ The shape can be any of these:
 - a 2 px focus ring;
 - the reticle.
 
-**The primary action is ember.** One button in a view may be filled, and it is filled with the company's own colour, dark ink on it (`--accent-button`, `--on-accent`). Every other button is quiet glass (`--fill`).
+**The primary action is ember.** One button in a view may be filled, and it is filled with the company's own colour, dark ink on it (`--accent-button`, `--on-accent`). Every other button is a dark plate with a bevelled copper edge.
 
 **On a painted map** (the observatory, the galaxy, the score stage) many marks are pale, so the ring round the chosen one is `CHOSEN`, the same `#ff8f3a` as `--ember-text`, 2 px wide. It never fills a mark.
 
@@ -168,7 +170,7 @@ The story wears the same system in two sheets, loaded after the older ones. `pub
 - `--accent` is the LOCK: cream marks the reader's place, choice and focus; the primary action is an ember pill. The canvas draws neutral marks in ember through `__PULSE_INK__`.
 - A chapter opens with its number and name and a title in two inks, strong and quiet. All of it ends inside the chapter's 800 ms. No brackets, dashes or capitals.
 - **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does. The chapter strip names every chapter and scrolls, with the current one in the middle; the tools stand on the screen's foot from edge to edge; and the first chapter prints no name on its canvas, where the arcs would strike it through.
-- **Whole ink.** No headline, figure or bar is cut by lines. Counts and shares are honeycomb.
+- **Whole ink.** No headline, figure or bar is cut by lines. A share is a row of ticks, a count a field of cells.
 - **One statement per fact.** Scenario states its cutoff once, over the scale it is drawn on. Its labels are everyday words (score cutoff, models per item, checks per item, retries per item), and the arithmetic is written out under the plan. On a phone the results that pass and the most calls and cost a plan can take stay in view, in a strip under the bars, while the sheet is used. No number is ever cut short: `tests/e2e/pulse-compose.spec.ts` holds the largest amounts to their places at 320, 360 and 393 px.
 - **The company mark** (`docs/brand/README.md`) is ember with one white-hot tile (`--hot`), never cream: cream in the chrome is the reader's place.
 - A result that starts to pass the cutoff lights once in cream and settles to its own ink. A primary button is an ember pill, and it gives a little when pressed.
@@ -176,8 +178,9 @@ The story wears the same system in two sheets, loaded after the older ones. `pub
 
 ## Type
 
-Inter sets everything: titles large, tight and medium-weight (540 to 640), sentences and labels quiet and regular. A title may be said in two inks, the point in `--text-strong` and the rest in `--subtle`.
+Newsreader sets what is large: titles, chart names and numbers that stand alone, in its one weight, 400. Inter sets sentences, labels, tables and controls, quiet and regular. A title may be said in two inks, the point in `--text-strong` and the rest in `--subtle`.
 
+- **`--font-display`:** Newsreader at its display cut (OFL, `public/fonts/`), 20 px and up. Never in a table, a control or a sentence.
 - **`--font-prose`:** Inter Variable, also `--sans`, bundled with the site.
 - **`--font-mono`:** `"IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, …`, for text that is code and for the old field's glyphs, never for a title, a figure or a button. Weights 400 and 700 only, which `weightAudit` enforces. The fallback face is a local monospace scaled to Plex Mono's metrics, so a cold load keeps every line height.
 - **Figures** in a column use Inter's tabular numerals.
@@ -217,22 +220,32 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 
 ## Shape
 
-- **Round corners, one scale.** A panel or a dialog is 18 px (`--panel-radius`), a field, a menu or a card inside a panel 12 px (`--control-radius`), a button or a chip a full pill (`--round`). Something inside something else is never rounder than what holds it. Data keeps its own shape: a light, or a honeycomb cell, by the rule in [the design system](DESIGN.md#lights-cells-and-tiles). `CompanyMark` keeps its own.
-- **Panels** are a surface one step above the ground with a thin light edge (`--line`), and space. A bar that floats over the page is glass (`--glass`) with a blur behind it. A title rests clear of its line and is never crossed by it.
-- **Meters** (`<LcdStrip>`, a strip of honeycomb) show only a real ratio of two counts, lit to its exact share. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
+- **Round, one scale.** A control is a capsule (`--round`, 99 px), flat, with one hairline drawn as an inset shadow, so its focus ring and its hit area stay whole. A panel, a card and a field have round corners (`--panel-radius`, `--control-radius`), continuous ones where the browser knows `corner-shape: squircle`; circles and capsules say `corner-shape: round`, so they stay circles and capsules. `CompanyMark` keeps its own shape.
+- **The honeycomb** is a chart's cells and a chart's ground (`--paper`). No control, card or tag is a hexagon.
+- **Panels** are a surface one step above the ground with a thin light edge (`--line`), and space. A bar that floats over the page is solid (`--glass`), with no blur behind it. A title rests clear of its line and is never crossed by it.
+- **Meters** (`<LcdStrip>`, a row of ticks) show only a real ratio of two counts, lit to its exact share. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
+
+### Alloy
+
+One metal, in two places, and nowhere else:
+
+- **Numbers that stand alone** (`src/cosmic/pixelAlloy.ts`). Every digit is laid from square plates, twelve rows high, all cut from one bar: the light falls from above, turns dark at the middle and comes back below. Each plate has a lit edge and a shaded one. Orange means a number to look at, so a view has one, or one a side in a comparison. In a table, a sentence or a list a number stays type.
+- **The cells of the capability map and of the evidence strata** (`src/components/AlloyPaint.tsx`: `#alloy-glass`, `#alloy-rim`): amber glass, part clear and part dense, in a thin frame.
+
+One light passes over it, once, when it arrives or is pointed at. Nothing blurs or glows outside a plate or a cell. Under reduced motion it stands finished.
 
 ## Motion
 
-Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: honeycomb arrival 480 ms, lock flash 420 ms, power-on 200 ms.
+Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: a block's arrival 620 ms, lock flash 420 ms, power-on 200 ms.
 
-Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels out of a slight blur; it never grows from nothing. A press gives (`scale(.97)`).
+Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels, sharp all the way; it never grows from nothing. A press gives (`scale(.97)`).
 
 **Laws:**
 - Counts and numerals change in whole numbers; everything else eases.
 - Flashing stays under 3 per second.
 - Values never overshoot.
 
-**The honeycomb arrival.** A block opts in with `.cs-dither` (its old name). `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it opens as a honeycomb whose cells grow until they meet. `tests/comb-mask.test.ts` checks the masks against `openMask()` byte for byte.
+**The arrival.** A block opts in with `.cs-dither` (its old name). `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it comes up 18 px into its place, once. Only where it comes from is written, so without the animation it is simply there (`tests/stencils.test.ts`).
 
 ### The ambient whitelist (no infinite animation in chrome)
 
@@ -313,9 +326,9 @@ Long-task results, all on the clean copy:
 How it works. The main thread asks the worker for a world at each flow step. The worker renders one texel per 8×14 px character cell (about 3,500 texels for a 690×600 slot) and reads them back. It posts them over as a transferable buffer, and the main thread hands the buffer back for reuse. The main thread then draws the glyphs on the band's one visible canvas:
 - brightness picks the glyph off the ramp;
 - the cell's own hue picks the ink;
-- ink strength follows brightness, over a flare base glow (gold never paints a box);
+- ink strength follows brightness (gold never paints a box);
 - a hot cell below full strength cools to gold, since part-strength white reads grey;
-- the matter fades toward every edge of its slot and round the atom, over a soft elliptical flare bloom.
+- the matter fades toward every edge of its slot and round the atom.
 
 The reference composited a full-screen ASCII post shader instead. Here the post pass is CPU glyph blits from a cell-sized readback, because copying a full-size GL frame to the page cost about 200 ms a frame under SwiftShader. On phones the atom moves into the open strip under the copy (a camera view offset), and its nebula is dimmed and finer, so the atom reads first.
 

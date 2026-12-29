@@ -17,16 +17,18 @@ import {
   Search,
   Target,
 } from "lucide-react";
-import releaseRegistry from "../../data/frontier/registry.json";
+import releaseRegistry from "../lib/releaseRegistry";
 import { benchmarks } from "../lib/catalog";
 import { identitySummaries } from "../lib/modelCardData";
-import { frontierModels, scoreObservations } from "../lib/modelScores";
+import {
+  openModels as frontierModels,
+  openObservations as scoreObservations,
+} from "../lib/modelScores";
 import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
 import { useReducedMotion, useSlidingIndicator } from "../lib/motion";
 import { LcdStrip } from "../cosmic";
-import "./command-palette.css";
 
 export type PaletteAction =
   | { kind: "view"; view: string }
@@ -536,11 +538,7 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                 role="presentation"
                 data-row={`${item.group}:${item.id}`}
               >
-                {heading && (
-                  <span className="palette-group">
-                    {heading}
-                  </span>
-                )}
+                {heading && <span className="palette-group">{heading}</span>}
                 {/* The option box stays at its layout position; only its body
                     (and the group heading) glide, so the highlight and
                     scrolling always measure where the row will rest. */}

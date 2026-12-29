@@ -158,6 +158,8 @@ export interface ModelCardInputs {
   benchmarks: CardBenchmark[];
   observations: CardObservation[];
   registry: RegistryEntry[];
+  /** Whether this model is ranked and other cards lead to it; without it, all are. */
+  offers?: (id: string) => boolean;
   pricing: PricingEntry[];
   audit: AuditEntry[];
   /** Ontology capabilities in their fixed order. */
@@ -276,6 +278,8 @@ interface Derived {
   edges: FamilyEdge[];
   neighbours: Map<string, Set<string>>;
   pager: PagerEntry[];
+  /** Whether other cards may lead to this model. */
+  offers: (id: string) => boolean;
   scales: Map<string, ScaleSpec>;
   catalog: Map<string, CatalogRef | undefined>;
   reviews: Map<string, ReviewResolutionRef>;
@@ -357,7 +361,11 @@ function derive(inputs: ModelCardInputs): Derived {
     benchById: new Map(inputs.benchmarks.map((b) => [b.id, b])),
     domainById: new Map(inputs.domains.map((d) => [d.id, d])),
     domainRank: new Map(inputs.domains.map((d, i) => [d.id, i])),
-    cohorts: cohortIndex(inputs.observations) as Map<string, CardObservation[]>,
+    cohorts: cohortIndex(
+      inputs.offers
+        ? inputs.observations.filter((o) => inputs.offers!(o.modelId))
+        : inputs.observations,
+    ) as Map<string, CardObservation[]>,
     inputIndex,
     rowsByModel,
     pricingById: new Map(inputs.pricing.map((p) => [p.modelId, p])),
@@ -370,6 +378,7 @@ function derive(inputs: ModelCardInputs): Derived {
     edges,
     neighbours,
     pager,
+    offers: inputs.offers ?? (() => true),
     scales: new Map(),
     catalog: new Map(),
     reviews: new Map(),
@@ -887,7 +896,7 @@ function familyFor(derived: Derived, current: Pieces) {
   while (queue.length) {
     const id = queue.shift()!;
     for (const next of derived.neighbours.get(id) ?? [])
-      if (!component.has(next)) {
+      if (!component.has(next) && derived.offers(next)) {
         component.add(next);
         queue.push(next);
       }
@@ -919,7 +928,10 @@ function familyFor(derived: Derived, current: Pieces) {
   );
   const providerIndex = derived.pager
     .filter(
-      (entry) => entry.provider === current.provider && entry.id !== current.id,
+      (entry) =>
+        entry.provider === current.provider &&
+        entry.id !== current.id &&
+        derived.offers(entry.id),
     )
     .map((entry) => ({
       id: entry.id,
@@ -930,7 +942,11 @@ function familyFor(derived: Derived, current: Pieces) {
 }
 
 function pagerFor(derived: Derived, current: Pieces) {
-  const scope = derived.pager.filter((e) => e.provider === current.provider);
+  const scope = derived.pager.filter(
+    (e) =>
+      e.provider === current.provider &&
+      (e.id === current.id || derived.offers(e.id)),
+  );
   const at = scope.findIndex((e) => e.id === current.id);
   const link = (e: PagerEntry | undefined) =>
     e ? { id: e.id, name: e.name } : null;

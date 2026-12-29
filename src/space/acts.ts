@@ -44,7 +44,7 @@ export const acts: Act[] = [
   {
     id: "all",
     title: `${models.length} AI models, in one space.`,
-    line: "Each light stands on the month its model came out, in its maker’s row. The bright ones are from the last three months.",
+    line: "Each light stands on the month its model came out, in its maker’s row. Bright ones are from the last 60 days. Press a dark one to add it.",
     shape: "city",
     axes: { x: "date", y: "stack", z: "maker" },
     pose: { yaw: 24, pitch: 21, fov: 34 },
@@ -72,8 +72,8 @@ export const acts: Act[] = [
   },
   {
     id: "price",
-    title: "Old models cost more for less.",
-    line: `${beaten} of ${older} older models are beaten on both maths and price by one from the last three months. The steps show the best score for the money.`,
+    title: "Most old models cost more for less.",
+    line: `${beaten} of ${older} older models are beaten on both maths and price by one from the last 60 days. The steps show the best score for the money.`,
     shape: "room",
     axes: { x: "date", y: "maths", z: "price" },
     pose: SIDE,

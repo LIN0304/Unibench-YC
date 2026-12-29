@@ -4,8 +4,8 @@
  * the dashboard shows. Each figure names what it counts and where the reader
  * can inspect the records behind it.
  */
-import releaseRegistry from "../../data/frontier/registry.json";
-import pricingSnapshot from "../../data/pricing/models.json";
+import releaseRegistry from "./releaseRegistry";
+import pricingSnapshot from "./pricingFile";
 import sourceRegistry from "../../data/live/source-registry.json";
 import { capabilityCount, domains } from "../data/ontology";
 import { benchmarks } from "./catalog";

@@ -38,7 +38,9 @@ import "./cosmic/pages/monitor.css";
 import "./cosmic/pages/journal.css";
 import "./cosmic/pages/lineage.css";
 import "./cosmic/pages/launches.css";
-// Last of all: the honeycomb every bar and mark is cut from.
+// The honeycomb every bar and mark is cut from, and last of all the plate
+// every control is drawn on.
 import "./cosmic/comb.css";
+import "./cosmic/kit.css";
 
 export default App;

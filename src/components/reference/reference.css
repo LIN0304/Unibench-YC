@@ -162,14 +162,12 @@
 }
 
 /* ---- 2. Evidence status field ------------------------------------------ */
-/* The cover: its bottom border is the field's baseline (B5), so it is a
-   rule with square ends, and the figure is its last child. */
+/* The cover: a panel, and the figure is its last child. */
 .design-v2 .ref-workspace .ref-cover {
   position: relative;
   margin-top: 8px;
-  padding: var(--ref-pad) var(--ref-pad) 0;
+  padding: var(--ref-pad);
   border-color: var(--line);
-  border-bottom-color: var(--line-strong);
   border-radius: 0;
   background: var(--surface);
 }
@@ -180,14 +178,11 @@
 .design-v2 .ref-workspace .ev-status-field {
   margin: 32px 0 0;
 }
-/* A8: the count of every record is a numeral whose baseline sits
-   --cross-figure under the frame's top rule, so the rule runs into it,
-   under its plate, and out the other side. It is the figure's lead: one
+/* The count of every record stands over the frame's top rule, its words on
+   the same baseline. It is the figure's lead: one
    display step above the four group numerals (--type-kicker against their
    --type-figure), as the Model Card's numeral leads its cover. The kicker's
-   own size is the numeral's, so every em here is the numeral's; the words
-   keep their 13px. With Inter at line-height 0.9 the baseline sits 0.09em
-   above the box's foot, hence the extra 0.09em. */
+   own size is the numeral's; the words keep their 13px. */
 .design-v2 .ref-workspace .ev-status-field {
   --ev-total-size: var(--type-kicker);
 }
@@ -195,18 +190,16 @@
   position: relative;
   z-index: var(--z-claim);
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: baseline;
+  gap: 12px;
   min-width: 0;
-  margin: 0;
+  margin: 0 0 16px;
   font-size: var(--ev-total-size);
   line-height: 0.9;
 }
 .design-v2 .ref-workspace .ev-status-total {
   flex: none;
-  margin: 0 0 calc(-1 * (var(--cross-figure) + 0.09em)) -8px;
-  padding: 0 8px;
-  background: var(--surface);
+  margin: 0;
   color: var(--text-strong);
   font: 640 var(--ev-total-size) / 0.9 var(--sans);
   font-variant-numeric: tabular-nums;
@@ -215,19 +208,12 @@
 }
 .design-v2 .ref-workspace .ev-status-words {
   min-width: 0;
-  margin-bottom: 4px;
   color: var(--muted);
   font: 13px / 1.4 var(--sans);
   letter-spacing: 0;
 }
-/* The frame: its top rule, then the band under it where the numeral
-   hangs (no mark or label there), then the groups standing on the
-   cover's bottom border. The frame's own size is the numeral's, so the
-   band is the numeral's crossing plus its text box's descent below the
-   baseline (Inter's 0.25em; digits draw none, but the box is what a
-   label must clear) plus 8px. The rule bleeds
-   through the cover's padding to its borders (ground only), so it is
-   seen entering the numeral's plate as well as leaving it. */
+/* The frame: its top rule, then the groups. The rule runs through the
+   cover's padding to its borders. */
 .design-v2 .ref-workspace .ev-status-frame {
   position: relative;
   display: grid;
@@ -235,8 +221,7 @@
   grid-template-rows: auto auto;
   justify-content: start;
   column-gap: 28px;
-  padding-top: calc(var(--cross-figure) + 0.25em + 8px);
-  font-size: var(--ev-total-size);
+  padding-top: 20px;
 }
 .design-v2 .ref-workspace .ev-status-frame::before {
   content: "";
@@ -303,12 +288,6 @@
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
-/* Under ten, the count is a word at section size on the numerals'
-   baseline, never a lone display digit. */
-.design-v2 .ref-workspace .ev-status-count[data-words] {
-  font: 560 var(--type-section) / 1 var(--sans);
-  letter-spacing: -0.01em;
-}
 .design-v2 .ref-workspace .ev-status-cells {
   display: grid;
   grid-template-columns: repeat(var(--cols), 8px);
@@ -323,8 +302,8 @@
   display: block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  color: var(--ember);
+  border-radius: 3px;
+  color: var(--ink);
   background-image: linear-gradient(currentColor, currentColor);
 }
 /* Hatched: named by a report, no public reference established. Never
@@ -432,6 +411,7 @@
   height: var(--mark);
   border: 1px solid var(--rule-hi);
   border-radius: 50%;
+  corner-shape: round;
   background: var(--surface);
   color: var(--muted);
 }
@@ -978,22 +958,18 @@
   display: flex;
   width: calc(var(--share) * 100%);
 }
-/* Two embers, alternating: one count, cut into its parts, with 1px of the
-   card between them. */
+/* One count, cut into its parts, a colour each, with 2px of the card
+   between them. */
 .design-v2 .ref-workspace .discovery-segment {
   flex: none;
   width: calc(var(--part) * 100%);
   height: 100%;
-  color: var(--ember);
+  color: var(--ink);
   background-image: linear-gradient(
     to right,
-    currentColor calc(100% - 1px),
-    transparent calc(100% - 1px)
+    currentColor calc(100% - 2px),
+    transparent calc(100% - 2px)
   );
-}
-.design-v2 .ref-workspace .discovery-segment[data-tone="b"],
-.design-v2 .ref-workspace .discovery-swatch[data-tone="b"] {
-  color: var(--line-mark);
 }
 .design-v2 .ref-workspace .discovery-segment:first-child {
   border-radius: 7px 0 0 7px;
@@ -1025,7 +1001,7 @@
 .design-v2 .ref-workspace .discovery-label {
   min-width: 0;
   padding: 6px 0 0 7px;
-  border-left: 1px solid var(--line-mark);
+  border-left: 1px solid var(--ink);
   color: var(--text);
   font: 500 12px / 1.4 var(--sans);
   white-space: nowrap;
@@ -1063,8 +1039,8 @@
   align-self: center;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
-  color: var(--ember);
+  border-radius: 3px;
+  color: var(--ink);
   background-image: linear-gradient(currentColor, currentColor);
 }
 .design-v2 .ref-workspace .discovery-legend > .discovery-order {

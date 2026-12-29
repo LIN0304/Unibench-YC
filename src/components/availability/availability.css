@@ -24,6 +24,7 @@
   padding: 3px 8px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background-color: var(--plate);
   background-image:
     linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm)),
@@ -104,7 +105,7 @@
     linear-gradient(var(--line-mark), var(--line-mark));
   background-size: var(--cs-fuel-lit) 100%, 100% 100%;
   background-repeat: no-repeat;
-  mask: var(--cell-full) 0 50% / 9px 100% repeat-x;
+  mask: var(--dot) 0 50% / 9px 100% repeat-x;
   animation: cs-availability-fuel var(--cs-dither, 480ms) steps(10, end) both;
 }
 

@@ -16,6 +16,7 @@ import {
   Waves,
   X,
 } from "lucide-react";
+import { PixelNumber } from "../cosmic/PixelNumber";
 import { BrandMark } from "../components/BrandMark";
 import {
   prefersReducedMotion,
@@ -28,6 +29,7 @@ import { numeric, pair, reports, tests, through } from "./data.json";
 import { WARP_MS, createStage, seenAt } from "./stage";
 import type { Stage } from "./stage";
 import "./front.css";
+import "../cosmic/kit.css";
 
 const num = (n: number) => n.toLocaleString("en-US");
 const day = (date: string) =>
@@ -498,8 +500,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view">
                 <strong className="front-number">
-                  {newer.scores[0]!.toFixed(1)}
-                  <i>%</i>
+                  <PixelNumber>{`${newer.scores[0]!.toFixed(1)}%`}</PixelNumber>
                 </strong>
               </div>
             </div>

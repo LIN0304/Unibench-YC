@@ -126,20 +126,26 @@ async function setTheme(page: Page, theme: "dark" | "light") {
   }, theme);
 }
 
-/** A new width without a reload: waits until the plot has re-laid itself out. */
+/** The plot has room from here up; under it each report is a hive. */
+const PLOT_FROM = 1280;
+/** A new width without a reload: waits until the plot has re-laid itself out,
+ *  or the hives have taken its place. */
 async function resizeTo(page: Page, width: number) {
   await page.setViewportSize({ width, height: 1000 });
   await expect
     .poll(() =>
-      page.locator(".strata-scroll").evaluate((el) => {
-        const svg = el.querySelector("svg")!;
-        return (
-          Number(svg.getAttribute("width")) ===
-          Math.max(812, Math.floor(el.clientWidth))
-        );
+      page.evaluate(() => {
+        const box = document.querySelector(".strata-canvas");
+        const svg = box?.querySelector(":scope svg.strata-svg");
+        if (!box || !svg)
+          return document.querySelector(".strata-hives") ? "hives" : "none";
+        return Math.abs(Number(svg.getAttribute("width")) - box.clientWidth) <=
+          1
+          ? "plot"
+          : "none";
       }),
     )
-    .toBe(true);
+    .toBe(width >= PLOT_FROM ? "plot" : "hives");
 }
 
 /** Picks a report through its list button (the chart's keyboard path). */
@@ -427,10 +433,10 @@ test("every column stands on one baseline and the head counts layers in cells", 
   );
   await expect(head).not.toContainText("better");
 
-  // Both pitches come from one place: the plot's scroller carries them, and
+  // Both pitches come from one place: the plot's canvas carries them, and
   // the layer groups are lifted by them.
   expect(
-    await page.locator(".strata-scroll").evaluate((el) => ({
+    await page.locator(".strata-canvas").evaluate((el) => ({
       stacked: getComputedStyle(el)
         .getPropertyValue("--strata-pitch-stacked")
         .trim(),
@@ -440,11 +446,11 @@ test("every column stands on one baseline and the head counts layers in cells", 
     })),
   ).toEqual({ stacked: "5.2px", expanded: "7.2px" });
 
-  // The voxel grows with the plot: 8px where the chart scrolls (1024), 12px
-  // at 1440 where the figure spans the section, 16px at 1920.
+  // The voxel grows with the plot: 10px at 1366, 11px at 1440, 16px at 1920.
+  // Under the plot's floor the hives stand in for it (tested below).
   for (const [width, unit] of [
-    [1024, 1],
-    [1440, 1.5],
+    [1366, 1.25],
+    [1440, 1.375],
     [1920, 2],
   ] as const)
     for (const expand of [false, true]) {
@@ -541,7 +547,7 @@ test("every column stands on one baseline and the head counts layers in cells", 
     }
 });
 
-test("the chart fits at 1440 and scrolls with a fade below", async ({
+test("the chart fits its frame, and under its floor every report is a hive", async ({
   page,
 }) => {
   await openStrata(page);
@@ -561,7 +567,7 @@ test("the chart fits at 1440 and scrolls with a fade below", async ({
     });
   for (const width of [1366, 1440, 1920]) {
     await resizeTo(page, width);
-    const fit = await page.locator(".strata-scroll").evaluate((el) => ({
+    const fit = await page.locator(".strata-canvas").evaluate((el) => ({
       scroll: el.scrollWidth,
       client: el.clientWidth,
       tabIndex: el.getAttribute("tabindex"),
@@ -577,35 +583,35 @@ test("the chart fits at 1440 and scrolls with a fade below", async ({
       inspectorBeside: false,
     });
   }
-  for (const width of [1280, 1024, 390]) {
-    await resizeTo(page, width);
-    const scroller = page.locator(".strata-scroll");
-    const state = await scroller.evaluate((el) => ({
-      scroll: el.scrollWidth,
-      client: el.clientWidth,
-      tabIndex: el.getAttribute("tabindex"),
-      mask: getComputedStyle(el).maskImage,
-    }));
-    expect(state.scroll, `${width}`).toBeGreaterThan(state.client + 1);
-    expect(state.tabIndex).toBe("0");
-    expect(state.mask).not.toBe("none");
-    await scroller.evaluate((el) =>
-      el.scrollTo({
-        left: (el.scrollWidth - el.clientWidth) / 2,
-        behavior: "instant",
-      }),
+  for (const width of [1280, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const hives = page.locator(".strata-hives");
+    await expect(hives.locator("button")).toHaveCount(ordered.length);
+    await expect(page.locator(".strata-plot")).toHaveCount(0);
+    const state = await hives.evaluate((el) => {
+      const frame = el.getBoundingClientRect();
+      return {
+        over: el.scrollWidth - el.clientWidth,
+        outside: [...el.querySelectorAll("button")].filter((button) => {
+          const box = button.getBoundingClientRect();
+          return box.left < frame.left - 1 || box.right > frame.right + 1;
+        }).length,
+        // One cell in the drawing for each score cell acquired.
+        cells: [...el.querySelectorAll("button")].map((button) => ({
+          said: Number(button.dataset.cells),
+          drawn: [...button.querySelectorAll("path")].reduce(
+            (n, path) => n + (path.getAttribute("d")!.match(/Z/g) ?? []).length,
+            0,
+          ),
+        })),
+      };
+    });
+    expect(state.over, `${width}`).toBeLessThanOrEqual(1);
+    expect(state.outside, `${width}`).toBe(0);
+    expect(state.cells.map(({ said }) => said)).toEqual(
+      ordered.map((source) => cellsOf(source.id)),
     );
-    await expect(scroller).toHaveClass(/is-scrolled-start/);
-    await expect(scroller).not.toHaveClass(/is-scrolled-end/);
-    // Both edges fade in the middle of the run.
-    const mask = await scroller.evaluate(
-      (el) => getComputedStyle(el).maskImage,
-    );
-    expect(mask.match(/rgba\(0, 0, 0, 0\)|transparent/g)).toHaveLength(2);
-    // The layer head stays in view: it stands outside the scroller.
-    const headBox = await page.locator(".strata-head").boundingBox();
-    const scrollBox = await scroller.boundingBox();
-    expect(headBox!.x + headBox!.width).toBeLessThanOrEqual(scrollBox!.x + 0.5);
+    for (const { said, drawn } of state.cells) expect(drawn).toBe(said);
     // Narrower, the inspector keeps its column beside the figure (or, on a
     // phone, follows the list).
     if (width > 800)
@@ -652,9 +658,7 @@ test("keyboard focus uses the report list and outlines the matching column", asy
   // A walk of more than thirty keyboard stops, one round trip each, at four
   // widths: more steps than the other tests, not a slower page.
   testInfo.setTimeout(Math.max(testInfo.timeout, 90_000));
-  // At 390 the chart scrolls, so each focused report must bring its column
-  // into the scroller's view.
-  await openStrata(page, { width: 390 });
+  await openStrata(page);
   await page
     .locator(".strata-header .button")
     .evaluate((el: HTMLElement) => el.focus());
@@ -701,7 +705,7 @@ test("keyboard focus uses the report list and outlines the matching column", asy
       const outline = column.querySelector(".strata-outline");
       const c = column.querySelector(".strata-voxels")!.getBoundingClientRect();
       const v = document
-        .querySelector(".strata-scroll")!
+        .querySelector(".strata-canvas")!
         .getBoundingClientRect();
       const probe = document.createElement("span");
       probe.style.color = "var(--accent)";
@@ -783,7 +787,9 @@ test("keyboard focus uses the report list and outlines the matching column", asy
       const state = audit.focusState();
       return {
         inside: Boolean(document.activeElement?.closest(".evidence-strata")),
-        list: Boolean(document.activeElement?.closest(".strata-report-list")),
+        list: Boolean(
+          document.activeElement?.closest(".strata-report-list, .strata-hives"),
+        ),
         name: state?.name ?? "",
         label: (() => {
           const el = document.activeElement as HTMLElement | null;
@@ -802,18 +808,21 @@ test("keyboard focus uses the report list and outlines the matching column", asy
     });
   // Forward from the list where the inspector stands beside it (1024) and
   // in the row under the spanning figure (1440); back from it at 1440, where
-  // nothing scrolls, so the scrubber comes straight before the list, and on
-  // a phone, where the scroller is a stop of its own. The first two stops
+  // the scrubber comes straight before the list. On a phone the replay row
+  // follows the hives. The first two stops
   // each way are the far ones; the rest follow them on screen.
   for (const [width, start, key, first] of [
-    [1024, "last", "Tab", "Previous publication"],
+    [1024, "last", "Tab", "Show all publications"],
     [1440, "last", "Tab", "Previous publication"],
     [1440, "first", "Shift+Tab", "Publication replay position"],
-    [390, "first", "Shift+Tab", "Publication replay position"],
+    [390, "last", "Tab", "Show all publications"],
   ] as const) {
-    if ((await page.evaluate(() => innerWidth)) !== width)
-      await resizeTo(page, width);
-    const report = page.locator(".strata-report-list button")[start]();
+    await page.setViewportSize({ width, height: 1000 });
+    // Under the plot's floor the hives are the list.
+    const list =
+      width === 1440 ? ".strata-report-list button" : ".strata-hives button";
+    await expect(page.locator(list)).toHaveCount(ordered.length);
+    const report = page.locator(list)[start]();
     await report.evaluate((el: HTMLElement) => el.focus());
     // Read from the middle of the list, as a reader paging through it.
     await page.evaluate(() => scrollBy(0, 400));
@@ -905,7 +914,19 @@ test("labels and marks meet contrast in both themes", async ({ page }) => {
 test("undated reports share one label after a break", async ({ page }) => {
   expect(undated).toHaveLength(6);
   await openStrata(page);
-  for (const width of [390, 768, 1024, 1440, 1920]) {
+  // Hives come in the same order, the undated ones last, and each says so.
+  for (const width of [390, 768, 1024]) {
+    await resizeTo(page, width);
+    const names = await page
+      .locator(".strata-hives button")
+      .evaluateAll((els) => els.map((el) => el.textContent ?? ""));
+    expect(names).toHaveLength(ordered.length);
+    names.forEach((name, i) =>
+      expect(/undated/i.test(name), name).toBe(i >= datedCount),
+    );
+    expect(await overlaps(page, ".strata-hives")).toEqual([]);
+  }
+  for (const width of [1440, 1920]) {
     await resizeTo(page, width);
     const svg = page.locator(".strata-svg");
     const texts = await svg.locator("text").allTextContents();
@@ -961,10 +982,10 @@ test("undated reports share one label after a break", async ({ page }) => {
         texts: "text",
       }),
     ).toEqual([]);
-    // The whole section too; the chart's scrolled-away overflow is off
-    // screen, and its own texts and marks are checked just above.
+    // The whole section too; the chart's own texts and marks are checked just
+    // above.
     expect(
-      await overlaps(page, ".evidence-strata", { ground: ".strata-scroll" }),
+      await overlaps(page, ".evidence-strata", { ground: ".strata-canvas" }),
     ).toEqual([]);
   }
   // The inspector says "Undated" too, and nothing prints an ISO date.

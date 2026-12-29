@@ -274,6 +274,10 @@
 .scroll-progress.is-scrollable {
   opacity: 1;
 }
+/* A pinned picture carries a line of its own (src/story). */
+body:has(.story-scroll) .scroll-progress {
+  display: none;
+}
 .scroll-progress i {
   --fuse: var(--scroll, var(--scroll-progress, 0));
   display: block;
@@ -318,6 +322,7 @@
   height: var(--indicator-h, 0);
   transform: translate(var(--indicator-x, 0), var(--indicator-y, 0));
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--accent-soft);
   opacity: 0;
   pointer-events: none;

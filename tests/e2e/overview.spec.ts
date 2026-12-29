@@ -17,6 +17,7 @@ import {
   fixtureObservations,
   fixtureSources,
 } from "../score-fixture";
+import { railButton } from "./helpers/rail";
 
 const astra = "openai-gpt-6-astra-2026-09-03";
 const gemini = "gemini-3-8-flash-flash-cyber";
@@ -348,10 +349,7 @@ test("a mission remains intact while inspecting model evidence", async ({
     .click();
   await expect(page).toHaveURL(/view=models/);
   await expect(page.locator(".agent-monitor")).not.toBeVisible();
-  await page
-    .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("button", { name: "Agent monitor", exact: true })
-    .click();
+  await (await railButton(page, "Agent monitor")).click();
   await page.getByRole("button", { name: "Edit mission", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Mission goal" })).toHaveValue(
     "Inspect source integrity and produce a reproducible analysis.",
@@ -381,12 +379,12 @@ for (const width of [320, 375, 1440]) {
 
 // ---- The cosmic Overview (SPEC B1, U5 acceptance) ----------------------
 
-const ledgerIndex = JSON.parse(
+const since = JSON.parse(
   readFileSync(
-    new URL("../../data/releases/ledger-index.json", import.meta.url),
+    new URL("../../data/releases/since-chatgpt.json", import.meta.url),
     "utf8",
   ),
-) as { counts: { confirmed: number; unverified: number } };
+) as { releases: string[] };
 const atlasRecords = (
   JSON.parse(
     readFileSync(new URL("../../data/raw/atlas.json", import.meta.url), "utf8"),
@@ -420,12 +418,12 @@ test("the hero says what is in here in four plain lines, and never loads the ful
   await expect(lines).toHaveText([
     `${en(atlasRecords)} AI tests on record`,
     `${en(fixtureObservations.length)} scores from ${en(fixtureSources.length)} reports`,
-    `${en(ledgerIndex.counts.confirmed)} model releases confirmed, ${en(ledgerIndex.counts.unverified)} not yet`,
+    `${en(since.releases.length)} models came out since ChatGPT`,
     `Newest data: ${plainDay(newestRetrieval)}`,
   ]);
   // The status pill names the same day.
   await expect(page.locator(".topbar")).toContainText(plainDay(newestRetrieval));
-  expect(requested.some((p) => p.endsWith("/data/releases/ledger-index.json"))).toBe(true);
+  expect(requested.some((p) => p.endsWith("/data/releases/since-chatgpt.json"))).toBe(true);
   expect(requested.some((p) => p.endsWith("/data/releases/ledger.json"))).toBe(false);
 });
 
@@ -551,9 +549,11 @@ test("counts are ember single-series LCD, categories keep their inks, and only t
   expect(await cursorShape(page, ".ov")).toEqual([]);
 });
 
-for (const [name, view] of [
+for (const [name, view, title = name] of [
   ["Benchmark graph", "lineage"],
   ["Model releases", "launches"],
+  // This page opens with its number in the title.
+  ["Every release", "since", /\d+ AI models since ChatGPT$/],
 ] as const)
   test(`Explore further opens ${name}`, async ({ page }) => {
     await page.goto("/dashboard?view=dashboard");
@@ -562,7 +562,7 @@ for (const [name, view] of [
       .getByRole("button", { name: new RegExp(`^${name}`) })
       .click();
     await expect(page).toHaveURL(new RegExp(`view=${view}`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   });
 
 test("the section rail moves between the Overview's six sections", async ({

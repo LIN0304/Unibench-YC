@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, BookOpenText } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
@@ -12,6 +12,7 @@ import { frontierModelById, providerColor } from "../../lib/modelScores";
 import {
   defaultEvaluation,
   evaluationsForSource,
+  heldWords,
   latestSourceId,
   rankLabels,
   rankNumeral,
@@ -21,7 +22,7 @@ import {
   sourceSummaries,
   sourceSummaryById,
 } from "../../lib/overview";
-import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
+import { useSlidingIndicator } from "../../lib/motion";
 import { useFlip } from "../../lib/flip";
 import type { FlipOptions } from "../../lib/flip";
 
@@ -141,34 +142,6 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
   const chipsRef = useRef<HTMLDivElement>(null);
   useFlip(rowsRef, measure, RESULT_ROWS);
   useSlidingIndicator(chipsRef, '.ov-chip[aria-pressed="true"]', measure);
-
-  // The chip row scrolls sideways; keep the chosen evaluation (and the pill
-  // travelling to it) in view, e.g. after a new report resets the choice.
-  // A chip is capped to the row's clear width (it wraps instead), but if one
-  // still cannot show whole, the row never scrolls past the chip's own start:
-  // its label's beginning stays in view and only its far cap meets the fade.
-  useEffect(() => {
-    const row = chipsRef.current;
-    const chip = row?.querySelector<HTMLElement>(
-      '.ov-chip[aria-pressed="true"]',
-    );
-    if (!row || !chip) return;
-    const fade = 28; // the row's right-edge mask
-    const start = chip.offsetLeft - 2;
-    // offsetWidth rounds; one spare pixel keeps a sub-pixel cap off the fade.
-    const end = chip.offsetLeft + chip.offsetWidth + fade + 1 - row.clientWidth;
-    const left =
-      start < row.scrollLeft
-        ? start
-        : end > row.scrollLeft
-          ? Math.min(end, start)
-          : null;
-    if (left !== null)
-      row.scrollTo({
-        left,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
-  }, [measure]);
 
   const quick = evaluations.slice(0, QUICK_EVALUATIONS);
   const inQuick = quick.some((e) => e.benchmark.id === metric);
@@ -292,6 +265,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
               key={row.observation.modelId}
               data-flip={row.observation.modelId}
               className="ov-result"
+              data-lead={rank?.position === 1 || undefined}
             >
               {/* "=2" when the value is tied. */}
               <span className="ov-rank">
@@ -401,7 +375,10 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
       </ol>
 
       <footer className="ov-card-foot">
-        <p>Publisher-reported values. Not independently reproduced.</p>
+        <p>
+          Publisher-reported values. Not independently reproduced.
+          {results.held > 0 && ` ${heldWords(results.held)}`}
+        </p>
         <div>
           <button className="ov-link" onClick={() => onOpenDigest(sourceId)}>
             <BookOpenText size={15} /> Read digest

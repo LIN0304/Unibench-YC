@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import type { ScoreDataset } from "../../src/lib/modelScores";
 import type { PricingSnapshot } from "../../src/lib/liveSources";
+import { isOpenRelease } from "../score-fixture";
 
 const datasets = readdirSync("data/scores")
   .filter((name) => name.endsWith(".json"))
@@ -14,6 +15,10 @@ const sources = datasets.flatMap((dataset) => dataset.sources);
 const pricing = JSON.parse(
   readFileSync("data/pricing/models.json", "utf8"),
 ) as PricingSnapshot;
+// The page lists what the public can use.
+pricing.models = pricing.models.filter((entry) =>
+  isOpenRelease({ id: entry.modelId, name: entry.modelName }),
+);
 const registry = JSON.parse(
   readFileSync("data/live/source-registry.json", "utf8"),
 ) as {

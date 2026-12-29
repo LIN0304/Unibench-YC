@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import type { CellState } from "../../lib/modelCard.types";
-import { hexPath } from "../../space/comb";
 import "./evidence.css";
 
 // Stroke and dash per size: at 8px a dash or dot must still read as one.
@@ -9,7 +8,7 @@ const DASH = { 8: "2.4 1.6", 12: "3 2", 48: "7 4.5" } as const;
 const DOT = { 8: "0.01 2.4", 12: "0.01 3", 48: "0.01 6" } as const;
 
 /**
- * One cell of evidence, drawn by its state so the kinds of missing never
+ * One piece of evidence, drawn by its state so the kinds of missing never
  * merge and none of them looks like zero:
  * filled = numeric · hollow = not reported · dashed = plotted without a
  * number · slashed = not applicable · dotted = absent from a recorded
@@ -30,11 +29,10 @@ export function EvidenceMark({
   title?: string;
 }) {
   const stroke = STROKE[size];
-  // As wide as its box, so a little lower than it is wide.
-  const half = ((size - stroke) / 2) * (Math.sqrt(3) / 2);
+  const radius = (size - stroke) / 2;
   const middle = size / 2;
-  // The slash runs from corner to corner.
-  const run = half / Math.sqrt(3);
+  // The slash runs from rim to rim.
+  const run = radius * Math.SQRT1_2;
   return (
     <svg
       className="ev-mark ev-ink"
@@ -48,9 +46,10 @@ export function EvidenceMark({
       focusable="false"
     >
       {title && <title>{title}</title>}
-      <path
-        d={hexPath(middle, middle, half)}
-        strokeLinejoin="round"
+      <circle
+        cx={middle}
+        cy={middle}
+        r={radius}
         strokeWidth={state === "absent" ? stroke + 0.25 : stroke}
         strokeDasharray={
           state === "unlabeled-chart-point"
@@ -64,9 +63,9 @@ export function EvidenceMark({
       {state === "not-applicable" && (
         <line
           x1={middle - run}
-          y1={middle + half}
+          y1={middle + run}
           x2={middle + run}
-          y2={middle - half}
+          y2={middle - run}
           strokeWidth={stroke}
           strokeLinecap="round"
         />

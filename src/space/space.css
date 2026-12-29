@@ -13,7 +13,7 @@
 .space :is(ul, ol) {
   list-style: none;
 }
-.space button {
+:where(.space) button {
   padding: 0;
   border: 0;
   background: none;
@@ -53,6 +53,7 @@
   padding: 0 34px 0 18px;
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   appearance: none;
   background: var(--fill) var(--chevron) right 16px center no-repeat;
   color: var(--text-strong);
@@ -192,8 +193,8 @@
   min-height: 48px;
   padding: 0 24px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--ember);
-  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
   color: var(--on-accent);
   font-weight: 560;
   transition:
@@ -226,6 +227,7 @@
   gap: 2px;
   padding: 4px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .space-axes [role="group"] {
@@ -236,6 +238,7 @@
   min-height: 34px;
   padding: 0 15px;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
   font: 400 14px/1 var(--font-prose);
   white-space: nowrap;
@@ -303,7 +306,6 @@
   box-shadow:
     inset 0 0 0 1px var(--rule-lo),
     0 24px 60px -20px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(22px) saturate(1.3);
   font-size: 14px;
 }
 /* The text scrolls; the name and the way out stay. */
@@ -323,7 +325,15 @@
   font: 540 20px/1.25 var(--font-prose);
   letter-spacing: -0.035em;
 }
-.space .space-card header button {
+.space-card header h3 {
+  margin-right: auto;
+}
+.space .space-card header .cs-button {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.space .space-card header button:last-child {
   display: grid;
   flex: none;
   place-items: center;
@@ -409,8 +419,8 @@
   position: absolute;
   inset: auto max(36px, 4.5vw) 14px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 236px;
-  gap: 10px 28px;
+  grid-template-columns: minmax(0, 1fr) auto 236px;
+  gap: 10px 12px;
   align-items: start;
 }
 .space-key {
@@ -425,106 +435,55 @@
 .space-key li::before {
   content: "";
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 10px;
   margin-right: 7px;
   border-radius: 50%;
-  background: var(--ember);
+  corner-shape: round;
+  background: linear-gradient(var(--ember) 50%, #c2560f 50%);
 }
 .space-key [data-mark="old"]::before {
   background: #713d17;
 }
+/* Hollow: the cell with its middle cut out. */
 .space-key [data-mark="open"]::before {
-  border: 1.5px solid var(--ember);
-  background: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10'%3E%3Cpath d='M3 .8h5L10.2 5 8 9.2H3L.8 5z' fill='none' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 .space-follow select {
   width: 100%;
 }
-.space-track {
-  position: relative;
-  height: 40px;
-  border-bottom: 1px solid var(--rule-lo);
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
+.space .space-bar .cs-button {
+  min-height: 40px;
+  padding: 0 20px;
+  white-space: nowrap;
 }
-.space-track:active {
-  cursor: grabbing;
-}
-/* Releases of one stretch of time, in cells one on top of the other. */
-.space-track > i {
-  position: absolute;
-  bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: rgba(255, 246, 238, 0.2);
-  pointer-events: none;
-  transition: background-color 220ms var(--out);
-}
-.space-track > i[data-in] {
-  background: var(--ember);
-}
-.space-window {
-  position: absolute;
-  inset-block: 0;
-  border-radius: 8px 8px 0 0;
-  background: var(--fill);
-  pointer-events: none;
-}
-.space-edge {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: -1px;
-  width: 36px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-/* The grips stand outside the range, so two close edges stay apart. */
-.space-edge[data-part="from"] {
-  translate: -100%;
-}
-.space-edge::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: 1px;
-  background: var(--text-strong);
-}
-.space-edge::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 24px;
-  margin-top: -12px;
-  border-radius: 5px;
-  background: var(--text-strong);
-}
-
-.space-edge[data-part="from"]::before,
-.space-edge[data-part="from"]::after {
-  right: 0;
-}
-.space-edge[data-part="to"]::before,
-.space-edge[data-part="to"]::after {
-  left: 0;
-}
-.space-range ol {
-  position: relative;
-  height: 22px;
-  margin-top: 3px;
-}
-.space-range li {
-  position: absolute;
+.space-count {
+  align-self: center;
   color: var(--muted);
-  font: 400 12px/18px var(--font-prose);
+  font: 400 15px/1.3 var(--font-prose);
+  font-variant-numeric: tabular-nums;
+}
+.space-count strong {
+  color: var(--text-strong);
+  font-weight: 600;
 }
 
 /* ---- Under the room ------------------------------------------------------- */
 .space-end {
   padding: clamp(40px, 9svh, 96px) max(36px, 4.5vw) 56px;
+}
+.space-end h2 {
+  color: var(--text-strong);
+  font: 560 clamp(28px, 4vw, 44px) / 1.05 var(--font-prose);
+  letter-spacing: -0.045em;
+}
+.space-end .space-sub {
+  margin: 8px 0 20px;
+  color: var(--muted);
+}
+.space-end > .space-link {
+  margin-top: 28px;
 }
 .space-end details {
   margin-top: 24px;
@@ -545,34 +504,6 @@
 .space-end li {
   padding: 5px 0;
 }
-.space-table {
-  overflow: auto;
-  max-height: 70svh;
-}
-.space-table table {
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.space-table :is(th, td) {
-  padding: 9px 18px 9px 0;
-  border-bottom: 1px solid var(--rule-lo);
-  text-align: left;
-  white-space: nowrap;
-}
-.space-table thead th {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  background: var(--bg);
-  color: var(--muted);
-  font-weight: 400;
-}
-.space-table tbody th {
-  color: var(--text-strong);
-  font-weight: 500;
-}
-
 @media (hover: hover) {
   .space [role="group"] button:not([aria-pressed="true"]):hover {
     color: var(--text-strong);
@@ -597,17 +528,6 @@
 }
 @media (max-width: 1100px) and (min-width: 900px),
   (min-width: 560px) and (max-width: 899.9px) and (orientation: landscape) {
-  .space-bar {
-    grid-template-columns: 280px minmax(0, 1fr);
-    gap: 8px 24px;
-  }
-  .space-follow {
-    grid-column: 1;
-  }
-  .space-range {
-    grid-column: 2;
-    grid-row: 2 / 4;
-  }
   .space-card {
     bottom: 142px;
     max-height: calc(100% - 160px);
@@ -677,16 +597,14 @@
   .space-bar {
     inset-inline: 20px;
     bottom: max(8px, env(safe-area-inset-bottom));
-    grid-template-columns: minmax(0, 1fr) 150px;
-    gap: 6px 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
   }
-  .space-range {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    padding-inline: 4px;
+  .space-count {
+    display: none;
   }
-  .space-track {
-    height: 34px;
+  .space .space-bar .cs-button {
+    min-height: 48px;
   }
   .space [role="group"] button {
     min-height: 40px;
@@ -751,12 +669,8 @@
   }
   .space-bar {
     bottom: 6px;
-    grid-template-columns: auto minmax(0, 1fr) 168px;
-    gap: 6px 20px;
-  }
-  .space-range,
-  .space-follow {
-    grid-area: auto;
+    grid-template-columns: minmax(0, 1fr) auto 168px;
+    gap: 6px 12px;
   }
   .space-card {
     bottom: 78px;

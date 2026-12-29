@@ -1,3 +1,4 @@
+import "./clock";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,7 +15,6 @@ import type { Plan } from "../src/front/blocks";
 import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
 import { frontData } from "../src/front/source";
-import { packDisc } from "../src/lib/disc";
 import { scoreObservations } from "../src/lib/modelScores";
 import { RECENT, models as records, tests } from "../src/space/data";
 
@@ -68,16 +68,17 @@ describe("the front door's figures", () => {
 
   it("set two models with the same score at the furthest prices", () => {
     const [old, now] = [models[data.pair.old], models[data.pair.now]];
-    expect(old.recent).toBe(false);
+    // Both came out in the last sixty days: nobody has to look up an old one.
+    expect(old.recent).toBe(true);
     expect(now.recent).toBe(true);
     expect(percent(now.scores[0]!)).toBe(percent(old.scores[0]!));
-    // "30 times the price", whole and not rounded up.
+    // "4 times the price", whole and not rounded up.
     const times = old.price! / now.price!;
     expect(times).toBe(Math.round(times));
     for (const a of models)
       for (const b of models)
         if (
-          !a.recent &&
+          a.recent &&
           b.recent &&
           a.price &&
           b.price &&
@@ -195,23 +196,11 @@ describe("the blocks", () => {
       expect(source.look.zoom).toBeGreaterThan(price.look.zoom * 2);
       const lit = models.flatMap((_, i) =>
         source.size[i * 3] &&
-        EMBER.every(
-          (part, d) => Math.abs(source.ink[i * 3 + d] - part) < 1e-5,
-        )
+        EMBER.every((part, d) => Math.abs(source.ink[i * 3 + d] - part) < 1e-5)
           ? [i]
           : [],
       );
       expect(lit).toEqual([now]);
     });
   }
-});
-
-describe("the disc", () => {
-  it("takes any number of groups", () => {
-    for (const groups of [[1], [3, 1], [400], [0, 5]]) {
-      const { seats: all } = packDisc(groups);
-      expect(all).toHaveLength(groups.reduce((a, b) => a + b, 0));
-      expect(all.every((seat) => seat.far < 1)).toBe(true);
-    }
-  });
 });

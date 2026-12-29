@@ -20,6 +20,7 @@ import {
   Fingerprint,
   GitCompareArrows,
   Globe2,
+  History,
   House,
   Layers3,
   LayoutDashboard,
@@ -63,6 +64,7 @@ import {
   ontologyFacets,
   ontologyVersion,
 } from "./data/ontology";
+import { AlloyPaint } from "./components/AlloyPaint";
 import {
   CapabilityMap,
   domainColor,
@@ -83,7 +85,7 @@ import { Overview } from "./components/overview/Overview";
 import { Journal } from "./components/journal/Journal";
 import KineticObservatory from "./components/observatory/KineticObservatory";
 import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
-import { CommandPalette } from "./components/CommandPalette";
+import "./components/command-palette.css";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
   motionMs,
@@ -100,6 +102,7 @@ import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
 import { viewIds } from "./lib/views";
 import type { View } from "./lib/views";
+import { Folder, TopicFolders } from "./components/TopicFolders";
 import { keepDepth, readDepth } from "./lib/depth";
 import type { Depth } from "./lib/depth";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
@@ -113,13 +116,13 @@ import {
 } from "./lib/modelScores";
 import { postBySlug } from "./lib/journal";
 import type { FigureDestination } from "./lib/journalFigures";
-import releaseRegistry from "../data/frontier/registry.json";
+import releaseRegistry from "./lib/releaseRegistry";
 import { LiveSources } from "./components/live/LiveSources";
 import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
 import { ModelCard } from "./components/modelcard/ModelCard";
 import { BrandMark } from "./components/BrandMark";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
-import { identityName } from "./lib/modelCardData";
+import { openCard } from "./lib/modelCardData";
 import {
   CoverageStrip,
   EmptyPanel,
@@ -141,8 +144,15 @@ const BenchmarkGraphView = lazy(
 const ModelReleasesView = lazy(
   () => import("./components/launches/ModelReleasesView"),
 );
+// Asked for as soon as the page stands, so it is there before a hand is.
+const CommandPalette = lazy(() =>
+  import("./components/CommandPalette").then((file) => ({
+    default: file.CommandPalette,
+  })),
+);
 const StoryPage = lazy(() => import("./story/StoryPage"));
 const SpacePage = lazy(() => import("./space/SpacePage"));
+const EveryRelease = lazy(() => import("./since/EveryRelease"));
 
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
@@ -151,6 +161,7 @@ const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
   { id: "frontier", label: "Frontier lab", icon: Atom },
   { id: "launches", label: "Model releases", icon: CalendarRange },
+  { id: "since", label: "Every release", icon: History },
   { id: "live", label: "Fetch & pricing", icon: Radio },
   { id: "observatory", label: "Observatory", icon: Scan },
   { id: "space", label: "Model space", icon: Box },
@@ -173,6 +184,7 @@ const navigationGroups: { label: string; ids: View[] }[] = [
       "continuum",
       "frontier",
       "launches",
+      "since",
       "observatory",
       "space",
       "models",
@@ -208,6 +220,8 @@ function travelDirection(
   if (a < 0 || b < 0) return "none";
   return b > a ? "forward" : "back";
 }
+/** Pages with one form, whether the reader asked for Simple or Everything. */
+const onePicture = (v: View) => v === "space" || v === "since";
 /** Views without the catalog's ontology sidebar. */
 const instrumentViews: View[] = [
   "dashboard",
@@ -218,6 +232,7 @@ const instrumentViews: View[] = [
   "continuum",
   "frontier",
   "space",
+  "since",
   "models",
   "monitor",
   "model",
@@ -325,9 +340,13 @@ const viewTitles: Record<View, [string, string]> = {
     "Benchmark graph",
     "Every benchmark in the catalog, grouped by capability and family, with each family's versions linked in order.",
   ],
+  since: [
+    "Every release",
+    "Every AI model since ChatGPT, counted once each, by company and by year, with new ones added as they come out.",
+  ],
   launches: [
     "Model releases",
-    "Every model on a public API right now, from every company, newest first, with its price. This page checks for new ones every minute.",
+    "The main companies' models from their first 60 days on a public API, with their prices. This page checks for new ones every minute.",
   ],
 };
 
@@ -436,12 +455,12 @@ function ProductApp() {
   const [post, setPost] = useState(initialParams.get("post") || "");
   const [depth, setDepth] = useState(() => readDepth(initialParams));
   // The simple page stands in for the workspace. Pulse studio and a single
-  // post already are one story each, and the model space is one picture
-  // whichever way the reader came.
+  // post already are one story each; the model space and the hive of every
+  // release are one picture whichever way the reader came.
   const simple =
-    view === "space" || (depth === "simple" && view !== "continuum" && !post);
+    onePicture(view) || (depth === "simple" && view !== "continuum" && !post);
   const shown = simple ? "story" : view;
-  const [railGroup, setRailGroup] = useState({ view, label: "" });
+  const [topic, setTopic] = useState({ view, label: groupOf(view) });
   // The identity a Model Card shows; `model=` is shared with Model scores.
   const [cardModel, setCardModel] = useState(
     initialParams.get("view") === "model"
@@ -713,7 +732,7 @@ function ProductApp() {
       if (opts?.observationId) params.set("mcObs", opts.observationId);
       else params.delete("mcObs");
     });
-    const label = identityName(id);
+    const label = openCard(id)?.name;
     if (label) recordResume({ kind: "model", id, label });
   };
   // Every surface links to cards through ModelCardLink's window event.
@@ -868,7 +887,7 @@ function ProductApp() {
   useSlidingIndicator(
     railNavigationRef,
     '.rail-button:is([aria-current="page"], [aria-current="true"])',
-    view,
+    `${view}:${topic.view === view ? topic.label : ""}`,
   );
   const placeKey = `${shown}:${view}:${post}:${view === "model" ? cardModel : ""}`;
   useScrollReveal(mainElement, placeKey);
@@ -925,7 +944,7 @@ function ProductApp() {
     // Tabs name the page first: workspaces by their navigation label,
     // Journal posts by their title.
     const entry = view === "journal" && post ? postBySlug.get(post) : undefined;
-    const cardName = view === "model" ? identityName(cardModel) : null;
+    const cardName = view === "model" ? openCard(cardModel)?.name : null;
     document.title = entry
       ? `${entry.title} — UniBench Journal`
       : view === "model"
@@ -1089,7 +1108,7 @@ function ProductApp() {
                     : formatDay(String(atlas.stats.snapshot_date));
   const placeLabel =
     view === "model"
-      ? identityName(cardModel) || "Model not found"
+      ? openCard(cardModel)?.name || "Model not found"
       : views.find((item) => item.id === view)?.label || "";
   // A lazy view says it is loading in words; the spinner glyph beside them is
   // decoration and holds still under reduced motion.
@@ -1098,9 +1117,15 @@ function ProductApp() {
       <span className="cs-spinner" aria-hidden="true" /> Loading {placeLabel}
     </p>
   );
-  // On a simple page the rail opens one group: the page's, or one just chosen.
-  const openGroup =
-    (railGroup.view === view && railGroup.label) || groupOf(view);
+  // One topic is open at a time: the page's own, until another is chosen.
+  const openTopic = topic.view === view ? topic.label : groupOf(view);
+  /** A Model Card is reached through Model scores, so that entry stays lit. */
+  const currentIn = (id: View) =>
+    view === id
+      ? ("page" as const)
+      : view === "model" && id === "models"
+        ? ("true" as const)
+        : undefined;
 
   return (
     <div
@@ -1111,6 +1136,7 @@ function ProductApp() {
       <a className="skip-link" href="#main-content">
         Skip to benchmark workspace
       </a>
+      <AlloyPaint />
       {/* A Journal article draws its own reading progress. */}
       {!(view === "journal" && post) && (
         <div
@@ -1135,39 +1161,20 @@ function ProductApp() {
           className="rail-navigation has-sliding-indicator"
           ref={railNavigationRef}
         >
-          {navigationGroups.map((group) => (
-            <div className="rail-group" key={group.label}>
-              {simple ? (
-                <button
-                  className="rail-section-label"
-                  aria-expanded={openGroup === group.label}
-                  onClick={() => setRailGroup({ view, label: group.label })}
-                >
-                  {group.label}
-                </button>
-              ) : (
-                <span className="rail-section-label">
-                  {group.label}
-                </span>
-              )}
-              {(!simple || openGroup === group.label) &&
-                group.ids.map((id) => {
+          <TopicFolders
+            topics={navigationGroups.map(({ label, ids }) => ({
+              label,
+              items: [
+                ...ids.map((id) => {
                   const item = views.find((entry) => entry.id === id)!;
                   return (
                     <button
                       className="rail-button"
-                      key={id}
                       aria-label={
                         id === "compare" ? "Comparison workspace" : item.label
                       }
                       title={item.label}
-                      aria-current={
-                        view === id
-                          ? "page"
-                          : view === "model" && id === "models"
-                            ? "true"
-                            : undefined
-                      }
+                      aria-current={currentIn(id)}
                       onClick={() => go(id)}
                     >
                       <item.icon size={17} strokeWidth={1.6} />
@@ -1177,21 +1184,26 @@ function ProductApp() {
                       )}
                     </button>
                   );
-                })}
-              {group.label === "Learn" &&
-                (!simple || openGroup === "Learn") && (
-                  <a
-                    className="rail-button"
-                    href={pulseHome}
-                    aria-label="Frontier Pulse"
-                    title="Frontier Pulse — the story of these results, where you left off"
-                  >
-                    <Newspaper size={17} strokeWidth={1.6} />
-                    <span className="rail-label">Frontier Pulse</span>
-                  </a>
-                )}
-            </div>
-          ))}
+                }),
+                ...(label === "Learn"
+                  ? [
+                      <a
+                        className="rail-button"
+                        href={pulseHome}
+                        aria-label="Frontier Pulse"
+                        title="Frontier Pulse — the story of these results, where you left off"
+                      >
+                        <Newspaper size={17} strokeWidth={1.6} />
+                        <span className="rail-label">Frontier Pulse</span>
+                      </a>,
+                    ]
+                  : []),
+              ],
+            }))}
+            open={openTopic}
+            onOpen={(label) => setTopic({ view, label })}
+            current={groupOf(view)}
+          />
         </div>
         <div className="rail-footer">
           <button
@@ -1250,7 +1262,7 @@ function ProductApp() {
               )}
               <span className="brand-crumb-current">
                 {view === "model"
-                  ? identityName(cardModel) || "Model not found"
+                  ? openCard(cardModel)?.name || "Model not found"
                   : views.find((item) => item.id === view)?.label}
               </span>
             </span>
@@ -1282,7 +1294,7 @@ function ProductApp() {
                 )}
               </strong>
             </span>
-            {shown !== "continuum" && view !== "space" && !post && (
+            {shown !== "continuum" && !onePicture(view) && !post && (
               <div
                 role="group"
                 aria-label="How much to show"
@@ -1360,31 +1372,37 @@ function ProductApp() {
               </button>
             </div>
             <nav className="mobile-global-nav" aria-label="Mobile workspaces">
-              {navigationGroups.map((group) => (
-                <div className="mobile-workspace-group" key={group.label}>
-                  <span className="rail-section-label">{group.label}</span>
-                  {group.ids.map((id) => {
-                    const item = views.find((entry) => entry.id === id)!;
-                    return (
-                      <button
-                        key={id}
-                        className="nav-item"
-                        aria-current={
-                          view === id
-                            ? "page"
-                            : view === "model" && id === "models"
-                              ? "true"
-                              : undefined
-                        }
-                        onClick={() => go(id)}
-                      >
-                        <item.icon size={18} />
-                        <span>{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
+              <TopicFolders
+                topics={navigationGroups.map(({ label, ids }) => ({
+                  label,
+                  items: [
+                    ...ids.map((id) => {
+                      const item = views.find((entry) => entry.id === id)!;
+                      return (
+                        <button
+                          className="nav-item"
+                          aria-current={currentIn(id)}
+                          onClick={() => go(id)}
+                        >
+                          <item.icon size={18} />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    }),
+                    ...(label === "Learn"
+                      ? [
+                          <a className="nav-item" href={pulseHome}>
+                            <Newspaper size={18} />
+                            <span>Frontier Pulse</span>
+                          </a>,
+                        ]
+                      : []),
+                  ],
+                }))}
+                open={openTopic}
+                onOpen={(label) => setTopic({ view, label })}
+                current={groupOf(view)}
+              />
               <button
                 className="nav-item"
                 onClick={() => {
@@ -1396,8 +1414,11 @@ function ProductApp() {
                 <span>Help & shortcuts</span>
               </button>
             </nav>
-            <div>
-              <div className="sidebar-title">Workspace</div>
+            <Folder
+              label="Workspace"
+              startsOpen={!instrumentViews.includes(view)}
+              key={`w-${view}`}
+            >
               <div className="sidebar-section">
                 <button
                   className="nav-item"
@@ -1446,11 +1467,12 @@ function ProductApp() {
                   <span className="nav-count">{compared.length}</span>
                 </button>
               </div>
-            </div>
-            <div>
-              <div className="sidebar-title">
-                Capabilities <Layers3 size={12} />
-              </div>
+            </Folder>
+            <Folder
+              label="Capabilities"
+              startsOpen={!instrumentViews.includes(view)}
+              key={`c-${view}`}
+            >
               <div className="sidebar-section">
                 {allCounts.map((d) => (
                   <div key={d.id}>
@@ -1534,7 +1556,7 @@ function ProductApp() {
               <button className="ontology-link" onClick={() => go("ontology")}>
                 Explore full ontology <ArrowUpRight size={12} />
               </button>
-            </div>
+            </Folder>
             <div className="sidebar-note">
               <div className="note-orbit">
                 <Atom size={23} strokeWidth={1} />
@@ -1561,7 +1583,11 @@ function ProductApp() {
             id="main-content"
             data-workspace={view}
           >
-            {view === "space" ? (
+            {view === "since" ? (
+              <Suspense fallback={loading}>
+                <EveryRelease titleRef={storyTitleRef} />
+              </Suspense>
+            ) : view === "space" ? (
               <Suspense fallback={loading}>
                 <SpacePage
                   titleRef={storyTitleRef}
@@ -2004,19 +2030,19 @@ function ProductApp() {
                         </div>
                       )}
                       <div className="table-scroll">
-                        <table className="benchmark-table">
+                        <table className="benchmark-table" role="table">
                           <caption className="sr-only">
                             Benchmark catalog. Showing {rows.length} of{" "}
                             {filtered.length} matching records. Use row
                             checkboxes to compare.
                           </caption>
-                          <thead>
-                            <tr>
-                              <th className="checkbox-col">
+                          <thead role="rowgroup">
+                            <tr role="row">
+                              <th className="checkbox-col" role="columnheader">
                                 <span className="sr-only">Compare</span>
                                 <GitCompareArrows size={12} />
                               </th>
-                              <th>
+                              <th role="columnheader">
                                 <SortButton
                                   label="Benchmark"
                                   field="name"
@@ -2030,8 +2056,8 @@ function ProductApp() {
                                   }}
                                 />
                               </th>
-                              <th>Capability</th>
-                              <th>
+                              <th role="columnheader">Capability</th>
+                              <th role="columnheader">
                                 <SortButton
                                   label="Evidence"
                                   field="evidence"
@@ -2045,7 +2071,7 @@ function ProductApp() {
                                   }}
                                 />
                               </th>
-                              <th>
+                              <th role="columnheader">
                                 <SortButton
                                   label="Mentions"
                                   field="mentions"
@@ -2059,21 +2085,22 @@ function ProductApp() {
                                   }}
                                 />
                               </th>
-                              <th>
+                              <th role="columnheader">
                                 <span className="sr-only">Inspect record</span>
                               </th>
                             </tr>
                           </thead>
-                          <tbody>
+                          <tbody role="rowgroup">
                             {rows.map((b) => (
                               <tr
                                 key={b.id}
+                                role="row"
                                 className={
                                   selected === b.id ? "selected-row" : ""
                                 }
                                 data-record-id={b.id}
                               >
-                                <td>
+                                <td role="cell">
                                   <input
                                     type="checkbox"
                                     aria-label={`Compare ${b.name}`}
@@ -2081,7 +2108,7 @@ function ProductApp() {
                                     onChange={() => toggleCompare(b.id)}
                                   />
                                 </td>
-                                <td>
+                                <td role="cell">
                                   <button
                                     className="benchmark-name"
                                     onClick={() => setSelected(b.id)}
@@ -2100,7 +2127,7 @@ function ProductApp() {
                                     </span>
                                   </div>
                                 </td>
-                                <td>
+                                <td role="cell">
                                   <button
                                     className="domain-badge"
                                     onClick={() =>
@@ -2134,7 +2161,7 @@ function ProductApp() {
                                     </span>
                                   )}
                                 </td>
-                                <td>
+                                <td role="cell">
                                   <span
                                     className={`evidence-badge ${b.verification_status === "report-only" ? "warning" : b.verification_status === "page-retrieved" ? "verified" : "indexed"}`}
                                   >
@@ -2142,7 +2169,7 @@ function ProductApp() {
                                     {evidenceLabels[b.verification_status]}
                                   </span>
                                 </td>
-                                <td>
+                                <td role="cell">
                                   <span className="report-count">
                                     <span
                                       className="report-count-bar"
@@ -2153,7 +2180,7 @@ function ProductApp() {
                                     {b.release_appearances || "—"}
                                   </span>
                                 </td>
-                                <td>
+                                <td role="cell">
                                   <button
                                     className="row-action"
                                     aria-label={`Inspect details for ${b.name}`}
@@ -2439,12 +2466,14 @@ function ProductApp() {
         onClear={() => setCompared([])}
         onOpen={() => go("compare")}
       />
-      <CommandPalette
-        open={paletteOpen}
-        views={views}
-        onClose={() => setPaletteOpen(false)}
-        onAction={runPaletteAction}
-      />
+      <Suspense fallback={null}>
+        <CommandPalette
+          open={paletteOpen}
+          views={views}
+          onClose={() => setPaletteOpen(false)}
+          onAction={runPaletteAction}
+        />
+      </Suspense>
       <dialog
         ref={modalRef}
         className="modal native-dialog"

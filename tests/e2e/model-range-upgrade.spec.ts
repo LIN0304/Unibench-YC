@@ -52,10 +52,10 @@ const listed = (page: Page) =>
     );
 const released = (page: Page) =>
   new URL(page.url()).searchParams.get("released");
-const from = (page: Page) =>
-  page.getByRole("slider", { name: "First release day" });
-const to = (page: Page) =>
-  page.getByRole("slider", { name: "Last release day" });
+const month = (page: Page, name: string) =>
+  page
+    .getByRole("group", { name: "Release months" })
+    .getByRole("button", { name: new RegExp(`^${name}:`) });
 
 test("opens on the recent models, says how many, and why the range is that long", async ({
   page,
@@ -73,7 +73,7 @@ test("opens on the recent models, says how many, and why the range is that long"
     }),
   ).toHaveCount(1);
   await expect(page.locator(`${ROOT} .mr-note`)).toContainText(
-    "The faster they come, the shorter this gets.",
+    /Opens on the 60 days up to the newest model in these reports: \d+ releases, after \d+ in the 60 days before\./,
   );
   expect(released(page)).toBeNull();
   expect(errors).toEqual([]);
@@ -112,22 +112,25 @@ test("the chart and its list show one report's own numbers for exactly the range
   expect(errors).toEqual([]);
 });
 
-test("dragging an edge changes the models as it moves, and the address when it stops", async ({
+test("one press reads a month alone, a second one everything between, and nothing is dragged", async ({
   page,
 }) => {
   const errors = await open(page);
   const before = await said(page);
-  const edge = (await from(page).boundingBox())!;
-  const [x, y] = [edge.x + edge.width / 2, edge.y + edge.height / 2];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - 180, y, { steps: 12 });
+  await expect(page.getByRole("slider")).toHaveCount(0);
+  await month(page, "Aug 2026").click();
+  await expect.poll(() => released(page)).toBe("2026-08-01..2026-08-31");
+  await expect(month(page, "Aug 2026")).toHaveAttribute("aria-pressed", "true");
+  await expect(month(page, "Jul 2026")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  // The other end may be earlier or later.
+  await month(page, "May 2026").click();
+  await expect.poll(() => released(page)).toBe("2026-05-01..2026-08-31");
+  await expect(month(page, "Jul 2026")).toHaveAttribute("aria-pressed", "true");
   const during = await said(page);
   expect(during).not.toBe(before);
-  expect(released(page)).toBeNull();
-  await page.mouse.up();
-  await expect.poll(() => released(page)).toMatch(/^\d{4}-\d\d-\d\d\.\./);
-  expect(await said(page)).toBe(during);
 
   // The address opens the same range again.
   await page.reload();
@@ -146,48 +149,26 @@ test("dragging an edge changes the models as it moves, and the address when it s
   expect(errors).toEqual([]);
 });
 
-test("dragging the middle moves the range and keeps its length, up to the last release", async ({
-  page,
-}) => {
+test("a month pressed again gives the recent models back", async ({ page }) => {
   await open(page);
-  const span = async () =>
-    Number(await to(page).getAttribute("aria-valuenow")) -
-    Number(await from(page).getAttribute("aria-valuenow"));
-  const long = await span();
-  const box = (await page.locator(`${ROOT} .mr-window`).boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + 12];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - 200, y, { steps: 10 });
-  await page.mouse.up();
-  expect(await span()).toBe(long);
-  await page.mouse.move(x - 200, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 900, y, { steps: 20 });
-  await page.mouse.up();
-  expect(await span()).toBe(long);
-  expect(await to(page).getAttribute("aria-valuenow")).toBe(
-    await to(page).getAttribute("aria-valuemax"),
-  );
+  const before = await said(page);
+  await month(page, "Jun 2026").click();
+  await expect.poll(() => released(page)).toBe("2026-06-01..2026-06-30");
+  await month(page, "Jun 2026").click();
+  await expect.poll(() => released(page)).toBeNull();
+  expect(await said(page)).toBe(before);
 });
 
-test("the keyboard moves an edge, the page follows at once, and an empty range says what it holds", async ({
+test("the keyboard chooses a month, and an empty range says what it holds", async ({
   page,
 }) => {
   const errors = await open(page);
-  const start = Number(await from(page).getAttribute("aria-valuenow"));
-  await from(page).focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(from(page)).toHaveAttribute("aria-valuenow", String(start - 1));
-  await page.keyboard.press("PageDown");
-  await expect(from(page)).toHaveAttribute("aria-valuenow", String(start - 31));
-  await expect
-    .poll(() => released(page)?.slice(0, 10))
-    .toBe(new Date((start - 31) * 86_400_000).toISOString().slice(0, 10));
-  await to(page).focus();
-  await page.keyboard.press("End");
-  await from(page).focus();
-  for (let i = 0; i < 14; i += 1) await page.keyboard.press("PageUp");
+  await month(page, "Jan 2026").focus();
+  await page.keyboard.press("Tab");
+  await expect(month(page, "Feb 2026")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => released(page)).toBe("2026-02-01..2026-02-28");
+  await page.goto("/dashboard?view=models&released=2026-09-07..2026-09-08");
   await expect(
     page.getByRole("heading", {
       name: "No published scores for this range yet",

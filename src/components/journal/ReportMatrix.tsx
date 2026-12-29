@@ -92,10 +92,15 @@ export function ReportMatrix({ summary }: { summary: SourceSummary }) {
     setOverflow(el.scrollWidth > el.clientWidth + 1);
   }, [width, size, gap]);
 
-  const kinds = summary.kinds;
-  const present = (["numeric", ...MISSING_KINDS] as CellState[]).filter(
-    (k) => kinds[k] > 0,
-  );
+  // The legend counts the cells drawn here, so not those of a model the
+  // public cannot use, which the digest leaves out and says so.
+  const drawn = useMemo(() => {
+    const shown = new Set(models.map((m) => m.id));
+    return [...cells.values()].flat().filter((o) => shown.has(o.modelId));
+  }, [cells, models]);
+  const present = (["numeric", ...MISSING_KINDS] as CellState[])
+    .map((k) => [k, drawn.filter((o) => cellState(o) === k).length] as const)
+    .filter(([, count]) => count > 0);
 
   return (
     <figure
@@ -103,7 +108,7 @@ export function ReportMatrix({ summary }: { summary: SourceSummary }) {
       className="jr-matrix"
       data-small={small || undefined}
       data-snug={snug || undefined}
-      data-cells={summary.cells}
+      data-cells={drawn.length}
       aria-labelledby={`jr-mx-cap-${sourceId}`}
     >
       <div
@@ -133,10 +138,10 @@ export function ReportMatrix({ summary }: { summary: SourceSummary }) {
       <MatrixKey groups={groups} open={!small} />
       <figcaption id={`jr-mx-cap-${sourceId}`} className="jr-mx-caption">
         <span className="jr-mx-legend">
-          {present.map((k) => (
+          {present.map(([k, count]) => (
             <span key={k} data-kind={k}>
               <EvidenceMark state={k} size={12} />
-              {kinds[k].toLocaleString("en")}{" "}
+              {count.toLocaleString("en")}{" "}
               {k === "numeric"
                 ? "numeric"
                 : kindWords[k as keyof typeof kindWords]}
@@ -144,9 +149,10 @@ export function ReportMatrix({ summary }: { summary: SourceSummary }) {
           ))}
         </span>
         <span className="jr-mx-note">
-          Every cell this report publishes: a row per model, a column per
-          evaluation, numbered as in the key and gathered by capability. A blank
-          is a pair the report has no cell for; nothing is inferred there.
+          Every cell this report publishes for these models: a row per model, a
+          column per evaluation, numbered as in the key and gathered by
+          capability. A blank is a pair the report has no cell for; nothing is
+          inferred there.
         </span>
       </figcaption>
       {/* The table is built only while it is open: closed, a large report

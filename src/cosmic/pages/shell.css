@@ -54,8 +54,7 @@
   pointer-events: none;
   border-radius: 16px;
   box-shadow:
-    0 0 0 1.5px var(--lock),
-    0 0 26px rgba(255, 224, 196, 0.16);
+    0 0 0 1.5px var(--lock);
   transition:
     translate 220ms var(--out),
     width 220ms var(--out),
@@ -138,4 +137,167 @@
   .design-v2 .rail-navigation .rail-button:is([aria-current="page"], [aria-current="true"]) {
     outline: 2px solid Highlight;
   }
+}
+
+/* ---- Topics as folders (components/TopicFolders.tsx) --------------------- */
+/* A topic is a cell with a plus in it. Open, the cell is lit and the plus is
+   a minus; its pages come out of it one after another, down one line. */
+.design-v2 .topic .topic-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 10px 0 6px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 540 14px/1.3 var(--font-prose);
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+.design-v2 .topic-cell {
+  flex: none;
+  width: 22px;
+  height: 20px;
+  overflow: visible;
+}
+.topic-cell circle {
+  fill: #1c1713;
+  stroke: #6f6862;
+  stroke-width: 1.2;
+  transition:
+    fill 140ms ease-out,
+    stroke 140ms ease-out;
+}
+.topic-cell .topic-sign {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  transform-origin: 11px 10px;
+  transition: transform 260ms var(--out);
+}
+.topic[data-here] .topic-cell circle {
+  stroke: var(--ember);
+}
+.topic[data-open] .topic-cell circle {
+  fill: var(--ember);
+  stroke: #ffb173;
+}
+.topic[data-open] .topic-cell .topic-sign {
+  stroke: #140700;
+}
+.topic[data-open] .topic-cell .topic-up {
+  transform: scaleY(0);
+}
+.design-v2 .topic[data-open] > .topic-head {
+  color: var(--text-strong);
+}
+.topic-count {
+  margin-left: auto;
+  color: var(--subtle);
+  font-weight: 400;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) and (pointer: fine) {
+  .design-v2 .topic-head:hover {
+    color: var(--text-strong);
+  }
+  .topic-head:hover .topic-cell circle {
+    stroke: var(--ember);
+  }
+}
+.topic-items {
+  position: relative;
+  padding: 2px 0 10px 13px;
+}
+.design-v2 .icon-rail .topic-items .rail-button {
+  gap: 7px;
+  padding-inline: 6px 2px;
+}
+/* The line the pages hang on, and a small cell where each one leaves it. */
+.topic-items::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: 28px;
+  left: 13px;
+  width: 1px;
+  background: var(--rule-hi);
+  transform-origin: 0 0;
+}
+.topic-item {
+  position: relative;
+  padding-left: 7px;
+}
+.topic-item::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  width: 7px;
+  height: 6px;
+  margin-top: -3px;
+  background: #6f6862;
+  border-radius: 50%;
+  corner-shape: round;
+}
+.topic-item:has([aria-current])::before {
+  background: var(--ember);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .topic-items::before {
+    animation: topic-line 260ms var(--out) both;
+  }
+  :root:not(.motion-reduced) .topic-item {
+    animation: topic-out 260ms var(--out) calc(var(--n) * 32ms) both;
+  }
+}
+@keyframes topic-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Uncovered from the line outwards: a cut, not a fade. (No transform: the
+   light behind the current page is placed from its box.) */
+@keyframes topic-out {
+  from {
+    clip-path: polygon(0 50%, 0 50%, 0 50%, 0 50%);
+  }
+  to {
+    clip-path: polygon(-8px -8px, 120% -8px, 120% 120%, -8px 120%);
+  }
+}
+/* The drawer on a phone: the same folders, sized for a thumb. */
+.design-v2 .mobile-global-nav {
+  gap: 0;
+}
+.design-v2 .mobile-global-nav .topic + .topic {
+  margin-top: 0;
+}
+.design-v2 .mobile-global-nav .topic + .topic,
+.design-v2 .mobile-global-nav .topic + .nav-item {
+  border-top: 1px solid var(--rule-lo);
+}
+.design-v2 .mobile-global-nav .topic-head {
+  min-height: 56px;
+  font-size: 17px;
+}
+.design-v2 .mobile-global-nav .topic-cell {
+  width: 28px;
+  height: 25px;
+}
+.design-v2 .mobile-global-nav .topic-items {
+  padding-left: 20px;
+}
+.design-v2 .mobile-global-nav .topic-items::before {
+  left: 20px;
+}
+.design-v2 .mobile-global-nav .topic-item .nav-item {
+  width: 100%;
 }

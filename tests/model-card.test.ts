@@ -146,8 +146,10 @@ describe("totals and states", () => {
     expect(sum((c) => c.coverage.notReported)).toBe(296);
     expect(sum((c) => c.coverage.unlabeled)).toBe(60);
     expect(sum((c) => c.coverage.notApplicable)).toBe(2);
-    expect(sum((c) => c.coverage.rankable)).toBe(1650);
-    expect(sum((c) => c.coverage.singleton)).toBe(14);
+    // Three results stood beside one that is not open to the public alone, so
+    // they have nothing left to be ranked against.
+    expect(sum((c) => c.coverage.rankable)).toBe(1647);
+    expect(sum((c) => c.coverage.singleton)).toBe(17);
   });
 
   it("never draws a missing cell as zero", () => {
@@ -573,9 +575,8 @@ describe("families and relations", () => {
       name: "DeepSeek V4.1 Flash · Claude Code",
     });
     expect(card("deepseek-v4-1-flash").pager.scope).toBe("DeepSeek");
-    expect(card("gemini-3-8-live").pager.previous?.id).toBe(
-      "gemini-3-8-flash-cyber",
-    );
+    // Gemini 3.8 Flash Cyber stands between them, and is not open to the public.
+    expect(card("gemini-3-8-live").pager.previous?.id).toBe("gemini-3-8-flash");
     expect(card("gemini-3-8-live").pager.next?.id).toBe(
       "gemini-3-8-live-extended-thinking",
     );
@@ -701,11 +702,16 @@ describe("GPT-5.6 Sol", () => {
         p.rank!.label,
       ]),
     ).toEqual([
-      ["Gray Swan IPI attack success rate @15", "27.0%", "9 of 16"],
-      ["SWE-Bench Pro", "64.6%", "5 of 9"],
-      ["Toolathlon", "58%", "5 of 9"],
-      ["GPQA Diamond", "94.6%", "=1 of 9"],
-      ["BrowseComp", "90.4%", "2 of 9"],
+      // Counted among the models anyone can use.
+      ["Gray Swan IPI attack success rate @15", "27.0%", "8 of 15"],
+      ["Terminal-Bench 2.1", "88.8%", "2 of 8"],
+      ["Agents' Last Exam (ALE-CLI)", "28.6", "1 of 8"],
+      [
+        "Artificial Analysis Intelligence Index v4.1",
+        "58.9 Index score",
+        "2 of 8",
+      ],
+      ["GDPval-AA v2", "1,747.8 Elo", "2 of 8"],
     ]);
     expect(sol.headline.picks[0].evaluation.direction).toBe("lower");
   });

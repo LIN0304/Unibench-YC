@@ -1,6 +1,6 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { fixtureObservations } from "../score-fixture";
+import { fixtureObservations, isOpenRelease } from "../score-fixture";
 const registryFixture = JSON.parse(
   readFileSync("data/frontier/registry.json", "utf8"),
 );
@@ -20,7 +20,9 @@ async function expectHome(page: Page): Promise<Frame> {
 }
 
 for (const width of [375, 818]) {
-  test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({ page }) => {
+  test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/pulse");
     const frame = await expectHome(page);
@@ -32,7 +34,12 @@ for (const width of [375, 818]) {
         const r = hero.querySelector(selector)!.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, right: r.right };
       };
-      return { rail: rect(".frontier-rail"), providers: rect(".provider-orbit"), width: innerWidth, scrollWidth: document.documentElement.scrollWidth };
+      return {
+        rail: rect(".frontier-rail"),
+        providers: rect(".provider-orbit"),
+        width: innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
     });
     expect(layout.providers.top).toBeGreaterThanOrEqual(layout.rail.bottom);
     expect(layout.rail.right).toBeLessThanOrEqual(layout.width);
@@ -64,7 +71,9 @@ test("/pulse serves the recovered Pulse experience with local assets and current
   expect(JSON.parse(data!).observations).toHaveLength(
     fixtureObservations.length,
   );
-  expect(registry.models).toHaveLength(registryFixture.models.length);
+  expect(registry.models).toHaveLength(
+    registryFixture.models.filter(isOpenRelease).length,
+  );
   await expect(frame.locator(".side-index button")).toHaveCount(8);
   if (process.env.ATLAS_EXPECT_PRODUCTION === "1")
     await expect(page.locator('script[src*="/@vite/client"]')).toHaveCount(0);

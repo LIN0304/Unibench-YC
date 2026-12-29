@@ -5,7 +5,7 @@ import dataDoc from "../../docs/DATA.md?raw";
 import galaxyDoc from "../../docs/GALAXY.md?raw";
 import designDoc from "../../docs/DESIGN.md?raw";
 import visualsDoc from "../../docs/KINETIC_DESIGN.md?raw";
-import releaseRegistry from "../../data/frontier/registry.json";
+import releaseRegistry from "./releaseRegistry";
 import { domains } from "../data/ontology";
 import { cellState, countScale } from "./cohort";
 import { splitFrontMatter } from "./frontMatter";
@@ -21,7 +21,11 @@ import {
   dayRangeLabel,
   labelWidth,
 } from "./modelCardLayout";
-import { frontierModelById, scoreObservations } from "./modelScores";
+import {
+  isHeldModel,
+  frontierModelById,
+  scoreObservations,
+} from "./modelScores";
 import type {
   FrontierModel,
   ScoreBenchmark,
@@ -1098,6 +1102,7 @@ export function reportModels(summary: SourceSummary): ReportModel[] {
     (o) => o.sourceId === summary.source.id,
   );
   return summary.modelIds
+    .filter((id) => !isHeldModel(id))
     .map((id) => ({
       id,
       model: frontierModelById.get(id),

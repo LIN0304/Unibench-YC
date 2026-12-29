@@ -9,7 +9,8 @@
 import { EMBER_RAMP, GROUND, LINE_MARK, inkRgb01 } from "../lib/inks";
 import { cellKey, cellOf } from "../space/comb";
 import { COLUMN_FORM, DOT_FORM, TILE_FORM, lookFrom } from "../space/gl";
-import { models as lines, from, makers } from "./data.json";
+import { today, windowOn } from "../lib/sixtyDays";
+import { models as lines, from as readFrom, makers } from "./data.json";
 
 export interface Model {
   name: string;
@@ -21,6 +22,16 @@ export interface Model {
   scores: (number | null)[];
   recent: boolean;
 }
+/**
+ * Current: out for sixty days at most, counted on the reader's own calendar.
+ * When nothing here is that new, sixty days back from when it was read; a
+ * clock that runs behind the newest model counts from that model's day.
+ */
+const from = (() => {
+  const newest = Math.max(...lines.map((line) => Number(line.split("|")[2])));
+  const now = windowOn(Math.max(today(), newest)).from;
+  return newest >= now ? now : readFrom;
+})();
 const read = (text: string) => (text === "" ? null : Number(text));
 export const models: Model[] = lines.map((line) => {
   const [name, row, day, price, ...scores] = line.split("|");
@@ -107,8 +118,6 @@ export interface Stand {
   ink: Float32Array;
   /** 0 where nothing is known: an empty outline. */
   filled: Float32Array;
-  /** How far off the picture turns soft, in cells; and how soft. */
-  focus: { reach: number; blur: number };
   haze: number;
   /** How well the floor mirrors, and how plainly its cells are drawn. */
   gloss: number;
@@ -132,7 +141,6 @@ const blank = (look: Look, part: Part): Stand => ({
   form: new Float32Array(n).fill(COLUMN_FORM),
   ink: new Float32Array(n * 3),
   filled: new Float32Array(n).fill(1),
-  focus: { reach: 110, blur: 1 },
   haze: 0.6,
   gloss: 1,
   seams: 1,
@@ -223,7 +231,7 @@ const inset = (box: Box, l: number, t: number, r: number, b: number): Box => ({
 });
 
 const [FIRST, LAST] = [models[0].day, models[n - 1].day];
-/** The last three months take this share of the way, or they would be a sliver. */
+/** The last sixty days take this share of the way, or they would be a sliver. */
 const NEW = 0.5;
 export const dateAt = (day: number) =>
   day < from
@@ -243,7 +251,7 @@ export const along = (share: number) => (share - 0.5) * ROOM.w;
 
 /** 1. The date runs right, makers stand behind each other, higher is better. */
 export function scores(test: number, { size, phone, views }: Plan): Stand {
-  // A phone looks at the last three months; the older ones lead up to them.
+  // A phone looks at the newest; the older ones lead up to them.
   const part: Part = {
     x: phone ? [-9, ROOM.w / 2] : [-ROOM.w / 2, ROOM.w / 2],
     y: [0, TALL * 0.95],
@@ -340,7 +348,6 @@ export function source(plan: Plan, pair: readonly number[]): Stand {
     : inset(view, view.w * 0.1, view.h * 0.5, view.w * 0.1, -view.h * 0.3);
   stand.look = fit({ yaw: 28, pitch: 9, fov: 30 }, part, box, plan.size);
   stand.part = part;
-  stand.focus = { reach: 30, blur: 1 };
   stand.seams = 0.7;
   return stand;
 }
@@ -380,7 +387,7 @@ export function gaps({ size, phone, views }: Plan): Stand {
     );
     stand.filled[i] = score === null ? 0 : 1;
   });
-  // The 255 cells are the only honeycomb here: round them it is one mirror.
+  // These cells are the only honeycomb here: round them it is one mirror.
   stand.seams = 0;
   return stand;
 }
@@ -416,7 +423,6 @@ export function mark({ size, phone, views }: Plan): Stand {
   const look = fit({ yaw: 0, pitch: 3, fov: 13 }, part, box, size);
   const stand = blank(look, part);
   stand.form.fill(TILE_FORM);
-  stand.focus = { reach: 110, blur: 0 };
   stand.seams = 0.22;
   const each = SIDE * SIDE;
   const spare = n - each * TILES.length;
@@ -455,7 +461,7 @@ export const standsOf = (
   mark(plan),
 ];
 
-/** The best of the last three months on a test, one for each maker. */
+/** The best current models on a test, one for each maker. */
 export function leaders(test: number, most: number): number[] {
   const seen = new Set<string>();
   return models

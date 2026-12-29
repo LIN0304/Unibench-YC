@@ -64,6 +64,7 @@
 .timeline-v2-day-count {
   padding: 3px 6px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--surface-hover);
   font: 12px var(--mono);
   color: var(--timeline-muted);
@@ -87,6 +88,7 @@
   padding: 5px 6px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: transparent;
   color: var(--timeline-text);
   font: 14px var(--mono);
@@ -137,6 +139,7 @@
   padding: 3px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--timeline-ink);
 }
 
@@ -157,6 +160,7 @@
   padding: 5px 10px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--timeline-muted);
   background: transparent;
   font-size: 14px;
@@ -184,6 +188,7 @@
   padding: 4px;
   border-left: 1px solid var(--timeline-line);
   border-radius: var(--round);
+  corner-shape: round;
 }
 
 /* ---- The dateline --------------------------------------------------------
@@ -326,6 +331,7 @@
   padding: 0 5px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--timeline-panel);
   color: var(--timeline-text);
   font: 500 12px/14px var(--mono);
@@ -407,10 +413,10 @@
   height: calc(var(--tl-lane) * var(--n) / var(--max));
   min-height: 1px;
   background: currentColor;
-  mask: var(--cell-line) 50% 100% / 100% auto repeat-y;
+  mask: var(--ring) 50% 100% / 100% auto repeat-y;
 }
 .timeline-v2-cap[data-state="unlabeled-chart-point"] {
-  mask-image: var(--cell-dash);
+  mask-image: var(--ring-dash);
 }
 .timeline-v2-cap[data-state="not-applicable"] {
   background: repeating-linear-gradient(
@@ -418,7 +424,7 @@
     currentColor 0 1.5px,
     transparent 1.5px 4px
   );
-  mask-image: var(--cell-full);
+  mask-image: var(--dot);
 }
 
 /* A stem a few pixels wide (a phone) has no room for a cell: there it is a

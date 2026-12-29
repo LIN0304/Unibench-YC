@@ -47,7 +47,7 @@
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --fill: rgba(255, 246, 238, 0.07);
   --fill-hot: rgba(255, 246, 238, 0.13);
-  --glass: rgba(12, 10, 8, 0.72);
+  --glass: #0e0c0a;
   /* The second line of a headline steps back, as on the home page. */
   --quiet-title: #90867e;
   --mp-shadow: none;
@@ -56,11 +56,11 @@
   --pj-radius-control: 12px;
   --face: "Inter Variable", "Inter", system-ui, sans-serif;
   --mp-code: var(--face);
-  /* The honeycomb's stencils, as src/cosmic/combMask.ts draws them. */
-  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10.39' height='12' viewBox='0 0 10.39 12'%3E%3Cpath d='M5.2 0.6l4.68 2.7v5.4l-4.68 2.7l-4.68 -2.7v-5.4z'/%3E%3C/svg%3E");
-  --cell-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M0.35 6l3.29 -5.7h6.58l3.29 5.7l-3.29 5.7h-6.58z'/%3E%3C/svg%3E");
-  --cell-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
-  --cell-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
+  /* The stencils for bars and marks, as src/cosmic/stencils.ts draws them. */
+  --ticks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='12' viewBox='0 0 4 12'%3E%3Cpath d='M0 0h2.6v12h-2.6z'/%3E%3C/svg%3E");
+  --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0.6 6a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0z'/%3E%3C/svg%3E");
+  --ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M1.2 6a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
+  --ring-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M1.2 6a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
   --pj-type-poster: clamp(3.1rem, min(8.6vw, 15svh), 9.5rem);
   --pj-type-kicker: clamp(2.1rem, min(4.9vw, 7.4svh), 5.25rem);
   --pj-type-figure: clamp(1.875rem, min(3.3vw, 5.6svh), 3.25rem);
@@ -119,7 +119,6 @@ html {
 .pulse-enhanced .masthead {
   border-bottom: 1px solid var(--rule-lo);
   background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.3);
 }
 /* On a phone the chapters scroll right under it: their words must not show through. */
 @media (max-width: 760px) { .pulse-enhanced .masthead { background: rgb(8 7 6 / 0.96); } }
@@ -170,7 +169,7 @@ body.pulse-enhanced.cinematic[data-pj-chrome="home"] .masthead::after {
 .pulse-enhanced :is(.pj-cta, button.primary, .workflow .workflow-controls > #run-play):not(:disabled) {
   border-color: transparent;
   background: var(--ember);
-  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
+  box-shadow: none;
   color: #140700;
   font-weight: 560;
 }
@@ -214,7 +213,6 @@ body.pulse-enhanced .side-index::before {
   border-radius: var(--round);
   background: var(--glass);
   box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(22px) saturate(1.3);
 }
 .pulse-enhanced .transport :is(button, .pulse-tools) {
   border-color: transparent;
@@ -362,20 +360,20 @@ body[data-pj-chosen~="cell"] .panel .trace-node.selected {
 }
 .pulse-enhanced .absence .pj-split-numeric {
   background: var(--ember);
-  -webkit-mask: var(--comb) 0 50% / auto 100% repeat-x;
-  mask: var(--comb) 0 50% / auto 100% repeat-x;
+  -webkit-mask: var(--ticks) 0 50% / auto 100% repeat-x;
+  mask: var(--ticks) 0 50% / auto 100% repeat-x;
 }
 /* The part without a number, in hollow cells: dashed where a chart plotted
    the point and no number was printed. */
 .pulse-enhanced .absence .pj-split-kind:not([data-min]) {
   border: 0;
   background: var(--pj-a-missing);
-  -webkit-mask: var(--cell-line) 0 50% / auto 100% repeat-x;
-  mask: var(--cell-line) 0 50% / auto 100% repeat-x;
+  -webkit-mask: var(--ring) 0 50% / auto 100% repeat-x;
+  mask: var(--ring) 0 50% / auto 100% repeat-x;
 }
 .pulse-enhanced .absence .pj-split-kind[data-state="unlabeled-chart-point"]:not([data-min]) {
-  -webkit-mask-image: var(--cell-dash);
-  mask-image: var(--cell-dash);
+  -webkit-mask-image: var(--ring-dash);
+  mask-image: var(--ring-dash);
 }
 
 /* 12. Sliders (98-chapters.css draws their dots and round thumb) ------------- */

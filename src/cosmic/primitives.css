@@ -21,6 +21,7 @@
   :is(input:not([type="radio"], [type="range"], [type="checkbox"]), select),
 :is(.cs-button, .cs-input, .cs-chip) {
   border-radius: var(--round);
+  corner-shape: round;
 }
 :root .design-v2 textarea,
 .cs-tip {
@@ -31,12 +32,16 @@
 :root .design-v2 :is(.model-workspace-tabs, .live-tabs) button > span,
 :root .design-v2 .live-workspace dd > span {
   border-radius: var(--round);
+  corner-shape: round;
 }
-/* A check box: quiet glass, and ember with a dark tick once it is on. */
+/* A check box: a quiet round, and ember with a dark tick once it is on. */
 :root .design-v2 input[type="checkbox"] {
   appearance: none;
+  aspect-ratio: 1;
+  height: auto;
   border: 1.5px solid var(--field-line);
-  border-radius: 6px;
+  border-radius: 50%;
+  corner-shape: round;
   background: var(--fill) center / 78% no-repeat;
   color: var(--on-accent);
   transition:
@@ -56,16 +61,9 @@
   background-image: var(--tick);
 }
 
-/* A plate: its surface, plus a soft light that follows the pointer.
-   --panel-skin adds a layer under it. */
+/* A plate: its surface, and any layer --panel-skin adds to it. */
 .cs-bracketed {
-  background-image:
-    radial-gradient(
-      240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgba(255, 138, 34, calc(var(--spot-a, 0) * 0.12)),
-      transparent 72%
-    ),
-    var(--panel-skin, none);
+  background-image: var(--panel-skin, none);
   background-repeat: no-repeat;
 }
 
@@ -253,7 +251,7 @@
 }
 .cs-input:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring), var(--lock-glow);
+  box-shadow: var(--focus-ring);
 }
 @media (max-width: 700px) {
   .cs-input {

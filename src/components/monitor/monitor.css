@@ -94,14 +94,12 @@
 }
 
 /* ---- Command plate: mission, report, lens; the goal as the claim ------ */
-/* Panels (§2.6.6): opaque surface between an upper and a lower rule, no
-   side borders, square, with corner brackets (.cs-bracketed in the markup;
-   only background-color is set here, so the bracket layers survive). */
+/* Panels: an opaque surface in one hairline, its top edge a little lighter
+   (only background-color is set here, so a .cs-bracketed layer survives). */
 .mission-command {
   position: relative;
-  border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background-color: var(--surface);
   padding: 10px 16px 0;
@@ -149,6 +147,7 @@
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .mission-edit:hover,
@@ -195,12 +194,14 @@
   gap: 3px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   flex-shrink: 0;
   background: var(--fill);
 }
 .routing-modes button {
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   min-height: 30px;
   padding: 4px 11px;
   color: var(--muted);
@@ -236,6 +237,7 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
 }
@@ -294,9 +296,8 @@
 
 /* ---- Flight panel: run controls, the instrument, the footer ----------- */
 .mission-flight {
-  border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
+  border: 1px solid var(--rule-lo);
+  border-top-color: var(--rule-hi);
   border-radius: var(--panel-radius);
   background-color: var(--surface);
   min-width: 0;
@@ -333,6 +334,7 @@
   letter-spacing: var(--track-caps, 0.08em);
   white-space: nowrap;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .mission-run-controls button:hover:not(:disabled) {
   color: var(--text-strong);
@@ -356,6 +358,7 @@
   font-weight: 600;
   min-height: 40px;
   border-radius: var(--round);
+  corner-shape: round;
   padding: 9px 13px;
   letter-spacing: var(--track-caps, 0.08em);
 }
@@ -420,7 +423,11 @@
   min-width: 0;
 }
 .agent-monitor.is-dock .mission-instrument {
-  grid-template-columns: minmax(0, 1fr) var(--mn-dock);
+  /* The dock gives up to 20px so the map keeps the 844px it folds at
+     (FOLD_MIN_WIDTH in missionLayout.ts). */
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(var(--mn-dock) - 20px, 100% - 844px, var(--mn-dock));
   grid-template-areas:
     "map dock"
     "key key"
@@ -483,7 +490,6 @@
 .mission-phase > .mn-lamp[data-lit] {
   border-color: var(--hot);
   background: var(--hot);
-  box-shadow: 0 0 6px rgba(255, 246, 232, 0.55);
 }
 .mission-phase.is-failed {
   color: var(--negative);
@@ -503,7 +509,7 @@
   }
 }
 /* One ignition per tick: off, a white-hot flash, settling to lit. Opacity
-   and glow only, in the hot ink: a step's state is never ember. */
+   and a hard ring only, in the hot ink: a step's state is never ember. */
 @keyframes mn-lamp-step {
   0% {
     opacity: 0.2;
@@ -511,7 +517,7 @@
   }
   50% {
     opacity: 1;
-    box-shadow: 0 0 10px 2px rgba(255, 246, 232, 0.75);
+    box-shadow: 0 0 0 2px var(--hot);
   }
 }
 /* MO-2: one caveat for a publisher's own comparison, in the map's head
@@ -679,9 +685,7 @@
   position: absolute;
   inset: -5px;
   border-radius: 16px;
-  box-shadow:
-    0 0 0 2px var(--ember),
-    0 0 26px rgba(255, 122, 26, 0.22);
+  box-shadow: 0 0 0 2px var(--ember);
   pointer-events: none;
 }
 /* Linked steps get a hairline ring in the mark ink (≥3:1 on the map),
@@ -730,16 +734,17 @@
   height: 6px;
   border: 1px solid rgba(243, 233, 220, 0.42);
   border-radius: 50%;
+  corner-shape: round;
 }
 .dag-node-lamp > i[data-on] {
   border-color: var(--hot);
   background: var(--hot);
 }
-/* The running step's newest cell is its head: held lit with a steady glow
+/* The running step's newest cell is its head: held lit with a hard ring
    (no animation), so the hot step reads at a glance between ignitions and
    while the run is paused. */
 .dag-node-lamp > i[data-head] {
-  box-shadow: 0 0 5px 1px rgba(255, 246, 232, 0.7);
+  box-shadow: 0 0 0 1px var(--hot);
 }
 .dag-node.failed .dag-node-lamp > i {
   border-color: var(--negative);
@@ -1427,6 +1432,7 @@
   color: var(--text);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   padding: 2px 6px;
   letter-spacing: var(--track-label, 0.06em);
   background: var(--fill);
@@ -2127,6 +2133,7 @@
   padding: 5px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
 }
@@ -2205,6 +2212,7 @@
   color: var(--muted);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   min-height: 38px;
   padding: 8px 14px;
   letter-spacing: var(--track-caps, 0.08em);
@@ -2539,6 +2547,7 @@
 :is(.agent-monitor, .monitor-dialog) .ev-chip {
   border-color: var(--muted);
   border-radius: var(--round);
+  corner-shape: round;
   font-family: var(--font-prose);
   font-weight: 400;
 }

@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -57,10 +59,13 @@ import { LcdMeter } from "../../cosmic";
 import { MissionGraph, MissionKey, PlanList } from "./MissionGraph";
 import { MissionInspector, formatScenarioCost } from "./MissionInspector";
 import type { InspectorTab } from "./MissionInspector";
-import { MissionSetup } from "./MissionSetup";
 import { MonitorDialog } from "./MonitorDialog";
 import { RunLedger } from "./RunLedger";
 import "./monitor.css";
+
+const MissionSetup = lazy(() =>
+  import("./MissionSetup").then((file) => ({ default: file.MissionSetup })),
+);
 
 const routingData = {
   models: frontierModels,
@@ -707,30 +712,32 @@ export default function AgentMonitor() {
         Scores and scenario prices are evidence inputs, not promises of task
         performance.
       </p>
-      <MissionSetup
-        panel={setup}
-        onClose={() => setSetup(null)}
-        goal={goal}
-        onGoal={setGoal}
-        skill={skill}
-        onSkill={setSkill}
-        onGenerate={regenerate}
-        sourceId={sourceId}
-        onSource={(id) => {
-          setSourceId(id);
-          setCandidateId("");
-        }}
-        sources={scoreSources}
-        mode={mode}
-        onMode={setMode}
-        rates={rates}
-        onRates={setRates}
-        workload={workload}
-        onWorkload={setWorkload}
-        models={sourceModels}
-        locked={started}
-        playing={playing}
-      />
+      <Suspense fallback={null}>
+        <MissionSetup
+          panel={setup}
+          onClose={() => setSetup(null)}
+          goal={goal}
+          onGoal={setGoal}
+          skill={skill}
+          onSkill={setSkill}
+          onGenerate={regenerate}
+          sourceId={sourceId}
+          onSource={(id) => {
+            setSourceId(id);
+            setCandidateId("");
+          }}
+          sources={scoreSources}
+          mode={mode}
+          onMode={setMode}
+          rates={rates}
+          onRates={setRates}
+          workload={workload}
+          onWorkload={setWorkload}
+          models={sourceModels}
+          locked={started}
+          playing={playing}
+        />
+      </Suspense>
       {presentation === "sheet" && (
         <MonitorDialog
           open={inspectorOpen}

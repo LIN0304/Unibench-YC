@@ -50,8 +50,8 @@ test("the field's release rail says what the snapshot holds for each release", a
       /^\d/.test(text) ? "cells" : "registry",
     );
   }
-  // Beside the name in the list, under it on a phone's strip of cards; a row
-  // always holds its label, and rows never overlap.
+  // Beside the name in the list. On a phone the releases are a strip of marks,
+  // and one line under it names the chosen one. Rows never overlap.
   for (const width of [1440, 1024, 440]) {
     await page.setViewportSize({ width, height: 800 });
     await nextFrame(frame);
@@ -65,14 +65,27 @@ test("the field's release rail says what the snapshot holds for each release", a
           bottom: box.bottom,
           left: box.left,
           right: box.right,
+          chosen: row.classList.contains("selected"),
+          // The label beside the name, on its line.
+          beside: label.left >= name.right - 0.5 && label.top < name.bottom,
+          name: name.top,
           label: label.bottom,
-          under: label.top >= name.bottom - 0.5,
+          end: label.right,
         };
       }),
     );
+    expect(layout.filter((row) => row.chosen)).toHaveLength(1);
     layout.forEach((row, i) => {
-      expect(row.label).toBeLessThanOrEqual(row.bottom + 0.5);
-      expect(row.under).toBe(width <= 760);
+      if (width > 760)
+        expect(row.label).toBeLessThanOrEqual(row.bottom + 0.5);
+      else if (row.chosen)
+        expect(row.name).toBeGreaterThanOrEqual(
+          Math.max(...layout.map((other) => other.bottom)) - 0.5,
+        );
+      if (width > 760 || row.chosen) {
+        expect(row.beside).toBe(true);
+        expect(row.end).toBeLessThanOrEqual(width);
+      }
       const last = layout[i - 1];
       if (i)
         expect(

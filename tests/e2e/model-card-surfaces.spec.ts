@@ -406,9 +406,9 @@ test.describe("Compare ranks", () => {
     await bars(page);
     await page
       .getByLabel("Score source report")
-      .selectOption("openai-gpt-5-6-2026-07-09");
-    await page.getByLabel("Score evaluation").selectOption("gpqa-diamond");
-    for (const id of ["gpt-5-6-sol", "claude-mythos-preview"]) {
+      .selectOption("openai-gpt-6-astra-2026-09-03");
+    await page.getByLabel("Score evaluation").selectOption("arc-agi-1");
+    for (const id of ["gpt-6-astra", "claude-fable-5"]) {
       const row = page.locator(`.exact-score-bars > button[data-flip="${id}"]`);
       await expect(row.locator(".score-rank")).toHaveText("01");
       await expect(row.locator(".score-rank-tie")).toHaveText("=");
@@ -419,11 +419,11 @@ test.describe("Compare ranks", () => {
       await expect(row).toHaveAccessibleName(/tied/);
     }
     const next = page.locator(
-      '.exact-score-bars > button[data-flip="gemini-3-1-pro-preview"]',
+      '.exact-score-bars > button[data-flip="gpt-5-6-sol"]',
     );
     await expect(next.locator(".score-rank")).toHaveText("03");
     await expect(page.locator(".score-theater")).toContainText(
-      "Rank among 9 models in this report · = marks a tie",
+      "Rank among 5 models in this report · = marks a tie",
     );
   });
 });
