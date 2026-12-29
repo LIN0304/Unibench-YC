@@ -38,14 +38,20 @@ const smallShaders: Plugin = {
   apply: "build",
   enforce: "pre",
   transform(code, id) {
-    if (!/\/src\/(space\/(gl|wall)|story\/solid)\.ts$/.test(id)) return;
+    if (
+      !/\/src\/(space\/(gl|wall)|story\/solid|lib\/crystalGlsl|pulse\/marks)\.ts$/.test(
+        id,
+      )
+    )
+      return;
     return {
       code: code.replace(/`[^`]*`/g, (text) =>
         text.includes(";")
           ? text
               .replace(/[ \t]*\/\/[^\n]*/g, "")
               .replace(/\n\s+/g, "\n")
-              .replace(/ ?([=*?:,;{}()]) ?/g, "$1")
+              .replace(/ ?([=*?:,;{}()<>/&|]) ?/g, "$1")
+              .replace(/ ([+-]) (?![+-])/g, "$1")
           : text,
       ),
       map: null,
@@ -170,7 +176,8 @@ export default defineConfig({
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
           // One small file every picture shares, on every page.
-          if (/\/src\/space\/(comb|pace)\.ts/.test(id)) return "comb";
+          if (/\/src\/(space\/(comb|pace)|lib\/crystalGlsl)\.ts/.test(id))
+            return "comb";
           // The front page draws with these and nothing else of the space.
           if (/\/src\/space\/(gl|lens|words)\.ts/.test(id)) return "painter";
           if (

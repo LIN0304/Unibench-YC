@@ -197,10 +197,6 @@
 }
 
 /* ---- Corners ------------------------------------------------------------ */
-:root {
-  /* The paper a chart is drawn on: fine cells, one hair thick. */
-  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='24.249'%3E%3Cpath d='M0 12.124h7l7-12.124h14l7 12.124h7M7 12.124l7 12.125h14l7-12.125' fill='none' stroke='%23fff6ee' stroke-opacity='.075'/%3E%3C/svg%3E");
-}
 @supports (corner-shape: squircle) {
   :root {
     --panel-radius: 18px;

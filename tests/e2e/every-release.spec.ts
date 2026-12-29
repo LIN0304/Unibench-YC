@@ -120,6 +120,45 @@ test("a company and a year narrow the count, and the buttons read the cells one 
   await expect(total(page)).toHaveText(String(TOTAL));
 });
 
+test("the towers tell how fast models come out, month by month and by company", async ({
+  page,
+}) => {
+  const { errors } = await open(page);
+  const speed = page.locator(".speed");
+  await expect(
+    speed.getByRole("heading", { name: /^A new model every 1\.8/ }),
+  ).toBeVisible();
+  await expect(speed.locator(".speed-picture > canvas")).toHaveAccessibleName(
+    /^A tower for each month since ChatGPT/,
+  );
+  // The months are read one by one, each with who made its models.
+  const month = speed.locator(".month-card strong");
+  const newest = await month.innerText();
+  await speed.getByRole("button", { name: "The month before" }).click();
+  await expect(month).not.toHaveText(newest);
+  const said = Number(
+    (await speed.locator(".month-card span").first().innerText()).split(" ")[0],
+  );
+  const counts = await speed.locator(".speed-makers span").allInnerTexts();
+  expect(counts.reduce((sum, n) => sum + (Number(n) || 0), 0)).toBe(said);
+  // A year in this chart is the year of the page.
+  await speed
+    .locator(".speed-years")
+    .getByRole("button", { name: /^2025/ })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "AI models in 2025",
+  );
+  await expect(
+    group(page, "Year").getByRole("button", { name: /^2025/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  // Every company is shown with its mark.
+  expect(
+    await group(page, "Companies").locator("button .company-mark").count(),
+  ).toBeGreaterThanOrEqual(8);
+  expect(errors).toEqual([]);
+});
+
 test("a press on the picture reads the cell under it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);

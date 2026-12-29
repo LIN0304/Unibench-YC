@@ -31,12 +31,12 @@ Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench
 Three shapes, and each says one thing, on every page and in the film:
 
 - **A light is a value.** The top of a column or the middle of a point is the number: a score, a price, a day. A bar ends in its brightest part, so the eye goes to the value and not to an area.
-- **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Lit holds a number; hollow means nobody published one. Behind a chart, a cell is lit by how many marks stand in it, and by nothing else.
+- **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Lit holds a number; hollow means nobody published one.
 - **A square tile is the company.** Seven of them, and only in the icon, in its own two flat colours.
 
-Everything is painted as light and seen through one lens (`src/space/lens.ts`): nothing glows and nothing is out of focus. On the home page, in the Model space and in the film the models are columns of smoked glass on a dark mirror of honeycomb (`src/space/gl.ts`); on the simple pages they are flat dots and cells, drawn sharp (`src/story/player.ts`). A mark that is not chosen is dark glass that catches the light of the others. Light and depth never carry a number; place does.
+Everything is painted as light and seen through one lens (`src/space/lens.ts`): nothing glows and nothing is out of focus. **Every hexagon is the same**: amber glass in an alloy edge, one lamp up and to the left, one reflection cut hard, no halo. Its look is set once, in `src/lib/crystal.ts` and `crystalGlsl.ts`, for flat charts and 3D alike. A mark that is not chosen is an ember. Light and depth never carry a number; place does.
 
-A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`). While frames take longer than 24 ms it is drawn with fewer pixels. If that does not make it faster, the pixels come back.
+A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`): while frames take longer than 24 ms it is drawn with fewer pixels, if that helps.
 
 A mark changes shape when its job changes, and it never cuts: a column sinks into a point, the point flies and stands up as a cell, the points close up into the icon. **The honeycomb stands in charts and grounds, and nowhere else**: no button, tab, card or tag is a hexagon. In the benchmark map each capability owns exactly as many cells as it has records, in one piece (`src/lib/honeycombMap.ts`). The geometry is one file, `src/space/comb.ts`; in CSS a mark is a dot and a bar a row of ticks (`src/cosmic/stencils.ts`); Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
 
@@ -318,21 +318,21 @@ Model scores opens on one question: what can the models of a given time do? (`sr
 
 ### Model releases and Every release
 
-**Model releases** (`?view=launches`) is one picture and one ranking (`src/components/deck/ModelBoard.tsx`): every model a cell over the axis of the chosen measure, stacked where numbers are close, and under it the same models line by line, ties sharing a place. Pressing up to three sets them side by side, each with a strip that says "4 of 23". **Every release** (`?view=since`, `src/since/`) counts every model since ChatGPT on 30 November 2022, one cell each, growing outwards year by year, by company and by year. What counts as one is said on the page; `npm run data:since` writes `data/releases/since-chatgpt.json`, and the live list adds what came out after it.
+**Model releases** (`?view=launches`) is one picture and one ranking (`src/components/deck/ModelBoard.tsx`): every model a cell over the axis of the chosen measure, stacked where numbers are close, and under it the same models line by line, ties sharing a place. Up to three can stand side by side. **Every release** (`?view=since`, `src/since/`) counts every model since ChatGPT on 30 November 2022, one cell each, growing outwards, by company and by year; behind it lies its own lattice, never a pattern of another size. Under it a skyline has a tower for each month and a block for each model, and says how many days pass from one to the next. What counts as one is said on the page; `npm run data:since` writes `data/releases/since-chatgpt.json`, and the live list adds what came out after it.
 
 Nothing in the product is dragged sideways to be read: a choice moves the picture, never a scrollbar.
 
 ### The model space
 
-One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one mark, and it stays the same mark from the first screen to the last: from a city of alloy plates, stacked by quarter in its maker's row, to a score chart, a room with three axes, the price wall, the facts wall and a thread through all ten tests. At the last stop you choose the axes and turn the room.
+One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one mark, and it stays the same mark from the first screen to the last: from a city of plates, stacked by quarter in its maker's row, to a score chart, a room with three axes, the price wall, the facts wall and a lane for each of ten tests. A new one wears its maker's mark. At the last stop you choose the axes and turn the room.
 
 - **Several facts at once, one scale each.** Position carries three numbers, brightness the chosen dates, a hollow mark open weights, cream the reader's own pick. Every axis has its own scale and its own wall; two numbers never share one.
-- **A chart is a room seen from the front.** `acts.ts` gives each stop its axes and a place to stand; `layout.ts` turns them into positions; `world.ts` carries marks, walls, ticks and names between stops, and lights the honeycomb behind a chart by how many models stand in each cell. Square to a wall the camera flattens (`fovAt`), so gridlines can be trusted.
+- **A chart is a room seen from the front.** `acts.ts` gives each stop its axes and a place to stand; `layout.ts` turns them into positions; `world.ts` carries marks, walls, ticks and names between stops. Square to a wall the camera flattens (`fovAt`), so gridlines can be trusted.
 - **The words come from the data.** Headlines are counted when the page loads, and `tests/space.test.ts` counts them again another way.
 - **A missing number has a place, never a value.** Without a price a mark waits on a shelf marked *No price*; without the score on the upright axis it is left out.
 - **The same dates everywhere.** The page opens on the last 60 days by the rule above. The chosen range takes 62% of a date axis, and a dashed line says where the scale changes.
 - **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page keeps its table.
-- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js. The front page shares only that.
+- **Small.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js.
 
 The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `scripts/build-independent.mjs` rebuilds it. Vals AI and ARC Prize do not allow that, so the page only links to them.
 
@@ -380,7 +380,7 @@ The scale uses 15px body text, a 14px floor for controls and a 12px floor for an
 
 ## Shape and depth
 
-A control is a flat capsule with one hairline (`src/cosmic/kit.css`): chosen, it is raised; the one thing to do on a view is orange. Panels, cards and fields have continuous corners where the browser can draw them (`corner-shape: squircle`). A chart stands on the page itself, on a faint honeycomb (`--paper`); a table is hairlines and numbers, with no boxes. Surfaces separate by one step of light, a thin edge and space rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
+A control is a flat capsule with one hairline (`src/cosmic/kit.css`): chosen, it is raised; the one thing to do on a view is orange. Panels, cards and fields have continuous corners where the browser can draw them (`corner-shape: squircle`). A chart stands on the page itself; a table is hairlines and numbers, with no boxes. Surfaces separate by one step of light, a thin edge and space rather than heavy fills. Hover strengthens a card's hairline border; no card lifts. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
 
 ## Motion
 

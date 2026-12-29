@@ -1,0 +1,76 @@
+/*
+ * The name at a chosen cell, on Every release and in the Pulse film: a cut
+ * plate on a line of light. It opens once the frame has closed
+ * (lib/crystal.ts, lockFrame).
+ */
+.lock-tag {
+  --cut: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 22px auto;
+  align-items: center;
+  gap: 1px 11px;
+  max-width: min(260px, 86%);
+  width: max-content;
+  padding: 9px 16px 10px 13px;
+  color: var(--text-strong);
+  line-height: 1.25;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: lock-tag 260ms 240ms var(--out) backwards;
+}
+.lock-tag::before,
+.lock-tag::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+/* The plate and its edge: light where the lamp stands, embers away from it. */
+.lock-tag::before {
+  inset: 0;
+  background:
+    linear-gradient(#120c08, #0a0705) padding-box,
+    linear-gradient(135deg, #fff3e4, #ff8a22 42%, #7a2f08) border-box;
+  border: 1.5px solid transparent;
+  clip-path: var(--cut);
+}
+.lock-tag::after {
+  top: 100%;
+  left: var(--at);
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: #fff3e4;
+}
+.lock-tag[data-side="below"]::after {
+  top: -16px;
+}
+.lock-tag .company-mark {
+  grid-row: 1 / 3;
+}
+.lock-tag b {
+  font: 600 15px/1.25 var(--font-prose);
+  overflow-wrap: anywhere;
+}
+.lock-tag span:last-child {
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes lock-tag {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(-20px 0);
+  }
+}

@@ -5,7 +5,9 @@
  * and it is in sight; a picture that turns rests once the reader is away.
  */
 import { GLINT, plate } from "../cosmic/pixelAlloy";
-import { EMBER_RAMP, GROUND, LOCK, REST } from "../lib/inks";
+import { crystal } from "../lib/crystal";
+import type { Rgb } from "../lib/crystal";
+import { EMBER_RAMP, GROUND, LOCK, REST, inkRgb01 } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import { traceHex } from "../space/comb";
 import type { Figure } from "./figures";
@@ -39,7 +41,7 @@ export interface Film {
   over: number;
 }
 
-/** Cells drawn once and stamped: a face with an edge of light on top. */
+/** Cells drawn once and stamped: the site's hexagon (lib/crystal.ts). */
 const stamps = new Map<string, HTMLCanvasElement>();
 function stamp(color: string, high: number, hollow: boolean, hair: number) {
   const key = `${color} ${high} ${hollow}`;
@@ -51,37 +53,20 @@ function stamp(color: string, high: number, hollow: boolean, hair: number) {
   own.height = high + 2;
   const ink = own.getContext("2d")!;
   const [x, y] = [own.width / 2, own.height / 2];
-  const face = (inset: number) => {
-    ink.beginPath();
-    traceHex(ink, x, y, high / 2 - inset);
-  };
   if (hollow) {
+    ink.beginPath();
     ink.strokeStyle = color;
     ink.lineWidth = Math.max(hair, high * 0.09);
-    face(ink.lineWidth / 2);
+    traceHex(ink, x, y, high / 2 - ink.lineWidth / 2);
     ink.stroke();
-  } else {
-    ink.fillStyle = color;
-    face(0);
-    ink.fill();
-    if (high >= 12) {
-      // Metal, not lamp: lighter where the light falls, darker below.
-      const fall = ink.createLinearGradient(0, 0, 0, own.height);
-      fall.addColorStop(0, "rgba(255, 246, 232, 0.24)");
-      fall.addColorStop(0.5, "rgba(255, 246, 232, 0)");
-      fall.addColorStop(0.5, "rgba(5, 4, 3, 0.1)");
-      fall.addColorStop(1, "rgba(5, 4, 3, 0.42)");
-      ink.fillStyle = fall;
-      ink.fill();
-      const edge = ink.createLinearGradient(0, 0, 0, own.height * 0.6);
-      edge.addColorStop(0, "rgba(255, 246, 232, 0.7)");
-      edge.addColorStop(1, "rgba(255, 246, 232, 0)");
-      ink.strokeStyle = edge;
-      ink.lineWidth = hair;
-      face(hair / 2);
-      ink.stroke();
-    }
-  }
+  } else
+    crystal(
+      ink,
+      x,
+      y,
+      high / Math.sqrt(3),
+      inkRgb01(color).map((part) => part * 255) as unknown as Rgb,
+    );
   if (stamps.size > 400) stamps.clear();
   stamps.set(key, own);
   return own;

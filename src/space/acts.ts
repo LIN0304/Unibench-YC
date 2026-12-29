@@ -44,7 +44,7 @@ export const acts: Act[] = [
   {
     id: "all",
     title: `${models.length} AI models, in one space.`,
-    line: "Each plate is a model, stacked on the quarter it came out, in its maker’s row. Bright ones: the last 60 days. Press an older one to add it.",
+    line: "A tower is one company in one quarter, a plate is one model. The bright ones came out in the last 60 days. Press a dark one to add it.",
     shape: "city",
     axes: { x: "date", y: "stack", z: "maker" },
     pose: { yaw: 24, pitch: 27, fov: 30 },
@@ -53,7 +53,7 @@ export const acts: Act[] = [
   {
     id: "scores",
     title: `Hard maths went from ${whole(first.scores.maths![0])} to ${whole(last.scores.maths![0])}.`,
-    line: `The same models, now dots at their score on ${testById.get("maths")!.name}. It took under ${counted} years. The line follows the best so far.`,
+    line: `The same models, now at their score on ${testById.get("maths")!.name}. It took under ${counted} years. The steps follow the best so far.`,
     shape: "room",
     axes: { x: "date", y: "maths", z: "maker" },
     pose: FRONT,
@@ -62,7 +62,7 @@ export const acts: Act[] = [
   {
     id: "walls",
     title: "Three charts are one shape.",
-    line: "A dot holds three facts: when it came out, what it solves, what it costs. Each wall is a chart of its own. Brighter cells hold more models.",
+    line: "A hexagon holds three facts: when it came out, what it solves, what it costs. Each wall is a chart of two of them.",
     shape: "room",
     axes: { x: "date", y: "maths", z: "price" },
     pose: { yaw: 40, pitch: 22, fov: 26 },
@@ -82,7 +82,7 @@ export const acts: Act[] = [
   {
     id: "facts",
     title: "Some can reason but know little.",
-    line: `${gap.name} solved ${whole(gap.scores.maths![0])} of the hard maths and got ${whole(gap.scores.facts![0])} of the facts right. Hollow dots are models anyone can download.`,
+    line: `${gap.name} solved ${whole(gap.scores.maths![0])} of the hard maths and got ${whole(gap.scores.facts![0])} of the facts right. Hollow ones are models anyone can download.`,
     shape: "room",
     axes: { x: "date", y: "maths", z: "facts" },
     pose: SIDE,
@@ -90,11 +90,10 @@ export const acts: Act[] = [
   {
     id: "tests",
     title: "No model wins all ten tests.",
-    line: "Each dot splits into its results, joined by a thread. New models stand in front. Pick one to follow it.",
+    line: "A row is a test, a hexagon is a model from the last 60 days, and the best one is named. Press one to see all its results.",
     shape: "loom",
-    axes: { x: "date", y: "maths", z: "date" },
-    pose: { yaw: 16, pitch: 12, fov: 26 },
-    phone: { yaw: 10, pitch: 10, fov: 22 },
+    axes: { x: "maths", y: "maths", z: "date" },
+    pose: FRONT,
   },
   {
     id: "yours",

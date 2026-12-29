@@ -79,15 +79,6 @@
   position: relative;
   padding-top: 26px;
 }
-/* The paper: fine cells that run on past the plot and thin out. */
-.deck-plot::before {
-  content: "";
-  position: absolute;
-  inset: -24px 0 -10px;
-  background: var(--paper) 50% 100%;
-  mask: radial-gradient(90% 90% at 50% 60%, #000 30%, transparent 96%);
-  pointer-events: none;
-}
 .deck-comb {
   position: relative;
   transition: height 420ms var(--out);

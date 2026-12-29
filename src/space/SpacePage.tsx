@@ -1,7 +1,7 @@
 /*
- * The model space: one room, one dot for every AI model, and seven ways of
- * standing in it. The scroll walks between them; the dots are the same all
- * the way (world.ts). This file holds what is written around the picture:
+ * The model space: one room, one stone for every AI model, and seven ways
+ * of standing in it. The scroll walks between them; the stones are the same
+ * all the way (world.ts). This file holds what is written around the picture:
  * the words of each stop, which models stand in it, one model's card, and the
  * same numbers as a comb of cells for anyone who would rather read them.
  */
@@ -15,6 +15,7 @@ import {
 } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
+import { CompanyMark } from "../components/CompanyMark";
 import { HeldStrip } from "../components/deck/HeldStrip";
 import { ModelBoard } from "../components/deck/ModelBoard";
 import type { DeckItem, DeckMeasure } from "../components/deck/ModelBoard";
@@ -154,7 +155,7 @@ function Leaders({
         aria-pressed={best[0].index === picked}
         onClick={() => onPick(best[0].index)}
       >
-        {best[0].name}
+        <CompanyMark provider={best[0].maker} size={15} /> {best[0].name}
       </button>
       {best.length > 1 && <em>and {best.length - 1} more</em>}
       <strong>{Math.round(best[0].scores[test]![0])}%</strong>

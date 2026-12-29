@@ -8,10 +8,13 @@ import { FIRST, LAST, NONE, inView, makers, models, valueOn } from "./data";
 import type { Added, AxisId, Range, SpaceModel, TestId } from "./data";
 import { COLUMN_FORM, DOT_FORM } from "./gl";
 
-/** In the first act a model is a plate of a tower: how thick, for its width. */
-export const CITY_THICK = 0.5;
-/** From one plate to the next, a dark seam included. */
-const CITY_STEP = CITY_THICK + 0.1;
+/**
+ * In the first act a model is a plate of a tower: how thick, for its width.
+ * A phone is higher than it is wide, so its towers may be too.
+ */
+export const cityThick = (room: Room) => (room.phone ? 0.72 : 0.5);
+/** The dark seam between two plates. */
+const SEAM = 0.1;
 
 export interface Room {
   /** Half-lengths would hide the units: whole sides, in px. */
@@ -170,27 +173,27 @@ export function along(dim: Dim, axis: AxisId, room: Room, at: number): number {
   return dim === "z" ? side / 2 - px : px - side / 2;
 }
 
-/** Tests from left to right in the loom: the least alike stand far apart. */
+/** How large a result is on its lane, for a model's size elsewhere. */
+export const LANE = 0.6;
+/** The tests from top to bottom of the last chart, one lane each. */
 export const LOOM: TestId[] = [
-  "science",
-  "contest",
   "maths",
   "research",
+  "contest",
+  "science",
   "facts",
-  "furniture",
-  "game",
-  "chess",
-  "learning",
   "program",
+  "chess",
+  "game",
+  "furniture",
+  "learning",
 ];
-export const loomX = (test: TestId, room: Room) => {
-  const inset = room.phone ? 14 : 48;
-  return (
-    -room.w / 2 +
-    inset +
-    (LOOM.indexOf(test) / (LOOM.length - 1)) * (room.w - inset * 2)
-  );
-};
+/** The middle of a test's lane; a little air above the first, for its names. */
+export const laneY = (test: TestId, room: Room) =>
+  room.h / 2 - ((LOOM.indexOf(test) + 0.62) / LOOM.length) * room.h;
+/** Where a score stands on its lane. */
+export const laneX = (score: number, room: Room) =>
+  -room.w / 2 + 12 + (score / 100) * (room.w - 24);
 
 /** Every score as a knot of its model's thread. */
 export const knots = models.flatMap((model) =>
@@ -214,7 +217,7 @@ export const combHalf = (room: Room) => ({
   wall: room.phone ? 10 : 15,
 });
 export const blockSizes = (room: Room) =>
-  room.phone ? { lit: 12, old: 7 } : { lit: 14, old: 7 };
+  room.phone ? { lit: 21, old: 9 } : { lit: 24, old: 10 };
 
 /** Quarters since the year 0: a column of the first act is a quarter wide. */
 const quarterOf = (day: number) => {
@@ -244,6 +247,7 @@ export function layoutOf(
     const { first, wide } = cityCell(room);
     const lane = room.d / makers.length;
     const side = Math.min(wide * 0.92, lane * 0.8);
+    const thick = cityThick(room);
     const stacks = new Map<string, number>();
     for (const model of models) {
       const quarter = quarterOf(model.day) - first;
@@ -254,7 +258,7 @@ export function layoutOf(
       const i = model.index * 3;
       at[i] = -room.w / 2 + 10 + (quarter + 0.5) * wide;
       at[i + 1] =
-        -room.h / 2 + (below * CITY_STEP + CITY_THICK / 2 + 0.04) * side;
+        -room.h / 2 + (below * (thick + SEAM) + thick / 2 + 0.04) * side;
       at[i + 2] = cityRow(row, room);
       size[model.index] = side;
     }
@@ -267,10 +271,11 @@ export function layoutOf(
       // Nobody has run it yet: it has no result to stand on.
       if (!test) continue;
       const i = model.index * 3;
-      at[i] = loomX(test, room);
-      at[i + 1] = along("y", test, room, model.scores[test]![0] / 100);
+      at[i] = laneX(model.scores[test]![0], room);
+      at[i + 1] = laneY(test, room);
       at[i + 2] = -along("z", "date", room, time(model.day));
-      size[model.index] = inView(model, range, added) ? lit * 0.7 : old * 0.5;
+      // An older model is not in it until the reader adds it.
+      size[model.index] = inView(model, range, added) ? lit * LANE : 0;
     }
     return { at, size, form: DOT_FORM };
   }

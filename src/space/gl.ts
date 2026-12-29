@@ -1,19 +1,19 @@
 /*
- * The site's own small renderer (WebGL 2): columns of smoked glass on a
- * polished honeycomb floor, cut hexagons, cells and lines, each drawn as many
- * copies of one shape in one call and seen through one lens (lens.ts). One
- * key light stands up and to the left: every face has one even tone of its
- * own, and light ends where the face ends. A library would weigh more than
- * the whole page.
+ * The site's own small renderer (WebGL 2): columns and cut hexagons on a
+ * polished honeycomb floor, cells and lines, each drawn as many copies of one
+ * shape in one call and seen through one lens (lens.ts). They are the site's
+ * one hexagon (lib/crystal.ts): one lamp stands up and to the left, every face
+ * has one even tone, and light ends where the face ends. A library would
+ * weigh more than the whole page.
  *
- * What is lit is told by its ink alone: a mark in ember or cream gives light,
- * a mark in a darker ink is dark glass that only catches it. The floor takes
- * its light from the marks that stand on it, and mirrors them.
+ * The floor takes its light from the bright marks that stand on it, and
+ * mirrors all of them.
  *
  * A solid has one number for its form, and every value between is a shape on
  * the way: 0 a tile (the company mark, and nothing else), 1 a honeycomb
  * column, 2 a cut hexagon that faces the eye.
  */
+import { CUT_GLSL } from "../lib/crystalGlsl";
 import { GROUND, inkRgb01 } from "../lib/inks";
 import { GLSL, LIGHT_GLSL, compile, createLens } from "./lens";
 import type { Plate, Program } from "./lens";
@@ -164,6 +164,7 @@ void main() {
   vNear = uFloor.z > 0. ? lightAt(iAt.xz) * uFloor.z : 0.;
 }`;
 const BLOCK_FRAG = `${HEAD}
+${CUT_GLSL}
 in vec3 vPlace;
 in vec3 vWorld;
 in float vFar;
@@ -177,10 +178,16 @@ uniform vec3 uEye;
 uniform float uMirror;
 out vec4 ink;
 float px(float d) { return d / max(fwidth(d), 1e-5); }
+// How far a place on the face lies toward the lamp, as the face is turned.
+float toLamp(vec2 p, vec3 ahead, vec3 right) {
+  vec3 at = vec3(vTurned.z * p.x, -vTurned.w * p.x, p.y);
+  at = vec3(vTurned.x * at.x + vTurned.y * at.z, at.y, vTurned.x * at.z - vTurned.y * at.x);
+  return .81 * (at.y - dot(at, ahead)) - .59 * dot(at, right);
+}
 void main() {
   float round_ = clamp(vLook.z - 1., 0., 1.);
   vec3 to = normalize(uFrom - vWorld);
-  float filled = max(vLook.x, 0.), known = abs(vLook.x), lit = vLook.w;
+  float filled = max(vLook.x, 0.), known = abs(vLook.x);
   vec3 own = asInk(vInk);
 
   // Which side this is, from its place alone: a side is a few pixels wide, so
@@ -189,69 +196,44 @@ void main() {
   float step_ = six ? 1.0471976 : 1.5707963;
   float faces = floor(atan(vPlace.z, vPlace.x) / step_ + .5) * step_;
   vec2 way = vec2(cos(faces), sin(faces)), across = vec2(-way.y, way.x);
-  // How far to the nearest hard edge of a tile or a column.
-  float reach = dot(vPlace.xz, way);
   // Along the side it is on, from the middle of that side.
-  float along = abs(dot(vPlace.xz, across));
-  float corner = (six ? 0.2886751 : 0.5) - along;
-  float wide = max(min(vSize.x, vSize.z), 1e-3);
-  float wall = 0.5 - reach, cap = 0.5 - abs(vPlace.y);
+  float corner = (six ? .2886751 : .5) - abs(dot(vPlace.xz, across));
+  // How far to the nearest hard edge of a tile or a column.
+  float wall = .5 - dot(vPlace.xz, way), cap = .5 - abs(vPlace.y);
   vec2 dx = dFdx(vPlace.xz), dy = dFdy(vPlace.xz);
-  float hair = max(abs(dot(dx, across)) + abs(dot(dy, across)), 1e-5);
   float pxWall = wall / max(abs(dot(dx, way)) + abs(dot(dy, way)), 1e-5);
-  float pxCorner = corner / hair, pxAlong = along / hair;
+  float pxCorner = corner / max(abs(dot(dx, across)) + abs(dot(dy, across)), 1e-5);
   bool top = px(cap) < pxWall;
   vec3 n = normalize((top ? vec3(0., sign(vPlace.y), 0.) : vec3(way.x, 0., way.y)) / max(vSize, 1e-4));
   n = vec3(vTurned.z * n.x + vTurned.w * n.y, vTurned.z * n.y - vTurned.w * n.x, n.z);
   n = vec3(vTurned.x * n.x + vTurned.y * n.z, n.y * uMirror, vTurned.x * n.z - vTurned.y * n.x);
   if (dot(n, to) < 0.) n = -n;
 
-  // The polished edge between two faces tilts, and catches the light.
-  float bevel = top ? 1. - smoothstep(0., .07, wall) : 1. - smoothstep(0., .07, cap * vSize.y / wide);
-  vec3 m = top ? normalize(n + normalize(vec3(vPlace.x, 0., vPlace.z) + 1e-4) * bevel * .8)
-    : normalize(n + vec3(0., uMirror, 0.) * bevel * .8);
-  float see = clamp(dot(m, to), 0., 1.);
-  float fresnel = .035 + .965 * pow(1. - see, 5.);
-  vec3 dark = room(reflect(-to, m)) * fresnel * 1.35;
+  float fresnel = .035 + .965 * pow(1. - clamp(dot(n, to), 0., 1.), 5.);
+  vec3 dark = room(reflect(-to, n)) * fresnel;
 
-  // One key light, up and to the left: a face has one tone, and the next face
-  // another. The light sits in the head and thins out down the column.
-  float below = max(cap, 0.) * vSize.y / wide;
-  if (vPlace.y * uMirror * uMirror < 0.) below = (0.5 - vPlace.y) * vSize.y / wide;
-  float tone = max(dot(n * vec3(1., uMirror, 1.), normalize(vec3(-.62, .5, .6))), 0.);
-  float down = mix(.16, 1., exp(-below * .14));
-  float line = 1. - smoothstep(.6, 1.5, pxCorner);
-  float thick = smoothstep(2., 9., pxCorner + pxAlong);
-  vec3 hue = linear(vInk);
-  vec3 hot = hue + vec3(0., .1, .035);
-  vec3 side = hue * (.07 + 1.25 * tone * tone) * down
-    + hue * line * mix(.25, .8, thick) * down;
-  // The rim of the head is cut: a clear line of light round an even face.
-  vec3 cap_ = mix(hue * 2.1, hot * 4.2, smoothstep(.055, .075, wall));
-  vec3 glass = dark + (top ? cap_ : side) * lit;
-  // Dark glass keeps its own ink in its edges, so it is still seen.
+  // The site's hexagon (lib/crystal.ts): a face of glass and the walls below
+  // it, seen from where the reader stands.
+  vec3 ahead = normalize(vec3(uEye.x, 0., uEye.z) + 1e-5), right = vec3(ahead.z, 0., -ahead.x);
+  vec3 tone = top ? glass(vInk, toLamp(vPlace.xz * 2., ahead, right), toLamp(way, ahead, right), wall)
+    : cut(vInk, .16 * dot(n, ahead) - .78 * dot(n, right) + .8 * n.y * uMirror - .2);
+  float foot = max((vWorld.y - uFloor.x) * uMirror, 0.) / max(min(vSize.x, vSize.z), 1e-3);
+  // Where nothing is known there are only edges; a ring is open on top.
   float edges = 1. - smoothstep(1., 2., min(max(pxWall, px(cap)), max(pxWall, pxCorner)));
-  glass += hue * (1. - lit) * (edges * mix(.3, 1., thick) * (.14 + .22 * vNear) + (top ? .05 : .01)) * known;
-  // Light from the floor climbs up it.
-  float foot = max((vWorld.y - uFloor.x) * uMirror, 0.) / wide;
-  if (!top) glass += EMBER * vNear * exp(-foot * .8) * .16;
-  vec3 alloy = own * (top ? mix(1.7, 1., smoothstep(.055, .075, wall)) : .06 + .5 * tone * tone + .35 * line * thick);
-  glass = mix(uGround + hue * edges * .9, mix(glass, alloy, max(vLook.y, 0.)), known);
-  if (known > filled) glass = top ? mix(glass, uGround, smoothstep(.17, .19, wall)) : glass * .55;
+  vec3 cell = mix(uGround + linear(vInk) * edges * .9, asInk(tone) + dark * .5, known);
+  if (known > filled) cell = top ? mix(cell, uGround, smoothstep(.19, .21, wall)) : cell * .8;
 
   // The company mark: its own two colours, lit evenly from within.
   vec3 tile = own * mix(.42, 1.12, pow(max(dot(n, uEye), 0.), 2.)) * filled;
-  vec3 solid = six ? glass : mix(tile, glass, smoothstep(0., .5, vLook.z));
+  vec3 solid = six ? cell : mix(tile, cell, smoothstep(0., .5, vLook.z));
 
-  // A cut hexagon: an even face inside six slanted ones, each with its own
-  // share of the key light. Only its edge where nothing is known.
-  float ring = 1. - smoothstep(1.2, 2.2, px(1. - vFar));
-  float turn = floor(atan(vPlace.z, vPlace.x) / 1.0471976 + .5) * 1.0471976;
-  float slope = dot(vec2(cos(turn), sin(turn)), vec2(-.5, .8660254));
-  vec3 cutFace = own * (vFar < .56 ? 1.12 : .52 + .5 * slope) + vec3(0., .1, .05) * lit * (vFar < .56 ? 1. : max(slope, 0.));
-  vec3 dot_ = mix(uGround + own * ring, cutFace, filled);
+  // A dot is the same, facing the eye; a hole in it where it is open.
+  vec2 lamp = vec2(-.59, .81);
+  vec3 cutFace = asInk(glass(vInk, dot(vPlace.xz, lamp) * 2., dot(way, lamp), .5 - vFar * .5));
+  vec3 bare = mix(uGround + own * (1. - smoothstep(1.2, 2.2, px(1. - vFar))), mix(uGround, cutFace, smoothstep(.56, .6, vFar)), known);
+  vec3 dot_ = mix(bare, cutFace, filled);
   vec3 light = mix(solid, dot_, round_);
-  if (uMirror < 0.) light *= exp(-foot * (six ? .1 : .16));
+  if (uMirror < 0.) light *= exp(-foot * .12);
   ink = expose(mix(light, uGround, haze(vW)));
 }`;
 

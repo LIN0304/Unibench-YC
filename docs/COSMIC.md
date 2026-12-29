@@ -221,7 +221,7 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 ## Shape
 
 - **Round, one scale.** A control is a capsule (`--round`, 99 px), flat, with one hairline drawn as an inset shadow, so its focus ring and its hit area stay whole. A panel, a card and a field have round corners (`--panel-radius`, `--control-radius`), continuous ones where the browser knows `corner-shape: squircle`; circles and capsules say `corner-shape: round`, so they stay circles and capsules. `CompanyMark` keeps its own shape.
-- **The honeycomb** is a chart's cells and a chart's ground (`--paper`). No control, card or tag is a hexagon.
+- **The honeycomb** is a chart's cells, all of one glass (`src/lib/crystal.ts`), and the lattice they stand on. No control, card or tag is a hexagon.
 - **Panels** are a surface one step above the ground with a thin light edge (`--line`), and space. A bar that floats over the page is solid (`--glass`), with no blur behind it. A title rests clear of its line and is never crossed by it.
 - **Meters** (`<LcdStrip>`, a row of ticks) show only a real ratio of two counts, lit to its exact share. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
 

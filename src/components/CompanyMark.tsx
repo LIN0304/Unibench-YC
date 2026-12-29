@@ -32,6 +32,10 @@ const marks: Record<string, string> = {
   "Z.ai": "zai",
 };
 
+/** The drawing of a company's mark, for pictures that draw it themselves. */
+export const markUrl = (provider: string) =>
+  marks[provider] && `/company-marks/${marks[provider]}.svg`;
+
 export function CompanyMark({
   provider,
   size = 24,
@@ -41,7 +45,7 @@ export function CompanyMark({
   size?: number;
   className?: string;
 }) {
-  const mark = marks[provider];
+  const mark = markUrl(provider);
   const label = mark
     ? `${provider} brand mark`
     : `${provider || "Unknown"} · text identifier, artwork unavailable`;
@@ -54,9 +58,7 @@ export function CompanyMark({
       style={
         {
           "--mark-size": `${size}px`,
-          ...(mark
-            ? { "--mark-url": `url('/company-marks/${mark}.svg')` }
-            : {}),
+          ...(mark ? { "--mark-url": `url(${mark})` } : {}),
         } as CSSProperties
       }
     >

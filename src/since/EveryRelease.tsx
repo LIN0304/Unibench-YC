@@ -19,8 +19,10 @@ import {
   ChevronRight,
   RotateCcw,
 } from "lucide-react";
+import { CompanyMark } from "../components/CompanyMark";
 import { HeldStrip } from "../components/deck/HeldStrip";
 import { PixelNumber } from "../cosmic/PixelNumber";
+import { css, heat } from "../lib/crystal";
 import { PARTS, inkRgb01 } from "../lib/inks";
 import { useLiveModels } from "../lib/liveModels";
 import { useReducedMotion } from "../lib/motion";
@@ -34,10 +36,12 @@ import {
   withLive,
 } from "../lib/sinceChatGPT";
 import type { Release } from "../lib/sinceChatGPT";
-import { arrange, createHive } from "./hive";
+import { Speed, useSeen } from "./Speed";
+import { DIAL, arrange, createHive, frameOf, paperOf, riseOf } from "./hive";
 import type { Hive, Rgb } from "./hive";
 import "../quiet-shell.css";
 import "../components/deck/deck.css";
+import "../cosmic/tag.css";
 import "./since.css";
 
 const START = dayOf(FIRST_DAY);
@@ -45,20 +49,18 @@ const GROW_MS = 3600;
 /** Companies with a button from the start; the rest wait behind "more". */
 const FIRST_ROW = 8;
 /** Two to eight chosen companies have a colour each, theirs until they go. */
+/** The three most people know keep one colour on every page (pulse/film.ts). */
+const HOMES: Record<string, number> = { Anthropic: 0, OpenAI: 1, Google: 4 };
+const SLOTS = PARTS.map((_, i) => i);
 const COLOURS = PARTS.map(
-  (ink) => inkRgb01(ink).map((part) => Math.round(part * 255)) as unknown as Rgb,
+  (ink) =>
+    inkRgb01(ink).map((part) => Math.round(part * 255)) as unknown as Rgb,
 );
-/** Older to newer: from embers to a flame. */
-const AGES: Rgb[] = [
-  [104, 50, 16],
-  [160, 74, 18],
-  [214, 98, 20],
-  [255, 145, 52],
-];
 const EPOCH = "https://epoch.ai/benchmarks";
+/** The line from the frame to the name, in pixels. */
+const TAG_LINE = 16;
 
 const num = (n: number) => n.toLocaleString("en-US");
-const css = ([r, g, b]: Rgb) => `rgb(${r} ${g} ${b})`;
 const keyOf = ({ maker, name, date }: Release) => `${maker}|${name}|${date}`;
 const words = (day: number, options: Intl.DateTimeFormatOptions) =>
   new Date(day * 86_400_000).toLocaleDateString("en-GB", {
@@ -72,13 +74,17 @@ const dateWords = ({ date, day }: Release) =>
     year: "numeric",
   });
 const yearOf = ({ date }: Release) => date.slice(0, 4);
-const ageColor = (share: number): Rgb => {
-  const at = Math.max(0, Math.min(1, share)) * (AGES.length - 1);
-  const i = Math.min(AGES.length - 2, Math.floor(at));
-  return [0, 1, 2].map(
-    (c) => AGES[i][c] + (AGES[i + 1][c] - AGES[i][c]) * (at - i),
-  ) as unknown as Rgb;
+/** A year is a ring of its own tone, a little warmer month by month. */
+const ageColor = ({ day, date }: Release, now: number): Rgb => {
+  const last = Number(words(now, { year: "numeric" }));
+  const year = Number(date.slice(0, 4));
+  const into = (day - dayOf(`${year}-01-01`)) / 366;
+  return heat((year - 2022 + into * 0.5) / (last - 2021));
 };
+
+/** On the dial a year burns from January to December. */
+const seasonOf = ({ day, date }: Release): Rgb =>
+  heat((day - dayOf(`${date.slice(0, 4)}-01-01`)) / 366);
 
 export default function EveryRelease({
   titleRef,
@@ -100,7 +106,10 @@ export default function EveryRelease({
   /** A company's place is its colour; one that leaves leaves its place empty. */
   const [places, setPlaces] = useState<string[]>([]);
   const picked = useMemo(() => places.filter(Boolean), [places]);
-  const colourOf = (maker: string) => COLOURS[places.indexOf(maker)];
+  const colourOf = useCallback(
+    (maker: string) => css(COLOURS[places.indexOf(maker)]),
+    [places],
+  );
   const coloured = picked.length > 1 && places.length <= COLOURS.length;
   const [more, setMore] = useState(false);
   const [year, setYear] = useState("");
@@ -135,7 +144,7 @@ export default function EveryRelease({
   const reading = lit[at] as Release | undefined;
 
   /* ---- The picture ------------------------------------------------------- */
-  const box = useRef<HTMLDivElement>(null);
+  const box = useSeen((seen) => hive.current?.awake(seen && !reduced));
   const canvas = useRef<HTMLCanvasElement>(null);
   const hive = useRef<Hive>(null);
   const [room, setRoom] = useState({ w: 0, h: 0 });
@@ -147,7 +156,7 @@ export default function EveryRelease({
       setRoom({
         w,
         h: wide
-          ? Math.max(520, Math.min(860, window.innerHeight - 110))
+          ? Math.max(520, Math.min(860, window.innerHeight - 140))
           : Math.min(w * 1.12, 620),
       });
     };
@@ -155,7 +164,12 @@ export default function EveryRelease({
     const watch = new ResizeObserver(measure);
     watch.observe(frame);
     return () => watch.disconnect();
-  }, []);
+  }, [box]);
+  const toneOf = useCallback(
+    (r: Release): Rgb =>
+      coloured ? COLOURS[places.indexOf(r.maker)] : ageColor(r, now),
+    [coloured, places, now],
+  );
 
   const picture = useMemo(() => {
     if (!room.w) return null;
@@ -167,20 +181,43 @@ export default function EveryRelease({
             of: list.filter((r) => r.maker === maker),
           }))
       : [{ label: "", of: list }];
+    const dial = groups.length === 1 && list.length >= DIAL;
+    if (dial && coloured)
+      // Inside a year the companies stand side by side, an arc for each.
+      groups[0].of = [...list].sort(
+        (a, b) =>
+          Number(yearOf(a)) - Number(yearOf(b)) ||
+          places.indexOf(a.maker) - places.indexOf(b.maker) ||
+          a.day - b.day,
+      );
     const plan = arrange(
       groups.map(({ label, of }) => ({
         label,
-        rings: of.map((r) => Number(yearOf(r)) - 2022),
+        count: of.length,
+        ...(dial
+          ? { years: years.map(([text, count]) => ({ text, count })) }
+          : {}),
       })),
       room.w,
       split && room.w < 600 ? room.h * 1.5 : room.h,
     );
     const span = Math.max(1, now - START);
+    const height = Math.ceil(plan.height);
     return {
       width: room.w,
-      height: Math.ceil(plan.height),
+      height,
       size: plan.size,
       labels: plan.labels,
+      names: plan.names,
+      paper:
+        groups.length === 1
+          ? paperOf(
+              plan.cells[0][0] ?? [room.w / 2, height / 2],
+              plan.size,
+              room.w,
+              height,
+            )
+          : [],
       cells: groups.flatMap(({ of }, g) =>
         of.map((r, i) => ({
           key: keyOf(r),
@@ -189,17 +226,18 @@ export default function EveryRelease({
           y: plan.cells[g][i][1],
           at: Math.min(1, (r.day - START) / span),
           dim: Boolean(year) && yearOf(r) !== year,
-          color: coloured
-            ? COLOURS[places.indexOf(r.maker)]
-            : ageColor(((r.day - START) / span) ** 1.3),
+          color: dial && !coloured ? seasonOf(r) : toneOf(r),
         })),
       ),
     };
-  }, [room, split, makers, picked, places, coloured, list, year, now]);
+  }, [
+    ...[room, split, makers, picked, places, coloured],
+    ...[toneOf, list, year, years, now],
+  ]);
 
   /* ---- The number -------------------------------------------------------- */
   /** What the number says while the hive grows; null once it stands. */
-  const [counted, setCounted] = useState<number | null>(null);
+  const [counted, setCounted] = useState<number | null>(reduced ? null : 0);
   const when = useRef<HTMLSpanElement>(null);
   const total = lit.length;
   const until =
@@ -248,6 +286,24 @@ export default function EveryRelease({
     hive.current?.choose(readingKey);
   }, [readingKey]);
 
+  /* ---- The name beside the chosen cell ----------------------------------- */
+  const tag = useRef<HTMLDivElement>(null);
+  const chosenCell = picture?.cells.find(({ key }) => key === readingKey);
+  useLayoutEffect(() => {
+    const box = tag.current;
+    if (!box || !chosenCell || !picture) return;
+    const reach = frameOf(picture.size) * 1.3;
+    const middle = chosenCell.y - riseOf(picture.size) / 2;
+    const half = box.offsetWidth / 2;
+    const x = Math.max(half, Math.min(picture.width - half, chosenCell.x));
+    // Above the cell, or below it where the picture ends.
+    const above = middle - reach - TAG_LINE - box.offsetHeight >= 0;
+    box.dataset.side = above ? "above" : "below";
+    box.style.left = `${x}px`;
+    box.style.top = `${above ? middle - reach - TAG_LINE - box.offsetHeight : middle + reach + TAG_LINE}px`;
+    box.style.setProperty("--at", `${chosenCell.x - x + half}px`);
+  }, [chosenCell, picture, counted]);
+
   const point = (event: { clientX: number; clientY: number }) => {
     const edge = canvas.current!.getBoundingClientRect();
     return [event.clientX - edge.left, event.clientY - edge.top] as const;
@@ -269,9 +325,18 @@ export default function EveryRelease({
         while (left.length && !left.at(-1)) left.pop();
         return left;
       }
-      const free = was.indexOf("");
-      if (free < 0) return [...was, maker];
-      return was.map((one, i) => (i === free ? maker : one));
+      // Three have a colour of their own; the others leave it to them.
+      const free = (i: number) => !was[i];
+      const own = HOMES[maker];
+      const at =
+        own !== undefined && free(own)
+          ? own
+          : (SLOTS.find((i) => free(i) && !Object.values(HOMES).includes(i)) ??
+            SLOTS.find(free) ??
+            was.length);
+      const next = [...was];
+      next[at] = maker;
+      return Array.from(next, (one) => one ?? "");
     });
   };
   const pickYear = (next: string) => {
@@ -302,200 +367,248 @@ export default function EveryRelease({
 
   return (
     <div className="hive" data-split={split || undefined}>
-      <header className="hive-head">
-        <h1 ref={titleRef} tabIndex={-1}>
-          <span className="hive-number" aria-hidden="true">
-            <PixelNumber>{num(counted ?? total)}</PixelNumber>
-          </span>
-          <span className="sr-only">{num(total)} </span>
-          <span className="hive-title">
-            AI models {year ? `in ${year}` : "since ChatGPT"}
-          </span>
-        </h1>
-        <p>
-          {year
-            ? words(Math.max(START, dayOf(`${year}-01-01`)), {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
-            : "30 Nov 2022"}{" "}
-          to{" "}
-          <span aria-hidden="true" ref={when}>
-            {until}
-          </span>
-          <span className="sr-only">{until}</span>. {pace}
-        </p>
-        <p className="hive-live" data-status={feed ? "ready" : status}>
-          {live}
-        </p>
-      </header>
-
-      <div className="hive-controls">
-        <div className="hive-group" role="group" aria-label="Companies">
-          <button
-            className="cs-hex"
-            aria-pressed={!picked.length}
-            onClick={() => {
-              setChosen(null);
-              setPlaces([]);
-            }}
-          >
-            All companies
-          </button>
-          {row.map(([maker, count]) => (
-            <button
-              key={maker}
-              className="cs-hex"
-              aria-pressed={picked.includes(maker)}
-              onClick={() => toggle(maker)}
-            >
-              {coloured && picked.includes(maker) && (
-                <i
-                  style={
-                    {
-                      "--bead": css(colourOf(maker)),
-                    } as CSSProperties
-                  }
-                />
-              )}
-              {maker} <small>{count}</small>
-            </button>
-          ))}
-          {hidden > 0 && (
-            <button
-              className="cs-hex hive-more"
-              aria-expanded={more}
-              aria-label={more ? "Fewer companies" : `${hidden} more companies`}
-              onClick={() => setMore(!more)}
-            >
-              {more ? "Fewer" : `+${hidden}`}
-            </button>
-          )}
-        </div>
-        <div className="hive-group hive-years" role="group" aria-label="Year">
-          <button
-            className="cs-hex"
-            aria-pressed={!year}
-            onClick={() => pickYear("")}
-          >
-            All<span className="hive-wide"> years</span>
-          </button>
-          {years.map(([y, count]) => (
-            <button
-              key={y}
-              className="cs-hex"
-              aria-pressed={year === y}
-              onClick={() => pickYear(year === y ? "" : y)}
-            >
-              {y} <small>{count}</small>
-            </button>
-          ))}
-        </div>
-        <div className="hive-group" role="group" aria-label="Arrangement">
-          <button
-            className="cs-hex"
-            aria-pressed={!split}
-            onClick={() => setApart(false)}
-          >
-            One hive
-          </button>
-          <button
-            className="cs-hex"
-            aria-pressed={split}
-            disabled={picked.length === 1}
-            onClick={() => setApart(true)}
-          >
-            By company
-          </button>
-          {!reduced && (
-            <button className="cs-hex hive-replay" onClick={grow}>
-              <RotateCcw size={15} aria-hidden="true" /> Replay
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="hive-picture" ref={box}>
-        <canvas
-          ref={canvas}
-          role="img"
-          aria-label={`${num(total)} cells, one for each model, the oldest in the middle. The buttons after this picture read them one by one.`}
-          style={{ height: picture?.height }}
-          onPointerMove={(event) => {
-            if (event.pointerType !== "mouse") return;
-            choose(event);
-            if (!reduced) hive.current?.light(point(event));
-          }}
-          onPointerLeave={() => hive.current?.light(null)}
-          onClick={(event) => {
-            if (choose(event)) hive.current?.ripple(...point(event));
-          }}
-        />
-      </div>
-
-      <div className="hive-reading">
-        {reading ? (
-          <>
-            <div className="hive-card">
-              <button
-                className="cs-hex"
-                aria-label="The one before"
-                disabled={at <= 0}
-                onClick={() => step(-1)}
-              >
-                <ChevronLeft size={18} aria-hidden="true" />
-              </button>
-              <p aria-live="polite">
-                <strong>{reading.name}</strong>
-                <span>
-                  {reading.maker}, {dateWords(reading)}
-                </span>
-                <span>
-                  {num(at + 1)} of {num(total)}.{" "}
-                  {reading.loose && "One source gives this date. "}
-                  <a
-                    href={reading.source || EPOCH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {reading.source ? "Source" : "Epoch AI's list"}
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                </span>
-              </p>
-              <button
-                className="cs-hex"
-                aria-label="The one after"
-                disabled={at >= total - 1}
-                onClick={() => step(1)}
-              >
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <h2>{year ? `Last of ${year}` : "The newest"}</h2>
-            <ul>
-              {newest.map((r) => (
-                <li key={keyOf(r)}>
-                  <button
-                    aria-pressed={r === reading}
-                    onClick={() => setChosen(keyOf(r))}
-                  >
-                    <span>{r.name}</span>
-                    <span>
-                      {r.maker}, {dateWords(r).replace(/ \d{4}$/, "")}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="hive-none">
-            No model from {picked.join(", ")} in {year}.
+      <div className="hive-main">
+        <header className="hive-head">
+          <h1 ref={titleRef} tabIndex={-1}>
+            <span className="hive-number" aria-hidden="true">
+              <PixelNumber>{num(counted ?? total)}</PixelNumber>
+            </span>
+            <span className="sr-only">{num(total)} </span>
+            <span className="hive-title">
+              AI models {year ? `in ${year}` : "since ChatGPT"}
+            </span>
+          </h1>
+          <p>
+            {year
+              ? words(Math.max(START, dayOf(`${year}-01-01`)), {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "30 Nov 2022"}{" "}
+            to{" "}
+            <span aria-hidden="true" ref={when}>
+              {until}
+            </span>
+            <span className="sr-only">{until}</span>. {pace}
           </p>
-        )}
+          <p className="hive-live" data-status={feed ? "ready" : status}>
+            {live}
+          </p>
+        </header>
+
+        <div className="hive-controls">
+          <div className="hive-group" role="group" aria-label="Companies">
+            <button
+              className="cs-hex"
+              aria-pressed={!picked.length}
+              onClick={() => {
+                setChosen(null);
+                setPlaces([]);
+              }}
+            >
+              All companies
+            </button>
+            {row.map(([maker, count]) => (
+              <button
+                key={maker}
+                className="cs-hex"
+                aria-pressed={picked.includes(maker)}
+                onClick={() => toggle(maker)}
+              >
+                {coloured && picked.includes(maker) && (
+                  <i
+                    style={
+                      {
+                        "--bead": colourOf(maker),
+                      } as CSSProperties
+                    }
+                  />
+                )}
+                <CompanyMark provider={maker} size={18} />
+                {maker} <small>{count}</small>
+              </button>
+            ))}
+            {hidden > 0 && (
+              <button
+                className="cs-hex hive-more"
+                aria-expanded={more}
+                aria-label={
+                  more ? "Fewer companies" : `${hidden} more companies`
+                }
+                onClick={() => setMore(!more)}
+              >
+                {more ? "Fewer" : `+${hidden}`}
+              </button>
+            )}
+          </div>
+          <div className="hive-group hive-years" role="group" aria-label="Year">
+            <button
+              className="cs-hex"
+              aria-pressed={!year}
+              onClick={() => pickYear("")}
+            >
+              All<span className="hive-wide"> years</span>
+            </button>
+            {years.map(([y, count]) => (
+              <button
+                key={y}
+                className="cs-hex"
+                aria-pressed={year === y}
+                onClick={() => pickYear(year === y ? "" : y)}
+              >
+                {y} <small>{count}</small>
+              </button>
+            ))}
+          </div>
+          <div className="hive-group" role="group" aria-label="Arrangement">
+            <button
+              className="cs-hex"
+              aria-pressed={!split}
+              onClick={() => setApart(false)}
+            >
+              One hive
+            </button>
+            <button
+              className="cs-hex"
+              aria-pressed={split}
+              disabled={picked.length === 1}
+              onClick={() => setApart(true)}
+            >
+              By company
+            </button>
+            {!reduced && (
+              <button className="cs-hex hive-replay" onClick={grow}>
+                <RotateCcw size={15} aria-hidden="true" /> Replay
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="hive-picture" ref={box}>
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={`${num(total)} cells, one for each model, ${picture?.names.length ? "a ring for each year, the oldest" : "the oldest"} in the middle. The buttons after this picture read them one by one.`}
+            style={{ height: picture?.height }}
+            onPointerMove={(event) => {
+              if (event.pointerType !== "mouse") return;
+              choose(event);
+              if (!reduced) hive.current?.light(point(event));
+            }}
+            onPointerLeave={() => hive.current?.light(null)}
+            onClick={(event) => {
+              if (choose(event)) hive.current?.ripple(...point(event));
+            }}
+          />
+          {reading && chosenCell && counted === null && (
+            <div
+              key={readingKey}
+              className="lock-tag hive-tag"
+              aria-hidden="true"
+              ref={tag}
+            >
+              <CompanyMark provider={reading.maker} size={22} />
+              <b>{reading.name}</b>
+              <span>
+                {reading.maker}, {dateWords(reading)}
+              </span>
+            </div>
+          )}
+          {picture?.labels.map(({ x, y, text, count }) => (
+            <p
+              key={text}
+              className="hive-name"
+              style={{ left: x, top: y } as CSSProperties}
+            >
+              <CompanyMark provider={text} size={20} />
+              <b>{count}</b>
+              <span>{text}</span>
+            </p>
+          ))}
+          {picture && picture.names.length > 0 && (
+            <p className="hive-how">
+              One ring for each year,{" "}
+              {coloured
+                ? "one arc for each company."
+                : "January at the top, then clockwise."}
+            </p>
+          )}
+        </div>
+
+        <div className="hive-reading">
+          {reading ? (
+            <>
+              <div className="hive-card">
+                <button
+                  className="cs-hex"
+                  aria-label="The one before"
+                  disabled={at <= 0}
+                  onClick={() => step(-1)}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <p aria-live="polite">
+                  <strong>{reading.name}</strong>
+                  <span className="hive-by">
+                    <CompanyMark provider={reading.maker} size={18} />
+                    {reading.maker}, {dateWords(reading)}
+                  </span>
+                  <span>
+                    {num(at + 1)} of {num(total)}.{" "}
+                    {reading.loose && "One source gives this date. "}
+                    <a
+                      href={reading.source || EPOCH}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {reading.source ? "Source" : "Epoch AI's list"}
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  </span>
+                </p>
+                <button
+                  className="cs-hex"
+                  aria-label="The one after"
+                  disabled={at >= total - 1}
+                  onClick={() => step(1)}
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <h2>{year ? `Last of ${year}` : "The newest"}</h2>
+              <ul>
+                {newest.map((r) => (
+                  <li key={keyOf(r)}>
+                    <button
+                      aria-pressed={r === reading}
+                      onClick={() => setChosen(keyOf(r))}
+                    >
+                      <CompanyMark provider={r.maker} size={22} />
+                      <span>{r.name}</span>
+                      <span>
+                        {r.maker}, {dateWords(r).replace(/ \d{4}$/, "")}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="hive-none">
+              No model from {picked.join(", ")} in {year}.
+            </p>
+          )}
+        </div>
       </div>
+
+      <Speed
+        {...{ list, all, year, now, reduced, toneOf, picked }}
+        beadOf={coloured ? colourOf : null}
+        who={picked.length === 1 ? picked[0] : ""}
+        onYear={pickYear}
+        onMaker={toggle}
+      />
 
       <footer className="hive-foot">
         <HeldStrip />

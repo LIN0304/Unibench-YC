@@ -6,6 +6,7 @@
  * another axis, is one continuous movement. It rests when nothing moves.
  */
 import { EMBER_RAMP, LINE_MARK, LOCK, inkRgb01 } from "../lib/inks";
+import { markUrl } from "../components/CompanyMark";
 import { prefersReducedMotion } from "../lib/motion";
 import { placeNames } from "../lib/placeNames";
 import { acts } from "./acts";
@@ -19,6 +20,7 @@ import {
   inView,
   models,
   records,
+  shortName,
   testById,
   valueOn,
   valueWords,
@@ -40,19 +42,21 @@ import {
 import type { Batch, Camera, Scene } from "./gl";
 import { pacer } from "./pace";
 import {
-  CITY_THICK,
+  LANE,
   LOOM,
   FLAT_FOV,
   along,
   cityCell,
   cityRow,
+  cityThick,
   clamp,
   combHalf,
   fovAt,
   homeTest,
   knots,
   layoutOf,
-  loomX,
+  laneX,
+  laneY,
   luck,
   scaleOf,
   shelf,
@@ -105,8 +109,8 @@ const mixInk = (a: Ink, b: Ink, t: number): Ink => [
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-/** Older models are pale bronze: plainly seen, and never taken for ember. */
-const OLD = inkRgb01("#a88263");
+/** Older models are embers: plainly seen, and never taken for the flame. */
+const OLD = inkRgb01("#c94a08");
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The words leave early in the travel between two acts and come late. */
@@ -213,6 +217,9 @@ export function createWorld(
     threads: batch(LINE, knots.length + n * 3),
   };
 
+  /** Who once did best at hard maths. */
+  const held_ = new Set(records("maths").map(({ index }) => index));
+
   let setting: Setting | null = null;
   /** In the sixty days, or added by the reader. */
   const shines = (model: SpaceModel) =>
@@ -230,6 +237,8 @@ export function createWorld(
   let cityHigh = 0;
   /** For each test: who did best on it among the chosen dates. */
   let winners: number[][] = [];
+  /** The same as 1 or 0 for each model. */
+  let bestAt: Uint8Array[] = [];
   let target = 0;
   let place = -1;
   let act = -1;
@@ -285,6 +294,9 @@ export function createWorld(
         .filter((m) => m.scores[test]![0] === best)
         .map((m) => m.index);
     });
+    bestAt = winners.map((best) =>
+      Uint8Array.from(models, (_, i) => Number(best.includes(i))),
+    );
     layouts = acts.map((a) =>
       layoutOf(a.shape, axesOf(a), range, room, setting!.added),
     );
@@ -292,7 +304,7 @@ export function createWorld(
     for (let i = 0; i < n; i += 1)
       cityHigh = Math.max(
         cityHigh,
-        room.h / 2 + city.at[i * 3 + 1] + (city.size[i] * CITY_THICK) / 2,
+        room.h / 2 + city.at[i * 3 + 1] + (city.size[i] * cityThick(room)) / 2,
       );
     if (!fits) {
       combed = long.join();
@@ -369,32 +381,22 @@ export function createWorld(
       for (const test of LOOM)
         want(
           `loom:${test}`,
-          { dim: "x", text: testById.get(test)!.label, line: 1 },
-          loomX(test, room),
+          { dim: "y", text: testById.get(test)!.label, line: 0 },
+          laneY(test, room),
         );
     for (const dim of ["x", "y", "z"] as const) {
       const axis = axes[dim];
-      if (dim === "x" && a.shape !== "room") continue;
-      if (a.shape === "loom" && dim === "z") {
-        want(
-          "loom:new",
-          { dim, text: "New", line: 0, title: true },
-          room.d / 2 - 12,
-        );
-        want(
-          "loom:old",
-          { dim, text: "Old", line: 0, title: true },
-          -room.d / 2 + 12,
-        );
+      if (a.shape === "loom" ? dim !== "x" : dim === "x" && a.shape === "city")
         continue;
-      }
       for (const tick of ticksOf(axis, range))
         want(
           `${axis === "maker" ? "maker" : axis === "date" ? "date" : axis === "price" || axis === "job" ? axis : "share"}:${tick.id ?? tick.text}`,
           { dim, text: tick.text, line: tick.line ? 1 : 0 },
           a.shape === "city" && axis === "maker"
             ? cityRow(makers.indexOf(tick.text), room)
-            : along(dim, axis, room, tick.at),
+            : a.shape === "loom"
+              ? laneX(tick.at * 100, room)
+              : along(dim, axis, room, tick.at),
         );
       const title =
         a.shape === "loom"
@@ -408,7 +410,7 @@ export function createWorld(
           { dim, text: title, line: 0, title: true },
           dim === "y" ? room.h / 2 : 0,
         );
-      if (dim !== "y" && layouts.length) {
+      if (dim !== "y" && a.shape !== "loom" && layouts.length) {
         const missing = models.some(
           (m) => shines(m) && valueOn(m, axis) === null,
         );
@@ -617,7 +619,7 @@ export function createWorld(
           });
         });
       }),
-      reach: room.phone ? 8 : 10,
+      reach: room.phone ? 13 : 15,
       high: NAME_HIGH,
     });
     names = [];
@@ -717,20 +719,25 @@ export function createWorld(
     const side = smooth(clamp((pose.yaw - 60) / 28));
     const above = smooth(clamp((pose.pitch - 60) / 28));
     const city = weigh((one) => Number(one.shape === "city"));
-    // The first act has no numbers on its left, and names on its right.
+    const loom = weigh((one) => Number(one.shape === "loom"));
+    // The first act has no numbers on its left, and names on its right; the
+    // tests stand in words on the left of theirs.
     const pad = room.phone
       ? {
-          l: lerp(38, 8, city),
-          r: 10 + slant * 34 + above * 62 + city * 32,
+          l: lerp(lerp(38, 8, city), 98, loom),
+          r: 10 + slant * 34 + above * 62 + city * 62,
           t: 26,
           b: lerp(46, 30, city),
         }
-      : { l: 44, r: 30 + slant * 60 + above * 50, t: 30, b: 46 };
-    const loom = weigh((one) => (one.shape === "loom" ? 1 : 0));
-    const tall = room.phone ? loom : 0;
+      : {
+          l: lerp(44, 116, loom),
+          r: 30 + slant * 60 + above * 50,
+          t: 30,
+          b: 46,
+        };
     const inner = {
       w: area.w - pad.l - pad.r,
-      h: area.h - pad.t - pad.b - loom * (room.phone ? 62 : 14),
+      h: area.h - pad.t - pad.b,
     };
     let zoom = 1;
     let centre = { x: size.w / 2, y: size.h / 2 };
@@ -972,6 +979,13 @@ export function createWorld(
     }
 
     const all: Word[] = [];
+    const faces: {
+      i: number;
+      s: number;
+      x: number;
+      y: number;
+      near: number;
+    }[] = [];
     for (const [key, tick] of ticks) {
       tick.alpha = toward(tick.alpha, tick.toAlpha, ease(8));
       tick.px = toward(tick.px, tick.toPx, ease(9));
@@ -1024,7 +1038,8 @@ export function createWorld(
             ? 4
             : 3;
       const tone = tick.title ? "title" : "tick";
-      const alpha = tick.alpha * seen[dim];
+      // Two sets of words are never seen at once: one goes, then one comes.
+      const alpha = smooth(clamp((tick.alpha - 0.45) / 0.5)) * seen[dim];
       if (dim === "y") {
         const p = project(L, px, F);
         all.push(
@@ -1066,23 +1081,16 @@ export function createWorld(
         });
       } else if (dim === "x") {
         const p = project(px, B, F);
-        const test = key.startsWith("x:loom");
-        const hang = tall > 0.5 && test;
-        // Ten tests are close together: their names take turns on three rows.
-        const row = hang
-          ? 0
-          : test
-            ? LOOM.findIndex((id) => key.endsWith(id)) % 3
-            : key.startsWith("x:maker")
-              ? makers.indexOf(tick.text) % 2
-              : 0;
+        const row = key.startsWith("x:maker")
+          ? makers.indexOf(tick.text) % 2
+          : 0;
         all.push({
           key,
           text: tick.text,
           x: p.x - (tick.title ? slant * 44 : slant * 6),
-          y: p.y + (hang ? 10 : tick.title ? 36 + slant * 8 : 15 + row * 16),
-          shift: hang || test ? -0.5 : lerp(-0.5, -0.9, slant),
-          tone: hang ? "tall" : tone,
+          y: p.y + (tick.title ? 36 + slant * 8 : 15 + row * 16),
+          shift: lerp(-0.5, -0.9, slant),
+          tone,
           alpha,
           rank,
         });
@@ -1100,18 +1108,20 @@ export function createWorld(
         });
       } else {
         const p = project(R, B, px);
+        const mark = key.startsWith("z:maker") && markUrl(tick.text);
         all.push({
           key,
           text: tick.text,
+          ...(mark ? { mark } : {}),
           x:
             p.x +
-            (tick.title && !key.includes("loom")
+            (tick.title
               ? slant * 44
-              : slant * 9 + above * 8 + city * 9),
+              : slant * 9 + above * 8 + city * (room.phone ? 20 : 12)),
           y:
             p.y +
             lerp(15, 9, slant) * (1 - above) +
-            (tick.title && !key.includes("loom") ? 21 + slant * 14 : 0),
+            (tick.title ? 21 + slant * 14 : 0),
           shift: lerp(-0.5 * side, 0, slant),
           tone,
           alpha:
@@ -1123,8 +1133,12 @@ export function createWorld(
 
     // The models. Every one is a cut hexagon.
     const open = loom;
+    const early = weigh((one) => Number(one.id === "scores"));
     for (let i = 0; i < n; i += 1) {
-      const s = now.size[i];
+      let s = now.size[i];
+      // On its lane the best is larger; so is who once held the record.
+      if (open && homes[i] >= 0) s *= 1 + open * 0.6 * bestAt[homes[i]][i];
+      if (early && held_.has(i) && now.lit[i] < 0.5) s *= 1 + early * 0.5;
       if (s < 0.3) continue;
       const k = i * 3;
       const [x, y, z] = [now.at[k], now.at[k + 1], now.at[k + 2]];
@@ -1133,52 +1147,70 @@ export function createWorld(
       const filled = models[i].open ? 0 : 1;
       const form = now.form[i];
       // A dot is as high as it is wide.
-      const high = s * lerp(CITY_THICK, 1, clamp(form - COLUMN_FORM));
-      // A plate anyone can download is a ring, a dot an outline.
-      const look = filled || form >= DOT_FORM ? filled : -1;
+      const high = s * lerp(cityThick(room), 1, clamp(form - COLUMN_FORM));
+      // One that anyone can download is a ring.
+      const look = filled || -1;
       block(x, y, z, s, high, s, ink, look, form, 1 - bright);
       for (let d = 0; d < 3; d += 1)
         now.tail[k + d] = lerp(now.tail[k + d], now.at[k + d], ease(7));
       const [tx, ty, tz] = [now.tail[k], now.tail[k + 1], now.tail[k + 2]];
+      if (s > 15 && form > 1.9 && bright > 0.6 && markUrl(models[i].maker))
+        faces.push({ i, s, ...project(x, y, z) });
       const rush = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tz - z);
       if (rush > 4)
         line(wires, [x, y, z], [tx, ty, tz], ink, 0.12 + 0.3 * bright, 1.4);
     }
 
-    // The threads: one model's results, test by test.
+    // A stone wears its company's mark, unless a nearer one lies over it.
+    faces.sort((a, b) => b.near - a.near);
+    faces.forEach(({ i, s, x, y, near }, k) => {
+      if (
+        faces.some(
+          (one, j) => j < k && Math.hypot(one.x - x, one.y - y) < s * 0.72,
+        )
+      )
+        return;
+      all.push({
+        key: `mark:${i}`,
+        text: "",
+        mark: markUrl(models[i].maker),
+        x,
+        y,
+        shift: -0.5,
+        tone: "mark",
+        px: Math.round(s * near * (models[i].open ? 0.4 : 0.5)),
+        alpha: models[i].open ? 0.99 : 1,
+        rank: 6,
+        firm: true,
+      });
+    });
+
+    // The tests: a lane each, and a model's results joined when it is chosen.
     if (open > 0.01) {
       const chosen = follow.model >= 0 || hover >= 0 || !!follow.maker;
-      const knotSize = room.phone ? 4.5 : 6;
-      // Only who wins a test alone keeps a bright thread; the page lists them.
-      const champions = new Set(
-        winners.flatMap((best) => (best.length === 1 ? best : [])),
-      );
+      const stone = (room.phone ? 21 : 24) * LANE;
+      for (const test of LOOM) {
+        const y = laneY(test, room);
+        line(walls, [L, y, K], [L + room.w * open, y, K], RULE, 0.34 * open);
+      }
       for (let i = 0; i < n; i += 1) {
-        const chain = chains[i];
         const [bright, pick] = [now.lit[i], now.pick[i]];
+        if (bright < 0.05 && pick < 0.05) continue;
         const base = i * 3;
         const ink = mixInk(mixInk(OLD, EMBER, bright), CREAM, pick);
-        const alpha =
-          open *
-          lerp(
-            lerp(0.02, chosen ? 0.06 : champions.has(i) ? 0.62 : 0.06, bright),
-            1,
-            pick,
-          );
-        chain.forEach(({ k, column }, c) => {
+        const tied = follow.maker && models[i].maker === follow.maker ? 0.5 : 0;
+        const alpha = open * Math.max(pick, tied);
+        chains[i].forEach(({ k, column }, c) => {
           const out = smooth(
             clamp(open * 1.7 - (Math.abs(column - homes[i]) / 9) * 0.7),
           );
           const test = LOOM[column];
-          threads[k * 3] = lerp(now.at[base], loomX(test, room), out);
-          threads[k * 3 + 1] = lerp(
-            now.at[base + 1],
-            along("y", test, room, models[i].scores[test]![0] / 100),
-            out,
-          );
+          const score = models[i].scores[test]![0];
+          threads[k * 3] = lerp(now.at[base], laneX(score, room), out);
+          threads[k * 3 + 1] = lerp(now.at[base + 1], laneY(test, room), out);
           threads[k * 3 + 2] = now.at[base + 2];
-          if (c) {
-            const before = chain[c - 1];
+          if (c && alpha > 0.02) {
+            const before = chains[i][c - 1];
             const skips = column - before.column > 1;
             line(
               wires,
@@ -1189,31 +1221,49 @@ export function createWorld(
               threads.subarray(k * 3, k * 3 + 3) as unknown as number[],
               ink,
               skips ? alpha * 0.5 : alpha,
-              pick > 0.5 || (!chosen && champions.has(i)) ? 2 : 1,
+              pick > 0.5 ? 2 : 1.2,
               skips ? 3 : 0,
             );
           }
-          // The best on each test is larger; every other result is a small dot.
-          const won = chosen ? 0 : Number(winners[column][0] === i);
-          if (column !== homes[i] && (bright > 0.05 || pick > 0.05)) {
-            const s =
-              knotSize *
-              out *
-              Math.max(bright, pick) *
-              (1 + pick * 0.5 + won * 0.6);
-            block(
-              threads[k * 3],
-              threads[k * 3 + 1],
-              threads[k * 3 + 2],
-              s,
-              s,
-              s,
-              ink,
-              models[i].open ? 0 : 1,
-            );
-          }
+          if (column === homes[i]) return;
+          const s =
+            stone *
+            out *
+            Math.max(bright, pick) *
+            (1 + pick * 0.3 + bestAt[column][i] * 0.6);
+          block(
+            threads[k * 3],
+            threads[k * 3 + 1],
+            threads[k * 3 + 2] + bestAt[column][i] * 4,
+            s,
+            s,
+            s,
+            ink,
+            models[i].open ? -1 : 1,
+          );
         });
       }
+      // The best of each lane says its name; one that is read says its scores.
+      if (!chosen)
+        LOOM.forEach((test, column) => {
+          const best = winners[column];
+          const model = models[best[0]];
+          if (!model) return;
+          const score = model.scores[test]![0];
+          const p = project(laneX(score, room), laneY(test, room), hd);
+          const [name, mark] = [shortName(model.name), markUrl(model.maker)];
+          all.push({
+            key: `best:${test}`,
+            text: `${best.length > 1 ? `${best.length} models` : name} ${Math.round(score)}%`,
+            x: Math.min(p.x + 10, area.x + area.w - 6),
+            y: p.y - (room.phone ? 15 : 20),
+            shift: -1,
+            tone: "name",
+            alpha: smooth(clamp((open - 0.6) / 0.4)),
+            rank: 1,
+            ...(best.length === 1 && mark ? { mark } : {}),
+          });
+        });
     }
 
     // The best so far on the back wall, the best for the money on the left.

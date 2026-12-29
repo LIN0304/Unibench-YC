@@ -120,8 +120,26 @@
 .space-names [data-tone="title"] {
   color: var(--text);
 }
-.space-names [data-tone="tall"] {
-  writing-mode: vertical-rl;
+.space-names i {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.4em;
+  background: currentColor;
+  mask: var(--mark-url) center / contain no-repeat;
+  corner-shape: round;
+  vertical-align: -0.22em;
+}
+/* On its stone: dark on the lit face, light in the hole of a ring. */
+.space-names [data-tone="mark"] {
+  color: #140700;
+  line-height: 1;
+}
+.space-names [data-tone="mark"] i {
+  display: block;
+  width: 1em;
+  height: 1em;
+  margin: 0;
 }
 .space-names [data-tone="name"] {
   color: var(--text-strong);
@@ -436,19 +454,45 @@
   content: "";
   display: inline-block;
   width: 11px;
-  height: 10px;
+  height: 12px;
   margin-right: 7px;
-  border-radius: 50%;
   corner-shape: round;
-  background: linear-gradient(var(--ember) 50%, #c2560f 50%);
+  background: linear-gradient(
+    115deg,
+    #ffb05c 34%,
+    var(--ember) 34% 66%,
+    #b8450a 66%
+  );
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  vertical-align: -1px;
 }
 .space-key [data-mark="old"]::before {
-  background: #a88263;
+  background: linear-gradient(
+    115deg,
+    #dc8038 34%,
+    #c94a08 34% 66%,
+    #6b2204 66%
+  );
 }
 /* Hollow: the cell with its middle cut out. */
 .space-key [data-mark="open"]::before {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10'%3E%3Cpath d='M3 .8h5L10.2 5 8 9.2H3L.8 5z' fill='none' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
+  clip-path: polygon(
+    evenodd,
+    50% 0,
+    100% 25%,
+    100% 75%,
+    50% 100%,
+    0 75%,
+    0 25%,
+    50% 0,
+    50% 28%,
+    26% 39%,
+    26% 61%,
+    50% 72%,
+    74% 61%,
+    74% 39%,
+    50% 28%
+  );
 }
 .space-follow select {
   width: 100%;
