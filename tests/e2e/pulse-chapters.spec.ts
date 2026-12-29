@@ -370,8 +370,20 @@ test("the radar's sweep pings each release as it passes, and the rail's highligh
   expect(first.iterations).toBe(Infinity);
   expect(first.pings.map((ping) => ping.at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 8));
   for (const ping of first.pings) expect(ping.lag).toBeLessThan(1);
+  // The radar is below the fold, and the page's own scroll brings it up: a
+  // scroll inside the chapter would be taken back to where the page is.
+  const node = frame.locator(".reactor-node").nth(3);
+  await page.mouse.move(720, 450);
+  await expect
+    .poll(async () => {
+      const box = (await node.boundingBox())!;
+      if (box.y + box.height < 800) return true;
+      await page.mouse.wheel(0, 300);
+      return false;
+    })
+    .toBe(true);
   // The story redraws the nodes on a new selection; their pings keep time.
-  await frame.locator(".reactor-node").nth(3).click();
+  await node.click();
   await expect(frame.locator(".reactor-node").nth(3)).toHaveClass(/selected/);
   for (const ping of (await timing()).pings) expect(ping.lag).toBeLessThan(1);
   // One highlight comes to rest on the selected row.
