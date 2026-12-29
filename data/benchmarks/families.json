@@ -4,8 +4,8 @@
   "builtAt": "2026-10-22",
   "historyImportedAt": "2026-10-21",
   "inputs": [
-    {"file":"data/history/benchmark-families.json","sha256":"3dff0cf5523173257bf8e48985ae20c243404f4e42fba1ba755897c98425bb58"},
-    {"file":"data/benchmarks/curator.json","sha256":"4ca772d981fa748327da1a97c4591d1373eb29fce2f6681826abced0f388e2be"},
+    {"file":"data/history/benchmark-families.json","sha256":"26bad3d6a3346a4cfc3b8d111b473a888ef833d93790400e3ba0e6056566725a"},
+    {"file":"data/benchmarks/curator.json","sha256":"61563e17cb3dee4f9fde961114e53d07cb9dc7de682bfa71aa07198625953847"},
     {"file":"data/raw/atlas.json","sha256":"2e0b915fef4af5440fcfcc6c9934260e2131cf12638be3400c4f18ad394d298e"},
     {"file":"data/reviews/research-seeds.json","sha256":"9e6fc3612d97c6ef7bfeb973853fda7f9a24568fce0cc9430b703a64a38bb186"},
     {"file":"data/reviews/epoch-reviews.json","sha256":"162116e831c90759ea2011f7c56f52a4e3ce6a02c7411e4674b1c8e9ea9b085d"}
@@ -170,7 +170,7 @@
     {"id":"internal-factuality-and-hallucination","label":"Internal factuality and hallucination","domain":"knowledge","members":["B0514"]},
     {"id":"internal-hallucination","label":"Internal hallucination","domain":"knowledge","maintainer":"OpenAI (internal)","members":["B0503"]},
     {"id":"internal-research-debugging-evaluation","label":"Internal Research Debugging Evaluation","domain":"science","maintainer":"OpenAI (internal)","members":["B0488"]},
-    {"id":"internal-sycophancy","label":"Internal sycophancy","domain":"safety","maintainer":"xAI (internal; Grok 4.6 model card)","members":["B0521"]},
+    {"id":"internal-sycophancy","label":"Internal sycophancy","domain":"safety","maintainer":"SpaceXSI (internal; Grok 4.6 model card)","members":["B0521"]},
     {"id":"ioi","label":"IOI","domain":"coding","kind":"implementation-only","implementations":[{"label":"Vals","records":["B0058"]}]},
     {"id":"itbench","label":"ITBench","domain":"agents","kind":"implementation-only","implementations":[{"label":"AA","records":["B0086"]}],"seedIds":["itbench-aa"]},
     {"id":"jobbench","label":"JobBench","domain":"professional","homepage":"https://job-bench.github.io/","maintainer":"JobBench team (github.com/Job-Bench)","members":["B0140"],"released":{"date":"2026-05-25","precision":"day","dateKind":"paper","check":"unverified","dateStatus":"single-source","dateBasis":"verifier-found","sourceUrl":"https://arxiv.org/abs/2605.26329","evidence":"HF Papers (arXiv mirror): arXiv:2605.26329 published_at 2026-05-25T00:00:00Z."}},
@@ -305,7 +305,7 @@
     {"id":"slop-score","label":"Slop Score","domain":"creative","homepage":"https://eqbench.com/slop-score.html","maintainer":"EQ-Bench","members":["B0121"]},
     {"id":"sneaky-sandbox-escape","label":"Sneaky Sandbox Escape","domain":"safety","maintainer":"OpenAI (GPT-6 Astra system card)","members":["B0483"]},
     {"id":"sosbench","label":"SOSBench","domain":"safety","kind":"implementation-only","implementations":[{"label":"Inspect","records":["B0373"],"released":{"date":"2025-05-27","precision":"day","dateKind":"paper","check":"unverified","dateStatus":"single-source","sourceUrl":"https://arxiv.org/abs/2505.21605","sources":["https://huggingface.co/papers/2505.21605"]}}]},
-    {"id":"spacexai-mts-eval","label":"SpaceXAI MTS Eval","domain":"unresolved","maintainer":"xAI / SpaceXAI (internal; per the Grok 4.6 model card in the repo)","members":["B0511"]},
+    {"id":"spacexai-mts-eval","label":"SpaceXSI MTS Eval","domain":"unresolved","maintainer":"xAI / SpaceXAI (internal; per the Grok 4.6 model card in the repo)","members":["B0511"]},
     {"id":"spiral-bench","label":"Spiral-Bench","domain":"creative","homepage":"https://eqbench.com/spiral-bench.html","maintainer":"EQ-Bench","versions":[{"id":"v1.2","label":"v1.2","records":["B0118"]}]},
     {"id":"spreadsheetbench","label":"SpreadsheetBench","domain":"professional","homepage":"https://spreadsheetbench.github.io/","maintainer":"RUC KB Reasoning (github.com/RUCKBReasoning)","versions":[{"id":"2","label":"2","records":["B0413"],"released":{"date":"2026-06-29","precision":"day","dateKind":"paper","check":"unverified","dateStatus":"single-source","dateBasis":"verifier-found","sourceUrl":"https://arxiv.org/abs/2606.29955","evidence":"HF Papers (arXiv mirror): arXiv:2606.29955 published_at 2026-06-29T00:00:00Z."}}]},
     {"id":"squad","label":"SQuAD","domain":"language","kind":"implementation-only","implementations":[{"label":"Inspect","records":["B0374"],"released":{"date":"2024-09-06","precision":"day","dateKind":"announcement","check":"unverified","dateStatus":"single-source","sourceUrl":"https://github.com/UKGovernmentBEIS/inspect_ai/commit/a02d2f638e3dcc6fb3ad71041108301ddbe116a8"}}]},

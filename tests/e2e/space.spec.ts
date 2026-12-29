@@ -56,11 +56,12 @@ async function stand(page: Page, at: number) {
 }
 /** Older models are not on the page until the reader adds them. */
 async function add(page: Page, name: string) {
-  await page.getByRole("button", { name: "Add a model" }).click();
+  // One stands under the picture, one under the board.
+  await page.getByRole("button", { name: "Add a model" }).first().click();
   const picker = page.getByRole("dialog");
-  await picker.getByLabel("Search older models").fill(name);
+  await picker.getByLabel("Search every model").fill(name);
   // The very name that was typed stands first.
-  await picker.locator(".deck-old").first().click();
+  await picker.locator("button.deck-old").first().click();
   await page.keyboard.press("Escape");
   await expect(picker).toHaveCount(0);
 }

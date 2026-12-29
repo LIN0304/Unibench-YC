@@ -48,6 +48,7 @@ import { ProtocolWorkbench } from "./ProtocolWorkbench";
 import { ReleaseEvidence, useSwapIn } from "./ReleaseEvidence";
 import { ScenarioStudio } from "./ScenarioStudio";
 import "./frontier.css";
+import { makerWords } from "../../lib/makerNames";
 
 const registry: ReleaseRegistry = registryData;
 const dataset: ScoreDataset = {
@@ -463,7 +464,7 @@ export const FrontierLab = memo(function FrontierLab({
   const filteredEntries = releaseEntries.filter(
     (entry) =>
       (!provider || entry.provider === provider) &&
-      `${entry.name} ${entry.provider}`
+      `${entry.name} ${makerWords(entry.provider)}`
         .toLowerCase()
         .includes(query.toLowerCase().trim()),
   );

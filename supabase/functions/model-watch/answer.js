@@ -21,10 +21,13 @@ const searchable = (text) =>
     .trim()
     .slice(0, 40);
 
+/** Names a company no longer goes by, as people still type them. */
+const FORMER = { xai: "spacexsi", spacexai: "spacexsi" };
 /** A typed name: a company, the one model it fits, or a search. */
 function lookUp(text, { models }) {
   const words = searchable(text);
-  const key = squash(words);
+  const typed = squash(words);
+  const key = FORMER[typed] ?? typed;
   const maker = key && models.find((m) => squash(m.company) === key);
   if (maker) return `company:${keyOf(maker.company)}:0`;
   const found = search(models, words);

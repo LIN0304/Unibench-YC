@@ -1,6 +1,7 @@
 // Writes data/releases/since-chatgpt.json: every model that came out since
-// ChatGPT, one line each, from the release ledger and Epoch AI's list. The
-// rules of what counts once are src/lib/sinceChatGPT.ts.
+// ChatGPT, one line each, from the release ledger, Epoch AI's list and the
+// newest ones typed in by hand (data/releases/additions.json). The rules of
+// what counts once are src/lib/sinceChatGPT.ts.
 // Usage: node scripts/build-since.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
@@ -12,6 +13,7 @@ const target = `${root}data/releases/since-chatgpt.json`;
 const load = (name) => JSON.parse(readFileSync(`${root}data/${name}`, "utf8"));
 const ledger = load("releases/ledger.json");
 const epoch = load("independent/models.json");
+const additions = load("releases/additions.json");
 
 // The module reads the file this writes: it has to be there the first time.
 let current = "";
@@ -41,7 +43,9 @@ const NAMED = {
   "Llama 3.2 quantized 1B and 3B (QLoRA, SpinQuant)": ["Llama 3.2"],
   "Grok Imagine Video 1.5 with References": ["Grok Imagine Video 1.5"],
   "Llama 2 (7B, 13B, 70B; base and Chat)": ["Llama 2"],
-  "xAI API public beta (grok-beta)": ["Grok Beta"],
+  "Grok API public beta (grok-beta)": ["Grok Beta"],
+  "gpt-image-2.5-flare": ["GPT-Image-2.5 Flare"],
+  "gpt-image-2.5-sunburst": ["GPT-Image-2.5 Sunburst"],
   "GPT-6 in ChatGPT with Intelligent UI (reported as GPT-6 Instant)": [
     "GPT-6 Instant",
   ],
@@ -78,6 +82,9 @@ const fromEpoch = epochModels.map(({ name, maker, date }) => ({
   day: dayOf(date),
   source: "",
 }));
+const added = additions.models.map(({ name, maker, date, source }) => ({
+  ...{ name, maker: makerName(maker), date, day: dayOf(date), source },
+}));
 const first = {
   name: "ChatGPT (GPT-3.5)",
   maker: "OpenAI",
@@ -87,10 +94,10 @@ const first = {
 };
 const output = `${JSON.stringify(
   {
-    readAt: epoch.readAt,
+    readAt: additions.checkedAt,
     // The makers' own pages were read up to here; Epoch AI's list goes on.
     surveyedThrough: ledger.coverage.OpenAI.surveyedThrough,
-    releases: onceEach([first, ...fromLedger, ...fromEpoch]).map(
+    releases: onceEach([first, ...fromLedger, ...fromEpoch, ...added]).map(
       ({ date, maker, name, source, loose }) =>
         [date, maker, name, source, ...(loose ? ["?"] : [])].join("|"),
     ),

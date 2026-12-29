@@ -187,7 +187,7 @@
         "name": "OpenAI o3-mini"
       }
     ],
-    "SpaceXAI|Grok 3 (Beta) and Grok 3 mini": [
+    "SpaceXSI|Grok 3 (Beta) and Grok 3 mini": [
       {
         "id": "ledger:spacexai:grok-3",
         "name": "Grok 3"
@@ -197,7 +197,7 @@
         "name": "Grok 3 mini"
       }
     ],
-    "SpaceXAI|Grok Speech to Text and Text to Speech APIs": [
+    "SpaceXSI|Grok Speech to Text and Text to Speech APIs": [
       {
         "id": "ledger:spacexai:grok-speech-to-text",
         "name": "Grok Speech to Text"
@@ -207,7 +207,7 @@
         "name": "Grok Text to Speech"
       }
     ],
-    "SpaceXAI|Grok-2 and Grok-2 mini (beta)": [
+    "SpaceXSI|Grok-2 and Grok-2 mini (beta)": [
       {
         "id": "ledger:spacexai:grok-2",
         "name": "Grok-2"

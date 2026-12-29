@@ -105,7 +105,7 @@ const PROVIDERS = [
   "Z.ai",
   "NVIDIA",
   "Mistral AI",
-  "SpaceXAI",
+  "SpaceXSI",
   "MiniMax",
   "Thinking Machines Lab",
   "Xiaomi",

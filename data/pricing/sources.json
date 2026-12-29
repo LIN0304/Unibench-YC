@@ -167,8 +167,8 @@
     },
     {
       "id": "spacexai-api-pricing",
-      "name": "SpaceXAI official API pricing / availability",
-      "provider": "SpaceXAI",
+      "name": "SpaceXSI official API pricing / availability",
+      "provider": "SpaceXSI",
       "url": "https://x.ai/news/grok-4-6",
       "modelIds": [
         "grok-4-3",

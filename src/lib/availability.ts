@@ -551,7 +551,7 @@ export const AVAILABILITY_PROVIDERS = [
   "Moonshot AI",
   "NVIDIA",
   "OpenAI",
-  "SpaceXAI",
+  "SpaceXSI",
   "Tencent",
   "Thinking Machines Lab",
   "Xiaomi",

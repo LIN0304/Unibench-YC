@@ -23,6 +23,7 @@ export {
   sinceWords,
   tokens,
 } from "../../supabase/functions/_shared/model-feed.js";
+import { makerWords } from "./makerNames";
 export type { LiveModel, ModelPrice };
 
 export const POLL_MS = 60_000;
@@ -181,7 +182,8 @@ export function pick(models: LiveModel[], filters: Filters): LiveModel[] {
   const rows = models.filter((model) => {
     if (filters.company && model.company !== filters.company) return false;
     if (filters.kind && model.kind !== filters.kind) return false;
-    const text = `${model.name} ${model.company} ${model.id}`.toLowerCase();
+    const text =
+      `${model.name} ${makerWords(model.company)} ${model.id}`.toLowerCase();
     return words.every((word) => text.includes(word));
   });
   // The feed is newest first already.

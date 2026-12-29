@@ -262,7 +262,7 @@
       "error": null
     },
     "xai-models": {
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "models-list",
       "enabled": true,
@@ -276,7 +276,7 @@
       "error": null
     },
     "xai-release-notes": {
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "changelog",
       "enabled": true,
@@ -542,7 +542,7 @@
       "error": null
     },
     "history-llmgateway-io-1ecedcb1": {
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "enabled": false,
@@ -556,7 +556,7 @@
       "error": null
     },
     "history-llmgateway-io-7ee58826": {
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "enabled": false,
@@ -570,7 +570,7 @@
       "error": null
     },
     "history-www-developersdigest-tech-32a9c4b5": {
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "enabled": false,
@@ -584,7 +584,7 @@
       "error": null
     },
     "history-releases-sh-68d18e4e": {
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "enabled": false,

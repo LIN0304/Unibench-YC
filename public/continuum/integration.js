@@ -1936,7 +1936,7 @@
   const PROVIDER = {
     OpenAI: "#f8f0ed", Anthropic: "#bb6a51", Google: "#b5853f", DeepSeek: "#c4ad93", "Moonshot AI": "#dbb8ab",
     Moonshot: "#dbb8ab", Meta: "#aca4a2", Alibaba: "#bd6c01", Zhipu: "#b47a53", "Z.ai": "#b47a53", NVIDIA: "#a27c71",
-    Mistral: "#d5cdca", "Mistral AI": "#d5cdca", xAI: "#efdac2", SpaceXAI: "#efdac2", MiniMax: "#bb8271",
+    Mistral: "#d5cdca", "Mistral AI": "#d5cdca", SpaceXSI: "#efdac2", MiniMax: "#bb8271",
     "Thinking Machines Lab": "#847f7a", Xiaomi: "#b49873", Tencent: "#98918d",
   };
   const providerColor = (provider = "") =>

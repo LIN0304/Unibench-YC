@@ -142,7 +142,7 @@ Rule 5 carries the weight. Fourteen domains and fifteen companies in one warm fa
 | Ink | Providers | Domains |
 |---|---|---|
 | `#f8f0ed` | OpenAI | Coding |
-| `#efdac2` | xAI | Reasoning |
+| `#efdac2` | SpaceXSI | Reasoning |
 | `#d5cdca` | Mistral AI | |
 | `#ddc7ab` | | Language |
 | `#dbb8ab` | Moonshot AI | Creative |

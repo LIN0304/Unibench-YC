@@ -44,7 +44,7 @@
       "readAt": "2026-09-12"
     },
     "xai": {
-      "name": "xAI",
+      "name": "SpaceXSI",
       "url": "https://x.ai/news/grok-4-6",
       "readAt": "2026-09-12"
     },
@@ -59,7 +59,7 @@
       "readAt": "2026-09-12"
     },
     "tinker": {
-      "name": "Thinking Machines",
+      "name": "Thinking Machines Lab",
       "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
       "readAt": "2026-09-12"
     }

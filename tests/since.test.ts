@@ -141,7 +141,7 @@ describe("the hive", () => {
       group(n),
     );
     for (const width of [340, 720, 1100])
-      for (const groups of [[group(396)], [group(1)], twelve]) {
+      for (const groups of [[group(releases.length)], [group(1)], twelve]) {
         const { size, cells, height, labels } = arrange(groups, width, 640);
         expect(size).toBeGreaterThan(2);
         expect(size).toBeLessThanOrEqual(BIGGEST);

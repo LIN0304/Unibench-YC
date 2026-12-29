@@ -348,7 +348,7 @@
     },
     {
       "id": "xai-models",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "models-list",
       "url": "https://docs.x.ai/developers/models",
@@ -367,7 +367,7 @@
     },
     {
       "id": "xai-release-notes",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "changelog",
       "url": "https://docs.x.ai/release-notes.md",
@@ -728,7 +728,7 @@
     },
     {
       "id": "history-llmgateway-io-1ecedcb1",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "url": "https://llmgateway.io/models/grok-2-1212/xai",
@@ -747,7 +747,7 @@
     },
     {
       "id": "history-llmgateway-io-7ee58826",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "url": "https://llmgateway.io/models/grok-2-vision-1212",
@@ -766,7 +766,7 @@
     },
     {
       "id": "history-www-developersdigest-tech-32a9c4b5",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "url": "https://www.developersdigest.tech/deprecations/xai",
@@ -785,7 +785,7 @@
     },
     {
       "id": "history-releases-sh-68d18e4e",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "role": "lifecycle",
       "url": "https://releases.sh/sources/src_azjAV1IHH6umgA3k0uTC0",

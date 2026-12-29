@@ -184,7 +184,7 @@ export function ModelBoard({
   items: readonly DeckItem[];
   measures: readonly DeckMeasure[];
   label: string;
-  /** Opens the list of older models. */
+  /** Opens the list of every model. */
   onAdd?: () => void;
   onDrop?: (key: string) => void;
 }) {
@@ -489,7 +489,7 @@ export function ModelBoard({
             )}
             {onAdd && (
               <button className="cs-button deck-add" onClick={onAdd}>
-                <Plus size={16} aria-hidden="true" /> Add an older model
+                <Plus size={16} aria-hidden="true" /> Add a model
               </button>
             )}
           </div>

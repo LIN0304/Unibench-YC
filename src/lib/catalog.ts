@@ -59,6 +59,7 @@ export type Benchmark = RawBenchmark & {
   classification: Classification;
   source: string;
 };
+/** The capture, as it was that day. */
 export const atlas = raw as unknown as {
   benchmarks: RawBenchmark[];
   crosswalk: Crosswalk[];
@@ -67,8 +68,13 @@ export const atlas = raw as unknown as {
   limitations: string[];
   stats: Record<string, unknown>;
 };
+/** It keeps the name a company had then; the page shows today's. */
+export const namedToday = (name: string) =>
+  name.replace(/\bSpaceXAI\b/g, "SpaceXSI");
 export const benchmarks: Benchmark[] = atlas.benchmarks.map((b) => ({
   ...b,
+  name: namedToday(b.name),
+  family: namedToday(b.family),
   source: b.discovery_platform || "Author / primary source",
   classification: classifyBenchmark(b),
 }));

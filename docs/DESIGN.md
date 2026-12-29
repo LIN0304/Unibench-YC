@@ -303,8 +303,8 @@ The browser tests hold the card to the second law directly: every visible text o
 
 Model scores opens on one question: what can the models of a given time do? (`src/components/models/ModelRange.tsx`, `src/lib/modelRange.ts`, `src/lib/capability.ts`.)
 
-- **Recent by default.** Old models cost more for less, so the page opens on the last 60 days, counted from the newest model in the copied reports. The rule is `src/lib/releasePace.ts` over `src/lib/sixtyDays.ts`; `npm run data:dates` applies it to the release ledger and writes `data/releases/model-dates.json`, and `npm run check:data` compares the two.
-- **Pick a time by hand.** Every month is a small hive, one cell for each confirmed release, filled when it has scores here. Press a month to see it alone, press a second one for everything between them, or choose 60 days, 6 months or All. Nothing is dragged. The address keeps the choice (`&released=2026-03-05..2026-09-10`, or `&released=all`), and leaves the default out, so a saved link still opens on recent models later.
+- **Recent by default.** Old models cost more for less, so the page opens on the last 60 days, counted from the newest model in the copied reports. The rule is `src/lib/releasePace.ts` over `src/lib/sixtyDays.ts`; `npm run data:dates` applies it to the release ledger (`data/releases/model-dates.json`).
+- **Pick a time by hand.** Every month is a small hive, one cell for each confirmed release, filled when it has scores here. Press a month to see it alone, press a second one for everything between them, or choose 60 days, 6 months or All. Nothing is dragged. The address keeps any choice but the default (`&released=2026-03-05..2026-09-10`, or `all`).
 - **One test, one report.** Each skill opens on the test that covers most models of the range within a single report. The chart sets release date against score; its line is the best so far *in that report*. Nothing is averaged across tests or reports.
 - **Follow a model** lights it in every skill.
 - **Dates are never guessed.** A model without a confirmed release date is named under the chart, and is never called old. The bars further down leave out models known to be outside the range, say how many, and show them on request. Search and the *All models* tab always cover every model.
@@ -313,8 +313,8 @@ Model scores opens on one question: what can the models of a given time do? (`sr
 ### Which models a reader sees
 
 - **Sixty days.** Lists of models show the main companies' models from the day each one reached the public to its sixtieth, that first day counted as day 1 (`src/lib/sixtyDays.ts`, `src/lib/publicModels.ts`). "Today" is the reader's own date. Smaller companies are one press away.
-- **Older ones are the reader's to add**, and to take out again, on every page of this device.
-- **Announced is not released.** A model nobody outside can use (`data/availability/held.json`) is named in one strip, *announced, not open to the public yet*, and is in no list, ranking, search or picture. Its numbers stay in the evidence record, under *Not public yet (Anthropic A)*.
+- **Older ones are the reader's to add** from one list of every model, newest first.
+- **Announced is not released.** A model nobody outside can use (`data/availability/held.json`) is named in one strip, *announced, not open to the public yet*, and is in no list, ranking, search or picture. Its numbers stay in the evidence record.
 
 ### Model releases and Every release
 
@@ -324,17 +324,17 @@ Nothing in the product is dragged sideways to be read: a choice moves the pictur
 
 ### The model space
 
-One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one mark, and it stays the same mark from the first screen to the last: scrolling walks it from a honeycomb city of release months, to a score chart, into a room with three axes, onto the price wall and the facts wall, and out into a thread through all ten tests. The last stop hands the room over: choose the three axes and turn it.
+One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one mark, and it stays the same mark from the first screen to the last: from a city of alloy plates, stacked by quarter in its maker's row, to a score chart, a room with three axes, the price wall, the facts wall and a thread through all ten tests. At the last stop you choose the axes and turn the room.
 
 - **Several facts at once, one scale each.** Position carries three numbers, brightness the chosen dates, a hollow mark open weights, cream the reader's own pick. Every axis has its own scale and its own wall; two numbers never share one.
 - **A chart is a room seen from the front.** `acts.ts` gives each stop its axes and a place to stand; `layout.ts` turns them into positions; `world.ts` carries marks, walls, ticks and names between stops, and lights the honeycomb behind a chart by how many models stand in each cell. Square to a wall the camera flattens (`fovAt`), so gridlines can be trusted.
-- **The words come from the data.** Headlines such as *40 of 41 older models are beaten* are counted when the page loads, and `tests/space.test.ts` counts them again another way.
+- **The words come from the data.** Headlines are counted when the page loads, and `tests/space.test.ts` counts them again another way.
 - **A missing number has a place, never a value.** Without a price a mark waits on a shelf marked *No price*; without the score on the upright axis it is left out.
 - **The same dates everywhere.** The page opens on the last 60 days by the rule above. The chosen range takes 62% of a date axis, and a dashed line says where the scale changes.
-- **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page says so and keeps its table, which follows the same dates.
-- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js, and the page has its own chunk. The front page shares only the drawing part (`painter`), never the page.
+- **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page keeps its table.
+- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js. The front page shares only that.
 
-The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `npm run data:independent -- --epoch <zip> --metr <yaml>` rebuilds it from the two downloads, and `npm run check:data` checks it. Vals AI and ARC Prize do not allow their numbers to be republished, so the page only links to them.
+The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `scripts/build-independent.mjs` rebuilds it. Vals AI and ARC Prize do not allow that, so the page only links to them.
 
 ### The joint grammar
 

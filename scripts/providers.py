@@ -30,7 +30,7 @@ CANONICAL_PROVIDERS: tuple[str, ...] = (
     "Moonshot AI",
     "NVIDIA",
     "OpenAI",
-    "SpaceXAI",
+    "SpaceXSI",
     "Tencent",
     "Thinking Machines Lab",
     "Xiaomi",
@@ -38,12 +38,13 @@ CANONICAL_PROVIDERS: tuple[str, ...] = (
 )
 
 # Other spellings seen in sources and batches, folded case-insensitively.
-# xAI is SpaceXAI in the registry; Zhipu is Z.ai; Qwen is Alibaba's model
+# xAI became SpaceXAI in July 2026 and SpaceXSI (SpaceX Super Intelligence) in
+# October 2026; Zhipu is Z.ai; Qwen is Alibaba's model
 # family, named as the model maker on third-party platforms.
 ALIASES: dict[str, str] = {
-    "xai": "SpaceXAI",
-    "x.ai": "SpaceXAI",
-    "spacexai": "SpaceXAI",
+    "xai": "SpaceXSI",
+    "x.ai": "SpaceXSI",
+    "spacexai": "SpaceXSI",
     "moonshot": "Moonshot AI",
     "moonshotai": "Moonshot AI",
     "zhipu": "Z.ai",
@@ -59,6 +60,9 @@ ALIASES: dict[str, str] = {
     "thinking machines": "Thinking Machines Lab",
     "openai": "OpenAI",
 }
+
+# An id is never renamed: a company that changes its name keeps its old slug.
+SLUGS = {"SpaceXSI": "spacexai"}
 
 _BY_FOLD = {name.casefold(): name for name in CANONICAL_PROVIDERS}
 
@@ -80,7 +84,7 @@ def provider_slug(provider: str) -> str:
     canonical = canonical_provider(provider)
     if canonical is None:
         raise ValueError(f"unknown provider: {provider!r}")
-    return _slug(canonical)
+    return SLUGS.get(canonical) or _slug(canonical)
 
 
 def _slug(text: str) -> str:

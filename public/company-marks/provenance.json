@@ -88,6 +88,171 @@
       "license": "CC0 collection; brand rights retained by owner",
       "repository": "https://github.com/simple-icons/simple-icons",
       "commit": "777807a262bb7384ff406fd4b35fdcd02e9514c3"
+    },
+    {
+      "id": "ai2",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/ai2.svg",
+      "sha256": "1f9b7f91cb1f89401b07f5aa0adb20217bf6b1b8e47db6120654fda7ae20b319",
+      "bytes": 600,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "aws",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/aws.svg",
+      "sha256": "f73f2506defea5df3b064bcea998339e183c4f979b2bb4af4fcbf42c29ae151c",
+      "bytes": 3234,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "bytedance",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/bytedance.svg",
+      "sha256": "f7ae0a574bd2e28b17258e6e65061c564f764d807cba65d6d1013f50cbfdd7f5",
+      "bytes": 873,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "cohere",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/cohere.svg",
+      "sha256": "72851dd36d6ab017f535202744765eead8f99cfb5ced77e1840bfdb70db7a85c",
+      "bytes": 724,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "databricks",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/dbrx.svg",
+      "sha256": "bf3827d806b5b3b6808842556bff4389d82213bd50f8ffa33363c0e0a25ba489",
+      "bytes": 533,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "grok",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/grok.svg",
+      "sha256": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95",
+      "bytes": 756,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "inception",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/inception.svg",
+      "sha256": "aa491f544e8b77f520e7d7d1dc2362a2212dc6cd1a9373b97bb447c3f848d213",
+      "bytes": 309,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "microsoft",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/microsoft.svg",
+      "sha256": "0617d6111e99845e7ab06dd4ff1e16c2c1ad381575b3204ef02dd71b716ffa4b",
+      "bytes": 379,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "nousresearch",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/nousresearch.svg",
+      "sha256": "4dc3c7cdf13d2f0bdf16b872d76293f048010a00f580df68a85e1f9c4e500e5d",
+      "bytes": 19786,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "perplexity",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/perplexity.svg",
+      "sha256": "c66c64e9e3c273ef6c235f743808d67ffa7d482e8cbe4a79496a42b60333e1fe",
+      "bytes": 608,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "sakana",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/sakana.svg",
+      "sha256": "329e703ef2014dce216172ff4aef9c226cb6c79dbd71fc5d76cc923b63b9e732",
+      "bytes": 1214,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "stepfun",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/stepfun.svg",
+      "sha256": "90138fab370e3c0ce3105d38a496d6796ce73d44f9829d8e1045013dc064bcd2",
+      "bytes": 447,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "tencent",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/tencent.svg",
+      "sha256": "24f53f9f8195a04d0183e5ffa6b3e05e783e043d56b11ed65d066eb9211e5dc8",
+      "bytes": 282,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "upstage",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/upstage.svg",
+      "sha256": "2b740c9457fdbe4b0e7e3ff2e10f99882314a813e1e81f8d291b7b61d56a2416",
+      "bytes": 898,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
+    },
+    {
+      "id": "zeroone",
+      "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+      "file": "package/icons/zeroone.svg",
+      "sha256": "548126aabc59e4fcfbb773d40758ace786a8089397bcd1a135cfa6bed03b7d74",
+      "bytes": 868,
+      "retrievedAt": "2026-12-29",
+      "license": "MIT collection; brand rights retained by owner",
+      "package": "@lobehub/icons-static-svg@1.107.0",
+      "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
     }
   ]
 }

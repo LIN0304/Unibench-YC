@@ -181,12 +181,9 @@ test("smaller companies are one press away, and an older model is the reader's t
   await company(page, /^Smaller companies/).click();
   await expect(count(page)).toHaveText(`${CURRENT} models`);
 
-  await page
-    .getByRole("button", { name: "Add an older model" })
-    .first()
-    .click();
-  const picker = page.getByRole("dialog", { name: "Add an older model" });
-  await picker.getByLabel("Search older models").fill("old 3");
+  await page.getByRole("button", { name: "Add a model" }).first().click();
+  const picker = page.getByRole("dialog", { name: "Add a model" });
+  await picker.getByLabel("Search every model").fill("old 3");
   await picker.getByRole("button", { name: /^Old 3/ }).click();
   await picker.getByRole("button", { name: "Close", exact: true }).click();
   await expect(count(page)).toHaveText(`${CURRENT + 1} models`);
@@ -215,12 +212,9 @@ test("a model nobody outside can use is named once and is in no list", async ({
   await everyLine(page);
   await expect(lines(page).filter({ hasText: "Ada" })).toHaveCount(0);
   await expect(page.locator('.deck-cell[title*="Ada"]')).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Add an older model" })
-    .first()
-    .click();
-  const picker = page.getByRole("dialog", { name: "Add an older model" });
-  await picker.getByLabel("Search older models").fill("ada");
+  await page.getByRole("button", { name: "Add a model" }).first().click();
+  const picker = page.getByRole("dialog", { name: "Add a model" });
+  await picker.getByLabel("Search every model").fill("ada");
   await expect(picker.getByRole("button", { name: /Ada/ })).toHaveCount(0);
 });
 

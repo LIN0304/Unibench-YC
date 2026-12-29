@@ -6,10 +6,12 @@
  */
 import { FIRST, LAST, NONE, inView, makers, models, valueOn } from "./data";
 import type { Added, AxisId, Range, SpaceModel, TestId } from "./data";
-import { DOT_FORM } from "./gl";
+import { COLUMN_FORM, DOT_FORM } from "./gl";
 
-/** How thick a model is in the first act, for its width. */
-export const CITY_THICK = 1;
+/** In the first act a model is a plate of a tower: how thick, for its width. */
+export const CITY_THICK = 0.5;
+/** From one plate to the next, a dark seam included. */
+const CITY_STEP = CITY_THICK + 0.1;
 
 export interface Room {
   /** Half-lengths would hide the units: whole sides, in px. */
@@ -195,35 +197,38 @@ export const knots = models.flatMap((model) =>
   LOOM.flatMap((test) => (model.scores[test] ? [{ model, test }] : [])),
 );
 /** The test a model's own block stands on when the threads are out. */
-export const homeTest = (model: SpaceModel): TestId =>
-  model.scores.maths ? "maths" : LOOM.find((test) => model.scores[test])!;
+export const homeTest = (model: SpaceModel): TestId | undefined =>
+  model.scores.maths ? "maths" : LOOM.find((test) => model.scores[test]);
 
 export interface Layout {
   /** x, y, z for every model. */
   at: Float32Array;
   /** Its width; 0 when an axis has no number for it to stand on. */
   size: Float32Array;
-  /** A dot where it says a number, a honeycomb cell where it is counted. */
+  /** A dot where it says a number, a honeycomb plate where it is counted. */
   form: number;
 }
-/** Half a cell of the honeycomb: on the floor a cell is a month wide. */
+/** Half a cell of the honeycomb. */
 export const combHalf = (room: Room) => ({
-  floor: room.phone ? 9 : Math.max(9, cityCell(room).wide / 2),
+  floor: room.phone ? 9 : 11,
   wall: room.phone ? 10 : 15,
 });
 export const blockSizes = (room: Room) =>
-  room.phone ? { lit: 10.5, old: 5.5 } : { lit: 14, old: 7 };
+  room.phone ? { lit: 12, old: 7 } : { lit: 14, old: 7 };
 
+/** Quarters since the year 0: a column of the first act is a quarter wide. */
+const quarterOf = (day: number) => {
+  const date = new Date(day * 86_400_000);
+  return date.getUTCFullYear() * 4 + Math.floor(date.getUTCMonth() / 3);
+};
 export function cityCell(room: Room) {
-  const start = new Date(FIRST * 86_400_000);
-  const end = new Date(LAST * 86_400_000);
-  const months =
-    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-    end.getUTCMonth() -
-    start.getUTCMonth() +
-    1;
-  return { months, wide: (room.w - 20) / months };
+  const first = quarterOf(FIRST);
+  const quarters = quarterOf(LAST) - first + 1;
+  return { first, quarters, wide: (room.w - 20) / quarters };
 }
+/** The towers of the maker with the most models stand at the back. */
+export const cityRow = (row: number, room: Room) =>
+  -along("z", "maker", room, (row + 0.5) / makers.length);
 
 export function layoutOf(
   shape: Shape,
@@ -236,34 +241,31 @@ export function layoutOf(
   const size = new Float32Array(models.length);
   const { lit, old } = blockSizes(room);
   if (shape === "city") {
-    const { wide } = cityCell(room);
+    const { first, wide } = cityCell(room);
     const lane = room.d / makers.length;
-    const side = Math.min(wide * 0.86, lane * 0.76);
-    const start = new Date(FIRST * 86_400_000);
+    const side = Math.min(wide * 0.92, lane * 0.8);
     const stacks = new Map<string, number>();
     for (const model of models) {
-      const date = new Date(model.day * 86_400_000);
-      const month =
-        (date.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-        date.getUTCMonth() -
-        start.getUTCMonth();
+      const quarter = quarterOf(model.day) - first;
       const row = valueOn(model, "maker")!;
-      const key = `${month}:${row}`;
+      const key = `${quarter}:${row}`;
       const below = stacks.get(key) ?? 0;
       stacks.set(key, below + 1);
       const i = model.index * 3;
-      at[i] = -room.w / 2 + 10 + (month + 0.5) * wide;
-      // One light over the other, the lowest just above the floor.
-      at[i + 1] = -room.h / 2 + (below + 0.62) * side * (CITY_THICK + 0.12);
-      at[i + 2] = along("z", "maker", room, (row + 0.5) / makers.length);
+      at[i] = -room.w / 2 + 10 + (quarter + 0.5) * wide;
+      at[i + 1] =
+        -room.h / 2 + (below * CITY_STEP + CITY_THICK / 2 + 0.04) * side;
+      at[i + 2] = cityRow(row, room);
       size[model.index] = side;
     }
-    return { at, size, form: DOT_FORM };
+    return { at, size, form: COLUMN_FORM };
   }
   if (shape === "loom") {
     const time = timeScale(range, true);
     for (const model of models) {
       const test = homeTest(model);
+      // Nobody has run it yet: it has no result to stand on.
+      if (!test) continue;
       const i = model.index * 3;
       at[i] = loomX(test, room);
       at[i + 1] = along("y", test, room, model.scores[test]![0] / 100);

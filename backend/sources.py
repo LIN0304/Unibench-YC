@@ -18,6 +18,11 @@ def response_limit(url, configured=None):
     return configured
 
 
+def named_today(name):
+    """The capture keeps the name a company had that day; the site shows today's."""
+    return name.replace("SpaceXAI", "SpaceXSI")
+
+
 def normalized_url(value):
     if not isinstance(value, str) or len(value) > 4096 or any(ord(char) < 32 for char in value):
         raise ValueError("Invalid source URL")
@@ -68,13 +73,13 @@ def load_sources(root: Path):
         primary = row.get("canonical_url") or row.get("evidence_url") or row.get("paper_url") or row.get("code_url") or row.get("dataset_url")
         if not primary:
             raise ValueError(f"Benchmark has no fixed source path: {row['id']}")
-        add("benchmark", row["name"], primary, row["id"],
+        add("benchmark", named_today(row["name"]), primary, row["id"],
             reference_role="canonical" if row.get("canonical_url") else "report-evidence",
             notes="Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.")
         historical = normalized_url(primary)
         migration = overrides.get(historical)
         coverage.append({
-            "benchmarkId": row["id"], "name": row["name"], "primaryUrl": normalized_url(migration.get("url", historical)) if migration else historical,
+            "benchmarkId": row["id"], "name": named_today(row["name"]), "primaryUrl": normalized_url(migration.get("url", historical)) if migration else historical,
             "historicalPrimaryUrl": historical,
             "verificationStatus": row["verification_status"],
             "references": {key: row[key] for key in ["canonical_url", "evidence_url", "paper_url", "code_url", "dataset_url"] if row.get(key)},

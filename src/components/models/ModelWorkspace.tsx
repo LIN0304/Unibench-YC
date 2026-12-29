@@ -81,6 +81,7 @@ import { ScaleTrack } from "../evidence/ScaleTrack";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import "./models.css";
 import "./profiles.css";
+import { makerWords } from "../../lib/makerNames";
 const ModelRange = lazy(() =>
   import("./ModelRange").then((m) => ({ default: m.ModelRange })),
 );
@@ -446,7 +447,7 @@ export function ModelWorkspace() {
         : frontierModels.filter(
             (m) =>
               (!provider || m.provider === provider) &&
-              `${m.name} ${m.provider}`
+              `${m.name} ${makerWords(m.provider)}`
                 .toLowerCase()
                 .includes(deferredQuery.toLowerCase()),
           ),
@@ -1206,7 +1207,9 @@ export function ModelWorkspace() {
                   {!selectedActiveScore ? (
                     "—"
                   ) : cellState(selectedActiveScore) === "numeric" ? (
-                    <PixelValue>{reportedLabel(selectedActiveScore)}</PixelValue>
+                    <PixelValue>
+                      {reportedLabel(selectedActiveScore)}
+                    </PixelValue>
                   ) : (
                     reportedLabel(selectedActiveScore)
                   )}

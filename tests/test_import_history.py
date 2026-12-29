@@ -124,7 +124,7 @@ class ImportHistoryFixtureTests(unittest.TestCase):
         self.assertNotIn("releases-fixture.json", files)
 
     def test_provider_canonicalisation(self):
-        self.assertEqual(self.release("provider alias xAI")["provider"], "SpaceXAI")
+        self.assertEqual(self.release("provider alias xAI")["provider"], "SpaceXSI")
 
     def test_third_party_surface_never_counts_as_a_release(self):
         row = self.release("third-party surface")

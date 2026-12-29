@@ -2,11 +2,19 @@
  * What the model space draws: every model Epoch AI ran, its scores, what its
  * maker charges and, where METR measured it, how long a task it can finish.
  * scripts/build-independent.mjs writes the file; nothing here is averaged and
- * a missing number stays missing. A model its maker has not opened to
- * everyone is left out (src/lib/publicModels.ts).
+ * a missing number stays missing. A new model Epoch AI has not run yet
+ * stands here too, without a score (data/releases/additions.json). One its
+ * maker has not opened to everyone is left out (src/lib/publicModels.ts).
  */
 import file from "../../data/independent/models.json";
-import { isHeld, modelKey, today, windowOn } from "../lib/publicModels";
+import additions from "../../data/releases/additions.json";
+import {
+  isHeld,
+  modelKey,
+  plainName,
+  today,
+  windowOn,
+} from "../lib/publicModels";
 
 export type TestId =
   | "maths"
@@ -38,6 +46,8 @@ export interface SpaceModel {
   minutes?: [number, number, number];
   /** Its page on UniBench. */
   id?: string;
+  /** Where a model nobody has run yet was announced. */
+  source?: string;
   day: number;
   index: number;
 }
@@ -69,8 +79,16 @@ export const readAt = data.readAt;
 export const pricePages = data.pricePages;
 export const tests = data.tests;
 export const testById = new Map(tests.map((test) => [test.id, test]));
-export const models: SpaceModel[] = data.models
+const run = new Set(data.models.map(({ name }) => plainName(name)));
+const untested: typeof data.models = additions.models
+  .filter(({ answers, name }) => answers && !run.has(plainName(name)))
+  .map(({ name, maker, date, open, source }) => ({
+    ...{ name, maker, date, open, source },
+    scores: {},
+  }));
+export const models: SpaceModel[] = [...data.models, ...untested]
   .filter(({ name, id }) => !isHeld(name, id))
+  .sort((a, b) => a.date.localeCompare(b.date))
   .map((model, index) => ({ ...model, day: dayOf(model.date), index }));
 /** "Claude Opus 4.8", without the note a name can carry in brackets. */
 export const shortName = (name: string) => name.replace(/ \([^)]*\)$/, "");

@@ -39,6 +39,7 @@ import {
   references,
   safeUrl,
   atlas,
+  namedToday,
 } from "../../lib/catalog";
 import {
   emptyCountWord,
@@ -948,7 +949,7 @@ export default function KineticObservatory({
                   {memberships.map((row, index) => (
                     <p key={`${row.release}-${index}`}>
                       <strong>
-                        {row.release} / {row.reported_benchmark}
+                        {row.release} / {namedToday(row.reported_benchmark)}
                       </strong>
                       <br />
                       {row.conditions_or_notes ||

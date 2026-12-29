@@ -1,6 +1,12 @@
 /* Simple pages drawn from the catalog: the tests themselves. */
 import { useMemo, useState } from "react";
-import { atlas, benchmarks, byId, evidenceLabels } from "../lib/catalog";
+import {
+  atlas,
+  benchmarks,
+  byId,
+  evidenceLabels,
+  namedToday,
+} from "../lib/catalog";
 import { capabilityCount, domains } from "../data/ontology";
 import { collectionTotals, dayDate } from "../lib/overview";
 import {
@@ -401,7 +407,7 @@ export function useReleases(): Story {
     const domainOf = (id: string) =>
       byId.get(id)?.classification.primaryDomain ?? "unresolved";
     const cells: Cell[] = mentions.map((m) => ({
-      name: m.reported_benchmark,
+      name: namedToday(m.reported_benchmark),
       note: `In ${m.release}. ${domainLabel(domainOf(m.catalog_id))}`,
       color: domainInk(domainOf(m.catalog_id)),
       go: byId.has(m.catalog_id)

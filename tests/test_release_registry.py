@@ -63,7 +63,9 @@ class ReleaseRegistryTests(unittest.TestCase):
         older = [row for row in self.registry['models'] if row['id'] not in NEW_MODELS]
         pinned_path = ROOT / 'data/frontier/raw/2026-09-12/registry-reviewed.json'
         pinned = json.loads(pinned_path.read_text())
-        self.assertEqual(older, pinned['models'])
+        # The capture keeps the name a company had that day.
+        then = {'SpaceXAI': 'SpaceXSI'}
+        self.assertEqual(older, [{**row, 'provider': then.get(row['provider'], row['provider'])} for row in pinned['models']])
         historical_audit = json.loads((ROOT / 'data/frontier/freshness-audit.json').read_text())
         self.assertEqual(historical_audit['releaseRegistry']['path'], str(pinned_path.relative_to(ROOT)))
         self.assertEqual(historical_audit['releaseRegistry']['sha256'], hashlib.sha256(pinned_path.read_bytes()).hexdigest())

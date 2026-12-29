@@ -9476,7 +9476,7 @@
     },
     {
       "id": "spacexai-mts-eval",
-      "label": "SpaceXAI MTS Eval",
+      "label": "SpaceXSI MTS Eval",
       "domain": "unresolved",
       "kind": "benchmark-family",
       "homepage": null,

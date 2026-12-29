@@ -20,7 +20,7 @@ import { isHeld } from "../lib/publicModels";
 import {
   dayOf,
   makers,
-  models,
+  models as every,
   pricePages,
   readAt,
   rowOf,
@@ -112,6 +112,8 @@ const boards = SKILLS.flatMap((skill): Board[] => {
 const TESTS: TestId[] = ["maths", "program", "science", "facts"];
 const [STORY] = TESTS;
 
+/** The blocks are as tall as a score: a model nobody has run has none here. */
+const models = every.filter(({ scores }) => Object.keys(scores).length > 0);
 /** The sixty days up to the day the numbers were read. */
 const window = sixtyDays(dayOf(readAt));
 const current = models.filter((m) => within(m, window));
@@ -158,8 +160,8 @@ export const frontData: FrontData = {
     ].join("|"),
   ),
   pair: {
-    old: pair.old.index,
-    now: pair.now.index,
+    old: models.indexOf(pair.old),
+    now: models.indexOf(pair.now),
     maker: pair.now.maker,
     page: {
       name: pricePages[pair.now.price![1]].name,

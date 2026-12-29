@@ -16,7 +16,10 @@ import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
 import { frontData } from "../src/front/source";
 import { scoreObservations } from "../src/lib/modelScores";
-import { RECENT, models as records, tests } from "../src/space/data";
+import { RECENT, models as every, tests } from "../src/space/data";
+
+/** The blocks stand for the models somebody has run. */
+const records = every.filter(({ scores }) => Object.keys(scores).length > 0);
 
 const at = (href: string) => isFront(new URL(href, "https://example.com"));
 

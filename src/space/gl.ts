@@ -61,8 +61,13 @@ export interface Floor {
 }
 const WAVES = 3;
 
-/** Numbers per copy in each batch. */
-export const BLOCK = 14; // x y z, w h d, r g b, filled, flat, turn, form, lay
+/**
+ * Numbers per copy in each batch. `filled`: 1 a solid, 0 nothing but an
+ * outline, -1 a ring: open on top, and its sides let the dark through.
+ * `metal`: 1 gives no light and still shows its own ink on every face, -1 is
+ * lit without a rim.
+ */
+export const BLOCK = 14; // x y z, w h d, r g b, filled, metal, turn, form, lay
 export const [TILE_FORM, COLUMN_FORM, DOT_FORM] = [0, 1, 2];
 /** `facing`: 0 lies on the floor, 1 stands across the x axis, 2 across z. */
 export const CELL = 10; // x y z, half width, r g b, fill, rim, facing
@@ -115,7 +120,7 @@ layout(location=1) in vec2 ball; // the same place on a dot: out, up
 layout(location=2) in vec3 iAt;
 layout(location=3) in vec3 iSize;
 layout(location=4) in vec3 iInk;
-layout(location=5) in vec3 iLook; // filled, flat (-1: lit, without a rim), turn
+layout(location=5) in vec3 iLook; // filled, metal, turn
 layout(location=6) in vec2 iForm; // form, lay (1: the column lies along x)
 uniform mat4 uView;
 uniform vec3 uEye;
@@ -152,7 +157,7 @@ void main() {
   vW = gl_Position.w;
   vInk = iInk;
   vec3 light = linear(iInk);
-  float lit = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * iLook.x;
+  float lit = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * abs(iLook.x);
   vLook = vec4(iLook.xy, iForm.x, lit);
   vSize = iSize;
   vTurned = vec4(c, s, lc, ls);
@@ -175,7 +180,7 @@ float px(float d) { return d / max(fwidth(d), 1e-5); }
 void main() {
   float round_ = clamp(vLook.z - 1., 0., 1.);
   vec3 to = normalize(uFrom - vWorld);
-  float filled = vLook.x, lit = vLook.w;
+  float filled = max(vLook.x, 0.), known = abs(vLook.x), lit = vLook.w;
   vec3 own = asInk(vInk);
 
   // Which side this is, from its place alone: a side is a few pixels wide, so
@@ -226,17 +231,17 @@ void main() {
   vec3 glass = dark + (top ? cap_ : side) * lit;
   // Dark glass keeps its own ink in its edges, so it is still seen.
   float edges = 1. - smoothstep(1., 2., min(max(pxWall, px(cap)), max(pxWall, pxCorner)));
-  glass += hue * (1. - lit) * (edges * mix(.3, 1., thick) * (.14 + .22 * vNear) + (top ? .05 : .01)) * filled;
+  glass += hue * (1. - lit) * (edges * mix(.3, 1., thick) * (.14 + .22 * vNear) + (top ? .05 : .01)) * known;
   // Light from the floor climbs up it.
   float foot = max((vWorld.y - uFloor.x) * uMirror, 0.) / wide;
   if (!top) glass += EMBER * vNear * exp(-foot * .8) * .16;
-  // Nothing but an outline where nothing is known.
-  glass = mix(uGround + hue * edges * .9, glass, filled);
+  vec3 alloy = own * (top ? mix(1.7, 1., smoothstep(.055, .075, wall)) : .06 + .5 * tone * tone + .35 * line * thick);
+  glass = mix(uGround + hue * edges * .9, mix(glass, alloy, max(vLook.y, 0.)), known);
+  if (known > filled) glass = top ? mix(glass, uGround, smoothstep(.17, .19, wall)) : glass * .55;
 
   // The company mark: its own two colours, lit evenly from within.
   vec3 tile = own * mix(.42, 1.12, pow(max(dot(n, uEye), 0.), 2.)) * filled;
   vec3 solid = six ? glass : mix(tile, glass, smoothstep(0., .5, vLook.z));
-  solid = mix(solid, own, max(vLook.y, 0.));
 
   // A cut hexagon: an even face inside six slanted ones, each with its own
   // share of the key light. Only its edge where nothing is known.
@@ -325,7 +330,7 @@ void main() {
   vCorner = q;
   vec3 light = linear(iInk);
   float lifted = max(iAt.y - iSize.y * .5 - uFloor.x, 0.) / uSpread;
-  vPower = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * iLook.x * exp(-lifted * 2.)
+  vPower = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * abs(iLook.x) * exp(-lifted * 2.)
     * smoothstep(0., .02, iSize.y / uSpread);
   gl_Position = vec4((iAt.xz + q * uSpread - uLit.xy) / (uLit.zw - uLit.xy) * 2. - 1., 0., 1.);
 }`;

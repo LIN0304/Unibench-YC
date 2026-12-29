@@ -38,7 +38,16 @@
   cursor: pointer;
 }
 .deck-measures .cs-hex.cs-hex {
+  display: inline-flex;
   flex: 0 0 auto;
+  gap: 7px;
+  align-items: center;
+}
+.deck-measures .cs-hex.cs-hex small {
+  margin-left: 0;
+}
+.cs-hex > span[aria-hidden] {
+  display: inline-flex;
 }
 :is(.deck, .deck-picker, .hive, .lm) .cs-hex small {
   margin-left: 4px;
@@ -515,7 +524,7 @@
   }
 }
 
-/* ---- The list of older models --------------------------------------------- */
+/* ---- The list of every model ----------------------------------------------- */
 .deck-picker {
   width: min(760px, 100vw - 32px);
   max-height: min(820px, 100dvh - 48px);
@@ -575,9 +584,12 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   gap: 0 18px;
 }
+.deck-older > li {
+  display: grid;
+}
 .deck-old {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
+  grid-template-columns: 26px minmax(0, 1fr) 22px;
   gap: 12px;
   align-items: center;
   width: 100%;
@@ -611,6 +623,22 @@
 .deck-old[aria-pressed="true"] i {
   border-color: var(--ember);
   background: var(--ember);
+}
+/* Shown to everyone: a tick, and nothing to press. */
+.deck-old[data-current] {
+  cursor: default;
+}
+.deck-old[data-current] i {
+  border-color: transparent;
+  color: var(--ember-text);
+}
+.deck-who {
+  display: grid;
+  place-items: center;
+}
+.deck-rest {
+  align-self: center;
+  flex: none;
 }
 .deck-picker footer {
   position: sticky;

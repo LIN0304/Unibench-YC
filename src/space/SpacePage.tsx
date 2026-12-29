@@ -85,7 +85,8 @@ const MEASURES: DeckMeasure[] = [
     say: (day) => dayWords(day, true).replace(/ \d{4}$/, ""),
     share: (day) => (day - RECENT.from) / (RECENT.to - RECENT.from),
     marks: [0, 1, 2, 3, 4].map(
-      (step) => RECENT.from + Math.round((step / 4) * (RECENT.to - RECENT.from)),
+      (step) =>
+        RECENT.from + Math.round((step / 4) * (RECENT.to - RECENT.from)),
     ),
   },
 ];
@@ -127,9 +128,11 @@ const byMaker = [...new Set(models.map(({ maker }) => maker))].sort((a, b) =>
   a.localeCompare(b),
 );
 const newestFirst = [...models].reverse();
-const olderOnes = newestFirst
-  .filter((model) => !within(model, RECENT))
-  .map((model) => ({ ...model, key: keyOf(model) }));
+const listed = newestFirst.map((model) => ({
+  ...model,
+  key: keyOf(model),
+  current: within(model, RECENT),
+}));
 
 /** Who does best at one test, among the models of the chosen dates. */
 function Leaders({
@@ -181,7 +184,9 @@ export default function SpacePage({
   const added = useMemo(
     () =>
       new Set(
-        olderOnes.filter(({ key }) => mine.includes(key)).map((m) => m.index),
+        listed
+          .filter(({ key, current }) => !current && mine.includes(key))
+          .map((model) => model.index),
       ),
     [mine],
   );
@@ -637,7 +642,7 @@ export default function SpacePage({
         </details>
       </div>
       {picking && (
-        <ModelPicker models={olderOnes} onClose={() => setPicking(false)} />
+        <ModelPicker models={listed} onClose={() => setPicking(false)} />
       )}
     </div>
   );

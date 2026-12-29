@@ -5,6 +5,7 @@ import { PUBLIC_DAYS } from "../src/lib/sixtyDays";
 import {
   FIRST,
   LAST,
+  NONE,
   RECENT,
   bestBuys,
   makers,
@@ -22,6 +23,8 @@ import { acts, story } from "../src/space/acts";
 import {
   FLAT_FOV,
   LOOM,
+  cityCell,
+  cityRow,
   fovAt,
   layoutOf,
   priceScale,
@@ -30,6 +33,7 @@ import {
   timeScale,
 } from "../src/space/layout";
 import type { Axes, Room } from "../src/space/layout";
+import { COLUMN_FORM } from "../src/space/gl";
 import { seenAt } from "../src/space/world";
 
 const wide: Room = { w: 620, h: 560, d: 620, phone: false };
@@ -219,6 +223,44 @@ describe("the room", () => {
       priceScale(50) - priceScale(5),
     );
   });
+
+  it.each(rooms)(
+    "gives every model a plate of its own, large enough to see, in the %s room",
+    (_, room) => {
+      const { at, size, form } = layoutOf(
+        "city",
+        acts[0].axes,
+        RECENT,
+        room,
+        NONE,
+      );
+      expect(form).toBe(COLUMN_FORM);
+      const { quarters, wide } = cityCell(room);
+      const spots = new Set<string>();
+      for (const model of models) {
+        const [x, y, z] = at.subarray(model.index * 3, model.index * 3 + 3);
+        // On the phone a month was 7 px wide, and nobody could see it.
+        expect(size[model.index], model.name).toBeGreaterThan(
+          room.phone ? 18 : 30,
+        );
+        expect(size[model.index]).toBeLessThan(wide);
+        // The first day of its quarter is not after it, the next one is.
+        const quarter = Math.floor((x + room.w / 2 - 10) / wide);
+        const date = new Date(model.day * 864e5);
+        const first = new Date(FIRST * 864e5);
+        expect(quarter, model.name).toBe(
+          (date.getUTCFullYear() - first.getUTCFullYear()) * 4 +
+            Math.floor(date.getUTCMonth() / 3) -
+            Math.floor(first.getUTCMonth() / 3),
+        );
+        expect(quarter).toBeLessThan(quarters);
+        spots.add([x, y, z].map((n) => n.toFixed(2)).join());
+      }
+      expect(spots.size).toBe(models.length);
+      // The tall rows stand at the back, so they hide no other.
+      expect(cityRow(0, room)).toBeLessThan(cityRow(makers.length - 1, room));
+    },
+  );
 
   it("names every tick once", () => {
     for (const axis of choices)

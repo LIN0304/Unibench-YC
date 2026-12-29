@@ -2,23 +2,34 @@ import type { CSSProperties } from "react";
 import "./company-mark.css";
 
 const marks: Record<string, string> = {
-  OpenAI: "openai",
-  Anthropic: "anthropic",
-  Google: "google",
-  DeepSeek: "deepseek",
-  Meta: "meta",
+  "01.AI": "zeroone",
   Alibaba: "alibaba",
-  NVIDIA: "nvidia",
-  Mistral: "mistral",
-  "Mistral AI": "mistral",
-  xAI: "xai",
-  SpaceXAI: "xai",
-  Xiaomi: "xiaomi",
+  Ai2: "ai2",
+  Amazon: "aws",
+  Anthropic: "anthropic",
+  ByteDance: "bytedance",
+  Cohere: "cohere",
+  Databricks: "databricks",
+  DeepSeek: "deepseek",
+  Google: "google",
+  Inception: "inception",
+  Meta: "meta",
+  Microsoft: "microsoft",
   MiniMax: "minimax",
+  "Mistral AI": "mistral",
   "Moonshot AI": "moonshot",
-  Moonshot: "moonshot",
+  "Nous Research": "nousresearch",
+  NVIDIA: "nvidia",
+  OpenAI: "openai",
+  Perplexity: "perplexity",
+  "Sakana AI": "sakana",
+  // No mark of its own yet under this name: Grok's stands for it.
+  SpaceXSI: "grok",
+  StepFun: "stepfun",
+  Tencent: "tencent",
+  Upstage: "upstage",
+  Xiaomi: "xiaomi",
   "Z.ai": "zai",
-  Zhipu: "zai",
 };
 
 export function CompanyMark({
@@ -32,7 +43,7 @@ export function CompanyMark({
 }) {
   const mark = marks[provider];
   const label = mark
-    ? `${provider === "SpaceXAI" ? "xAI" : provider} brand mark${provider === "SpaceXAI" ? "; source provider: SpaceXAI" : ""}`
+    ? `${provider} brand mark`
     : `${provider || "Unknown"} · text identifier, artwork unavailable`;
   return (
     <span

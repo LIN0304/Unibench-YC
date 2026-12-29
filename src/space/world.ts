@@ -5,7 +5,7 @@
  * the axes follow the same way. So any change, a scroll, a new range or
  * another axis, is one continuous movement. It rests when nothing moves.
  */
-import { EMBER_RAMP, GROUND, LINE_MARK, LOCK, inkRgb01 } from "../lib/inks";
+import { EMBER_RAMP, LINE_MARK, LOCK, inkRgb01 } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import { placeNames } from "../lib/placeNames";
 import { acts } from "./acts";
@@ -30,6 +30,7 @@ import type { Cell } from "./comb";
 import {
   BLOCK,
   CELL,
+  COLUMN_FORM,
   DOT_FORM,
   LINE,
   batch,
@@ -44,6 +45,7 @@ import {
   FLAT_FOV,
   along,
   cityCell,
+  cityRow,
   clamp,
   combHalf,
   fovAt,
@@ -98,13 +100,13 @@ const EMBER = inkRgb01(EMBER_RAMP[2]);
 const HOT = inkRgb01(EMBER_RAMP[0]);
 const CREAM = inkRgb01(LOCK);
 const RULE = inkRgb01(LINE_MARK);
-const DARK = inkRgb01(GROUND);
 const mixInk = (a: Ink, b: Ink, t: number): Ink => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-const OLD = mixInk(DARK, RULE, 0.98);
+/** Older models are pale bronze: plainly seen, and never taken for ember. */
+const OLD = inkRgb01("#a88263");
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The words leave early in the travel between two acts and come late. */
@@ -184,6 +186,8 @@ export function createWorld(
     size: new Float32Array(n),
     lit: new Float32Array(n),
     pick: new Float32Array(n),
+    /** COLUMN_FORM in the first act, DOT_FORM in the rooms. */
+    form: new Float32Array(n),
   };
   const threads: Float32Array = new Float32Array(knots.length * 3);
   const knotOf = new Map<string, number>();
@@ -197,7 +201,10 @@ export function createWorld(
       return k === undefined ? [] : [{ k, column }];
     }),
   );
-  const homes = models.map((model) => LOOM.indexOf(homeTest(model)));
+  const homes = models.map((model) => {
+    const test = homeTest(model);
+    return test ? LOOM.indexOf(test) : -1;
+  });
   const scene: Scene = {
     panels: batch(BLOCK, 1),
     walls: batch(LINE, 240),
@@ -350,21 +357,14 @@ export function createWorld(
     };
     if (weight <= 0.001) return;
     if (a.shape === "city") {
-      const { months, wide: cell } = cityCell(room);
-      const start = new Date(FIRST * 86_400_000);
-      for (let m = 0; m < months; m += 1) {
-        const month = start.getUTCMonth() + m;
-        if (month % 12 === 0)
+      const { first, quarters, wide: cell } = cityCell(room);
+      for (let q = first; q < first + quarters; q += 1)
+        if (q % 4 === 0)
           want(
-            `date:${start.getUTCFullYear() + month / 12}`,
-            {
-              dim: "x",
-              text: String(start.getUTCFullYear() + month / 12),
-              line: 1,
-            },
-            -room.w / 2 + 10 + m * cell,
+            `date:${q / 4}`,
+            { dim: "x", text: String(q / 4), line: 1 },
+            -room.w / 2 + 10 + (q - first) * cell,
           );
-      }
     } else if (a.shape === "loom")
       for (const test of LOOM)
         want(
@@ -392,9 +392,16 @@ export function createWorld(
         want(
           `${axis === "maker" ? "maker" : axis === "date" ? "date" : axis === "price" || axis === "job" ? axis : "share"}:${tick.id ?? tick.text}`,
           { dim, text: tick.text, line: tick.line ? 1 : 0 },
-          along(dim, axis, room, tick.at),
+          a.shape === "city" && axis === "maker"
+            ? cityRow(makers.indexOf(tick.text), room)
+            : along(dim, axis, room, tick.at),
         );
-      const title = a.shape === "loom" ? "Solved" : axisTitle(axis, room.phone);
+      const title =
+        a.shape === "loom"
+          ? "Solved"
+          : a.shape === "city"
+            ? "" // Names of companies say what they are.
+            : axisTitle(axis, room.phone);
       if (title)
         want(
           `title:${title}`,
@@ -467,6 +474,7 @@ export function createWorld(
     ink: Ink,
     filled: number,
     form = DOT_FORM,
+    metal = 0,
     spin = 0,
     to = scene.blocks,
   ) => {
@@ -482,7 +490,7 @@ export function createWorld(
     to.data[at + 7] = ink[1];
     to.data[at + 8] = ink[2];
     to.data[at + 9] = filled;
-    to.data[at + 10] = 0;
+    to.data[at + 10] = metal;
     to.data[at + 11] = spin;
     to.data[at + 12] = form;
     to.data[at + 13] = 0;
@@ -708,8 +716,15 @@ export function createWorld(
       smooth(clamp(pose.yaw / 40)) * (1 - smooth(clamp((pose.yaw - 60) / 28)));
     const side = smooth(clamp((pose.yaw - 60) / 28));
     const above = smooth(clamp((pose.pitch - 60) / 28));
+    const city = weigh((one) => Number(one.shape === "city"));
+    // The first act has no numbers on its left, and names on its right.
     const pad = room.phone
-      ? { l: 38, r: 10 + slant * 34 + above * 62, t: 26, b: 46 }
+      ? {
+          l: lerp(38, 8, city),
+          r: 10 + slant * 34 + above * 62 + city * 32,
+          t: 26,
+          b: lerp(46, 30, city),
+        }
       : { l: 44, r: 30 + slant * 60 + above * 50, t: 30, b: 46 };
     const loom = weigh((one) => (one.shape === "loom" ? 1 : 0));
     const tall = room.phone ? loom : 0;
@@ -743,8 +758,7 @@ export function createWorld(
       const grow =
         Math.min(inner.w / (x2 - x1), inner.h / (y2 - y1)) *
         // No tower of the city stands in a corner: it may come closer.
-        (1 +
-          (room.phone ? 0.1 : 0.16) * weigh((a) => Number(a.shape === "city")));
+        (1 + 0.16 * city);
       const middle = {
         x: area.x + pad.l + inner.w / 2,
         y: area.y + pad.t + inner.h / 2,
@@ -810,6 +824,7 @@ export function createWorld(
         picked && side > 0.5 ? side * 1.3 : side,
         ease(10),
       );
+      now.form[i] = lerp(la.form, lb.form, smooth(own));
       now.lit[i] = toward(now.lit[i], bright, ease(7));
       now.pick[i] = toward(now.pick[i], picked ? 1 : 0, ease(14));
     }
@@ -845,7 +860,6 @@ export function createWorld(
     if (side > 0.02) line(walls, [L, B, K], [L, B, F], RULE, 0.42 * side);
 
     // The polished floor the room stands on. Seen edge on it is only a line.
-    const city = weigh((one) => Number(one.shape === "city"));
     const level = smooth(clamp(pose.pitch / 14));
     camera.floor = {
       y: B,
@@ -1093,7 +1107,7 @@ export function createWorld(
             p.x +
             (tick.title && !key.includes("loom")
               ? slant * 44
-              : slant * 9 + above * 8),
+              : slant * 9 + above * 8 + city * 9),
           y:
             p.y +
             lerp(15, 9, slant) * (1 - above) +
@@ -1117,7 +1131,12 @@ export function createWorld(
       const [bright, pick] = [now.lit[i], now.pick[i]];
       const ink = mixInk(mixInk(OLD, EMBER, bright), CREAM, pick);
       const filled = models[i].open ? 0 : 1;
-      block(x, y, z, s, s, s, ink, filled);
+      const form = now.form[i];
+      // A dot is as high as it is wide.
+      const high = s * lerp(CITY_THICK, 1, clamp(form - COLUMN_FORM));
+      // A plate anyone can download is a ring, a dot an outline.
+      const look = filled || form >= DOT_FORM ? filled : -1;
+      block(x, y, z, s, high, s, ink, look, form, 1 - bright);
       for (let d = 0; d < 3; d += 1)
         now.tail[k + d] = lerp(now.tail[k + d], now.at[k + d], ease(7));
       const [tx, ty, tz] = [now.tail[k], now.tail[k + 1], now.tail[k + 2]];

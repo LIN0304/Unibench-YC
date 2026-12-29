@@ -38,7 +38,7 @@ const LABS = [
   "OpenAI",
   "Anthropic",
   "Google",
-  "xAI",
+  "SpaceXSI",
   "DeepSeek",
   "Mistral AI",
   "MiniMax",

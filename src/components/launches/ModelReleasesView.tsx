@@ -244,16 +244,15 @@ export default function ModelReleasesView() {
       ).length,
     [every, mine, now],
   );
-  const older = useMemo(() => {
+  const listed = useMemo(() => {
     const current = new Set(currentModels(every ?? [], [], now));
-    return (every ?? [])
-      .filter((model) => !current.has(model))
-      .map((model) => ({
-        key: modelKey(model.name),
-        name: model.name,
-        maker: model.company,
-        date: model.since?.slice(0, 10) ?? "",
-      }));
+    return (every ?? []).map((model) => ({
+      key: modelKey(model.name),
+      name: model.name,
+      maker: model.company,
+      date: model.since?.slice(0, 10) ?? "",
+      current: current.has(model),
+    }));
   }, [every, now]);
   const measures = useMemo(() => measuresOn(now), [now]);
 
@@ -371,6 +370,9 @@ export default function ModelReleasesView() {
                 set({ company: filters.company === company ? "" : company })
               }
             >
+              <span aria-hidden="true">
+                <CompanyMark provider={company} size={16} />
+              </span>
               {company} <small>{count}</small>
             </button>
           ))}
@@ -440,7 +442,7 @@ export default function ModelReleasesView() {
             </div>
           )}
           <button className="cs-button" onClick={() => setAdding(true)}>
-            <Plus size={16} aria-hidden="true" /> Add an older model
+            <Plus size={16} aria-hidden="true" /> Add a model
           </button>
           <div className="deck-measures" role="group" aria-label="Show as">
             {(["chart", "table"] as const).map((one) => (
@@ -549,7 +551,7 @@ export default function ModelReleasesView() {
 
       <HeldStrip />
       {adding && (
-        <ModelPicker models={older} onClose={() => setAdding(false)} />
+        <ModelPicker models={listed} onClose={() => setAdding(false)} />
       )}
       <div className="lm-notes">
         <p>

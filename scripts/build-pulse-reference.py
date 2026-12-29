@@ -240,6 +240,10 @@ def build_payload(*, apply_hooks=True):
     inputs = [{"path": str(path.relative_to(ROOT)), "sha256": digest(path.read_bytes())} for path in [*paths, *metadata_paths]]
     current = merge_datasets([json.loads(path.read_text()) for path in paths])
     snapshot = integrated_snapshot(original, current, inputs)
+    # The reference still files this company's mark under its name of the summer.
+    marks = snapshot["providerMarks"]
+    del marks["SpaceXAI"]
+    marks["SpaceXSI"] = (ROOT / "public/company-marks/grok.svg").read_text()
     held = json.loads((ROOT / "data/availability/held.json").read_text())
     snapshot["models"], held_ids = without_held_names(snapshot["models"], current["models"], held)
     releases = json.loads((ROOT / "data/frontier/registry.json").read_text())

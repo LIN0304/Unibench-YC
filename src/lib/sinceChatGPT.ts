@@ -32,8 +32,6 @@ export interface Release {
 export const FIRST_DAY = "2022-11-30";
 /** The companies whose own pages were gone through, by the site's names. */
 const NAMES: Record<string, string> = {
-  SpaceXAI: "xAI",
-  "Thinking Machines Lab": "Thinking Machines",
   "Microsoft Research": "Microsoft",
 };
 export const makerName = (maker: string) => {

@@ -32,7 +32,7 @@ const localApi: Plugin = {
   },
 };
 
-/** Shaders are text to the bundler: their notes and indents would be sent too. */
+/** Shaders are text to the bundler: their notes, indents and spaces would be sent too. */
 const smallShaders: Plugin = {
   name: "unibench-small-shaders",
   apply: "build",
@@ -42,7 +42,10 @@ const smallShaders: Plugin = {
     return {
       code: code.replace(/`[^`]*`/g, (text) =>
         text.includes(";")
-          ? text.replace(/[ \t]*\/\/[^\n]*/g, "").replace(/\n\s+/g, "\n")
+          ? text
+              .replace(/[ \t]*\/\/[^\n]*/g, "")
+              .replace(/\n\s+/g, "\n")
+              .replace(/ ?([=*?:,;{}()]) ?/g, "$1")
           : text,
       ),
       map: null,

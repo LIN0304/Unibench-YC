@@ -58,6 +58,7 @@ import { RateLadder } from "./RateLadder";
 import { AsOf, SourceHealth } from "./SourceHealth";
 import "./live.css";
 import sourceRegistry from "../../../data/live/source-registry.json";
+import { makerWords } from "../../lib/makerNames";
 
 const fixedSourceById = new Map(
   sourceRegistry.sources.map((source) => [source.id, source]),
@@ -855,7 +856,7 @@ export function LiveSources() {
             (priceAvailability === "rates"
               ? entry.priceStatus === "verified"
               : entry.priceStatus !== "verified")) &&
-          `${entry.modelName} ${entry.provider}`
+          `${entry.modelName} ${makerWords(entry.provider)}`
             .toLowerCase()
             .includes(priceQuery.trim().toLowerCase()),
       ),

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import releaseRegistry from "../lib/releaseRegistry";
 import { benchmarks } from "../lib/catalog";
+import { makerWords } from "../lib/makerNames";
 import { identitySummaries } from "../lib/modelCardData";
 import {
   openModels as frontierModels,
@@ -182,7 +183,7 @@ function buildItems(views: Props["views"]): Item[] {
           m.name,
           `${m.provider} · ${summary?.numeric ?? 0} numeric · ${plural(summary?.reports ?? 0, "report")}`,
           { kind: "model", modelId: m.id },
-          `${m.id} ${[...(aliases.get(m.id) ?? [])].join(" ")}`,
+          `${m.id} ${makerWords(m.provider)} ${[...(aliases.get(m.id) ?? [])].join(" ")}`,
         ),
         wholeDetail: true,
       };
@@ -198,7 +199,7 @@ function buildItems(views: Props["views"]): Item[] {
           release.name,
           "Registry only · no imported results",
           { kind: "model", modelId: release.id },
-          `${release.id} ${release.provider}`,
+          `${release.id} ${makerWords(release.provider)}`,
         ),
         wholeDetail: true,
       })),

@@ -199,7 +199,7 @@ def provider(name):
         ("Qwen", "Alibaba"),
         ("NVIDIA", "NVIDIA"),
         ("Inkling", "Thinking Machines Lab"),
-        ("Grok", "SpaceXAI"),
+        ("Grok", "SpaceXSI"),
         ("MiniMax", "MiniMax"),
         ("MiMo", "Xiaomi"),
         ("Hy4", "Tencent"),

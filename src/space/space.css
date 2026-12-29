@@ -443,7 +443,7 @@
   background: linear-gradient(var(--ember) 50%, #c2560f 50%);
 }
 .space-key [data-mark="old"]::before {
-  background: #713d17;
+  background: #a88263;
 }
 /* Hollow: the cell with its middle cut out. */
 .space-key [data-mark="open"]::before {

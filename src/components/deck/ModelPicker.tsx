@@ -1,72 +1,77 @@
 /*
- * The way back to an older model: choose a company, then press its models.
- * Whatever is pressed stays with the visitor, on every page that shows
- * models, until they press it again (src/lib/publicModels.ts).
+ * Every model in one list, the newest first. The ones from the last sixty
+ * days stand on every page by themselves; an older one is pressed to add it
+ * and stays with the visitor, on every page that shows models, until they
+ * press it again (src/lib/publicModels.ts).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Search, X } from "lucide-react";
+import { Check, LayoutGrid, Search, X } from "lucide-react";
 import {
   setMyModels,
   toggleMyModel,
   useMyModels,
 } from "../../lib/publicModels";
+import { CompanyMark } from "../CompanyMark";
 import "./deck.css";
+import { makerWords } from "../../lib/makerNames";
 
-export interface Older {
+export interface Listed {
   key: string;
   name: string;
   maker: string;
   /** "2025-08-07", or "" when nobody gives one. */
   date: string;
+  /** Shown to everyone already: there is nothing to add. */
+  current: boolean;
 }
-const FEW = 5;
-const OTHERS = "Others";
-const month = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+/** Companies with a button before the rest are asked for. */
+const FIRST = 8;
+const PAGE = 24;
+const NEW = "Last 60 days";
+const MONTH = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+/** "22 Dec", "Aug", or "Aug 2026" where no button above says the year. */
+function when({ date, current }: Listed, year: boolean): string {
+  if (!date) return "no date";
+  const [y, m, d] = date.split("-").map(Number);
+  return `${current ? `${d} ` : ""}${MONTH[m - 1]}${year ? ` ${y}` : ""}`;
+}
+const spanOf = (model: Listed) =>
+  model.current ? NEW : model.date.slice(0, 4) || "No date";
 
 export function ModelPicker({
   models,
   onClose,
 }: {
-  /** Older than sixty days, newest first. */
-  models: readonly Older[];
+  /** Every model, newest first. */
+  models: readonly Listed[];
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const mine = useMyModels();
   const [query, setQuery] = useState("");
-  // A company with a button of its own has a few models; the rest share one.
-  const { makers, rowOf } = useMemo(() => {
+  /** "" is every company. */
+  const [maker, setMaker] = useState("");
+  const [everyone, setEveryone] = useState(false);
+  const makers = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const { maker } of models)
-      counts.set(maker, (counts.get(maker) ?? 0) + 1);
-    const rowOf = (maker: string) =>
-      (counts.get(maker) ?? 0) >= FEW ? maker : OTHERS;
-    const own = [...counts].filter(([maker]) => rowOf(maker) !== OTHERS);
-    const rest = models.length - own.reduce((sum, [, n]) => sum + n, 0);
-    own.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    return {
-      rowOf,
-      makers: rest ? [...own, [OTHERS, rest] as const] : own,
-    };
+    for (const model of models)
+      counts.set(model.maker, (counts.get(model.maker) ?? 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [models]);
-  const [whichMaker, setMaker] = useState(makers[0]?.[0] ?? "");
-  const years = useMemo(
-    () => [
-      ...new Set(
-        models
-          .filter((m) => rowOf(m.maker) === whichMaker)
-          .map((m) => m.date.slice(0, 4)),
-      ),
-    ],
-    [models, whichMaker, rowOf],
+  const theirs = useMemo(
+    () => (maker ? models.filter((model) => model.maker === maker) : models),
+    [models, maker],
   );
-  const [year, setYear] = useState(years[0] ?? "");
+  const spans = useMemo(() => {
+    const all = [...new Set(theirs.map(spanOf))];
+    // An older model can be newer than one that is shown already.
+    return all.includes(NEW) ? [NEW, ...all.filter((one) => one !== NEW)] : all;
+  }, [theirs]);
+  const [wanted, setSpan] = useState(NEW);
+  const span = spans.includes(wanted) ? wanted : spans[0];
+  const [shown, setShown] = useState(PAGE);
   const own = new Set(mine);
-  const added = models.filter(({ key }) => own.has(key));
+  const added = models.filter(({ key, current }) => !current && own.has(key));
 
   useEffect(() => {
     // The page behind keeps its place.
@@ -81,17 +86,15 @@ export function ModelPicker({
   };
   const found = asked
     ? models
-        .filter(({ name, maker }) =>
-          `${maker} ${name}`.toLowerCase().includes(asked),
+        .filter((model) =>
+          `${makerWords(model.maker)} ${model.name}`
+            .toLowerCase()
+            .includes(asked),
         )
         .sort((a, b) => near(a) - near(b))
-    : [];
-  const list = asked
-    ? found.slice(0, 24)
-    : models.filter(
-        (m) => rowOf(m.maker) === whichMaker && m.date.startsWith(year),
-      );
-  const whole = list.length > 0 && list.every(({ key }) => own.has(key));
+    : theirs.filter((model) => spanOf(model) === span);
+  const list = found.slice(0, shown);
+  const open = list.filter(({ key, current }) => !current && !own.has(key));
 
   return (
     <dialog
@@ -105,7 +108,7 @@ export function ModelPicker({
     >
       <div className="deck-picker-body">
         <header>
-          <h2 id="deck-picker-title">Add an older model</h2>
+          <h2 id="deck-picker-title">Add a model</h2>
           <button
             className="icon-button"
             aria-label="Close"
@@ -119,81 +122,130 @@ export function ModelPicker({
           add it; it stays until you press it again.
         </p>
         <label className="deck-search">
-          <span className="sr-only">Search older models</span>
+          <span className="sr-only">Search every model</span>
           <Search size={16} aria-hidden="true" />
           <input
             className="cs-input"
             type="search"
-            placeholder="Search older models"
+            placeholder="Search every model"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setShown(PAGE);
+            }}
           />
         </label>
         {!asked && (
           <>
             <div className="deck-measures" role="group" aria-label="Company">
-              {makers.map(([name, count]) => (
+              <button
+                className="cs-hex"
+                aria-pressed={!maker}
+                onClick={() => {
+                  setMaker("");
+                  setShown(PAGE);
+                }}
+              >
+                <LayoutGrid size={15} aria-hidden="true" />
+                All <small>{models.length}</small>
+              </button>
+              {makers
+                .filter(([name], i) => everyone || i < FIRST || name === maker)
+                .map(([name, count]) => (
+                  <button
+                    key={name}
+                    className="cs-hex"
+                    aria-pressed={name === maker}
+                    onClick={() => {
+                      setMaker(name === maker ? "" : name);
+                      setShown(PAGE);
+                    }}
+                  >
+                    <span aria-hidden="true">
+                      <CompanyMark provider={name} size={16} />
+                    </span>
+                    {name} <small>{count}</small>
+                  </button>
+                ))}
+              {makers.length > FIRST && (
                 <button
-                  key={name}
                   className="cs-hex"
-                  aria-pressed={name === whichMaker}
-                  onClick={() => {
-                    setMaker(name);
-                    setYear(
-                      models
-                        .find((m) => rowOf(m.maker) === name)!
-                        .date.slice(0, 4),
-                    );
-                  }}
+                  aria-expanded={everyone}
+                  onClick={() => setEveryone(!everyone)}
                 >
-                  {name} <small>{count}</small>
+                  {everyone
+                    ? "Fewer companies"
+                    : `${makers.length - FIRST} more companies`}
                 </button>
-              ))}
+              )}
             </div>
-            <div className="deck-measures" role="group" aria-label="Year">
-              {years.map((one) => (
+            <div className="deck-measures" role="group" aria-label="Released">
+              {spans.map((one) => (
                 <button
                   key={one}
                   className="cs-hex"
-                  aria-pressed={one === year}
-                  onClick={() => setYear(one)}
+                  aria-pressed={one === span}
+                  onClick={() => {
+                    setSpan(one);
+                    setShown(PAGE);
+                  }}
                 >
-                  {one || "No date"}
+                  {one}
                 </button>
               ))}
             </div>
           </>
         )}
         <ul className="deck-older">
-          {list.map(({ key, name, maker, date }) => (
-            <li key={key}>
-              <button
-                className="deck-old"
-                aria-pressed={own.has(key)}
-                onClick={() => toggleMyModel(key)}
-              >
-                <i aria-hidden="true">
-                  {own.has(key) && <Check size={14} strokeWidth={3} />}
-                </i>
+          {list.map((model) => {
+            const { key, name, maker: by, current } = model;
+            const row = (
+              <>
+                <span className="deck-who" aria-hidden="true">
+                  <CompanyMark provider={by} size={24} />
+                </span>
                 <span>
                   {name}
                   <small>
-                    {asked || whichMaker === OTHERS ? `${maker}, ` : ""}
-                    {date
-                      ? month.format(new Date(`${date}T00:00:00Z`))
-                      : "No date"}
+                    {(asked || !maker) && `${by}, `}
+                    {when(model, !!asked)}
                   </small>
                 </span>
-              </button>
-            </li>
-          ))}
+                <i aria-hidden="true">
+                  {(current || own.has(key)) && (
+                    <Check size={14} strokeWidth={3} />
+                  )}
+                </i>
+              </>
+            );
+            return (
+              <li key={key}>
+                {current ? (
+                  <div className="deck-old" data-current="">
+                    {row}
+                    <span className="sr-only">, always shown</span>
+                  </div>
+                ) : (
+                  <button
+                    className="deck-old"
+                    aria-pressed={own.has(key)}
+                    onClick={() => toggleMyModel(key)}
+                  >
+                    {row}
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
-        {!list.length && <p>No older model has that name.</p>}
+        {!list.length && <p>No model has that name.</p>}
         {found.length > list.length && (
-          <p>
-            The first {list.length} of {found.length}. Type more of the name to
-            see the others.
-          </p>
+          <button
+            className="cs-button deck-rest"
+            onClick={() => setShown(shown + PAGE)}
+          >
+            Show {Math.min(PAGE, found.length - list.length)} more
+          </button>
         )}
         <footer>
           <span role="status">{added.length} added</span>
@@ -208,14 +260,14 @@ export function ModelPicker({
               Clear
             </button>
           )}
-          {list.length > 1 && !whole && (
+          {open.length > 1 && (
             <button
               className="cs-button"
               onClick={() =>
-                setMyModels([...mine, ...list.map(({ key }) => key)])
+                setMyModels([...mine, ...open.map(({ key }) => key)])
               }
             >
-              Add these {list.length}
+              Add these {open.length}
             </button>
           )}
           <button

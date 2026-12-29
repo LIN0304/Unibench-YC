@@ -13240,7 +13240,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#18",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok-1 (early access on X)",
       "family": "Grok 1",
       "apiIds": [],
@@ -13251,7 +13251,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Announcing Grok | Grok is an AI modeled after the Hitchhiker's Guide to the Galaxy. ... | Nov 3, 2023",
       "platform": "first-party-api",
@@ -13273,7 +13273,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#19",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok-1 open weights (314B MoE)",
       "family": "Grok 1",
       "apiIds": [],
@@ -13284,7 +13284,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Open Release of Grok-1 | We are releasing the weights and architecture of our 314 billion parameter Mixture-of-Experts model Grok-1. | Mar 17, 2024",
       "platform": "first-party-api",
@@ -13306,7 +13306,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#20",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok-1.5",
       "family": "Grok 1.5",
       "apiIds": [],
@@ -13317,7 +13317,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Announcing Grok-1.5 | Grok-1.5 comes with improved reasoning capabilities and a context length of 128,000 tokens. Available on X soon. | Mar 28, 2024",
       "platform": "first-party-api",
@@ -13339,7 +13339,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#21",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok-1.5 Vision",
       "family": "Grok 1.5",
       "apiIds": [],
@@ -13350,7 +13350,7 @@
       "checkReason": "not independently checked",
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok-1.5 Vision Preview | Connecting the digital and physical worlds with our first multimodal model. | Apr 12, 2024",
       "platform": "first-party-api",
@@ -13372,7 +13372,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#22",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok-2 and Grok-2 mini (beta)",
       "family": "Grok 2",
       "apiIds": [],
@@ -13383,7 +13383,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok-2 Beta Release | We announce our new Grok-2 and Grok-2 mini models. | Aug 13, 2024",
       "platform": "first-party-api",
@@ -13405,8 +13405,8 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#23",
-      "provider": "SpaceXAI",
-      "model": "xAI API public beta (grok-beta)",
+      "provider": "SpaceXSI",
+      "model": "Grok API public beta (grok-beta)",
       "family": "Grok 2",
       "apiIds": [
         "grok-beta"
@@ -13418,7 +13418,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "API Public Beta | Starting today, developers can build on our Grok foundation models using our newly released API. We will run a public beta program until the end of 2024 ... | Nov 4, 2024",
       "platform": "first-party-api",
@@ -13443,7 +13443,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#24",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Vision Beta (API)",
       "family": "Grok 2",
       "apiIds": [
@@ -13476,7 +13476,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#25",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Aurora (Grok image generation)",
       "family": "Aurora",
       "apiIds": [],
@@ -13487,7 +13487,7 @@
       "checkReason": "verification status disputed",
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Image Generation Release | We are updating Grok's capabilities with a new autoregressive image generation model, code-named Aurora, available on the X platform. | Dec 9, 2024",
       "platform": "first-party-api",
@@ -13509,7 +13509,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#26",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok-2 (1212) and Grok-2 Vision (1212)",
       "family": "Grok 2",
       "apiIds": [
@@ -13523,7 +13523,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Bringing Grok to Everyone | Grok is now faster, sharper, and has improved multilingual support. It is available to everyone on the X platform. | Dec 12, 2024",
       "platform": "first-party-api",
@@ -13549,7 +13549,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#27",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 3 (Beta) and Grok 3 mini",
       "family": "Grok 3",
       "apiIds": [],
@@ -13560,7 +13560,7 @@
       "checkReason": "verification status disputed",
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok 3 Beta - The Age of Reasoning Agents | We are thrilled to unveil an early preview of Grok 3, our most advanced model yet ... | Feb 19, 2025",
       "platform": "first-party-api",
@@ -13582,7 +13582,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#28",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 3 and Grok 3 mini on the xAI API",
       "family": "Grok 3",
       "apiIds": [
@@ -13622,7 +13622,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#29",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4 and Grok 4 Heavy",
       "family": "Grok 4",
       "apiIds": [
@@ -13635,7 +13635,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok 4 | Grok 4 is the most intelligent model in the world. It includes native tool use and real-time search integration, and is available now to SuperGrok and Premium+ subscribers, as well as through [the xAI API] ... SuperGrok Heavy tier with access to Grok 4 Heavy ... | Jul 9, 2025",
       "platform": "first-party-api",
@@ -13657,7 +13657,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#30",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Code Fast 1",
       "family": "Grok Code",
       "apiIds": [
@@ -13670,7 +13670,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Code Fast 1 | We're thrilled to introduce grok-code-fast-1, a speedy and economical reasoning model that excels at agentic coding. | Aug 28, 2025",
       "platform": "first-party-api",
@@ -13692,7 +13692,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#31",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4 Fast",
       "family": "Grok 4",
       "apiIds": [
@@ -13706,7 +13706,7 @@
       "checkReason": "not independently checked",
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok 4 Fast | Pushing the Frontier of Cost-Efficient Intelligence | Sep 19, 2025",
       "platform": "first-party-api",
@@ -13728,7 +13728,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#32",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.1",
       "family": "Grok 4.1",
       "apiIds": [],
@@ -13739,7 +13739,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok 4.1 | Grok 4.1 is now available to all users on grok.com, X, and the iOS and Android apps. It is rolling out immediately in Auto mode ... | Nov 17, 2025",
       "platform": "first-party-api",
@@ -13761,7 +13761,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#33",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.1 Fast (and Agent Tools API)",
       "family": "Grok 4.1",
       "apiIds": [
@@ -13775,7 +13775,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok 4.1 Fast and Agent Tools API | Bringing the next generation of tool-calling agents to the xAI API | Nov 19, 2025",
       "platform": "first-party-api",
@@ -13797,7 +13797,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#34",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Voice Agent API",
       "family": "Grok Voice",
       "apiIds": [],
@@ -13808,7 +13808,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Voice Agent API | Bringing the power of Grok Voice to all developers. | Dec 17, 2025",
       "platform": "first-party-api",
@@ -13830,7 +13830,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#35",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Imagine API (video generation)",
       "family": "Grok Imagine",
       "apiIds": [],
@@ -13841,7 +13841,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Imagine API | State-of-the-art video generation across quality, cost, and latency. | Jan 28, 2026",
       "platform": "first-party-api",
@@ -13863,7 +13863,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#36",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.20 Beta",
       "family": "Grok 4.20",
       "apiIds": [],
@@ -13898,7 +13898,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#37",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Speech to Text and Text to Speech APIs",
       "family": "Grok Voice",
       "apiIds": [],
@@ -13909,7 +13909,7 @@
       "checkReason": "verification status disputed",
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Speech to Text and Text to Speech APIs | Fast and accurate. Natural, expressive voices. ... | Apr 17, 2026",
       "platform": "first-party-api",
@@ -13931,7 +13931,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#38",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Voice Think Fast 1.0",
       "family": "Grok Voice",
       "apiIds": [],
@@ -13942,7 +13942,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Voice Think Fast 1.0 | Our most capable voice agent is now available via API. | Apr 23, 2026",
       "platform": "first-party-api",
@@ -13964,7 +13964,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#39",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.3",
       "family": "Grok 4.3",
       "apiIds": [
@@ -14002,7 +14002,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#40",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Imagine Quality Mode (API)",
       "family": "Grok Imagine",
       "apiIds": [],
@@ -14013,7 +14013,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Imagine Quality Mode API | Higher realism. Stronger text rendering. Better creative control. | May 6, 2026",
       "platform": "first-party-api",
@@ -14035,7 +14035,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#41",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Build 0.1 (API public beta)",
       "family": "Grok Build",
       "apiIds": [],
@@ -14046,7 +14046,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Build 0.1 on API | Grok Build 0.1, our fastest coding model, is now available via the xAI API in public beta. | May 29, 2026",
       "platform": "first-party-api",
@@ -14068,7 +14068,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#42",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Imagine Video 1.5 Preview",
       "family": "Grok Imagine",
       "apiIds": [
@@ -14081,7 +14081,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Imagine 1.5 Preview | grok-imagine-video-1.5-preview, our latest image-to-video model, is now available via the xAI API in preview. | Jun 3, 2026",
       "platform": "first-party-api",
@@ -14103,7 +14103,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#43",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Imagine Video 1.5",
       "family": "Grok Imagine",
       "apiIds": [],
@@ -14114,7 +14114,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Grok Imagine Video 1.5 | Improved quality at even faster speeds. | Jun 16, 2026",
       "platform": "first-party-api",
@@ -14136,7 +14136,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#44",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.5",
       "family": "Grok 4.5",
       "apiIds": [],
@@ -14147,7 +14147,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Introducing Grok 4.5 | Grok 4.5 is SpaceXAI's smartest model built for coding, agentic tasks, and knowledge work. | Jul 16, 2026",
       "platform": "first-party-api",
@@ -14173,7 +14173,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#45",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Voice Think Fast 2.0",
       "family": "Grok Voice",
       "apiIds": [
@@ -14186,7 +14186,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Introducing Grok Voice Think Fast 2.0 | Introducing our most capable speech-to-speech voice model. | Jul 29, 2026",
       "platform": "first-party-api",
@@ -14208,7 +14208,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#46",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Imagine Video 1.5 with References",
       "family": "Grok Imagine",
       "apiIds": [],
@@ -14219,7 +14219,7 @@
       "checkReason": "not independently checked",
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Imagine Video 1.5 with References | Our best video model, now with text, image, and voice references - generating up to 1080p. | Jul 31, 2026",
       "platform": "first-party-api",
@@ -14241,7 +14241,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#47",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Imagine Image 2.0",
       "family": "Grok Imagine",
       "apiIds": [
@@ -14254,7 +14254,7 @@
       "checkReason": null,
       "dateBasis": "source",
       "sourceUrl": "https://x.ai/news",
-      "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+      "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
       "sourceType": "primary",
       "evidence": "Imagine Image 2.0 | Precise image generation and editing, built for real creative work. | Aug 7, 2026",
       "platform": "first-party-api",
@@ -14276,7 +14276,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#48",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.6",
       "family": "Grok 4.6",
       "apiIds": [
@@ -14313,7 +14313,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#49",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok Voice Transcribe 2.0",
       "family": "Grok Voice",
       "apiIds": [
@@ -14350,7 +14350,7 @@
     {
       "batch": "releases-meta-xai",
       "ref": "releases-meta-xai#50",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "model": "Grok 4.7",
       "family": "Grok 4.7",
       "apiIds": [

@@ -25,6 +25,7 @@ const COMPANIES = {
   Moonshot: "Moonshot AI",
   Nvidia: "NVIDIA",
   "Thinking Machines": "Thinking Machines Lab",
+  xAI: "SpaceXSI",
   "Xiaomi Corp": "Xiaomi",
   "Z.ai (Zhipu AI)": "Z.ai",
   "Inception Labs": "Inception",

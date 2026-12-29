@@ -61,7 +61,11 @@ class PulseReferenceTests(unittest.TestCase):
         self.assertEqual(self.summary["nonnumeric"], 358)
 
     def test_original_manifest_provider_marks_and_provenance_are_preserved(self):
-        self.assertEqual(self.snapshot["providerMarks"], self.original["providerMarks"])
+        # One company goes by another name now, and stands with its model's mark.
+        marks, original = dict(self.snapshot["providerMarks"]), dict(self.original["providerMarks"])
+        original.pop("SpaceXAI")
+        self.assertEqual(marks.pop("SpaceXSI"), (pulse.ROOT / "public/company-marks/grok.svg").read_text())
+        self.assertEqual(marks, original)
         self.assertEqual(self.snapshot["manifest"]["originalSnapshot"], self.original["manifest"])
         self.assertEqual(self.snapshot["manifest"]["inputArchiveSha256"], self.original["manifest"]["inputArchiveSha256"])
         sources = {source["id"]: source for source in self.snapshot["sources"]}
