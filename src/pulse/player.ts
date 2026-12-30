@@ -55,9 +55,10 @@ export interface Scene {
   clock?: readonly [number, number];
   /**
    * The page holds the clock in its own hand: where it stands, 0 to 1, and
-   * whether it runs. `nudge` the player when it is set.
+   * whether it runs, or stands and waits for the reader. `nudge` the player
+   * when it is set.
    */
-  hand?: { at: () => number; going: () => boolean };
+  hand?: { at: () => number; going: () => boolean; waits: () => boolean };
   /** Once they stand, the cells go on to here, for `fly` ms. */
   then?: { sheet: Sheet; fly: number };
   /**
@@ -254,7 +255,12 @@ export function createPlayer(
       ? `perspective(${distanceOf(w + pad.x * 2, high) * zoom}px) translateZ(${(swing.z * zoom).toFixed(1)}px) rotateX(${(-swing.x).toFixed(4)}rad) rotateY(${swing.y.toFixed(4)}rad)`
       : "";
     const busy = Boolean(held && !still && now - held.start < 420);
-    const state = [shows, leg.start, t, clock, held?.mark, busy && now].join();
+    // What waits for the reader beats, though no clock runs.
+    const beats = goes && hand?.waits();
+    const state = [
+      ...[shows, leg.start, t, clock, held?.mark],
+      (busy || beats) && now,
+    ].join();
     if (state !== inked) {
       inked = state;
       write(look, now);

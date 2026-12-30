@@ -20,7 +20,14 @@ export function useSeen(on: (seen: boolean) => void) {
       here = true;
       say();
     };
-    const signs = ["scroll", "pointermove", "pointerdown", "keydown"] as const;
+    // A press by voice or by a screen reader is a click and nothing else.
+    const signs = [
+      "scroll",
+      "pointermove",
+      "pointerdown",
+      "keydown",
+      "click",
+    ] as const;
     for (const sign of signs) addEventListener(sign, stir, { passive: true });
     stir();
     const eye = new IntersectionObserver(([part]) => {

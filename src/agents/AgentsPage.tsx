@@ -193,6 +193,8 @@ export default function AgentsPage({
     if (live) setTime(1);
   }, [live, play, setTime]);
   const waits = run ? run.status === "waiting" : shown.gate && going;
+  const stands = useRef(waits);
+  stands.current = waits;
 
   /* ---- The picture ------------------------------------------------------- */
   const [current, setCurrent] = useState(0);
@@ -204,6 +206,7 @@ export default function AgentsPage({
     () => ({
       at: () => time.current,
       going: () => goes.current || isLive.current,
+      waits: () => stands.current,
     }),
     [],
   );

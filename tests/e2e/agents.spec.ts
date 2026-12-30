@@ -93,6 +93,51 @@ test("a rehearsal waits for the reader, then goes on to the end", async ({
   await expect(foot).toContainText("of 7");
 });
 
+test("a press without a pointer wakes the picture too", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.clock.install();
+  await away(page);
+  await page.setViewportSize(PHONE);
+  await page.goto("/dashboard?view=monitor");
+  const foot = page.locator(".agents-foot");
+  const yes = foot.getByRole("button", { name: "Approve" });
+  // Two pictures of the last two steps, a moment apart.
+  const moves = async () => {
+    const box = (await page
+      .locator(".agents .cells-picture")
+      .first()
+      .boundingBox())!;
+    const shot = () =>
+      page.screenshot({
+        clip: {
+          x: 0,
+          y: box.y + box.height * 0.7,
+          width: PHONE.width * 0.38,
+          height: box.height * 0.28,
+        },
+      });
+    const before = await shot();
+    await page.clock.runFor(420);
+    return !before.equals(await shot());
+  };
+  await expect(async () => {
+    await page.clock.runFor(1000);
+    await expect(yes).toBeVisible({ timeout: 200 });
+  }).toPass({ timeout: 60_000 });
+  // What waits for the reader beats, until nobody has been there for long.
+  expect(await moves()).toBe(true);
+  await page.clock.runFor(31_000);
+  expect(await moves()).toBe(false);
+  // A press by voice has no pointer: the picture goes on all the same.
+  await yes.evaluate((button: HTMLElement) => button.click());
+  await page.clock.runFor(300);
+  expect(await moves()).toBe(true);
+  await expect(async () => {
+    await page.clock.runFor(500);
+    await expect(foot).toContainText("Done", { timeout: 200 });
+  }).toPass({ timeout: 30_000 });
+});
+
 test("a real run is started, approved and read on the page", async ({
   page,
 }) => {

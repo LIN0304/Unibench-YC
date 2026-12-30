@@ -60,7 +60,8 @@
 .tale-words > [data-on] {
   opacity: 1;
   transform: none;
-  transition-delay: 120ms;
+  /* The last words are gone first: two lines never lie over each other. */
+  transition-delay: 180ms;
 }
 .tale-words :is(h1, h2) {
   color: var(--text-strong);

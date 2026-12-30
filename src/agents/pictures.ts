@@ -26,6 +26,8 @@ export interface Hand {
   /** 0 to 1 of the job. */
   at: () => number;
   going: () => boolean;
+  /** It stands at the step only the reader can do. */
+  waits: () => boolean;
 }
 export interface Room {
   w: number;
@@ -251,7 +253,7 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
   const side = wide ? 5 : 4;
   // On a phone the words stand between the lines and the cells. Where the
   // steps lie close, a step has its name alone: its stop has the maker's mark.
-  const tx = 19 + (lanes - 1) * gap + 26;
+  const tx = 19 + (lanes - 1) * gap + 30;
   const close = pace < 34;
   const letters = Math.min(
     15.5,
@@ -367,7 +369,7 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
           if (busy) {
             // The one place where nothing goes on without the reader.
             const beat = 0.5 + 0.5 * Math.sin(performance.now() / 260);
-            ring(pen, x, y, big + 5 + beat * 3, CREAM);
+            ring(pen, x, y, stop + 6 + beat * 3, CREAM);
           }
         } else if (on && step.model)
           pen.icon(step.model.maker, x - stop * 0.62, y, stop * 1.24, v);

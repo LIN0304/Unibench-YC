@@ -180,13 +180,17 @@ export function CellStage<T extends Told>({
     };
   }, [frame]);
   useEffect(() => player.current?.still(reduced), [reduced]);
+  // A pressed cell stays when the mouse goes on to what the page says of it.
+  const pressed = useRef(false);
   const drop = useCallback(() => {
+    pressed.current = false;
     setPicked(null);
     tell.current?.(null);
     player.current?.hold(null);
   }, []);
   useEffect(() => {
     if (comes.current !== "tint") {
+      pressed.current = false;
       setPicked(null);
       tell.current?.(null);
     }
@@ -212,7 +216,7 @@ export function CellStage<T extends Told>({
       event.clientY - box.top,
     );
     const told = hit && picture?.tell(hit.mark);
-    if (!hit || !told) return picked ? drop() : undefined;
+    if (!hit || !told) return drop();
     player.current?.hold(hit.mark);
     if (picked?.mark === hit.mark) return;
     setPicked({ ...hit, told });
@@ -258,14 +262,17 @@ export function CellStage<T extends Told>({
           ((event.clientX - box.left) / box.width) * 2 - 1,
           ((event.clientY - box.top) / box.height) * 2 - 1,
         );
-        pick(event);
+        if (!pressed.current) pick(event);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
         player.current?.tip(0, 0);
-        drop();
+        if (!pressed.current) drop();
       }}
-      onClick={pick}
+      onClick={(event) => {
+        pressed.current = true;
+        pick(event);
+      }}
     >
       <div className="cells-plane" ref={plane} aria-hidden="true">
         {picture && ready && <Labels labels={picture.labels} />}

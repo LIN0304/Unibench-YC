@@ -138,6 +138,46 @@ test("a pressed cell says what it is and leads on to a duel", async ({
   await expect(tag(page)).toHaveCount(0);
 });
 
+test("a pressed cell stays while the mouse goes on to its button", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const [{ text: name, y }] = await names(page);
+  const box = (await page.locator(".cells-picture").boundingBox())!;
+  const cell = [box.x + box.width * 0.45, box.y + y] as const;
+  // Pointed at, it is read; left, it is gone.
+  await expect(async () => {
+    await page.mouse.move(cell[0] + 1, cell[1]);
+    await page.mouse.move(...cell);
+    await expect(tag(page)).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.mouse.move(box.x + box.width / 2, box.y - 40);
+  await expect(tag(page)).toHaveCount(0);
+  // Pressed, it stays: over the other cells, and out of the picture.
+  await page.mouse.click(...cell);
+  await expect(tag(page).locator("b")).toHaveText(name);
+  const button = page.getByRole("button", { name: "Put it in a duel" });
+  const to = (await button.boundingBox())!;
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+    steps: 25,
+  });
+  await expect(tag(page).locator("b")).toHaveText(name);
+  // Escape lets it go; the next press goes to the duel.
+  await page.keyboard.press("Escape");
+  await expect(tag(page)).toHaveCount(0);
+  await page.mouse.click(...cell);
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+    steps: 25,
+  });
+  await button.click();
+  await expect(
+    page
+      .getByRole("combobox", { name: "First model" })
+      .locator("option:checked"),
+  ).toHaveText(name);
+});
+
 test("a duel changes sides, and never sets a model against itself", async ({
   page,
 }) => {
