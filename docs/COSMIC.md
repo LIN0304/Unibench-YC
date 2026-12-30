@@ -240,7 +240,7 @@ Scroll is the clock for story surfaces and section headings. The engine is `src/
 
 Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels, sharp all the way; it never grows from nothing.
 
-Every button and link gives way under the finger (`src/cosmic/press.ts`): it shrinks a little by `scale`, a flat light opens from the point that was touched and fades, and it springs back once when it is let go. One listener on the document does it for all of them; a page adds nothing. With reduced motion there is none of it.
+Every button and link gives way under the finger (`src/cosmic/press.ts`): it shrinks a little by `scale`, a flat light opens from the point that was touched and fades, and it springs back once when it is let go. One listener on the document does it for all of them; a page adds nothing. Its scale is only how it is drawn: code that lays out by a control's size reads the layout (`offsetWidth`, the computed height), never `getBoundingClientRect` alone (`tests/e2e/press.spec.ts`). With reduced motion there is none of it.
 
 **Laws:**
 - Counts and numerals change in whole numbers; everything else eases.

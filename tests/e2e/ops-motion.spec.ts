@@ -107,7 +107,9 @@ for (const reduced of ["none", "media", "switch"] as const) {
     );
     const fetch = page.getByRole("button", { name: "Fetch now", exact: true });
     await expect(fetch).toHaveAttribute("data-state", "idle");
-    const width = (await fetch.boundingBox())!.width;
+    // Its size in the layout: a pressed button is drawn a little smaller.
+    const wide = () => fetch.evaluate((el: HTMLElement) => el.offsetWidth);
+    const width = await wide();
 
     // In flight: busy, same name and size, no invented progress.
     let release!: () => void;
@@ -115,7 +117,7 @@ for (const reduced of ["none", "media", "switch"] as const) {
     await fetch.click();
     await expect(fetch).toHaveAttribute("data-state", "requesting");
     await expect(fetch).toHaveAttribute("aria-busy", "true");
-    expect((await fetch.boundingBox())!.width).toBeCloseTo(width, 0);
+    expect(await wide()).toBe(width);
     await expect(page.locator(".live-fetch-progress")).toHaveCount(0);
     release();
     service.hold = null;

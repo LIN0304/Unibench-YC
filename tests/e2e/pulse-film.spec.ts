@@ -375,7 +375,8 @@ test("the sidebar is the dashboard's: the same folders, pages and place", async 
     [ours, page.locator(".film-pin")].map((one) => one.boundingBox()),
   );
   expect(pin!.x).toBeGreaterThanOrEqual(rail!.x + rail!.width - 1);
-  await folders(ours).first().click();
+  // The folder opened on the dashboard is open here too.
+  await expect(folders(ours).first()).toHaveAttribute("aria-expanded", "true");
   const links = ours.locator(".topic-item a");
   expect(await links.allTextContents()).toEqual(
     pages.filter((name) => !name.startsWith("Help")),
@@ -398,7 +399,10 @@ test("on a phone the menu button opens the same folders in a drawer", async ({
   );
   await drawer.getByRole("button", { name: /^Discover/ }).click();
   await expect(drawer.getByRole("link", { name: "Overview" })).toBeVisible();
-  await expect(drawer.locator("[aria-current=page]")).toHaveCount(0);
+  // Its own folder stays open beside it until it is pressed again.
+  await expect(drawer.locator("[aria-current=page]")).toHaveText(
+    "Frontier Pulse",
+  );
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
   await expect(burger).toBeFocused();

@@ -96,9 +96,7 @@ function StepLamp({
           key={stepping && i === lit - 1 ? `tick-${state.ticks}` : i}
           data-on={i < lit || undefined}
           data-step={(stepping && i === lit - 1) || undefined}
-          data-head={
-            (state.status === "running" && i === lit - 1) || undefined
-          }
+          data-head={(state.status === "running" && i === lit - 1) || undefined}
         />
       ))}
     </span>
@@ -196,7 +194,11 @@ export function MissionGraph({
       const el = root.querySelector<HTMLElement>(
         `.dag-node[data-step="${box.id}"]`,
       );
-      const need = el ? Math.ceil(el.getBoundingClientRect().height - 0.01) : 0;
+      // Its height in the layout: a node under a finger is drawn a little
+      // smaller or larger (src/cosmic/press.ts), and that is no reason to grow.
+      const need = el
+        ? Math.ceil(parseFloat(getComputedStyle(el).height) - 0.01) || 0
+        : 0;
       if (need > box.height + 0.5) grow[box.id] = need;
     }
     if (Object.keys(grow).length)

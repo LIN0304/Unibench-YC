@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Every workspace that renders the shared App page header with content.
-// Journal and Model card bring their own masthead, and Pulse studio keeps the
-// header in the DOM but hidden behind the embedded journal, so none of them
-// has a header to measure here.
+// Journal, Model card, Evidence and Score router bring their own masthead, and
+// Pulse studio keeps the header in the DOM but hidden behind the embedded
+// journal, so none of them has a header to measure here.
 const views = [
   "dashboard",
   "reviews",
@@ -16,7 +16,6 @@ const views = [
   "ontology",
   "releases",
   "sources",
-  "evidence",
   "compare",
 ] as const;
 
