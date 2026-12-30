@@ -60,14 +60,15 @@ function boxIn(frame: HTMLElement, el: HTMLElement): Box {
 const WIDE = "(min-width: 860px), (min-width: 560px) and (max-height: 480px)";
 function measure(root: HTMLElement): Plan {
   const pin = root.querySelector<HTMLElement>(".front-pin")!;
-  const views = [...root.querySelectorAll<HTMLElement>(".scene-view")];
-  const places = views.map((view) =>
-    boxIn(view.closest<HTMLElement>(".scene-frame")!, view),
-  );
+  const placesOf = (what: string) =>
+    [...root.querySelectorAll<HTMLElement>(what)].map((el) =>
+      boxIn(el.closest<HTMLElement>(".scene-frame")!, el),
+    );
   return {
     size: { w: pin.offsetWidth, h: pin.offsetHeight },
     phone: !window.matchMedia(WIDE).matches,
-    views: places,
+    views: placesOf(".scene-view"),
+    words: placesOf(".scene-scores .scene-words > *"),
   };
 }
 

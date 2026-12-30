@@ -127,6 +127,7 @@ describe("the blocks", () => {
         ? { x: 20, y: 250, w: 400, h: 340 }
         : { x: 620, y: 140, w: 760, h: 660 },
     ),
+    words: [],
   });
   const pair = [data.pair.old, data.pair.now];
   for (const phone of [false, true]) {

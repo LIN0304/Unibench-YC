@@ -98,6 +98,8 @@ export interface Plan {
   phone: boolean;
   /** The room each scene leaves for the picture. */
   views: Box[];
+  /** The first scene's words: on a wide screen the picture stands behind them. */
+  words: Box[];
 }
 /** Where the reader stands, in degrees: yaw 0 looks from the front. */
 export interface Pose {

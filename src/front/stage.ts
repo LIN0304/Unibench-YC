@@ -219,6 +219,15 @@ export function createStage(
           z >= y)
       );
     };
+    /** Off the page's own words, with room between. */
+    const free = ({ from, to, top, lift }: Spot) =>
+      plan!.words.every(
+        ({ x, y, w, h }) =>
+          from >= x + w + 14 ||
+          to <= x - 14 ||
+          top - lift - tall / 2 >= y + h + 8 ||
+          top - lift + tall / 2 <= y - 8,
+      );
     /** Every name of the list in its place, the lines as short as can be. */
     const place = (list: number[]) => {
       let least = Infinity;
@@ -236,7 +245,7 @@ export function createStage(
             lift += 4
           ) {
             const here = { ...spot, lift };
-            if (!done.every((one) => clear(one, here))) continue;
+            if (!free(here) || !done.every((one) => clear(one, here))) continue;
             next([...done, here], length + lift);
             break;
           }
