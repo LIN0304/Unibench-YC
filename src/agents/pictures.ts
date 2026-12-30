@@ -79,6 +79,47 @@ export const move = (
   y: number,
   r: number,
 ) => data.set([x + PAD.x, y + PAD.y, r], i * STRIDE);
+/** An agent's own cell, where it is now. */
+export interface Train {
+  x: number;
+  y: number;
+  r: number;
+}
+/**
+ * How large a stop is while its agent stands on it, leaves or comes near. The
+ * two never lie on each other: a company's mark would be there twice.
+ */
+export const stopBeside = (
+  stop: number,
+  [x, y]: readonly [number, number],
+  train: Train | null,
+) =>
+  !train || train.r < 0.5
+    ? stop
+    : Math.min(
+        stop,
+        Math.max(
+          0,
+          stop - train.r,
+          Math.hypot(train.x - x, train.y - y) / 1.155 - train.r - 1,
+        ),
+      );
+/** A company's mark on an agent's cell, on a deep field of the same colour. */
+export function badge(
+  pen: Pen,
+  maker: string,
+  x: number,
+  y: number,
+  r: number,
+  ink: string,
+  alpha: number,
+) {
+  if (r < 2) return;
+  // The lamp turns a facet nearly white, and a white mark is lost on it.
+  pen.cell(x, y, r * 0.75, ink, alpha * 0.8);
+  pen.cell(x, y, r * 0.75, "#0a0604", alpha * 0.27);
+  pen.icon(maker, x - r * 0.58, y, r * 1.16, alpha);
+}
 /** A small person, for the step that is the reader's. */
 export function person(
   pen: Pen,
@@ -263,11 +304,10 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
   }
 
   const now = () => hand.at() * total;
-  const live = (_: number, data: Float32Array) => {
-    const time = now();
-    for (let agent = 0; agent < agents.length; agent += 1) {
+  const trainsAt = (time: number) =>
+    agents.map((_, agent) => {
       const { last, next, t, first } = whereabouts(play, agent, time);
-      if (!first) continue;
+      if (!first) return null;
       const [x, y] = next
         ? last
           ? along(road(last.i, next.i), t)
@@ -275,8 +315,18 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
         : spots[(last ?? first).i];
       // It waits small at its first stop until its work has come.
       const size = last ? 1 : next ? ease(t) : 0;
-      move(data, TRAINS + agent, x, y, big * size);
-    }
+      const { step } = (next && t > 0.5 ? next : last) ?? next ?? first;
+      return { x, y, r: big * size, step };
+    });
+  const stopAt = (i: number, trains: ReturnType<typeof trainsAt>) =>
+    stopBeside(stop, spots[i], trains[steps[i].agent] ?? null);
+  const live = (_: number, data: Float32Array) => {
+    const time = now();
+    const trains = trainsAt(time);
+    for (const [agent, train] of trains.entries())
+      if (train) move(data, TRAINS + agent, train.x, train.y, train.r);
+    for (const [i, [x, y]] of spots.entries())
+      move(data, STOPS + i, x, y, stopAt(i, trains));
     for (const [i, { road: way, from, to }] of parcels.entries()) {
       const t = span(time, from, to);
       const [x, y] = along(way, ease(t));
@@ -284,7 +334,12 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
     }
   };
   return {
-    ...{ h, sheet, live, hand, labels: [], tell: (m) => said.get(m) ?? null },
+    ...{ h, sheet, live, hand, labels: [] },
+    tell(m) {
+      // An agent speaks for the stop it stands on.
+      const train = m < PARCELS ? trainsAt(now())[m - TRAINS] : null;
+      return train ? told(play, train.step) : (said.get(m) ?? null);
+    },
     under(pen, v) {
       const time = now();
       for (const own of [false, true])
@@ -300,6 +355,7 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
     },
     over(pen, v) {
       const time = now();
+      const trains = trainsAt(time);
       if (wide)
         for (let lane = 0; lane < lanes; lane += 1)
           pen.say(
@@ -338,22 +394,28 @@ function mapOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
             });
         }
         if (step.agent === YOU) {
-          person(pen, x, y, stop * 1.5, on ? "#1a0d04" : AXIS);
+          person(pen, x, y, stop * 1.26, on ? "#1a0d04" : AXIS);
           if (busy) {
             // The one place where nothing goes on without the reader.
             const beat = 0.5 + 0.5 * Math.sin(performance.now() / 260);
             ring(pen, x, y, stop + 6 + beat * 3, CREAM);
           }
         } else if (on && step.model)
-          pen.icon(step.model.maker, x - stop * 0.62, y, stop * 1.24, v);
+          badge(
+            pen,
+            step.model.maker,
+            x,
+            y,
+            stopAt(i, trains),
+            inkOf(step.agent),
+            v,
+          );
       }
-      for (let agent = 0; agent < agents.length; agent += 1) {
-        const { last, next, t } = whereabouts(play, agent, time);
-        const model = (next && t > 0.5 ? next : last)?.step.model;
-        if (!last || !model) continue;
-        const [x, y] = next ? along(road(last.i, next.i), t) : spots[last.i];
-        pen.icon(model.maker, x - big * 0.62, y, big * 1.24, v);
-      }
+      for (const [agent, train] of trains.entries())
+        if (train?.step.model) {
+          const { x, y, r, step } = train;
+          badge(pen, step.model!.maker, x, y, r, inkOf(agent), v);
+        }
       for (const [i, step] of steps.entries())
         for (const [j, act] of cellsOf(step.acts, side * 3).entries())
           if (act.kind === "fail" && act.at <= time) {
@@ -586,11 +648,13 @@ function timeOf(play: Play, { w, h, wide }: Room, hand: Hand): Picture {
       for (const agent of shown) {
         const step = busyAt(agent, time);
         if (step?.model)
-          pen.icon(
+          badge(
+            pen,
             step.model.maker,
-            x(time) - big * 0.6,
+            x(time),
             base(agent),
-            big * 1.2,
+            big,
+            inkOf(agent),
             v,
           );
       }

@@ -392,7 +392,7 @@ Eight questions (`src/studio/`), each with facts of its own (`facts.ts`) and a f
 
 Under *Everything* (`src/components/monitor/`) the same job is one page, live. One line says what goes on now, and every part tells of the same moment:
 
-- **The map opens where someone works.** What is done folds up to one line with its result; the company's mark rides the lines.
+- **The map opens where someone works.** What is done folds up to one line with its result; the company's mark rides the lines. It is there once: a stop gives way to the agent that stands on it, and the mark lies white on a deep field of the agent's colour, clear of the facet the lamp lights.
 - **What the team costs, both ways.** Two columns, one by the best score and one by the best value, each as high as its cost and cut by agent. The room above the lower one is what it saves; a press on a column takes that team. Where a price is not known, no saving is named.
 - **Who uses what.** Each thing done leaves its agent as a cell and lands on Search, Read, Run or Write, and the count goes up.
 - **What they hand over**, as words in a room, with *Approve* inside it.

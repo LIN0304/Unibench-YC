@@ -23,7 +23,15 @@ import { YOU, actWords } from "../../agents/play";
 import type { Play } from "../../agents/play";
 import { along } from "../../agents/lines";
 import type { Point } from "../../agents/lines";
-import { cellsOf, cross, inkOf, move, person } from "../../agents/pictures";
+import {
+  badge,
+  cellsOf,
+  cross,
+  inkOf,
+  move,
+  person,
+  stopBeside,
+} from "../../agents/pictures";
 import type { Hand } from "../../agents/pictures";
 import { countAt, nameOf, stepNow } from "../../lib/taskPlan";
 import {
@@ -178,7 +186,23 @@ export function mapPicture(
     const at = steps.map(({ agent }, i): Point => [lanes.x(agent), rows[i].y]);
     const road = (from: number, to: number) =>
       roadOf(at[from], at[to], rows[to].y - rows[to].h / 2, wide ? 14 : 10);
-    return { rows, at, road };
+    const trains = agents.map((_, agent) => {
+      const { last, next, t } = agentAt(play, ways, agent, now);
+      const here = next ?? last;
+      // Not there yet, or not any more: the clock may have gone back.
+      if (here === undefined) return null;
+      const [x, y] =
+        next === undefined || last === undefined
+          ? at[here]
+          : along(road(last, next), t);
+      const open = next === undefined ? rows[here].open : 0;
+      const come = last === undefined ? t : 1;
+      const r = lanes.big * (1 + 0.24 * open) * come;
+      return { x, y, r, open, step: steps[here] };
+    });
+    const stop = (i: number) =>
+      stopBeside(lanes.stop, at[i], trains[steps[i].agent] ?? null);
+    return { rows, at, road, trains, stop };
   };
   /** Where a cell of a step stands while its row is open. */
   const slot = (i: number, j: number, y: number): Point => {
@@ -191,10 +215,10 @@ export function mapPicture(
   };
   const live = (_: number, data: Float32Array) => {
     const now = hand.at() * total;
-    const { rows, at, road } = spots(now);
+    const { at, road, trains, stop } = spots(now);
     for (const [i, step] of steps.entries()) {
       const [x, y] = at[i];
-      move(data, STOPS + i, x, y, lanes.stop);
+      move(data, STOPS + i, x, y, stop(i));
       for (const [j, act] of blocks[i].entries()) {
         const out = ease(span(now, act.at - fly, act.at));
         const back = after(step.end, fly * 1.6, total);
@@ -214,22 +238,11 @@ export function mapPicture(
         );
       }
     }
-    for (let agent = 0; agent < agents.length; agent += 1) {
-      const { last, next, t } = agentAt(play, ways, agent, now);
-      const here = next ?? last;
-      if (here === undefined) {
-        // Not there yet, or not any more: the clock may have gone back.
-        move(data, TRAINS + agent, 0, 0, 0);
-        continue;
-      }
-      const [x, y] =
-        next === undefined || last === undefined
-          ? at[here]
-          : along(road(last, next), t);
-      const open = next === undefined ? rows[here].open : 0;
-      const size = lanes.big * (1 + 0.24 * open) * (last === undefined ? t : 1);
-      move(data, TRAINS + agent, x, y, size);
-    }
+    for (const [agent, train] of trains.entries())
+      move(
+        ...([data, TRAINS + agent] as const),
+        ...([train?.x ?? 0, train?.y ?? 0, train?.r ?? 0] as const),
+      );
     for (const [i, way] of parcels.entries()) {
       const t = span(now, way.start, way.end);
       const [x, y] = along(road(way.from, way.to), ease(t));
@@ -279,7 +292,7 @@ export function mapPicture(
     },
     over(pen, v) {
       const now = hand.at() * total;
-      const { rows, at, road } = spots(now);
+      const { rows, at, trains, stop } = spots(now);
       const [big, plain, small] = wide
         ? [21, 17, 14.5]
         : w < 340
@@ -383,7 +396,7 @@ export function mapPicture(
             v * (1 - open),
           );
         if (mine) {
-          person(pen, x, y, lanes.stop * 1.5, on ? DARK : AXIS);
+          person(pen, x, y, lanes.stop * 1.26, on ? DARK : AXIS);
           if (state.is === "waiting") {
             const beat = 0.5 + 0.5 * Math.sin(performance.now() / 260);
             pen.line(hexagon(x, y, lanes.stop + 6 + beat * 3), CREAM, {
@@ -391,31 +404,13 @@ export function mapPicture(
             });
           }
         } else if (on && state.model)
-          pen.icon(
-            ...([state.model.maker, x - lanes.stop * 0.62, y] as const),
-            ...([lanes.stop * 1.24, v] as const),
-          );
+          badge(pen, state.model.maker, x, y, stop(i), inkOf(step.agent), v);
       }
-      for (let agent = 0; agent < agents.length; agent += 1) {
-        const { last, next, t } = agentAt(play, ways, agent, now);
-        const here = next ?? last;
-        if (here === undefined) continue;
-        const [x, y] =
-          next === undefined || last === undefined
-            ? at[here]
-            : along(road(last, next), t);
-        const step = steps[here];
-        const open = next === undefined ? rows[here].open : 0;
-        const size = lanes.big * (1 + 0.24 * open);
+      for (const [agent, train] of trains.entries()) {
+        if (!train) continue;
+        const { x, y, r: size, open, step } = train;
         const { model, acts } = stepNow(step, Math.max(now, step.start));
-        if (model)
-          pen.icon(
-            model.maker,
-            x - size * 0.6,
-            y,
-            size * 1.2,
-            v * (last === undefined ? t : 1),
-          );
+        if (model) badge(pen, model.maker, x, y, size, inkOf(agent), v);
         // Round it: how far its step has come.
         if (open > 0.2) {
           const ring = hexagon(x, y, size + 5);
@@ -636,7 +631,7 @@ export function teamPicture(
         const model = (one ?? mine[0])?.state.model;
         const alpha = off(agent) ? 0.35 : v;
         if (model)
-          pen.icon(model.maker, big + 2 - big * 0.6, y, big * 1.2, alpha);
+          badge(pen, model.maker, big + 2, y, big, inkOf(agent), alpha);
         const tx = big * 2 + (narrow ? 8 : 12);
         pen.say(nameOf(play, agent), tx, y - 2, {
           ...{ size: letters, weight: 560, ink: STRONG, alpha },

@@ -134,7 +134,7 @@ export function createStage(parts: Parts, heard: Heard): Stage {
     ratio = next;
     inked = "";
     painter?.resize(room.w, room.h, ratio);
-    if (ratio < 0.7 * Math.min(2, full)) painter?.plain?.(true);
+    painter?.plain?.(ratio < 0.7 * Math.min(2, full));
     ink.width = Math.round(room.w * full);
     ink.height = Math.round(room.h * full);
   };

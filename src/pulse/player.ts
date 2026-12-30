@@ -181,7 +181,7 @@ export function createPlayer(
       one.style.height = `${h * zoom}px`;
     }
     painter?.resize(w, h, ratio * zoom);
-    if (ratio < 0.7 * Math.min(2, dense)) painter?.plain?.(true);
+    painter?.plain?.(ratio < 0.7 * Math.min(2, dense));
     ink.width = Math.round(w * full);
     ink.height = Math.round(h * full);
   };
@@ -257,9 +257,11 @@ export function createPlayer(
     const busy = Boolean(held && !still && now - held.start < 420);
     // What waits for the reader beats, though no clock runs.
     const beats = goes && hand?.waits();
+    // Lines make room for cells that move without a clock, too.
+    const parts = alive && !hand && scene.under;
     const state = [
       ...[shows, leg.start, t, clock, held?.mark],
-      (busy || beats) && now,
+      (busy || beats || parts) && now,
     ].join();
     if (state !== inked) {
       inked = state;
@@ -438,7 +440,7 @@ export function createPlayer(
         clearTimeout(late);
         if (gone) return;
         const canvas = canvasOf();
-        const made = createSolid(canvas);
+        const made = createSolid(canvas, 44);
         solid = true;
         take(canvas, made);
       })

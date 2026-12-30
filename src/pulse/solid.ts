@@ -302,7 +302,8 @@ void look() {
 const NAMES = ["a0", "a1", "a2", "aOn", "aOff"] as const;
 const linear = (hex: string) => new Color(hex);
 
-export function createSolid(canvas: HTMLCanvasElement): Painter {
+/** `edge`: the ground goes over into the page this far from the picture's rim. */
+export function createSolid(canvas: HTMLCanvasElement, edge = 0): Painter {
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
@@ -478,6 +479,26 @@ export function createSolid(canvas: HTMLCanvasElement): Painter {
     new MeshLambertMaterial({ color: linear("#0c0906") }),
   );
   ground.receiveShadow = true;
+  if (edge)
+    ground.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
+        size: uniforms.size,
+        dpr: uniforms.dpr,
+      });
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "void main() {",
+          "uniform vec2 size;\nuniform float dpr;\nvoid main() {",
+        )
+        .replace(
+          "#include <dithering_fragment>",
+          `vec2 rim = min(gl_FragCoord.xy / dpr, size - gl_FragCoord.xy / dpr);
+          gl_FragColor.rgb = mix(vec3(.0196, .0157, .0118), gl_FragColor.rgb, smoothstep(0., ${edge.toFixed(1)}, min(rim.x, rim.y)));
+          // So few shades would show as steps.
+          gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+          #include <dithering_fragment>`,
+        );
+    };
   board.add(ground);
 
   let size = { w: 1, h: 1, ratio: 1 };
