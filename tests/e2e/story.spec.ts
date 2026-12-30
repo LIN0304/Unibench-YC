@@ -584,7 +584,7 @@ test("the list over the picture says where the reader is", async ({ page }) => {
   await expect(toggle).toBeFocused();
 });
 
-test("the menu opens one group at a time and leads to simple pages", async ({
+test("the menu keeps a group open until it is pressed again, and leads to simple pages", async ({
   page,
 }) => {
   await open(page);
@@ -598,9 +598,10 @@ test("the menu opens one group at a time and leads to simple pages", async ({
   ).toBeVisible();
   await groups.last().click();
   await expect(groups.last()).toHaveAttribute("aria-expanded", "true");
-  await expect(
-    rail.locator('.rail-section-label[aria-expanded="true"]'),
-  ).toHaveCount(1);
+  await expect(groups.first()).toHaveAttribute("aria-expanded", "true");
+  await groups.first().click();
+  await expect(groups.first()).toHaveAttribute("aria-expanded", "false");
+  await expect(groups.last()).toHaveAttribute("aria-expanded", "true");
   await rail.locator(".rail-button").first().click();
   await expect(shell(page)).toHaveAttribute("data-depth", "simple");
   await expect(shell(page)).not.toHaveAttribute("data-workspace", "dashboard");
