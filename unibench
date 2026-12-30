@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""UniBench on this computer, from any terminal, Claude Code or Codex.
+
+  ./unibench scores                          your scores, and who gets what
+  ./unibench score "Claude Opus 5.6" build 95   set one (a number, or - to clear it)
+  ./unibench load scores.json                take the scores of the page
+  ./unibench route build                     which model gets building
+  ./unibench ask build "Fix the login bug"   have that model do one thing
+  ./unibench run report "Compare ..."        a whole job: report, build or fix
+"""
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from backend.router import Router  # noqa: E402
+from backend.runners import runner_state  # noqa: E402
+from backend.runs import Runs  # noqa: E402
+
+HOW = {"claude": "Claude Code", "codex": "Codex", "api": "API", "command": "command"}
+
+
+def find(settings, name):
+    wanted = name.strip().lower()
+    for model in settings["models"]:
+        if wanted in (model["id"], model["name"].lower()):
+            return model
+    near = [model for model in settings["models"] if wanted in model["name"].lower()]
+    if len(near) == 1:
+        return near[0]
+    raise ValueError(f"Which model is {name}? One of: " + ", ".join(model["name"] for model in settings["models"]))
+
+
+def scores(router, _):
+    settings, kinds = router.settings(), router.start["kinds"]
+    wide = max(len(model["name"]) for model in settings["models"])
+    print(" " * wide, *(f"{kind['name']:>6}" for kind in kinds), "  runs with")
+    for model in settings["models"]:
+        own = settings["scores"].get(model["id"], {})
+        cells = [f"{own[kind['id']]:>6}" if kind["id"] in own else f"{'(' + str(router.public[model['id']][kind['id']]) + ')':>6}"
+                 if kind["id"] in router.public.get(model["id"], {}) else f"{'-':>6}" for kind in kinds]
+        state = runner_state(model, router.api_of(model))
+        print(f"{model['name']:<{wide}}", *cells, " ", HOW[model["runner"]] + ("" if state["ready"] else f": {state['why']}")
+              if model["on"] else "off")
+    print("\nIn brackets: a public test score that stands in until you set your own.")
+    for kind in kinds:
+        ranked = router.route(kind["id"])
+        if ranked["models"]:
+            first = find(settings, ranked["models"][0]["id"])
+            print(f"{kind['name']:<6} goes to {first['name']}")
+
+
+def score(router, args):
+    settings = router.settings()
+    model = find(settings, args.model)
+    own = settings["scores"].setdefault(model["id"], {})
+    if args.value == "-":
+        own.pop(args.kind, None)
+    else:
+        own[args.kind] = int(args.value)
+    router.save(settings, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    print(f"{model['name']}, {args.kind}: {args.value}. Saved in {router.path}")
+
+
+def route(router, args):
+    settings = router.settings()
+    state = {model["id"]: runner_state(model, router.api_of(model)) for model in settings["models"]}
+    ranked = router.route(args.kind)
+    models = [{**one, "name": find(settings, one["id"])["name"], **state[one["id"]]} for one in ranked["models"]]
+    if args.json:
+        print(json.dumps({**ranked, "models": models}, ensure_ascii=False))
+        return
+    if not models:
+        raise ValueError("No model is switched on")
+    said = {"yours": "your scores", "public": "a public test, you have no score yet", "lead": "nobody has a score, so it goes to the lead"}
+    print(f"{models[0]['name']} ({said[ranked['source']]})")
+    for one in models[1:4]:
+        print(f"  then {one['name']}" + ("" if one["score"] is None else f", {one['score']}"))
+    if not models[0]["ready"]:
+        print(f"  {models[0]['name']} cannot run here now: {models[0]['why']}")
+
+
+def load(router, args):
+    text = sys.stdin.read() if args.settings == "-" else args.settings
+    if not text.lstrip().startswith("{"):
+        text = Path(text).expanduser().read_text()
+    kept = router.save(json.loads(text), datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    print(f"Saved in {router.path}")
+    # Scores may come from somebody else; what runs as you should not be a surprise.
+    for model in kept["models"]:
+        for what in ("command", "extra"):
+            if model.get(what):
+                print(f"{model['name']} runs with: {model[what]}")
+
+
+def follow(runs, data):
+    run = runs.start(data)
+    settings = runs.router.settings()
+    names = {model["id"]: model["name"] for model in settings["models"]}
+    told, asked = {}, False
+    try:
+        while True:
+            run = runs.get(run["id"])
+            for step in run["steps"]:
+                line = (step["status"], step["model"])
+                if step["status"] != "queued" and told.get(step["id"]) != line:
+                    told[step["id"]] = line
+                    who = names.get(step["model"], "you")
+                    print(f"{step['status']:>8}  {step['title']}, {who}", file=sys.stderr, flush=True)
+            if run["status"] == "waiting" and not asked:
+                last = next(step for step in reversed(run["steps"]) if step["output"])
+                print(f"\n{last['output']}\n", file=sys.stderr)
+                asked = True
+                said = input("Go on? [y/N] ") if sys.stdin.isatty() else "n"
+                runs.tell(run["id"], "approve" if said.strip().lower() in ("y", "yes") else "stop")
+            if run["status"] in ("done", "failed", "stopped"):
+                break
+            time.sleep(0.3)
+    except KeyboardInterrupt:
+        runs.close()
+        run = runs.get(run["id"])
+    if run["status"] == "done":
+        print(run["steps"][-1]["output"])
+        print(f"\n{run['seconds']:.0f} seconds. Kept in {runs.home / run['id']}.json", file=sys.stderr)
+        return 0
+    print(run["error"] or "Stopped.", file=sys.stderr)
+    return 1
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="unibench", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("scores", help="your scores, and who gets what")
+    one = commands.add_parser("score", help="set one score")
+    one.add_argument("model")
+    one.add_argument("kind")
+    one.add_argument("value", help="0 to 100, or - to clear it")
+    one = commands.add_parser("load", help="take the scores of a page or a file")
+    one.add_argument("settings", help="the settings, a file with them, or - for the input")
+    one = commands.add_parser("route", help="which model gets a kind of work")
+    one.add_argument("kind")
+    one.add_argument("--json", action="store_true")
+    for name, first, what in (("ask", "kind", "have the best model do one thing"), ("run", "task", "a whole job")):
+        one = commands.add_parser(name, help=what)
+        one.add_argument(first)
+        one.add_argument("goal", help="what should be done; - reads it from the input")
+        one.add_argument("--folder", default="", help="work in this folder instead of an empty one")
+        one.add_argument("--write", action="store_true", help="may change files in the folder")
+        if name == "run":
+            one.add_argument("--yes", action="store_true", help="do not wait for you before the last step")
+    args = parser.parse_args()
+    router = Router()
+    try:
+        if args.command in ("ask", "run"):
+            goal = sys.stdin.read() if args.goal == "-" else args.goal
+            data = {"goal": goal, "write": args.write,
+                    "folder": os.path.abspath(os.path.expanduser(args.folder)) if args.folder else ""}
+            data |= {"kind": args.kind} if args.command == "ask" else {"task": args.task, "approve": args.yes}
+            return follow(Runs(router), data)
+        {"scores": scores, "score": score, "route": route, "load": load}[args.command](router, args)
+        return 0
+    except (ValueError, RuntimeError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

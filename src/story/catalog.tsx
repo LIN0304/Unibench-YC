@@ -1,12 +1,6 @@
 /* Simple pages drawn from the catalog: the tests themselves. */
 import { useMemo, useState } from "react";
-import {
-  atlas,
-  benchmarks,
-  byId,
-  evidenceLabels,
-  namedToday,
-} from "../lib/catalog";
+import { atlas, benchmarks, byId, namedToday } from "../lib/catalog";
 import { capabilityCount, domains } from "../data/ontology";
 import { collectionTotals, dayDate } from "../lib/overview";
 import {
@@ -16,7 +10,7 @@ import {
 } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
 import { makerOf } from "../lib/makers";
-import { clouds, columns, list, matrix, rows, skyline, tally } from "./figures";
+import { clouds, list, matrix, rows, skyline, tally } from "./figures";
 import type { Group } from "./figures";
 import { globe, petals } from "./scenes";
 import {
@@ -270,59 +264,6 @@ export function useSources(): Story {
           line: "Which reports use which tests.",
           go: { to: "page", view: "releases" },
         },
-      ],
-    };
-  }, []);
-}
-
-const PROOF: Record<string, string> = {
-  "page-retrieved": "We opened the page",
-  "search-indexed-primary": "Found in search",
-  "source-linked": "Linked by a source",
-  "report-only": "Named in a report",
-};
-
-export function useEvidence(): Story {
-  return useMemo(() => {
-    const byProof = groupBy(benchmarks, (b) => b.verification_status);
-    const opened = byProof[0];
-    return {
-      cells: recordCells,
-      unit: "test",
-      keys: SKILLS,
-      steps: [
-        {
-          title: "How sure are we?",
-          line: `We opened the source page for ${num(opened.members.length)} of ${num(total)} tests.`,
-          draw: columns(
-            byProof.map((g) => ({
-              label: PROOF[g.key] ?? evidenceLabels[g.key] ?? g.key,
-              members: g.members,
-            })),
-          ),
-        },
-        {
-          title: "Unsure stays unsure.",
-          line: "Tests we could not place in one skill are kept apart, never guessed.",
-          draw: clouds(
-            groupBy(benchmarks, (b) =>
-              domains.some((d) => d.id === b.classification.primaryDomain)
-                ? "Placed in a skill"
-                : "Not placed",
-            ).map((g) => ({ label: g.key, members: g.members })),
-          ),
-        },
-      ],
-      asOf,
-      everything: `Our method, ${words(atlas.limitations.length, "stated limit")} and every rule.`,
-      next: [
-        {
-          label: "Sources",
-          line: "Where each test comes from.",
-          go: { to: "page", view: "sources" },
-        },
-        toReviews,
-        toCatalog,
       ],
     };
   }, []);

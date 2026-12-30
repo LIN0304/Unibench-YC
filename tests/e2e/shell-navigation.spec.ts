@@ -4,6 +4,7 @@ import { menuButton } from "./helpers/rail";
 const destinations = [
   ["Overview", "dashboard"],
   ["Pulse studio", "continuum"],
+  ["Leaderboard", "board"],
   ["Frontier lab", "frontier"],
   ["Model releases", "launches"],
   ["Every release", "since"],
@@ -17,10 +18,14 @@ const destinations = [
   ["Report coverage", "releases"],
   ["Fetch & pricing", "live"],
   ["Agent monitor", "monitor"],
+  ["Score router", "router"],
   ["Sources", "sources"],
   ["Evidence", "evidence"],
   ["Journal", "journal"],
 ] as const;
+
+// These are one picture with their own title, not a page under the shared one.
+const ONE_PICTURE = ["space", "since", "board", "router", "evidence"];
 
 async function clickVisible(control: Locator, page: Page) {
   await control.scrollIntoViewIfNeeded();
@@ -34,6 +39,29 @@ async function clickVisible(control: Locator, page: Page) {
   await control.click();
 }
 
+test("folders stay open until each is pressed again, on every page and after a reload", async ({ page }) => {
+  await page.goto("/dashboard?view=models");
+  const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
+  const folder = (name: string) => nav.getByRole("button", { name, exact: true });
+  const open = nav.locator(".rail-group[data-open]");
+  await expect(open).toContainText(["Discover"]);
+  await folder("Research").click();
+  await folder("Operations").click();
+  await expect(open).toContainText(["Discover", "Research", "Operations"]);
+  // Another page, and the same page again: nothing closes by itself.
+  await folder("Evidence").click();
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "evidence");
+  await expect(open).toContainText(["Discover", "Research", "Operations"]);
+  await page.reload();
+  await expect(folder("Evidence")).toHaveAttribute("aria-current", "page");
+  await expect(open).toContainText(["Discover", "Research", "Operations"]);
+  // Pressed once more, a folder closes alone, and its pages go with it.
+  await folder("Research").click();
+  await expect(open).toContainText(["Discover", "Operations"]);
+  await expect(folder("Ontology")).toHaveCount(0);
+  await expect(folder("Overview")).toBeVisible();
+});
+
 for (const [label, view] of destinations) {
   test(`labelled desktop navigation opens ${label}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -43,8 +71,7 @@ for (const [label, view] of destinations) {
     await clickVisible(await menuButton(nav, view === "compare" ? "Comparison workspace" : label), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true })).toHaveAttribute("aria-current", "page");
-    // These two are one picture with their own title, not a page under the shared one.
-    if (view === "space" || view === "since") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    if (ONE_PICTURE.includes(view)) await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
     else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
@@ -66,8 +93,7 @@ for (const [label, view] of destinations) {
     await expect(dialog).toBeHidden();
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(page.getByRole("button", { name: "Toggle navigation", exact: true })).toHaveAttribute("aria-expanded", "false");
-    // These two are one picture with their own title, not a page under the shared one.
-    if (view === "space" || view === "since") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    if (ONE_PICTURE.includes(view)) await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
     else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
@@ -103,7 +129,8 @@ test("switching workspace returns to the start and preserves within-view control
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(100);
   const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
   await clickVisible(await menuButton(nav, "Evidence"), page);
-  await expect(page.locator(".page-title")).toBeInViewport();
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "evidence");
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await clickVisible(await menuButton(nav, "Model scores"), page);
   await expect(page).toHaveURL(/model=gpt-6-astra/);

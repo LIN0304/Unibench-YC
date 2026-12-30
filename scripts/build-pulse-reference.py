@@ -243,7 +243,7 @@ def build_payload(*, apply_hooks=True):
     # The reference still files this company's mark under its name of the summer.
     marks = snapshot["providerMarks"]
     del marks["SpaceXAI"]
-    marks["SpaceXSI"] = (ROOT / "public/company-marks/grok.svg").read_text()
+    marks["SpaceXSI"] = (ROOT / "public/company-marks/spacexsi.svg").read_text()
     held = json.loads((ROOT / "data/availability/held.json").read_text())
     snapshot["models"], held_ids = without_held_names(snapshot["models"], current["models"], held)
     releases = json.loads((ROOT / "data/frontier/registry.json").read_text())

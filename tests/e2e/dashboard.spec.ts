@@ -439,14 +439,15 @@ test("source and evidence views preserve catalog provenance", async ({
   await expect(page.locator(".evidence-workspace")).toContainText(
     "separate collection of primary publisher reports",
   );
-  await expect(page.locator(".limitation").first()).toBeVisible();
-  const limitationSummaries = await page
-    .locator(".limitation summary")
-    .allTextContents();
-  expect(limitationSummaries.join(" ")).toContain("Claude Fable/Mythos 5.1");
-  expect(limitationSummaries.join(" ")).toContain("Gemini 3.8");
-  await page.locator(".limitation summary").first().click();
-  await expect(page.locator(".limitation").first()).toHaveAttribute("open", "");
+  // Folded until they are asked for, and then word for word.
+  const limits = page
+    .locator(".evidence-workspace > details")
+    .filter({ hasText: "word for word" });
+  await expect(limits).not.toHaveAttribute("open", "");
+  await limits.locator("summary").click();
+  await expect(limits.locator("li")).toHaveCount(12);
+  await expect(limits).toContainText("Claude Fable/Mythos 5.1");
+  await expect(limits).toContainText("Gemini 3.8");
 });
 
 test("evidence and source filters retain exact catalog counts through pagination and sorting", async ({

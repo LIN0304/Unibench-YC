@@ -156,6 +156,16 @@
       "packageSha256": "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225"
     },
     {
+      "id": "spacexsi",
+      "url": "https://spacexsi.com/",
+      "file": "the X of the header's own SVG (aria-label \"SpaceX Super Intelligence\"), its four paths unchanged, cut square as in the site's own icon.png",
+      "sha256": "5c45c1fdb974fcd0c72f20f6d4b5578769a750d931b35e0b332de3eddb56cebd",
+      "bytes": 566,
+      "retrievedAt": "2026-12-30",
+      "license": "brand rights retained by owner",
+      "pageSha256": "9de1e59122eca5d30869ba8b1fa9ab16e9d6b435b9dc2fcb155e6cae19da20f0"
+    },
+    {
       "id": "inception",
       "url": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
       "file": "package/icons/inception.svg",

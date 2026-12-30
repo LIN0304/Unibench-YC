@@ -2,7 +2,7 @@
 
 `/pulse` tells how AI got better in one scroll. One picture is pinned over the whole window, small cards of words pass over it, and the scroll is the clock. It has two halves. **How AI got better** goes from the exam results to every model since ChatGPT. **How we know** retells the eight chapters that stood here before, with the same marks: where a number is printed, what is left empty, one result printed twice, an easy and a hard version of a test, the way back to the page, a job with a check in it, and a limit of your own.
 
-Each of those eight has a button that opens its full chapter, with all its controls, over the film. That is Pulse studio (`public/continuum`), which also stays at `/pulse/studio` and in the dashboard; every link saved into it still opens it.
+Each of those eight has a button that opens its full chapter, with all its controls, over the film. That is the first Pulse studio (`public/continuum`), which also stays at `/pulse/studio` and, under *Everything*, in the dashboard; every link saved into it still opens it.
 
 ## One set of marks
 

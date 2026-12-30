@@ -6,9 +6,12 @@
 export type Depth = "simple" | "full";
 const KEY = "unibench-depth";
 
-export function readDepth(params: URLSearchParams): Depth {
+export function readDepth(params: URLSearchParams, hash = ""): Depth {
   const asked = params.get("depth");
   if (asked === "simple" || asked === "full") return asked;
+  // A link to a chapter of the first Pulse studio, which stands in full only.
+  if (params.get("view") === "continuum" && /[#&]act=/.test(hash))
+    return "full";
   // A link to one exact report, record or filter needs the page that shows it.
   // `3d` only says how the pictures are painted (pulse/carries.ts).
   const plain =

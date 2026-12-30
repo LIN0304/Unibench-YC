@@ -4,8 +4,19 @@
  * x to the right, y up, z towards the reader's left when they look from the
  * side. Pure functions, so the tests can hold them to the data.
  */
-import { FIRST, LAST, NONE, inView, makers, models, valueOn } from "./data";
-import type { Added, AxisId, Range, SpaceModel, TestId } from "./data";
+import {
+  FIRST,
+  LAST,
+  NONE,
+  inView,
+  makerWord,
+  makers,
+  models,
+  streetOf,
+  streets,
+  valueOn,
+} from "./data";
+import type { Added, AxisId, Camp, Range } from "./data";
 import { COLUMN_FORM, DOT_FORM } from "./gl";
 
 /**
@@ -30,8 +41,9 @@ export interface Axes {
 }
 /**
  * Where the reader stands, in degrees: yaw 0 faces the back wall, 90 the left
- * one, pitch 90 the floor. `fov` is the perspective away from those faces;
- * straight in front of a wall it fades out, so a wall reads as a flat chart.
+ * one and so on all the way round, pitch 90 the floor. `fov` is the
+ * perspective away from those faces; straight in front of a wall it fades
+ * out, so a wall reads as a flat chart.
  */
 export interface Pose {
   yaw: number;
@@ -41,12 +53,12 @@ export interface Pose {
 export const FLAT_FOV = 0.4;
 /** The nearer to a wall's front, the flatter. */
 export function fovAt({ yaw, pitch, fov }: Pose): number {
-  const off = (angle: number) =>
-    Math.min(Math.abs(angle), Math.abs(angle - 90));
+  /** Degrees to the nearest wall's front, whichever of the four it is. */
+  const off = (angle: number) => Math.abs(angle - Math.round(angle / 90) * 90);
   const away = pitch > 45 ? 90 - pitch : Math.max(pitch, off(yaw));
   return FLAT_FOV + (fov - FLAT_FOV) * smooth(clamp(away / 18));
 }
-export type Shape = "city" | "room" | "loom";
+export type Shape = "city" | "room";
 export type Dim = "x" | "y" | "z";
 
 export interface Tick {
@@ -110,7 +122,10 @@ export function ticksOf(axis: AxisId, range: Range, stretched = true): Tick[] {
   const at = scaleOf(axis, range, stretched);
   if (axis === "stack") return [];
   if (axis === "maker")
-    return makers.map((text, row) => ({ at: at(row), text }));
+    return makers.map((maker, row) => ({
+      at: at(row),
+      text: makerWord(maker),
+    }));
   if (axis === "price")
     return [0.5, 1, 5, 10, 50, 100].map((usd) => ({
       at: at(usd),
@@ -173,36 +188,6 @@ export function along(dim: Dim, axis: AxisId, room: Room, at: number): number {
   return dim === "z" ? side / 2 - px : px - side / 2;
 }
 
-/** How large a result is on its lane, for a model's size elsewhere. */
-export const LANE = 0.6;
-/** The tests from top to bottom of the last chart, one lane each. */
-export const LOOM: TestId[] = [
-  "maths",
-  "research",
-  "contest",
-  "science",
-  "facts",
-  "program",
-  "chess",
-  "game",
-  "furniture",
-  "learning",
-];
-/** The middle of a test's lane; a little air above the first, for its names. */
-export const laneY = (test: TestId, room: Room) =>
-  room.h / 2 - ((LOOM.indexOf(test) + 0.62) / LOOM.length) * room.h;
-/** Where a score stands on its lane. */
-export const laneX = (score: number, room: Room) =>
-  -room.w / 2 + 12 + (score / 100) * (room.w - 24);
-
-/** Every score as a knot of its model's thread. */
-export const knots = models.flatMap((model) =>
-  LOOM.flatMap((test) => (model.scores[test] ? [{ model, test }] : [])),
-);
-/** The test a model's own block stands on when the threads are out. */
-export const homeTest = (model: SpaceModel): TestId | undefined =>
-  model.scores.maths ? "maths" : LOOM.find((test) => model.scores[test]);
-
 export interface Layout {
   /** x, y, z for every model. */
   at: Float32Array;
@@ -220,7 +205,7 @@ export const blockSizes = (room: Room) =>
   room.phone ? { lit: 21, old: 9 } : { lit: 24, old: 10 };
 
 /** Quarters since the year 0: a column of the first act is a quarter wide. */
-const quarterOf = (day: number) => {
+export const quarterOf = (day: number) => {
   const date = new Date(day * 86_400_000);
   return date.getUTCFullYear() * 4 + Math.floor(date.getUTCMonth() / 3);
 };
@@ -229,9 +214,23 @@ export function cityCell(room: Room) {
   const quarters = quarterOf(LAST) - first + 1;
   return { first, quarters, wide: (room.w - 20) / quarters };
 }
-/** The towers of the maker with the most models stand at the back. */
-export const cityRow = (row: number, room: Room) =>
-  -along("z", "maker", room, (row + 0.5) / makers.length);
+/**
+ * The lanes of the city, from the back: a camp's name has a lane of its own,
+ * and its companies stand in front of it.
+ */
+export interface CityLane {
+  camp: Camp;
+  /** A company, or nothing where the camp's name lies. */
+  maker?: string;
+}
+export const lanes: CityLane[] = streets.flatMap((street, i) =>
+  street.camp === streets[i - 1]?.camp
+    ? [street]
+    : [{ camp: street.camp }, street],
+);
+const laneOfStreet = streets.map((street) => lanes.indexOf(street));
+export const laneZ = (lane: number, room: Room) =>
+  ((lane + 0.5) / lanes.length - 0.5) * room.d;
 
 export function layoutOf(
   shape: Shape,
@@ -245,39 +244,24 @@ export function layoutOf(
   const { lit, old } = blockSizes(room);
   if (shape === "city") {
     const { first, wide } = cityCell(room);
-    const lane = room.d / makers.length;
+    const lane = room.d / lanes.length;
     const side = Math.min(wide * 0.92, lane * 0.8);
     const thick = cityThick(room);
     const stacks = new Map<string, number>();
     for (const model of models) {
       const quarter = quarterOf(model.day) - first;
-      const row = valueOn(model, "maker")!;
-      const key = `${quarter}:${row}`;
+      const street = streetOf(model);
+      const key = `${quarter}:${street}`;
       const below = stacks.get(key) ?? 0;
       stacks.set(key, below + 1);
       const i = model.index * 3;
       at[i] = -room.w / 2 + 10 + (quarter + 0.5) * wide;
       at[i + 1] =
         -room.h / 2 + (below * (thick + SEAM) + thick / 2 + 0.04) * side;
-      at[i + 2] = cityRow(row, room);
+      at[i + 2] = laneZ(laneOfStreet[street], room);
       size[model.index] = side;
     }
     return { at, size, form: COLUMN_FORM };
-  }
-  if (shape === "loom") {
-    const time = timeScale(range, true);
-    for (const model of models) {
-      const test = homeTest(model);
-      // Nobody has run it yet: it has no result to stand on.
-      if (!test) continue;
-      const i = model.index * 3;
-      at[i] = laneX(model.scores[test]![0], room);
-      at[i + 1] = laneY(test, room);
-      at[i + 2] = -along("z", "date", room, time(model.day));
-      // An older model is not in it until the reader adds it.
-      size[model.index] = inView(model, range, added) ? lit * LANE : 0;
-    }
-    return { at, size, form: DOT_FORM };
   }
   const scale = {
     x: scaleOf(axes.x, range),

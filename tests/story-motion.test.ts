@@ -12,7 +12,7 @@ import {
 import type { Area, Extra } from "../src/story/figures";
 import { orderOf } from "../src/story/cells";
 import { sceneOf } from "../src/story/sheets";
-import { useLive, useMonitor } from "../src/story/operations";
+import { useLive } from "../src/story/operations";
 import { useFrontier, useModels, useOverview } from "../src/story/results";
 import { run } from "../src/story/scenes";
 import type { Cell, Story } from "../src/story/types";
@@ -243,7 +243,6 @@ describe("scenes", () => {
     ontology: useOntology,
     reviews: useReviews,
     sources: useSources,
-    monitor: useMonitor,
   };
   it.each(Object.entries(stories))(
     "of %s end on the plain picture",

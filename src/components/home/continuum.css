@@ -576,9 +576,6 @@
 .pg-try button:hover .pg-try-icon {
   scale: 1.08;
 }
-.pg-try button:active {
-  scale: 0.985;
-}
 /* Each press is acknowledged where it was made: the icon (no value, so it
    may spring) turns to a check, and a ring flashes once. PulseGuide keys
    both by press, so pressing again acknowledges again. */

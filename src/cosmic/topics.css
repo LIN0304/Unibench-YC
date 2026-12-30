@@ -71,9 +71,22 @@
     stroke: var(--ember);
   }
 }
+/* A folder opens and shuts by its own height, so the others move along. */
+.topic-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.topic-fold[data-shut] {
+  grid-template-rows: 0fr;
+}
 .topic-items {
   position: relative;
+  min-height: 0;
   padding: 2px 0 10px 13px;
+}
+.topic-fold[data-shut] > .topic-items {
+  overflow: hidden;
+  padding-block: 0;
 }
 :is(.design-v2, .site-nav) .icon-rail .topic-items .rail-button {
   gap: 7px;
@@ -110,6 +123,14 @@
   background: var(--ember);
 }
 @media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .topic-fold {
+    transition: grid-template-rows 240ms var(--out);
+  }
+  @starting-style {
+    :root:not(.motion-reduced) .topic-fold {
+      grid-template-rows: 0fr;
+    }
+  }
   :root:not(.motion-reduced) .topic-items::before {
     animation: topic-line 260ms var(--out) both;
   }

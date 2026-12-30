@@ -79,9 +79,7 @@ async function serve(page: Page) {
   });
   return server;
 }
-/** The picture: one cell a model. It is for the eye; the ranking says it. */
-const cells = (page: Page) => page.locator(".deck-comb .deck-cell");
-/** The ranking under it: one line a model, from the first place down. */
+/** The ranking: one line a model, a bar of cells each, best first. */
 const lines = (page: Page) => page.locator(".rank > li");
 const line = (page: Page, name: string) =>
   page.locator(".rank > li > button").filter({
@@ -109,7 +107,7 @@ const asTable = (page: Page) =>
     .getByRole("button", { name: "Full table" })
     .click();
 
-test("Model releases opens on the main companies' last sixty days, one cell each", async ({
+test("Model releases opens on the main companies' last sixty days, one line each", async ({
   page,
 }) => {
   await serve(page);
@@ -119,7 +117,6 @@ test("Model releases opens on the main companies' last sixty days, one cell each
     page.getByRole("heading", { name: "2 new in the last 3 days" }),
   ).toBeVisible();
   expect((await order(page))[0]).toBe("GPT 7");
-  await expect(cells(page)).toHaveCount(CURRENT);
   // The rest wait behind one button, so a ranking is never a wall.
   expect(await lines(page).count()).toBeLessThan(CURRENT);
   await everyLine(page);
@@ -162,9 +159,9 @@ test("the chosen measure orders the models, and up to three stand side by side",
   await expect(side).not.toContainText("Many 0");
   await side.getByRole("button", { name: "Close GPT 7" }).click();
   await expect(line(page, "GPT 7")).toHaveAttribute("aria-pressed", "false");
-  // The picture chooses too, and marks the same ones.
-  await expect(page.locator(".deck-cell[data-lane]")).toHaveCount(2);
-  await page.locator('.deck-cell[title^="GPT 7,"]').click();
+  // The list marks the same ones, and takes one back with a press.
+  await expect(page.locator(".rank > li[data-lane]")).toHaveCount(2);
+  await line(page, "GPT 7").click();
   await expect(line(page, "GPT 7")).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -211,7 +208,6 @@ test("a model nobody outside can use is named once and is in no list", async ({
   await expect(strip).toContainText("not in our charts, counts or lists");
   await everyLine(page);
   await expect(lines(page).filter({ hasText: "Ada" })).toHaveCount(0);
-  await expect(page.locator('.deck-cell[title*="Ada"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Add a model" }).first().click();
   const picker = page.getByRole("dialog", { name: "Add a model" });
   await picker.getByLabel("Search every model").fill("ada");
@@ -228,43 +224,28 @@ for (const width of [1440, 820, 390, 320])
     await expect(count(page)).toHaveText(`${CURRENT} models`);
     await page.waitForTimeout(100);
     await page.clock.runFor(2_000);
-    // The cells may still be on their way to their places.
     const found = () =>
       page.locator(".deck-board").evaluate((board) => {
         const boxesOf = (selector: string) =>
           [...board.querySelectorAll(selector)].map((el) =>
             el.getBoundingClientRect(),
           );
-        const room = board.querySelector(".deck-plot")!.getBoundingClientRect();
-        const cells = boxesOf(".deck-cell");
+        const bars = boxesOf(".rank-bar");
         return {
           side: document.documentElement.scrollWidth - innerWidth,
-          out: cells.filter(
-            (b) =>
-              b.left < room.left - 1 ||
-              b.right > room.right + 1 ||
-              b.top < room.top - 1 ||
-              b.bottom > room.bottom + 1,
+          // Every bar has room for its twenty cells, inside the page.
+          bars: bars.filter(
+            (b) => b.width < 150 || b.left < 0 || b.right > innerWidth,
           ).length,
-          // The cells are for the eye and the mouse; a line is what a finger
-          // and a keyboard press, and it says the same.
           small: boxesOf(".rank > li > button").filter(
             (b) => b.width < 44 || b.height < 44,
           ).length,
           cut: [...board.querySelectorAll<HTMLElement>(".rank b")].filter(
             (el) => el.scrollWidth > el.clientWidth + 1,
           ).length,
-          axis: [
-            ...board.querySelectorAll<HTMLElement>(".deck-axis span"),
-          ].filter((el) => {
-            const b = el.getBoundingClientRect();
-            return b.left < -1 || b.right > innerWidth + 1;
-          }).length,
         };
       });
-    await expect
-      .poll(found)
-      .toEqual({ side: 0, out: 0, small: 0, cut: 0, axis: 0 });
+    await expect.poll(found).toEqual({ side: 0, bars: 0, small: 0, cut: 0 });
   });
 
 test("on a phone the search waits behind one button", async ({ page }) => {
@@ -277,7 +258,7 @@ test("on a phone the search waits behind one button", async ({ page }) => {
   await refine.click();
   await expect(refine).toHaveAttribute("aria-expanded", "true");
   await page.getByLabel("Search models").fill("minimax");
-  await expect(cells(page)).toHaveCount(1);
+  await expect(lines(page)).toHaveCount(1);
 });
 
 test("the full table keeps every price, with whose it is", async ({ page }) => {
@@ -326,14 +307,14 @@ test("search, company, type and order narrow the list, and an empty result recov
   await serve(page);
   await page.goto("/dashboard?view=launches");
   await page.getByLabel("Search models").fill("minimax");
-  await expect(cells(page)).toHaveCount(1);
+  await expect(lines(page)).toHaveCount(1);
   await expect(count(page)).toHaveText(`1 of ${CURRENT} models`);
   await company(page, /^OpenAI/).click();
   await expect(page.getByText("No model matches these filters.")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   const type = page.getByRole("group", { name: "Type" });
   await type.getByRole("button", { name: "Speech" }).click();
-  await expect(cells(page)).toHaveCount(1);
+  await expect(lines(page)).toHaveCount(1);
   await type.getByRole("button", { name: "Every type" }).click();
   await asTable(page);
   await page.getByLabel("Order").selectOption("cheapest");

@@ -1,11 +1,5 @@
 import type { CSSProperties } from "react";
-import {
-  ArrowDownToLine,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronRight,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   domains,
   ontologyFacets,
@@ -466,30 +460,22 @@ export function SourcesView({
    Evidence
    ========================================================================== */
 
-export function EvidenceView() {
+/**
+ * The long words of the Evidence page, folded: they open one by one under its
+ * pictures (src/evidence/EvidencePage.tsx).
+ */
+export function EvidenceInFull() {
   const reportOnly = Number(atlas.stats.report_only_records ?? 0);
   return (
     <div className="evidence-workspace ref-workspace">
-      <section className="panel ref-cover">
-        <p className="ref-kicker">
-          <ShieldCheck size={16} aria-hidden="true" /> Research snapshot ·{" "}
-          {snapshotDay()}
-        </p>
-        <h2 id="evidence-cover-title" className="ref-section-title">
-          Every record has a trail. Every claim has a boundary.
-        </h2>
-        <p className="ref-deck">
-          The complete original catalog is preserved. Ontology classifications
-          are a separate inferred layer. Source retrieval is evidence of
-          discovery; it is not independent benchmark reproduction.
-        </p>
+      <details>
+        <summary>Every test, by how it was checked</summary>
         <EvidenceStatusField />
-      </section>
-      <EvidenceStatusNotes />
-
-      <div className="ref-two-col">
-        <section className="panel prose-panel">
-          <h3 id="evidence-read-title">How to read this atlas</h3>
+        <EvidenceStatusNotes />
+      </details>
+      <details>
+        <summary>How to read this list</summary>
+        <div className="prose-panel">
           <dl>
             <dt>{benchmarks.length.toLocaleString("en")} typed records</dt>
             <dd>
@@ -525,52 +511,42 @@ export function EvidenceView() {
               calculated.
             </dd>
           </dl>
-        </section>
-        <section className="panel prose-panel">
-          <h3 id="evidence-compare-title">
-            Before comparing numerical results
-          </h3>
+        </div>
+      </details>
+      <details>
+        <summary>Before you compare two numbers</summary>
+        <div className="prose-panel">
           <p>
             A comparison needs a precise benchmark version, track, split,
             metric, evaluator, model snapshot, harness revision, tools, budget,
             and run date. Family links alone establish none of these.
           </p>
-          <EvidenceChain id="evidence-chain" level={4} />
+          <EvidenceChain id="evidence-chain" level={3} />
           <p className="small-note">
             For example, HLE with tools and without tools, OSWorld partial and
             strict scoring, and Intelligence Index v4.1.1 and v4.2 must stay
             distinct.
           </p>
-        </section>
-      </div>
-      <section className="panel prose-panel ref-limitations">
-        <h3 id="evidence-limits-title">Original research limitations</h3>
-        <p className="small-note">
-          These notes are preserved from the {snapshotDay()} catalog. The model
-          score layer has a separate collection of primary publisher reports,
-          retrieved {scoreRetrievalRange()}, with its current extraction scope
-          available in each score’s evidence.
-        </p>
-        {atlas.limitations.map((line, i) => {
-          const number = String(i + 1).padStart(2, "0");
-          return (
-            <details
-              className="limitation"
-              key={line}
-              id={`limitation-${number}`}
-            >
-              <summary>
-                <span className="ref-limit-number">{i + 1}</span>
-                <span className="ref-limit-text">
-                  {line.split(/\.(?:\s|$)/)[0]}
-                </span>
-                <ChevronRight size={14} aria-hidden="true" />
-              </summary>
-              <p>{line}</p>
-            </details>
-          );
-        })}
-      </section>
+        </div>
+      </details>
+      <details>
+        <summary>
+          The {countWords(atlas.limitations.length)} limits, word for word
+        </summary>
+        <div className="prose-panel">
+          <p className="small-note">
+            These notes are preserved from the {snapshotDay()} catalog. The
+            model score layer has a separate collection of primary publisher
+            reports, retrieved {scoreRetrievalRange()}, with its current
+            extraction scope available in each score’s evidence.
+          </p>
+          <ol>
+            {atlas.limitations.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        </div>
+      </details>
     </div>
   );
 }

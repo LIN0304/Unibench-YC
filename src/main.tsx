@@ -5,7 +5,10 @@ import "@fontsource-variable/inter";
 // smears the instrument's strokes. 700 also warms at idle (App.tsx).
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/700.css";
+import { pressable } from "./cosmic/press";
 import { isFilm, isFront } from "./front/route";
+
+pressable();
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 const render = (Page: React.ComponentType) =>

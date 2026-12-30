@@ -13,7 +13,6 @@ import {
 import { collectionTotals } from "../src/lib/overview";
 import { recordsByDomain } from "../src/story/cells";
 import {
-  useEvidence,
   useExplore,
   useObservatory,
   useOntology,
@@ -25,7 +24,7 @@ import { useLineage } from "../src/story/graph";
 import { essays } from "../src/story/essays";
 import type { EssayStory } from "../src/story/essays";
 import type { Area, Figure } from "../src/story/figures";
-import { useJournal, useLive, useMonitor } from "../src/story/operations";
+import { useJournal, useLive } from "../src/story/operations";
 import {
   useCompare,
   useFrontier,
@@ -58,9 +57,7 @@ const stories: Record<string, Story> = {
   ontology: tell(useOntology),
   releases: tell(useReleases),
   live: tell(useLive),
-  monitor: tell(useMonitor),
   sources: tell(useSources),
-  evidence: tell(useEvidence),
   journal: tell(useJournal),
 };
 for (const model of openModels)
@@ -91,6 +88,10 @@ const places = new Set([
   "continuum",
   "space",
   "since",
+  // Pages with a stage of their own.
+  "monitor",
+  "router",
+  "evidence",
 ]);
 const posts = new Set(journalPosts.map((post) => post.slug));
 const hubs = new Set(benchmarks.map((b) => b.source));
@@ -191,7 +192,6 @@ describe("the simple pages", () => {
       "lineage",
       "ontology",
       "sources",
-      "evidence",
     ])
       expect(cells(page), page).toHaveLength(benchmarks.length);
     expect(cells("reviews")).toHaveLength(
@@ -226,8 +226,6 @@ describe("the simple pages", () => {
       ["ontology", 0],
       ["sources", 0],
       ["sources", 1],
-      ["evidence", 0],
-      ["evidence", 1],
       ["journal", 1],
     ] as const) {
       const story = stories[page];

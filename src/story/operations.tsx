@@ -1,6 +1,5 @@
-/* Simple pages about what runs: live models, prices, a plan, the journal. */
+/* Simple pages about what runs: live models, prices, the journal. */
 import { useEffect, useMemo, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import pricing from "../lib/pricingFile";
 import sourceRegistry from "../../data/live/source-registry.json";
 import {
@@ -18,15 +17,12 @@ import {
   sinceWords,
   useLiveModels,
 } from "../lib/liveModels";
-import { prefersReducedMotion } from "../lib/motion";
 import { dayDate } from "../lib/overview";
 import { useMyModels } from "../lib/publicModels";
-import { createTaskPlan } from "../lib/taskPlan";
-import { chain, columns, list, rows, swarm } from "./figures";
+import { columns, list, rows, swarm } from "./figures";
 import type { Draw, Group } from "./figures";
 import { numeral } from "./numerals";
 import { towers } from "./scenes";
-import { PARTS } from "../lib/inks";
 import { inkOf } from "../lib/makers";
 import { COMPANIES, groupBy, inks, num, parted, top, words } from "./cells";
 import type { Cell, Story, StoryGo } from "./types";
@@ -338,112 +334,6 @@ export function useLive(): Story {
       ],
     };
   }, []);
-}
-
-const BEAT_MS = 1100;
-
-export function useMonitor(): Story {
-  const plan = useMemo(
-    () =>
-      createTaskPlan("Compare the newest models with evidence", "research")
-        .steps,
-    [],
-  );
-  const [at, setAt] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    if (!playing) return;
-    if (at >= plan.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    const timer = setTimeout(() => setAt(at + 1), BEAT_MS);
-    return () => clearTimeout(timer);
-  }, [playing, at, plan]);
-  return useMemo(() => {
-    const go: StoryGo = { to: "everything", view: "monitor" };
-    const cells: Cell[] = plan.map((step, i) => ({
-      name: step.title,
-      note: step.output,
-      color: PARTS[0],
-      hollow: i > at,
-      go,
-    }));
-    const index = new Map(plan.map((step, i) => [step.id, i]));
-    const last = at === plan.length - 1;
-    return {
-      cells,
-      unit: "step",
-      steps: [
-        {
-          title: "From question to answer.",
-          line: `Step ${at + 1} of ${plan.length}: ${plan[at].title}. It hands over: ${plan[at].output.toLowerCase()}.`,
-          draw: (area, n) => ({
-            ...chain(
-              plan.map((step, i) => ({
-                index: i,
-                label: step.title,
-                column: step.column,
-                lane: step.lane,
-                from: step.dependsOn.map((id) => index.get(id)!),
-              })),
-              { at },
-            )(area, n),
-            mark: at,
-          }),
-          control: (
-            <button
-              className="cs-button primary"
-              onClick={() => {
-                if (prefersReducedMotion()) setAt(last ? 0 : at + 1);
-                else {
-                  if (last) setAt(0);
-                  setPlaying(!playing);
-                }
-              }}
-            >
-              {playing ? (
-                <Pause size={16} aria-hidden="true" />
-              ) : (
-                <Play size={16} aria-hidden="true" />
-              )}
-              {playing ? "Pause" : last ? "Play again" : "Play the plan"}
-            </button>
-          ),
-          link: { label: "Plan your own task", go },
-        },
-        {
-          title: "Each step proves itself.",
-          line: "Nothing moves on until its result is written down.",
-          draw: list([
-            {
-              label: "First",
-              items: plan
-                .slice(0, 4)
-                .map((step, i) => ({ index: i, label: step.output })),
-            },
-            {
-              label: "Then",
-              items: plan
-                .slice(4)
-                .map((step, i) => ({ index: i + 4, label: step.output })),
-            },
-          ]),
-        },
-      ],
-      asOf: "This is a rehearsal. No model is called and nothing is spent.",
-      everything: "Write a goal, pick the models, set a budget and run it.",
-      next: [
-        toScores,
-        toLaunches,
-        {
-          label: "Prices",
-          line: "What each model costs to use.",
-          go: { to: "page", view: "live" },
-        },
-      ],
-    };
-  }, [plan, at, playing]);
 }
 
 export function useJournal(): Story {

@@ -1,39 +1,31 @@
 /*
- * The model space: one room, one stone for every AI model, and seven ways
- * of standing in it. The scroll walks between them; the stones are the same
- * all the way (world.ts). This file holds what is written around the picture:
- * the words of each stop, which models stand in it, one model's card, and the
- * same numbers as a comb of cells for anyone who would rather read them.
+ * The model space: every AI model as a city of two camps, closed and open,
+ * that the reader turns in their hands (Room.tsx); five charts, one question
+ * each (Tale.tsx); a room whose sides they choose; and the same numbers as a
+ * list, for anyone who would rather read them.
  */
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import type { CSSProperties, RefObject } from "react";
-import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
-import { CompanyMark } from "../components/CompanyMark";
+import { useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { HeldStrip } from "../components/deck/HeldStrip";
 import { ModelBoard } from "../components/deck/ModelBoard";
 import type { DeckItem, DeckMeasure } from "../components/deck/ModelBoard";
 import { ModelPicker } from "../components/deck/ModelPicker";
-import { prefersReducedMotion } from "../lib/motion";
 import { toggleMyModel, useMyModels } from "../lib/publicModels";
 import { acts } from "./acts";
-import { Card } from "./Card";
 import {
+  CAMPS,
   RECENT,
   axisLabel,
+  campOf,
+  campWord,
+  countOf,
   dayOf,
   dayWords,
   dollars,
   inView,
   keyOf,
   late,
-  leaders,
   models,
   pricePages,
   readAt,
@@ -42,20 +34,15 @@ import {
   tests,
   within,
 } from "./data";
-import type { AxisId, SpaceModel, TestId } from "./data";
+import type { AxisId, Camp, SpaceModel } from "./data";
 import { priceScale } from "./layout";
 import type { Axes } from "./layout";
-import { createWorld } from "./world";
-import type { Area, Follow, Setting, World } from "./world";
+import { Room } from "./Room";
+import { CampKey, Tale } from "./Tale";
+import { NOBODY } from "./world";
+import type { World } from "./world";
 import "../quiet-shell.css";
 import "./space.css";
-
-/** One stop to the next, in stage heights. */
-const STEP = 1.15;
-/** Below this the words stand over the picture, not beside it (space.css). */
-const STACKED =
-  "(max-width: 559.9px), (max-width: 899.9px) and (orientation: portrait)";
-const NOBODY: Follow = { model: -1, maker: "" };
 
 /** What the models under the room can be put in order by. */
 const MEASURES: DeckMeasure[] = [
@@ -67,6 +54,7 @@ const MEASURES: DeckMeasure[] = [
     share: (value: number) => value / 100,
     marks: [0, 25, 50, 75, 100],
     counts: true,
+    full: 100,
   })),
   {
     id: "price",
@@ -97,6 +85,7 @@ const deckItem = (model: SpaceModel, mine: boolean): DeckItem => ({
   maker: model.maker,
   note: `${model.maker}, ${dayWords(model.day, true)}`,
   mine,
+  tone: campOf(model),
   values: {
     date: model.day,
     price: model.price?.[0] ?? null,
@@ -125,6 +114,7 @@ const LOOKS = [
   { label: "Top", yaw: 0, pitch: 90 },
 ];
 
+const [first, own] = [acts[0], acts.at(-1)!];
 const byMaker = [...new Set(models.map(({ maker }) => maker))].sort((a, b) =>
   a.localeCompare(b),
 );
@@ -135,34 +125,6 @@ const listed = newestFirst.map((model) => ({
   current: within(model, RECENT),
 }));
 
-/** Who does best at one test, among the models of the chosen dates. */
-function Leaders({
-  test,
-  among,
-  picked,
-  onPick,
-}: {
-  test: TestId;
-  among: readonly SpaceModel[];
-  picked: number;
-  onPick: (model: number) => void;
-}) {
-  const best = leaders(test, among);
-  if (!best.length) return <em>Not tested</em>;
-  return (
-    <>
-      <button
-        aria-pressed={best[0].index === picked}
-        onClick={() => onPick(best[0].index)}
-      >
-        <CompanyMark provider={best[0].maker} size={15} /> {best[0].name}
-      </button>
-      {best.length > 1 && <em>and {best.length - 1} more</em>}
-      <strong>{Math.round(best[0].scores[test]![0])}%</strong>
-    </>
-  );
-}
-
 export default function SpacePage({
   titleRef,
   onOpenModel,
@@ -172,14 +134,9 @@ export default function SpacePage({
   onOpenModel: (id: string) => void;
   onOpenScores: () => void;
 }) {
-  const scroll = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const picture = useRef<HTMLDivElement>(null);
-  const words = useRef<HTMLDivElement>(null);
-  const world = useRef<World | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [act, setAct] = useState(0);
   const [picking, setPicking] = useState(false);
+  /** Whose numbers the list shows. */
+  const [camp, setCamp] = useState<Camp>();
   const mine = useMyModels();
   /** Older models the reader added, by index. */
   const added = useMemo(
@@ -191,145 +148,16 @@ export default function SpacePage({
       ),
     [mine],
   );
+  /** Who stands out in the city, and in the reader's own room. */
+  const [inCity, setInCity] = useState(NOBODY);
   const [follow, setFollow] = useState(NOBODY);
-  const [axes, setAxes] = useState<Axes>(acts.at(-1)!.axes);
+  const [axes, setAxes] = useState<Axes>(own.room!.axes);
   const [look, setLook] = useState("Corner");
-  const [place, setPlace] = useState<Pick<
-    Setting,
-    "size" | "areas" | "stacked"
-  > | null>(null);
+  const [city, room] = [useRef<World | null>(null), useRef<World | null>(null)];
   const picked = follow.model >= 0 ? models[follow.model] : undefined;
-
-  /* The room each stop's words leave for the picture. */
-  const measure = useCallback(() => {
-    const box = stage.current?.getBoundingClientRect();
-    if (!box) return;
-    const size = { w: Math.round(box.width), h: Math.round(box.height) };
-    const stacked = window.matchMedia(STACKED).matches;
-    const bar = stage
-      .current!.querySelector(".space-bar")!
-      .getBoundingClientRect();
-    const bottom = bar.top - box.top - 4;
-    // On a small screen an open card stands where the words were.
-    const card = stage
-      .current!.querySelector(".space-card")
-      ?.getBoundingClientRect();
-    const areas = [
-      ...stage.current!.querySelectorAll<HTMLElement>(".space-words"),
-    ].map((el, i): Area => {
-      const text = el.getBoundingClientRect();
-      const under = (stacked && card ? card : text).bottom - box.top;
-      // Beside the words, or under them: the city is as wide as the stage
-      // where that is high enough.
-      const [x, y] = stacked
-        ? [0, under + 4]
-        : i || size.h < 480
-          ? [text.right - box.left, 8]
-          : [0, under - Math.min(130, under * 0.4)];
-      const w = size.w - x - (stacked ? 0 : 24);
-      return { x, y, w, h: Math.max(200, bottom - y) };
-    });
-    setPlace((was) =>
-      JSON.stringify(was) === JSON.stringify({ size, stacked, areas })
-        ? was
-        : { size, stacked, areas },
-    );
-  }, []);
-  useLayoutEffect(() => {
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(stage.current!);
-    for (const el of stage.current!.querySelectorAll(
-      ".space-words, .space-bar",
-    ))
-      watch.observe(el);
-    return () => watch.disconnect();
-  }, [measure]);
-  useLayoutEffect(measure, [measure, follow.model]);
-
-  /* The picture. */
-  useEffect(() => {
-    const steps = [
-      ...stage.current!.querySelectorAll<HTMLElement>(".space-words"),
-    ];
-    const made = createWorld(picture.current!, words.current!, {
-      onScroll: (now, seen) => {
-        setAct(now);
-        steps.forEach((el, i) =>
-          el.style.setProperty("--seen", seen(i).toFixed(3)),
-        );
-      },
-      onPick: (model) =>
-        setFollow((was) =>
-          model < 0 || model === was.model ? NOBODY : { model, maker: "" },
-        ),
-      onTurn: () => setLook(""),
-    });
-    world.current = made;
-    if (!made) {
-      setFailed(true);
-      steps.forEach((el, i) => el.style.setProperty("--seen", i ? "0" : "1"));
-      return;
-    }
-    // Kept here: a last scroll can arrive after React has let go of the page.
-    const [long, still] = [scroll.current!, stage.current!];
-    const read = () => {
-      const box = long.getBoundingClientRect();
-      const top = parseFloat(getComputedStyle(still).top) || 0;
-      const step = still.clientHeight * STEP;
-      if (!step) return;
-      made.scroll(
-        Math.min(acts.length - 1, Math.max(0, (top - box.top) / step)),
-      );
-    };
-    read();
-    window.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("resize", read);
-    const onMotion = () => made.wake();
-    window.addEventListener("unibench:motion", onMotion);
-    return () => {
-      window.removeEventListener("scroll", read);
-      window.removeEventListener("resize", read);
-      window.removeEventListener("unibench:motion", onMotion);
-      made.stop();
-      world.current = null;
-    };
-  }, []);
-  useEffect(() => {
-    if (place)
-      world.current?.set({ ...place, range: RECENT, added, follow, axes });
-  }, [place, added, follow, axes]);
-
-  const open = !!picked;
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => {
-      if (
-        event.key === "Escape" &&
-        !event.defaultPrevented &&
-        !document.querySelector("[role=dialog], dialog[open]")
-      )
-        setFollow(NOBODY);
-    };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
-
-  const goTo = (index: number) => {
-    const box = scroll.current!.getBoundingClientRect();
-    const top = parseFloat(getComputedStyle(stage.current!).top) || 0;
-    window.scrollTo({
-      top:
-        window.scrollY +
-        box.top -
-        top +
-        index * stage.current!.clientHeight * STEP,
-      behavior: prefersReducedMotion() ? "instant" : "smooth",
-    });
-  };
   const turn = (to: (typeof LOOKS)[number]) => {
+    room.current?.aim(to.yaw, to.pitch);
     setLook(to.label);
-    world.current?.aim(to.yaw, to.pitch);
   };
 
   const shown = useMemo(
@@ -337,8 +165,11 @@ export default function SpacePage({
     [added],
   );
   const cells = useMemo(
-    () => shown.map((model) => deckItem(model, added.has(model.index))),
-    [shown, added],
+    () =>
+      shown
+        .filter((model) => !camp || campOf(model) === camp)
+        .map((model) => deckItem(model, added.has(model.index))),
+    [shown, added, camp],
   );
   const pages = useMemo(
     () => [
@@ -350,151 +181,90 @@ export default function SpacePage({
   );
 
   return (
-    <div
-      className="space"
-      data-picked={picked ? "" : undefined}
-      data-failed={failed || undefined}
-    >
-      <div
-        className="space-scroll"
-        ref={scroll}
-        style={
-          {
-            // Nothing to walk through without a picture.
-            "--steps": failed ? 0 : (acts.length - 1) * STEP,
-          } as CSSProperties
+    <div className="space">
+      <Room
+        id="all"
+        look={first.room!}
+        axes={first.room!.axes}
+        added={added}
+        follow={inCity}
+        onFollow={setInCity}
+        onOpenModel={onOpenModel}
+        world={city}
+        words={
+          <>
+            <h1 ref={titleRef} tabIndex={-1}>
+              {first.title}
+            </h1>
+            <p>{first.line}</p>
+          </>
         }
-      >
-        <div className="space-stage" ref={stage}>
-          <div className="space-picture" ref={picture} data-act={acts[act].id}>
-            <div className="space-names" ref={words} aria-hidden="true" />
-          </div>
-          {failed && (
-            <p className="space-failed" role="status">
-              This browser cannot draw the 3D room. Every number in it is in the
-              cells below.
-            </p>
-          )}
-          {acts.map(({ id, title, line }, i) => (
-            <div
-              className="space-words"
-              key={id}
-              data-on={i === act || undefined}
-              inert={i !== act}
-              style={{ "--seen": i ? 0 : 1 } as CSSProperties}
-            >
-              {i ? (
-                <h2>{title}</h2>
-              ) : (
-                <h1 ref={titleRef} tabIndex={-1}>
-                  {title}
-                </h1>
-              )}
-              <p>{line}</p>
-              {!i && (
-                <button className="space-link" onClick={() => goTo(1)}>
-                  Scroll to walk through it
-                  <ArrowDown size={16} aria-hidden="true" />
-                </button>
-              )}
-              {id === "tests" && (
-                <ol className="space-leaders" aria-label="Best at each test">
-                  {tests.map((test) => (
-                    <li key={test.id}>
-                      <span>{test.label}</span>
-                      <Leaders
-                        test={test.id}
-                        among={shown}
-                        picked={follow.model}
-                        onPick={(model) => {
-                          setFollow({ model, maker: "" });
-                          // The list steps aside for the card it opens.
-                          requestAnimationFrame(() =>
-                            stage.current
-                              ?.querySelector<HTMLElement>(".space-card")
-                              ?.focus({ preventScroll: true }),
-                          );
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {id === "yours" && (
-                <div className="space-axes">
-                  {SIDES.map(({ dim, label }) => (
-                    <label key={dim}>
-                      <span>{label}</span>
-                      <select
-                        value={axes[dim]}
-                        onChange={(event) =>
-                          setAxes({
-                            ...axes,
-                            [dim]: event.target.value as AxisId,
-                          })
-                        }
-                      >
-                        {AXES.map((axis) => (
-                          <option key={axis} value={axis}>
-                            {axisLabel(axis)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ))}
-                  <div role="group" aria-label="Look from">
-                    {LOOKS.map((to) => (
-                      <button
-                        key={to.label}
-                        aria-pressed={look === to.label}
-                        onClick={() => turn(to)}
-                      >
-                        {to.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-          {picked && (
-            <Card
-              model={picked}
-              added={added.has(picked.index)}
-              onAdd={
-                within(picked, RECENT)
-                  ? undefined
-                  : () => toggleMyModel(keyOf(picked))
-              }
-              onClose={() => setFollow(NOBODY)}
-              onOpen={onOpenModel}
-            />
-          )}
-          <nav className="space-dots" aria-label="Stops">
-            {acts.map(({ id, title }, i) => (
+        bar={
+          <div className="space-camps" role="group" aria-label="Show">
+            {([undefined, ...CAMPS] as const).map((camp) => (
               <button
-                key={id}
-                aria-label={title}
-                aria-current={i === act ? "step" : undefined}
-                onClick={() => goTo(i)}
-              />
+                key={camp ?? "all"}
+                data-camp={camp}
+                aria-pressed={inCity.camp === camp}
+                onClick={() => setInCity({ ...NOBODY, camp })}
+              >
+                {camp ? campWord[camp] : "All"}{" "}
+                <small>{camp ? countOf(camp) : models.length}</small>
+              </button>
             ))}
-          </nav>
-          <div className="space-bar">
-            <ul className="space-key" aria-label="What the marks mean">
-              <li data-mark="lit">Last 60 days</li>
-              <li data-mark="old">Older: press to add</li>
-              <li data-mark="open">Anyone can download it</li>
-            </ul>
-            <p className="space-count" role="status">
-              <strong>{recent.length}</strong> models
-              {added.size > 0 && (
-                <>
-                  {" "}
-                  <strong>+ {added.size}</strong> yours
-                </>
-              )}
-            </p>
+          </div>
+        }
+      />
+      <Tale />
+      <Room
+        id="yours"
+        look={own.room!}
+        axes={axes}
+        added={added}
+        follow={follow}
+        onFollow={setFollow}
+        onOpenModel={onOpenModel}
+        onTurn={() => setLook("")}
+        world={room}
+        words={
+          <>
+            <h2>{own.title}</h2>
+            <p>{own.line}</p>
+            <div className="space-axes">
+              {SIDES.map(({ dim, label }) => (
+                <label key={dim}>
+                  <span>{label}</span>
+                  <select
+                    value={axes[dim]}
+                    onChange={(event) =>
+                      setAxes({ ...axes, [dim]: event.target.value as AxisId })
+                    }
+                  >
+                    {AXES.map((axis) => (
+                      <option key={axis} value={axis}>
+                        {axisLabel(axis)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <div role="group" aria-label="Look from">
+                {LOOKS.map((to) => (
+                  <button
+                    key={to.label}
+                    aria-pressed={look === to.label}
+                    onClick={() => turn(to)}
+                  >
+                    {to.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        }
+        bar={
+          <>
+            <CampKey />
             <button className="cs-button" onClick={() => setPicking(true)}>
               <Plus size={16} aria-hidden="true" />
               Add a model
@@ -535,9 +305,9 @@ export default function SpacePage({
                 </optgroup>
               </select>
             </label>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="space-end">
         <h2>Every number, best first.</h2>
@@ -550,6 +320,20 @@ export default function SpacePage({
           items={cells}
           measures={MEASURES}
           label="Models"
+          tools={
+            <div role="group" aria-label="Camp">
+              {([undefined, ...CAMPS] as const).map((one) => (
+                <button
+                  key={one ?? "all"}
+                  data-camp={one}
+                  aria-pressed={camp === one}
+                  onClick={() => setCamp(one)}
+                >
+                  {one ? campWord[one] : "All"}
+                </button>
+              ))}
+            </div>
+          }
           onAdd={() => setPicking(true)}
           onDrop={toggleMyModel}
         />

@@ -63,11 +63,7 @@ import {
   MiniDomainBars,
 } from "./components/CapabilityMap";
 import { Inspector } from "./components/Inspector";
-import {
-  EvidenceView,
-  OntologyView,
-  SourcesView,
-} from "./components/ReferenceViews";
+import { OntologyView, SourcesView } from "./components/ReferenceViews";
 import { ComparisonView } from "./components/ComparisonView";
 import { ReleaseMatrix } from "./components/ReleaseMatrix";
 import { CompareTray } from "./components/CompareTray";
@@ -95,7 +91,7 @@ import { recordResume } from "./lib/resume";
 import { navigationGroups, views } from "./lib/pages";
 import { viewIds } from "./lib/views";
 import type { View } from "./lib/views";
-import { Folder, TopicFolders } from "./components/TopicFolders";
+import { Folder, TopicFolders, useTopics } from "./components/TopicFolders";
 import { keepDepth, readDepth } from "./lib/depth";
 import type { Depth } from "./lib/depth";
 import { chapterForHref } from "./lib/pulse";
@@ -146,7 +142,11 @@ const CommandPalette = lazy(() =>
 const StoryPage = lazy(() => import("./story/StoryPage"));
 const SpacePage = lazy(() => import("./space/SpacePage"));
 const EveryRelease = lazy(() => import("./since/EveryRelease"));
+const StudioPage = lazy(() => import("./studio/StudioPage"));
 const Leaderboard = lazy(() => import("./board/Board"));
+const AgentsPage = lazy(() => import("./agents/AgentsPage"));
+const RouterPage = lazy(() => import("./agents/RouterPage"));
+const EvidencePage = lazy(() => import("./evidence/EvidencePage"));
 
 type Sort = "name" | "mentions" | "source" | "evidence";
 /** Rail order: moving further down it travels "forward", up it "back". */
@@ -173,7 +173,12 @@ function travelDirection(
   return b > a ? "forward" : "back";
 }
 /** Pages with one form, whether the reader asked for Simple or Everything. */
-const onePicture = (v: View) => v === "space" || v === "since" || v === "board";
+const onePicture = (v: View) =>
+  v === "space" ||
+  v === "since" ||
+  v === "board" ||
+  v === "router" ||
+  v === "evidence";
 /** Views without the catalog's ontology sidebar. */
 const instrumentViews: View[] = [
   "dashboard",
@@ -188,6 +193,7 @@ const instrumentViews: View[] = [
   "board",
   "models",
   "monitor",
+  "router",
   "model",
   "lineage",
   "launches",
@@ -256,6 +262,10 @@ const viewTitles: Record<View, [string, string]> = {
   monitor: [
     "Mission control",
     "Plan the work. Inspect the route. Rehearse every dependency.",
+  ],
+  router: [
+    "Score router",
+    "Your scores for every model and kind of work. The best one gets the job, here and on your computer.",
   ],
   space: [
     "Model space",
@@ -410,14 +420,16 @@ function ProductApp() {
       : "dashboard",
   );
   const [post, setPost] = useState(initialParams.get("post") || "");
-  const [depth, setDepth] = useState(() => readDepth(initialParams));
-  // The simple page stands in for the workspace. Pulse studio and a single
-  // post already are one story each; the model space and the hive of every
-  // release are one picture whichever way the reader came.
-  const simple =
-    onePicture(view) || (depth === "simple" && view !== "continuum" && !post);
+  const [depth, setDepth] = useState(() =>
+    readDepth(initialParams, window.location.hash),
+  );
+  // The simple page stands in for the workspace. A single post already is one
+  // story; the model space and the hive of every release are one picture
+  // whichever way the reader came.
+  const simple = onePicture(view) || (depth === "simple" && !post);
   const shown = simple ? "story" : view;
-  const [topic, setTopic] = useState({ view, label: groupOf(view) });
+  /** The menu's open topics; the rail and the drawer share them. */
+  const topics = useTopics(groupOf(view));
   // The identity a Model Card shows; `model=` is shared with Model scores.
   const [cardModel, setCardModel] = useState(
     initialParams.get("view") === "model"
@@ -707,7 +719,14 @@ function ProductApp() {
     }
     if (to.view === "models" && view === "models")
       setModelsRevision((n) => n + 1);
-    go(to.view, "heading", "", undefined, null, to.params && "full");
+    go(
+      to.view,
+      "heading",
+      "",
+      undefined,
+      null,
+      to.params || to.hash ? "full" : undefined,
+    );
     if (to.params)
       withParams((params) => {
         for (const [key, value] of Object.entries(to.params!))
@@ -736,7 +755,13 @@ function ProductApp() {
     else {
       // Inside Pulse studio a chapter opens in place, not at /pulse.
       const chapter = view === "continuum" ? chapterForHref(action.href) : null;
-      if (chapter)
+      if (chapter && simple)
+        openDestination({
+          view: "continuum",
+          label: action.href,
+          hash: `#v=4&act=${chapter.id}`,
+        });
+      else if (chapter)
         document
           .querySelector<HTMLIFrameElement>(".continuum-frame")
           ?.contentWindow?.postMessage(
@@ -838,8 +863,8 @@ function ProductApp() {
   }, [view, post, cardModel, placeRevision]);
   useSlidingIndicator(
     railNavigationRef,
-    '.rail-button:is([aria-current="page"], [aria-current="true"])',
-    `${view}:${topic.view === view ? topic.label : ""}`,
+    '.topic-fold:not([data-shut]) .rail-button:is([aria-current="page"], [aria-current="true"])',
+    `${view}:${[...topics.open]}`,
   );
   const placeKey = `${shown}:${view}:${post}:${view === "model" ? cardModel : ""}`;
   useScrollReveal(mainElement, placeKey);
@@ -877,7 +902,7 @@ function ProductApp() {
         view: restored,
         post: restoredPost,
         model: restoredModel,
-        depth: readDepth(params),
+        depth: readDepth(params, window.location.hash),
       };
       withViewTransition(
         requestPlace(to, () => {
@@ -954,7 +979,8 @@ function ProductApp() {
     history.replaceState(
       null,
       "",
-      `${location.pathname}?${params.toString()}${location.hash}`,
+      // A chapter's place belongs to the full Pulse studio alone.
+      `${location.pathname}?${params.toString()}${view === "continuum" && simple ? "" : location.hash}`,
     );
   }, [filters, view, selected, post, cardModel, depth, placeRevision]);
   useEffect(() => {
@@ -1069,8 +1095,6 @@ function ProductApp() {
       <span className="cs-spinner" aria-hidden="true" /> Loading {placeLabel}
     </p>
   );
-  // One topic is open at a time: the page's own, until another is chosen.
-  const openTopic = topic.view === view ? topic.label : groupOf(view);
   /** A Model Card is reached through Model scores, so that entry stays lit. */
   const currentIn = (id: View) =>
     view === id
@@ -1152,8 +1176,7 @@ function ProductApp() {
                   : []),
               ],
             }))}
-            open={openTopic}
-            onOpen={(label) => setTopic({ view, label })}
+            {...topics}
             current={groupOf(view)}
           />
         </div>
@@ -1246,7 +1269,7 @@ function ProductApp() {
                 )}
               </strong>
             </span>
-            {shown !== "continuum" && !onePicture(view) && !post && (
+            {!onePicture(view) && !post && (
               <div
                 role="group"
                 aria-label="How much to show"
@@ -1351,8 +1374,7 @@ function ProductApp() {
                       : []),
                   ],
                 }))}
-                open={openTopic}
-                onOpen={(label) => setTopic({ view, label })}
+                {...topics}
                 current={groupOf(view)}
               />
               <button
@@ -1552,6 +1574,35 @@ function ProductApp() {
                   titleRef={storyTitleRef}
                   onOpenModel={openModelCard}
                   onOpenScores={() => go("models")}
+                />
+              </Suspense>
+            ) : view === "continuum" && simple ? (
+              <Suspense fallback={loading}>
+                <StudioPage
+                  titleRef={storyTitleRef}
+                  onNavigate={(v) => go(v)}
+                  onFull={() => chooseDepth("full")}
+                />
+              </Suspense>
+            ) : view === "router" ? (
+              <Suspense fallback={loading}>
+                <RouterPage
+                  titleRef={storyTitleRef}
+                  onNavigate={(v) => go(v)}
+                />
+              </Suspense>
+            ) : view === "evidence" ? (
+              <Suspense fallback={loading}>
+                <EvidencePage
+                  titleRef={storyTitleRef}
+                  onNavigate={(v) => go(v)}
+                />
+              </Suspense>
+            ) : simple && view === "monitor" ? (
+              <Suspense fallback={loading}>
+                <AgentsPage
+                  titleRef={storyTitleRef}
+                  onNavigate={(v) => go(v)}
                 />
               </Suspense>
             ) : (
@@ -2378,7 +2429,6 @@ function ProductApp() {
                 }}
               />
             )}
-            {shown === "evidence" && <EvidenceView />}
             {(shown === "lineage" || shown === "launches") && (
               <Suspense fallback={loading}>
                 {shown === "lineage" ? (

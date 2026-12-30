@@ -1,84 +1,37 @@
 /*
- * Every model on one number at a time, three ways at once. A honeycomb over
- * an axis: each cell stands at its number, and choosing another number sends
- * it to its new place. The chosen ones side by side, each number with a strip
- * that shows where they stand among all the others. And the ranking, a ruled
- * list whose rules are the bars. Nothing here scrolls sideways.
+ * Every model on one number at a time, best first. The one in front stands
+ * large beside the list; each line is a bar of cells in the colour of its
+ * camp, and choosing another number sends the lines to their new places. Up
+ * to three can be put side by side, each number with a scale that shows
+ * where they stand among all the others. Nothing here scrolls sideways.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  X,
+} from "lucide-react";
 import { PixelValue } from "../../cosmic/PixelNumber";
 import { prefersReducedMotion } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
-import { stretch, swarmOf } from "./swarm";
+import { rankingOf } from "./ranking";
+import type { DeckItem, DeckMeasure, Ranking } from "./ranking";
 import "./deck.css";
 
-export interface DeckItem {
-  key: string;
-  name: string;
-  maker: string;
-  /** Said under the name when it is chosen. */
-  note?: string;
-  /** Added by the reader: it carries a mark and can be taken out again. */
-  mine?: boolean;
-  /** By measure; a missing number is null, never a zero. */
-  values: Record<string, number | null>;
-  /** What to say where there is no number, by measure. */
-  words?: Record<string, string>;
-  /** Its own page, offered once it is chosen. */
-  url?: string;
-}
-export interface DeckMeasure {
-  id: string;
-  label: string;
-  /** What it measures, in one line. */
-  what: string;
-  say: (value: number) => string;
-  /** Its place on the axis, 0 to 1. */
-  share: (value: number) => number;
-  /** The numbers the axis names. */
-  marks: readonly number[];
-  /** The smallest number comes first. */
-  low?: boolean;
-  /** It counts from zero, so a rule may be drawn as long as it is large. */
-  counts?: boolean;
-  /** What to say when nobody published a number. */
-  none?: string;
-}
+export type { DeckItem, DeckMeasure };
 
-/** Lines to a page. */
+/** Lines at first, and with every press after that. */
+const FIRST = 10;
 const PAGE = 24;
+/** Cells in a bar: with a hundred points, one stands for five. */
+const CELLS = 20;
 const MOST = 3;
+/** More numbers than this are chosen from a list, not from a row of buttons. */
+const ROW = 5;
 const two = (n: number) => String(n).padStart(2, "0");
-
-interface Ranking {
-  /** Best first; whoever has no number stands at the end, without a rank. */
-  order: { item: DeckItem; value: number | null; rank: number | null }[];
-  /** How many have a number. */
-  of: number;
-  axis: ReturnType<typeof stretch>;
-}
-function rankingOf(items: readonly DeckItem[], measure: DeckMeasure): Ranking {
-  const sorted = items
-    .map((item, i) => ({ item, i, value: item.values[measure.id] ?? null }))
-    .sort((a, b) =>
-      a.value === null || b.value === null
-        ? Number(a.value === null) - Number(b.value === null) || a.i - b.i
-        : (measure.low ? a.value - b.value : b.value - a.value) || a.i - b.i,
-    );
-  const values = sorted.flatMap(({ value }) => (value === null ? [] : value));
-  return {
-    // Two with one number share a rank.
-    order: sorted.map(({ item, value }) => ({
-      item,
-      value,
-      rank: value === null ? null : values.indexOf(value) + 1,
-    })),
-    of: values.length,
-    axis: stretch(values.map(measure.share), measure.marks.map(measure.share)),
-  };
-}
 
 /** Lines that change places slide there instead of jumping. */
 function useSlide(list: RefObject<HTMLElement | null>, order: string) {
@@ -93,7 +46,10 @@ function useSlide(list: RefObject<HTMLElement | null>, order: string) {
       now.set(key, line.offsetTop);
       const from = before.get(key);
       const by = from === undefined ? 0 : from - line.offsetTop;
-      if (by && !prefersReducedMotion())
+      if (prefersReducedMotion()) continue;
+      if (from === undefined && before.size)
+        line.animate([{ opacity: 0 }, { opacity: 1 }], 360);
+      if (by)
         line.animate(
           [{ transform: `translateY(${by}px)` }, { transform: "none" }],
           { duration: 520, easing: "cubic-bezier(0.2, 0.9, 0.2, 1)" },
@@ -103,9 +59,33 @@ function useSlide(list: RefObject<HTMLElement | null>, order: string) {
   }, [list, order]);
 }
 
+/** A bar fills when its line first comes into view. */
+function useFill(list: RefObject<HTMLElement | null>, order: string) {
+  useEffect(() => {
+    const eye = new IntersectionObserver((parts) => {
+      for (const { isIntersecting, target } of parts) {
+        if (!isIntersecting) continue;
+        (target as HTMLElement).dataset.full = "";
+        eye.unobserve(target);
+      }
+    });
+    for (const line of list.current?.children ?? [])
+      if (!("full" in (line as HTMLElement).dataset)) eye.observe(line);
+    return () => eye.disconnect();
+  }, [list, order]);
+}
+
+/** The scale of a bar: a lit piece of a row of cells, from and to. */
+const lit = (from: number, to: number) =>
+  ({
+    "--from": `${(from * 100).toFixed(2)}%`,
+    "--rest": `${((1 - to) * 100).toFixed(2)}%`,
+  }) as CSSProperties;
+
 /**
- * One number of the chosen models: a tick for every model that has it, from
- * the first to the last mark of its scale, and theirs tall and in colour.
+ * One number of the chosen models: a small cell for every model that has it,
+ * from the first to the last mark of its scale, and theirs large and in
+ * colour.
  */
 function Strip({
   measure,
@@ -127,15 +107,12 @@ function Strip({
     <div className="deck-strip" data-on={on || undefined}>
       <dt>{measure.label}</dt>
       <dd className="deck-ticks" aria-hidden="true">
-        <svg viewBox="0 0 100 10" preserveAspectRatio="none">
-          <path
-            d={ranking.order
-              .flatMap(({ value }) =>
-                value === null ? [] : `M${at(value)} 3v7`,
-              )
-              .join("")}
-          />
-        </svg>
+        {ranking.order.map(
+          ({ item, value }) =>
+            value !== null && (
+              <s key={item.key} style={{ left: `${at(value)}%` }} />
+            ),
+        )}
         {chosen.map((item, i) => {
           const value = item.values[measure.id] ?? null;
           return (
@@ -143,6 +120,7 @@ function Strip({
               <i
                 key={item.key}
                 data-lane={lane + i}
+                data-tone={item.tone}
                 style={{ left: `${at(value)}%` }}
               />
             )
@@ -178,59 +156,32 @@ export function ModelBoard({
   items,
   measures,
   label,
+  tools,
   onAdd,
   onDrop,
 }: {
   items: readonly DeckItem[];
   measures: readonly DeckMeasure[];
   label: string;
+  /** What else the page lets a reader choose, beside the number. */
+  tools?: ReactNode;
   /** Opens the list of every model. */
   onAdd?: () => void;
   onDrop?: (key: string) => void;
 }) {
-  const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const [wide, setWide] = useState(0);
   const [id, setId] = useState(measures[0].id);
   const [picks, setPicks] = useState<readonly string[]>([]);
-  const [pages, setPages] = useState(1);
+  const [shown, setShown] = useState(FIRST);
   const measure = measures.find((one) => one.id === id) ?? measures[0];
-
-  useLayoutEffect(() => {
-    const el = box.current!;
-    const read = () => setWide(el.clientWidth);
-    read();
-    const watch = new ResizeObserver(read);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, []);
 
   const rankings = useMemo(
     () => new Map(measures.map((one) => [one.id, rankingOf(items, one)])),
     [items, measures],
   );
   const ranking = rankings.get(measure.id)!;
-  const { order, of, axis } = ranking;
-  const swarm = useMemo(
-    () =>
-      swarmOf(
-        items.map((item) => {
-          const value = item.values[measure.id] ?? null;
-          return value === null ? null : axis.of(measure.share(value));
-        }),
-        wide || 360,
-        wide < 560 ? 300 : 380,
-      ),
-    [items, measure, axis, wide],
-  );
-  const marks = measure.marks.flatMap((value) => {
-    const share = axis.of(measure.share(value));
-    return share < -0.001 || share > 1.001 ? [] : { value, share };
-  });
+  const { order, of } = ranking;
   const missing = items.length - of;
-  const best = new Set(
-    order.filter(({ rank }) => rank === 1).map(({ item }) => item.key),
-  );
 
   const picked = picks.flatMap(
     (key) => items.find((item) => item.key === key) ?? [],
@@ -256,102 +207,74 @@ export function ModelBoard({
     );
   }, [items]);
 
-  const lines = order.slice(0, pages * PAGE);
+  const lines = order.slice(0, shown);
   const more = order.length - lines.length;
   const most = Math.max(...order.map(({ value }) => value ?? 0));
-  useSlide(list, lines.map(({ item }) => item.key).join());
+  const keys = lines.map(({ item }) => item.key).join();
+  useSlide(list, keys);
+  useFill(list, keys);
+  const step = (by: number) => {
+    const at = measures.indexOf(measure) + by + measures.length;
+    setId(measures[at % measures.length].id);
+  };
   const single = chosen.length === 1 ? chosen[0] : null;
   const large = single && (single.values[measure.id] ?? null);
 
   return (
     <div className="deck">
-      <div className="deck-measures" role="group" aria-label="Order by">
-        {measures.map(({ id, label }) => (
-          <button
-            key={id}
-            className="cs-hex"
-            aria-pressed={id === measure.id}
-            onClick={() => setId(id)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="deck-tools">
+        {measures.length > ROW ? (
+          <div className="deck-choose" role="group" aria-label="Order by">
+            <button aria-label="The number before" onClick={() => step(-1)}>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <select
+              aria-label="Number"
+              value={measure.id}
+              onChange={(event) => setId(event.target.value)}
+            >
+              {measures.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <button aria-label="The next number" onClick={() => step(1)}>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <div className="deck-measures" role="group" aria-label="Order by">
+            {measures.map(({ id, label }) => (
+              <button
+                key={id}
+                className="cs-hex"
+                aria-pressed={id === measure.id}
+                onClick={() => setId(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {tools}
       </div>
+      <p className="deck-what" role="status">
+        {measure.what}
+        {missing > 0 &&
+          ` ${missing} ${missing === 1 ? "has" : "have"} no number.`}
+      </p>
       <div className="deck-board">
         <div className="deck-look">
-          <figure className="deck-figure">
-            {/* The list beside it says and does the same, line by line. */}
-            <div className="deck-plot" ref={box} aria-hidden="true">
-              <ul
-                className="deck-comb"
-                style={
-                  {
-                    height: swarm.foot,
-                    "--span": `${swarm.cell.toFixed(1)}px`,
-                    "--high": `${swarm.high.toFixed(1)}px`,
-                  } as CSSProperties
-                }
-              >
-                {items.map((item, i) => {
-                  const spot = swarm.spots[i];
-                  return (
-                    <li
-                      key={item.key}
-                      data-away={!spot || undefined}
-                      style={
-                        spot
-                          ? ({
-                              "--x": `${spot.x.toFixed(1)}px`,
-                              "--y": `${spot.y.toFixed(1)}px`,
-                              "--i": i % 24,
-                            } as CSSProperties)
-                          : undefined
-                      }
-                    >
-                      <button
-                        className="deck-cell"
-                        tabIndex={-1}
-                        title={`${item.name}, ${item.maker}`}
-                        data-best={best.has(item.key) || undefined}
-                        data-lane={lane(item.key)}
-                        onClick={() => pick(item.key)}
-                      >
-                        <CompanyMark
-                          provider={item.maker}
-                          size={Math.round(swarm.cell * 0.4)}
-                        />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="deck-axis">
-                {marks.map(({ value, share }) => (
-                  <span
-                    key={value}
-                    style={{ left: swarm.along(share) }}
-                    data-end={
-                      share > 0.93 ? "right" : share < 0.07 ? "left" : undefined
-                    }
-                  >
-                    {measure.say(value)}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <figcaption role="status">
-              {measure.what}
-              {missing > 0 &&
-                ` ${missing} ${missing === 1 ? "has" : "have"} no number.`}
-            </figcaption>
-          </figure>
-
           {chosen.length > 0 && (
             <section className="deck-side" aria-label="Side by side">
               <ul className="deck-heads">
                 {chosen.map((item, i) => (
-                  <li key={item.key} data-lane={i}>
-                    <span>
+                  <li key={item.key} data-lane={i} data-tone={item.tone}>
+                    <span className="rank-mark">
+                      <CompanyMark provider={item.maker} size={30} />
+                    </span>
+                    <span className="deck-who-is">
                       <strong>{item.name}</strong>
                       <small>
                         {item.note ?? item.maker}
@@ -390,8 +313,8 @@ export function ModelBoard({
                 <p className="deck-focus-number">
                   <PixelValue>{measure.say(large)}</PixelValue>
                   <span>
-                    {measure.label}, {order.find((o) => o.item === single)?.rank}{" "}
-                    of {of}
+                    {measure.label}. Place{" "}
+                    {order.find((one) => one.item === single)?.rank} of {of}
                   </span>
                 </p>
               )}
@@ -421,8 +344,13 @@ export function ModelBoard({
             ref={list}
             aria-label={`${label}, ${measure.label}, best first`}
           >
-            {lines.map(({ item, value, rank }) => {
+            {lines.map(({ item, value, rank }, i) => {
               const own = lane(item.key);
+              // What does not count from zero has a place, not a length.
+              const place =
+                value === null
+                  ? null
+                  : Math.min(CELLS - 1, Math.floor(measure.share(value) * CELLS));
               return (
                 <li
                   key={item.key}
@@ -430,21 +358,17 @@ export function ModelBoard({
                   data-first={rank === 1 || undefined}
                   data-none={value === null || undefined}
                   data-lane={own}
-                  style={
-                    {
-                      "--share":
-                        measure.counts && value !== null && most > 0
-                          ? value / most
-                          : 0,
-                    } as CSSProperties
-                  }
+                  data-tone={item.tone}
+                  style={{ "--i": i % FIRST } as CSSProperties}
                 >
                   <button
                     aria-pressed={own !== undefined}
                     onClick={() => pick(item.key)}
                   >
                     <i>{rank ? two(rank) : ""}</i>
-                    <CompanyMark provider={item.maker} size={20} />
+                    <span className="rank-mark">
+                      <CompanyMark provider={item.maker} size={18} />
+                    </span>
                     <span className="rank-name">
                       {item.name}
                       {item.mine && (
@@ -452,6 +376,17 @@ export function ModelBoard({
                       )}
                       <small>{item.maker}</small>
                     </span>
+                    <span
+                      className="rank-bar"
+                      aria-hidden="true"
+                      style={
+                        place === null
+                          ? lit(0, 0)
+                          : measure.counts
+                            ? lit(0, most > 0 ? value! / (measure.full ?? most) : 0)
+                            : lit(place / CELLS, (place + 1) / CELLS)
+                      }
+                    />
                     <b>
                       {value === null
                         ? (item.words?.[measure.id] ??
@@ -482,7 +417,7 @@ export function ModelBoard({
             {more > 0 && (
               <button
                 className="cs-button deck-more"
-                onClick={() => setPages(pages + 1)}
+                onClick={() => setShown(shown + PAGE)}
               >
                 Show {Math.min(PAGE, more)} more
               </button>

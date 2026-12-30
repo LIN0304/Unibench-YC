@@ -152,14 +152,16 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
     name: "Workspace navigation",
     exact: true,
   });
-  /** What a topic holds: one is open at a time, so each is opened in turn. */
+  /** What a topic holds: a folder that is opened where it is closed. */
   const inTopic = async (label: string) => {
     const folder = rail.getByRole("button", { name: label, exact: true });
     if ((await folder.getAttribute("aria-expanded")) !== "true")
       await folder.click();
     await expect(folder).toHaveAttribute("aria-expanded", "true");
     return rail
-      .locator(".rail-group[data-open] button.rail-button .rail-label")
+      .locator(".rail-group[data-open]")
+      .filter({ has: page.getByRole("button", { name: label, exact: true }) })
+      .locator("button.rail-button .rail-label")
       .allTextContents();
   };
   expect(await inTopic("Discover")).toEqual([

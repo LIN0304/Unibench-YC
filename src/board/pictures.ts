@@ -7,7 +7,7 @@
 import { heat } from "../lib/crystal";
 import { HOMES, inkOf } from "../lib/makers";
 import { AXIS, CREAM, MUTED, RULE, STRONG, TEXT } from "../pulse/pen";
-import type { Pen } from "../pulse/pen";
+import type { Label, Picture as Drawn, Told as Said } from "../pulse/CellStage";
 import { MARKS, Sheet, clamp, rgbOf, span } from "../pulse/sheet";
 import type { Rgb } from "../pulse/sheet";
 import {
@@ -25,36 +25,12 @@ import {
 } from "./facts";
 import type { Asked, PictureId, SpaceModel } from "./facts";
 
-export interface Label {
-  /** The same name in two pictures is one label: it moves. */
-  id: string;
-  x: number;
-  y: number;
-  text: string;
-  /** A second, quieter part. */
-  sub?: string;
-  maker?: string;
-  align?: "left" | "center" | "right";
-  /** Its room; longer words end in an ellipsis. */
-  wide?: number;
-  look?: "name" | "stack" | "quiet" | "icon" | "corner" | "figure";
-  dim?: boolean;
-}
-export interface Told {
-  title: string;
+export interface Told extends Said {
   maker: string;
-  lines: string[];
   /** The models it is about: their pages and their duel are one press away. */
   models: SpaceModel[];
 }
-export interface Picture {
-  h: number;
-  sheet: Sheet;
-  labels: Label[];
-  /** Ruled under the cells, and written over them. */
-  under?: (pen: Pen, v: number, c: number, held: number | null) => void;
-  over?: (pen: Pen, v: number, c: number, held: number | null) => void;
-  tell: (mark: number) => Told | null;
+export interface Picture extends Drawn<Told> {
   key: { text: string; ramp?: [string, string]; inks?: boolean };
 }
 export interface Ask extends Asked {

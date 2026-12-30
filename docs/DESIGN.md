@@ -19,7 +19,7 @@ One product, five surfaces, and one name for each:
 | **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
 | **Front door** | What the site does in one look, then the same 254 models from score to price to source. | `/` |
 | **Frontier Pulse** | How AI got better and how we know, in one scroll. | `/pulse` |
-| **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
+| **Pulse studio** | Eight questions about AI, each with a picture to play with. Its first form, one score followed through eight chapters, stands under *Everything*. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
 | **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
 | **Model Card** | One identity's reported results, with every source, unit and missing value kept. | `/dashboard?view=model&model=<id>` |
@@ -250,7 +250,7 @@ The accent is the dashboard's LOCK (`docs/COSMIC.md`): cream, always with a shap
 
 ## Navigation and composition
 
-The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search; inside Pulse studio it finds evidence in the story.
+The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Each group is a folder: it opens when it is pressed and stays open until it is pressed again, on every page and after a reload; opening one never closes another. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search; inside Pulse studio it finds evidence in the story.
 
 Each workspace change and each journal post is a browser history entry, so Back returns to where the reader came from. Views cross-fade with the View Transitions API where supported, and the page returns to the top.
 
@@ -342,17 +342,57 @@ Nothing in the product is dragged sideways to be read: a choice moves the pictur
 
 ### The model space
 
-One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one mark, and it stays the same mark from the first screen to the last: from a city of plates, stacked by quarter in its maker's row, to a score chart, a room with three axes, the price wall, the facts wall and a lane for each of ten tests. A new one wears its maker's mark. At the last stop you choose the axes and turn the room.
+Two rooms and five charts (`src/space/`, `?view=space`). A model is one cell in all of them.
 
-- **Several facts at once, one scale each.** Position carries three numbers, brightness the chosen dates, a hollow mark open weights, cream the reader's own pick. Every axis has its own scale and its own wall; two numbers never share one.
-- **A chart is a room seen from the front.** `acts.ts` gives each stop its axes and a place to stand; `layout.ts` turns them into positions; `world.ts` carries marks, walls, ticks and names between stops. Square to a wall the camera flattens (`fovAt`), so gridlines can be trusted.
-- **The words come from the data.** Headlines are counted when the page loads, and `tests/space.test.ts` counts them again another way.
-- **A missing number has a place, never a value.** Without a price a mark waits on a shelf marked *No price*; without the score on the upright axis it is left out.
-- **The same dates everywhere.** The page opens on the last 60 days by the rule above. The chosen range takes 62% of a date axis, and a dashed line says where the scale changes.
-- **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page keeps its table.
-- **Small.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js.
+- **A city to turn in the hand.** Every model stands in its maker's street, stacked by date, closed models on one side and open ones on the other. It turns all the way round and stays where it is left; the walls that stand are always the two behind the models (`world.ts`).
+- **Five charts, one question each**, on the pinned stage below: the best score so far in each camp, how far the open camp is behind, what a score costs, who knows and who only guesses, who wins each test. Two colours, orange for closed and blue for open, few names, large numbers (`charts.ts`).
+- **A room of the reader's own**, with any three facts as its sides (`layout.ts`), and under it the same numbers as a list, best first (`ModelBoard`).
+- **The words come from the data.** Headlines are counted when the page loads (`acts.ts`), and `tests/space.test.ts` counts them again another way.
+- **A missing number has a place, never a value.** Without a price a cell waits on a shelf marked *No price*.
+- **The same dates everywhere.** The page opens on the last 60 days by the rule above. Where our lists have hardly a model that new, it shows the newest 60 days they have, and says so.
+- **It rests.** The rooms draw only while something moves. Without WebGL the page keeps its charts' words and its list.
 
 The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `scripts/build-independent.mjs` rebuilds it. Vals AI and ARC Prize do not allow that, so the page only links to them.
+
+### One stage for a tale
+
+Model space, Pulse studio, the Agent monitor and Evidence tell what they have to tell on one pinned stage (`src/pulse/TaleStage.tsx`): a headline, a line, one picture, and a fuse of segments that fills with the scroll and is pressed to jump. The cells of a picture fly into the next (`src/pulse/player.ts`).
+
+- **The title is the finding**, counted from the numbers under it. One line says what a cell is.
+- **Another question needs another picture.** No two pictures of a page share a form or their facts; what a second picture would only repeat is left out.
+- **What can be chosen is chosen right there**, in capsules or a list under the words. A scroll never changes a choice.
+- **It fits.** Each picture is laid out for the room it gets, from a phone of 320 px and a phone on its side to a wide screen: no name on another, no name cut (`tests/written.ts` reads what each picture writes, at seven sizes).
+
+### Pulse studio
+
+Eight questions (`src/studio/`), each with facts of its own (`facts.ts`) and a form of its own (`pictures.ts`):
+
+| Question | Picture |
+| --- | --- |
+| Which company is overdue? | A pulse line for each, a spike for each launch |
+| On which day does AI come out? | A rose of weekdays, one cell for each launch |
+| What do the small words in a name mean? | A tally of the words |
+| How many answers were wrong? | One sheet of 1,443 questions; the wrong ones fall out |
+| Is first place skill or luck? | Two piles of 120 more tries |
+| How much text does a dollar buy? | A wall of pages, with a step where each model stops |
+| How long does a model live? | A line from its first day to its last |
+| Who did better? | Two hives, turned over after the reader's guess |
+
+- **A simulation says so.** The 120 tries are drawn from the margin of error printed with each score, and the picture says *Simulated*. Which exact questions a model got wrong is not published; the cells that fall are as many, not the same ones.
+- **Days without a launch** are counted to the reader's own day while the live list answers, and otherwise to the day our own list was read.
+- `data/history/lives.json` (from `scripts/build-lives.py`) holds the models with a confirmed last day, each with its source.
+
+### The Agent monitor and the Score router
+
+`?view=monitor` (`src/agents/`) shows one job done by several agents, three ways: as lines with a stop for each step, as cells by what was done, and side by side against one alone. A company's mark rides the line of the agent that uses its model. The first thing shown is a **rehearsal** and is called that: who gets a step follows the real scores, how much each step does is made up. A real run, on the owner's own computer, draws the same pictures from what really happened.
+
+- **It waits for the reader.** One station is theirs; nothing passes it without *Approve*. In a real run too.
+- **A failure stays in the picture**, as a red cell with a cross.
+- `?view=router` is the back office: the owner's scores decide who gets which kind of work, and the streams at the top move as they are set. How it runs is in [Run UniBench on your own computer](LOCAL.md).
+
+### Evidence
+
+Four pictures (`src/evidence/`): how each test was checked, one number followed back to its page, which tests have a score at all, and what to keep in mind. The whole method, word for word, stands folded under them.
 
 ### The joint grammar
 
@@ -413,6 +453,7 @@ The [Frontier Pulse](#frontier-pulse) section gives the timings.
 
 | Moment                      | Treatment                                                               |
 | --------------------------- | ----------------------------------------------------------------------- |
+| Pressing a button or a link | It gives way under the finger, a flat light opens from the point it was touched, and it springs back when it is let go (`src/cosmic/press.ts`). It moves `scale` alone and nothing with reduced motion |
 | Changing workspace          | The page travels the way the rail runs: moving further down lifts the old page away and raises the new one 16px from below, returning reverses it, and the page title wipes in. One amber indicator glides down the rail to the new workspace. The view transition is the page's only arrival; nothing blurs or re-spaces its letters |
 | Scrolling to a section      | Each kind of block arrives once, in its own way: metric cards lift, section headings wipe up, paired columns slide in from their own side, charts and figures fade in, card grids cascade and panels rise. Charts start drawing only when revealed |
 | Scrolling a page            | A 2px line under the top bar tracks the page, and the page header recedes as the page moves on |
@@ -480,7 +521,10 @@ src/
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
   story/                          The simple pages and essays: one pinned picture (Picture.tsx, flown by pulse/player.ts), its figures, and a hook per page
-  space/                          The model space: data, stops, layouts, the WebGL2 painter and the world that moves
+  space/                          The model space: data, its five charts, the rooms and the WebGL2 painter
+  studio/                         Pulse studio: eight questions, their facts and pictures
+  agents/                         Agent monitor and Score router: the rule, a job as a play, its pictures, the panel that runs it
+  evidence/                       Evidence: its counts and four pictures
   lib/
     depth.ts                      Simple or Everything: the address, then the reader's last choice
     cohort.ts                     Cell states, competition ranks, scales, nice ticks and the joint grammar

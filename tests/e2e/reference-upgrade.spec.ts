@@ -61,7 +61,19 @@ async function open(
     await page.evaluate(
       () => (document.documentElement.dataset.theme = "light"),
     );
+  if (view === "evidence") await unfold(page);
   return errors;
+}
+
+/** Evidence keeps its long words folded under its pictures: opens them all. */
+async function unfold(page: Page) {
+  const folds = page.locator(".evidence-workspace > details");
+  await expect(folds).toHaveCount(4);
+  for (const fold of await folds.all()) {
+    await expect(fold).not.toHaveAttribute("open", "");
+    await fold.locator(":scope > summary").click();
+    await expect(fold).toHaveAttribute("open", "");
+  }
 }
 
 /** Asks the page's own modules (served by Vite), so expectations are derived. */
@@ -1309,7 +1321,7 @@ test("reference views use amber only for place, selection and focus", async ({
           ? page.locator(".ontology-children button").first()
           : view === "sources"
             ? page.locator(".source-card a").first()
-            : page.locator(".limitation summary").first();
+            : page.locator(".evidence-workspace > details > summary").first();
       await hoverTarget.hover();
       await page.waitForTimeout(200);
       expect(

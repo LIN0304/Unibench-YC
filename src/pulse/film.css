@@ -93,9 +93,6 @@ body:has(> #root > .film) {
 .film .front-button svg {
   flex: none;
 }
-.film .front-button:active {
-  transform: scale(0.97);
-}
 
 /* ---- The bar on top ---------------------------------------------------- */
 .film-top {

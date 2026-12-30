@@ -16,6 +16,7 @@ import {
   Scan,
   Share2,
   ShieldCheck,
+  SlidersHorizontal,
   Trophy,
   Workflow,
 } from "lucide-react";
@@ -36,6 +37,7 @@ export const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "space", label: "Model space", icon: Box },
   { id: "models", label: "Model scores", icon: Orbit },
   { id: "monitor", label: "Agent monitor", icon: Workflow },
+  { id: "router", label: "Score router", icon: SlidersHorizontal },
   { id: "explore", label: "Benchmark catalog", icon: Network },
   { id: "lineage", label: "Benchmark graph", icon: Share2 },
   { id: "ontology", label: "Ontology", icon: Layers3 },
@@ -65,6 +67,9 @@ export const navigationGroups: { label: string; ids: View[] }[] = [
     label: "Research",
     ids: ["reviews", "explore", "lineage", "compare", "ontology", "releases"],
   },
-  { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
+  {
+    label: "Operations",
+    ids: ["live", "monitor", "router", "sources", "evidence"],
+  },
   { label: "Learn", ids: ["journal"] },
 ];

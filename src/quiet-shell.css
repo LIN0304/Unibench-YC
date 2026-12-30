@@ -29,3 +29,10 @@
     display: none;
   }
 }
+
+/* The narrowest phones: the two depths stand clear of the mark. */
+@media (max-width: 359.9px) {
+  .design-v2 .topbar-actions .cs-tab {
+    padding-inline: 9px;
+  }
+}

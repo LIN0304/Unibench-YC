@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "kinds": [
+    {
+      "id": "plan",
+      "name": "Plan",
+      "what": "Split a job into steps and decide the order.",
+      "test": "learning"
+    },
+    {
+      "id": "find",
+      "name": "Find",
+      "what": "Look things up and get the facts right.",
+      "test": "facts"
+    },
+    {
+      "id": "count",
+      "name": "Count",
+      "what": "Numbers, prices and sums.",
+      "test": "maths"
+    },
+    {
+      "id": "build",
+      "name": "Build",
+      "what": "Write code that runs.",
+      "test": "program"
+    },
+    {
+      "id": "look",
+      "name": "Look",
+      "what": "Read pictures, screens and layouts.",
+      "test": "furniture"
+    },
+    {
+      "id": "write",
+      "name": "Write",
+      "what": "Put it into plain words."
+    },
+    {
+      "id": "check",
+      "name": "Check",
+      "what": "Find what is wrong before you do."
+    }
+  ],
+  "models": [
+    {
+      "id": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "maker": "Anthropic",
+      "runner": "claude",
+      "model": "claude-fable-5-2"
+    },
+    {
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "maker": "Anthropic",
+      "runner": "claude",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "maker": "Anthropic",
+      "runner": "claude",
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra",
+      "maker": "OpenAI",
+      "runner": "codex",
+      "model": ""
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol",
+      "maker": "OpenAI",
+      "runner": "codex",
+      "model": ""
+    },
+    {
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "maker": "Google",
+      "runner": "api",
+      "model": ""
+    },
+    {
+      "id": "kimi-k3-1-pro",
+      "name": "Kimi K3.1 Pro",
+      "maker": "Moonshot AI",
+      "runner": "api",
+      "model": ""
+    },
+    {
+      "id": "glm-5-4",
+      "name": "GLM-5.4",
+      "maker": "Z.ai",
+      "runner": "api",
+      "model": ""
+    }
+  ],
+  "api": {
+    "Anthropic": {
+      "url": "https://api.anthropic.com",
+      "format": "anthropic",
+      "key": "ANTHROPIC_API_KEY"
+    },
+    "OpenAI": {
+      "url": "https://api.openai.com/v1",
+      "format": "openai",
+      "key": "OPENAI_API_KEY"
+    },
+    "Google": {
+      "url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "format": "openai",
+      "key": "GEMINI_API_KEY"
+    },
+    "Moonshot AI": {
+      "url": "https://api.moonshot.ai/v1",
+      "format": "openai",
+      "key": "MOONSHOT_API_KEY"
+    },
+    "Z.ai": {
+      "url": "https://api.z.ai/api/paas/v4",
+      "format": "openai",
+      "key": "ZAI_API_KEY"
+    }
+  },
+  "tasks": [
+    {
+      "id": "report",
+      "name": "Write a report",
+      "goal": "Which AI model should our support desk use? One page.",
+      "agents": [
+        { "id": "lead", "name": "Lead" },
+        { "id": "finder", "name": "Finder" },
+        { "id": "counter", "name": "Counter" },
+        { "id": "checker", "name": "Checker" }
+      ],
+      "steps": [
+        {
+          "id": "plan",
+          "title": "Plan the work",
+          "agent": "lead",
+          "kind": "plan",
+          "after": [],
+          "do": "Split the goal into what has to be found out, what has to be worked out and what the page must say. A short list for each.",
+          "acts": "trtt"
+        },
+        {
+          "id": "facts",
+          "title": "Find the facts",
+          "agent": "finder",
+          "kind": "find",
+          "after": ["plan"],
+          "do": "Find the facts the plan asks for. Give a source for each one, and say what you could not find.",
+          "acts": "ssrsrrssrrt"
+        },
+        {
+          "id": "numbers",
+          "title": "Work out the numbers",
+          "agent": "counter",
+          "kind": "count",
+          "after": ["plan"],
+          "do": "Work out every number the plan asks for. Show the sum behind each one.",
+          "acts": "trxxrxt"
+        },
+        {
+          "id": "draft",
+          "title": "Write the page",
+          "agent": "lead",
+          "kind": "write",
+          "after": ["facts", "numbers"],
+          "do": "Write the page from the facts and the numbers you were handed. Plain words, the answer first.",
+          "acts": "rtwwwtww"
+        },
+        {
+          "id": "check",
+          "title": "Check every claim",
+          "agent": "checker",
+          "kind": "check",
+          "after": ["draft"],
+          "do": "Check every claim and number on the page against the facts and sums. List what is wrong or has no source.",
+          "acts": "rrsrxrst"
+        },
+        {
+          "id": "correct",
+          "title": "Correct the page",
+          "agent": "lead",
+          "kind": "write",
+          "after": ["check"],
+          "do": "Correct everything the check found. Give the whole page.",
+          "acts": "rwwtw"
+        },
+        {
+          "id": "you",
+          "title": "You sign it off",
+          "agent": "you",
+          "after": ["correct"]
+        },
+        {
+          "id": "deliver",
+          "title": "Hand it over",
+          "agent": "lead",
+          "kind": "write",
+          "after": ["you"],
+          "do": "Give the final page and nothing else.",
+          "acts": "ww"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "name": "Build a page",
+      "goal": "A web page that shows today's weather, big enough to read from the sofa.",
+      "agents": [
+        { "id": "lead", "name": "Lead" },
+        { "id": "eyes", "name": "Eyes" },
+        { "id": "builder", "name": "Builder" },
+        { "id": "checker", "name": "Checker" }
+      ],
+      "steps": [
+        {
+          "id": "plan",
+          "title": "Plan the page",
+          "agent": "lead",
+          "kind": "plan",
+          "after": [],
+          "do": "Say what the page must do, what it needs and what it leaves out. Name the files.",
+          "acts": "trtt"
+        },
+        {
+          "id": "layout",
+          "title": "Lay it out",
+          "agent": "eyes",
+          "kind": "look",
+          "after": ["plan"],
+          "do": "Decide the layout, the sizes and the colours. Say how it looks on a phone.",
+          "acts": "rrtwt"
+        },
+        {
+          "id": "code",
+          "title": "Write the code",
+          "agent": "builder",
+          "kind": "build",
+          "after": ["plan"],
+          "do": "Write the page the plan describes. It must run as it is.",
+          "acts": "rwwxwwxwwxww"
+        },
+        {
+          "id": "test",
+          "title": "Test it",
+          "agent": "checker",
+          "kind": "check",
+          "after": ["layout", "code"],
+          "do": "Run it, press everything, and compare it with the layout. List what is broken.",
+          "acts": "xrxfrft"
+        },
+        {
+          "id": "repair",
+          "title": "Fix what broke",
+          "agent": "builder",
+          "kind": "build",
+          "after": ["test"],
+          "do": "Fix everything on the list and say what you changed.",
+          "acts": "rwxwwx"
+        },
+        {
+          "id": "phone",
+          "title": "Look at it on a phone",
+          "agent": "eyes",
+          "kind": "look",
+          "after": ["repair"],
+          "do": "Look at the page at the size of a phone. Say what still looks wrong.",
+          "acts": "xrrt"
+        },
+        {
+          "id": "you",
+          "title": "You sign it off",
+          "agent": "you",
+          "after": ["phone"]
+        },
+        {
+          "id": "deliver",
+          "title": "Hand it over",
+          "agent": "lead",
+          "kind": "write",
+          "after": ["you"],
+          "do": "Say in five lines what was built, how to open it and what is left.",
+          "acts": "rww"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "name": "Fix a bug",
+      "goal": "People are logged out every hour. Find out why and fix it.",
+      "agents": [
+        { "id": "lead", "name": "Lead" },
+        { "id": "finder", "name": "Finder" },
+        { "id": "checker", "name": "Checker" },
+        { "id": "builder", "name": "Builder" }
+      ],
+      "steps": [
+        {
+          "id": "plan",
+          "title": "Read the report",
+          "agent": "lead",
+          "kind": "plan",
+          "after": [],
+          "do": "Say what goes wrong, for whom and since when. List where the cause could be.",
+          "acts": "rrtt"
+        },
+        {
+          "id": "cause",
+          "title": "Trace the cause",
+          "agent": "finder",
+          "kind": "find",
+          "after": ["plan"],
+          "do": "Read the code and find the cause. Name the file and the line.",
+          "acts": "rrrxrrrxrt"
+        },
+        {
+          "id": "repeat",
+          "title": "Make it happen again",
+          "agent": "checker",
+          "kind": "check",
+          "after": ["plan"],
+          "do": "Write a small test that shows the bug. It must fail now.",
+          "acts": "rwxwxf"
+        },
+        {
+          "id": "patch",
+          "title": "Write the fix",
+          "agent": "builder",
+          "kind": "build",
+          "after": ["cause", "repeat"],
+          "do": "Fix the cause, not the symptom. As few lines as it takes.",
+          "acts": "rrwwxwx"
+        },
+        {
+          "id": "test",
+          "title": "Run every test",
+          "agent": "checker",
+          "kind": "check",
+          "after": ["patch"],
+          "do": "Run the new test and all the others. Say what fails.",
+          "acts": "xxxxrxxt"
+        },
+        {
+          "id": "you",
+          "title": "You sign it off",
+          "agent": "you",
+          "after": ["test"]
+        },
+        {
+          "id": "deliver",
+          "title": "Write it up",
+          "agent": "lead",
+          "kind": "write",
+          "after": ["you"],
+          "do": "Say in five lines what was wrong, what changed and how it was tested.",
+          "acts": "rww"
+        }
+      ]
+    }
+  ]
+}

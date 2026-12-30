@@ -64,6 +64,12 @@ const BUDGET = {
     solid: 8,
     // The Leaderboard: six pictures and their words; its cells are the film's.
     Board: 16,
+    // The pages told on one pinned stage, and the stage itself.
+    TaleStage: 6,
+    StudioPage: 13,
+    AgentsPage: 12,
+    RouterPage: 8,
+    EvidencePage: 8,
     "cosmic-field": 14,
     "cosmic-forge": 120,
   },

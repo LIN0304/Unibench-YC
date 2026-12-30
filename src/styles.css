@@ -597,9 +597,6 @@ input[type="checkbox"] {
   background: var(--surface-hover);
   border-color: var(--muted);
 }
-.button:active {
-  transform: translateY(1px);
-}
 .button.primary {
   background: var(--text-strong);
   color: var(--surface);

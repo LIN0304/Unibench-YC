@@ -1,0 +1,87 @@
+[
+  {
+    "name": "no scores: the public test",
+    "kind": "build",
+    "source": "public",
+    "order": [
+      "claude-fable-5-2",
+      "gpt-6-2-sol",
+      "gemini-4-neon"
+    ]
+  },
+  {
+    "name": "a tie goes to the cheaper one",
+    "kind": "plan",
+    "source": "public",
+    "order": [
+      "claude-opus-5-6",
+      "gpt-6-3-astra"
+    ]
+  },
+  {
+    "name": "nobody measured: the lead",
+    "kind": "write",
+    "source": "lead",
+    "order": [
+      "claude-opus-5-6"
+    ]
+  },
+  {
+    "name": "the owner names the lead",
+    "kind": "check",
+    "lead": "glm-5-4",
+    "source": "lead",
+    "order": [
+      "glm-5-4"
+    ]
+  },
+  {
+    "name": "the owner's score outranks the test",
+    "kind": "build",
+    "scores": {
+      "glm-5-4": {
+        "build": 10
+      }
+    },
+    "source": "yours",
+    "order": [
+      "glm-5-4"
+    ]
+  },
+  {
+    "name": "off is out",
+    "kind": "build",
+    "off": [
+      "claude-fable-5-2"
+    ],
+    "source": "public",
+    "order": [
+      "gpt-6-2-sol"
+    ]
+  },
+  {
+    "name": "good enough and cheap",
+    "kind": "build",
+    "rule": {
+      "mode": "value",
+      "within": 5
+    },
+    "scores": {
+      "claude-fable-5-2": {
+        "build": 95
+      },
+      "claude-sonnet-5-6": {
+        "build": 92
+      },
+      "claude-opus-5-6": {
+        "build": 80
+      }
+    },
+    "source": "yours",
+    "order": [
+      "claude-sonnet-5-6",
+      "claude-fable-5-2",
+      "claude-opus-5-6"
+    ]
+  }
+]

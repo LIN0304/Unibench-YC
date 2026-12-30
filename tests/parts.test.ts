@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { inkOf } from "../src/agents/pictures";
+import { YOU } from "../src/agents/play";
+import { proofs, whys } from "../src/evidence/facts";
 import { PARTS, PART_OWN, PART_REST } from "../src/lib/inks";
+import { campInk } from "../src/space/data";
+import { BLUE, EMBER } from "../src/studio/pictures";
 
 // The colours of the parts of a whole (src/lib/inks.ts): the Sources bar, the
 // companies side by side, the reports of one matrix. Unlike the rest of the
@@ -84,6 +89,27 @@ describe("the colours of parts", () => {
           deltaE(a, b, SIGHT[sight]),
           `${sight} ${a} ${b}`,
         ).toBeGreaterThan(8);
+    }
+  });
+
+  // Colours that stand anywhere beside each other, not only next to the last.
+  it.each([
+    ["the two camps", Object.values(campInk)],
+    ["the two sides of a duel", [EMBER, BLUE]],
+    ["the agents and the reader", [0, 1, 2, 3, YOU].map(inkOf)],
+    ["what a limit is about", whys.map(({ ink }) => ink)],
+    ["how sure we are", proofs.map(({ ink }) => ink)],
+  ])("keep %s apart, whichever two meet", (_, inks) => {
+    for (const [i, a] of inks.entries()) {
+      expect(contrast(a, PANEL), a).toBeGreaterThanOrEqual(3);
+      for (const b of inks.slice(i + 1)) {
+        expect(deltaE(a, b, SIGHT.usual), `${a} ${b}`).toBeGreaterThan(15);
+        for (const sight of ["protan", "deutan"])
+          expect(
+            deltaE(a, b, SIGHT[sight]),
+            `${sight} ${a} ${b}`,
+          ).toBeGreaterThan(8);
+      }
     }
   });
 });

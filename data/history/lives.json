@@ -1,0 +1,138 @@
+{
+  "checkedAt": "2026-10-21",
+  "lives": [
+    {
+      "name": "Claude Instant",
+      "maker": "Anthropic",
+      "from": "2023-03-14",
+      "to": "2024-11-06",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 2",
+      "maker": "Anthropic",
+      "from": "2023-07-11",
+      "to": "2025-07-21",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 2.1",
+      "maker": "Anthropic",
+      "from": "2023-11-21",
+      "to": "2025-07-21",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 3 Opus",
+      "maker": "Anthropic",
+      "from": "2024-02-29",
+      "to": "2026-01-05",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 3 Sonnet",
+      "maker": "Anthropic",
+      "from": "2024-02-29",
+      "to": "2025-07-21",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 3 Haiku",
+      "maker": "Anthropic",
+      "from": "2024-03-04",
+      "to": "2026-04-20",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 3.5 Sonnet",
+      "maker": "Anthropic",
+      "from": "2024-06-20",
+      "to": "2025-10-28",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 3.5 Haiku",
+      "maker": "Anthropic",
+      "from": "2024-10-22",
+      "to": "2026-02-19",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude 3.7 Sonnet",
+      "maker": "Anthropic",
+      "from": "2025-02-24",
+      "to": "2026-02-19",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "GPT-4.5",
+      "maker": "OpenAI",
+      "from": "2025-02-27",
+      "to": "2025-07-14",
+      "source": "https://community.openai.com/t/gpt-4-5-preview-model-will-be-removed-from-the-api-on-2025-07-14/1230050"
+    },
+    {
+      "name": "Llama 4 Maverick",
+      "maker": "Meta",
+      "from": "2025-04-05",
+      "to": "2026-07-06",
+      "source": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/"
+    },
+    {
+      "name": "Llama 4 Scout",
+      "maker": "Meta",
+      "from": "2025-04-05",
+      "to": "2026-07-06",
+      "source": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/"
+    },
+    {
+      "name": "Grok 3",
+      "maker": "SpaceXSI",
+      "from": "2025-04-09",
+      "to": "2026-05-15",
+      "source": "https://docs.x.ai/developers/migration/may-15-retirement"
+    },
+    {
+      "name": "Claude Opus 4",
+      "maker": "Anthropic",
+      "from": "2025-05-22",
+      "to": "2026-06-15",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Claude Sonnet 4",
+      "maker": "Anthropic",
+      "from": "2025-05-22",
+      "to": "2026-06-15",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Grok 4",
+      "maker": "SpaceXSI",
+      "from": "2025-07-09",
+      "to": "2026-05-15",
+      "source": "https://docs.x.ai/developers/migration/may-15-retirement"
+    },
+    {
+      "name": "Claude Opus 4.1",
+      "maker": "Anthropic",
+      "from": "2025-08-05",
+      "to": "2026-08-05",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "name": "Kimi K2 Thinking",
+      "maker": "Moonshot AI",
+      "from": "2025-11-06",
+      "to": "2026-06-12",
+      "source": "https://tinker-docs.thinkingmachines.ai/tinker/models/"
+    },
+    {
+      "name": "Kimi K2.5",
+      "maker": "Moonshot AI",
+      "from": "2026-01-27",
+      "to": "2026-07-12",
+      "source": "https://tinker-docs.thinkingmachines.ai/tinker/models/"
+    }
+  ]
+}

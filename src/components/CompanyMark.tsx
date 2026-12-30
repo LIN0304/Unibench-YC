@@ -23,8 +23,7 @@ const marks: Record<string, string> = {
   OpenAI: "openai",
   Perplexity: "perplexity",
   "Sakana AI": "sakana",
-  // No mark of its own yet under this name: Grok's stands for it.
-  SpaceXSI: "grok",
+  SpaceXSI: "spacexsi",
   StepFun: "stepfun",
   Tencent: "tencent",
   Upstage: "upstage",

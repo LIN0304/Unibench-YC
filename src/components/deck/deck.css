@@ -62,176 +62,87 @@
   color: var(--muted);
   font: 400 15px/1.45 var(--font-prose);
 }
+.deck-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+}
+/* One number at a time: the one before, the list, the next. */
+.deck-choose {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round);
+  background: var(--surface);
+}
+.deck-choose button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  background: none;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+:root:root:root .deck-choose select {
+  min-width: 164px;
+  min-height: 46px;
+  padding: 0 30px 0 6px;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-strong);
+  font: 560 16px/1.2 var(--font-prose);
+}
+/* One edge round all three; the list has its own only while it is held. */
+:root:root:root .deck-choose select:not(:focus-visible) {
+  --kit-edge: transparent;
+  --kit-face: transparent;
+}
 
-/* ---- The honeycomb over its axis ------------------------------------------ */
+.deck .deck-tools > [role="group"]:not(.deck-choose, .deck-measures) button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+/* ---- Cells ---------------------------------------------------------------- */
+/* One cut cell, lit from the upper left, in each camp's colour and unlit. */
+.deck {
+  --cell-closed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop stop-color='%23ff8f3f'/%3E%3Cstop offset='1' stop-color='%23f26a1b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 .4 19.2 5.7v10.6L10 21.6.8 16.3V5.7z'/%3E%3Cpath fill='rgb(120 40 4 / .38)' d='M10 11 19.2 5.7v10.6L10 21.6z'/%3E%3Cpath fill='rgb(255 214 170 / .34)' d='M10 .4 19.2 5.7 10 11 .8 5.7z'/%3E%3Cpath fill='none' stroke='%23ffd9b4' stroke-width='.9' d='M.8 5.7 10 .4l9.2 5.3'/%3E%3C/svg%3E");
+  --cell-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop stop-color='%233cc4e8'/%3E%3Cstop offset='1' stop-color='%231794ba'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 .4 19.2 5.7v10.6L10 21.6.8 16.3V5.7z'/%3E%3Cpath fill='rgb(4 58 84 / .4)' d='M10 11 19.2 5.7v10.6L10 21.6z'/%3E%3Cpath fill='rgb(214 246 255 / .34)' d='M10 .4 19.2 5.7 10 11 .8 5.7z'/%3E%3Cpath fill='none' stroke='%23c9f2ff' stroke-width='.9' d='M.8 5.7 10 .4l9.2 5.3'/%3E%3C/svg%3E");
+  --cell-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop stop-color='%23241c16'/%3E%3Cstop offset='1' stop-color='%231a1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 .4 19.2 5.7v10.6L10 21.6.8 16.3V5.7z'/%3E%3Cpath fill='rgb(0 0 0 / .3)' d='M10 11 19.2 5.7v10.6L10 21.6z'/%3E%3Cpath fill='rgb(255 240 224 / .05)' d='M10 .4 19.2 5.7 10 11 .8 5.7z'/%3E%3Cpath fill='none' stroke='%233a2f27' stroke-width='.9' d='M.8 5.7 10 .4l9.2 5.3'/%3E%3C/svg%3E");
+}
+.deck [data-lane="0"],
+.deck [data-key] {
+  --cell: var(--cell-closed);
+}
+.deck [data-tone="open"] {
+  --cell: var(--cell-open);
+}
+/* A company's mark on its cell. */
+.rank-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  aspect-ratio: 20 / 22;
+  background: var(--cell, var(--cell-closed)) center / 100% 100% no-repeat;
+}
+.rank-mark .company-mark {
+  color: #140700;
+}
+
 .deck-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
+  gap: 24px;
 }
 .deck-look {
   min-width: 0;
-}
-.deck-figure {
-  margin: 0;
-}
-.deck-plot {
-  position: relative;
-  padding-top: 26px;
-}
-.deck-comb {
-  position: relative;
-  transition: height 420ms var(--out);
-}
-.deck-comb > li {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--span);
-  height: var(--high);
-  transform: translate(var(--x, 0), var(--y, 0));
-  transition:
-    transform 640ms cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i, 0) * 9ms),
-    opacity 260ms ease-out;
-  pointer-events: none;
-}
-.deck-comb > li[data-away] {
-  opacity: 0;
-  visibility: hidden;
-}
-/*
- * A cell is amber glass in an alloy frame: six bevels, each at its own angle
- * to the light, and a pane you can see the paper through. It never shines
- * past its own edge.
- */
-.deck-cell {
-  /* The six bevels, clockwise from the top one. */
-  --m1: #c98f5c;
-  --m2: #855733;
-  --m3: #3d2618;
-  --m4: #2a1a11;
-  --m5: #5f3c26;
-  --m6: #a76f43;
-  --g1: rgb(255 112 16 / 0.62);
-  --g2: rgb(255 138 44 / 0.16);
-  --cut: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  clip-path: var(--cut);
-  background: conic-gradient(
-    from -30deg,
-    var(--m1) 60deg,
-    var(--m2) 60deg 120deg,
-    var(--m3) 120deg 180deg,
-    var(--m4) 180deg 240deg,
-    var(--m5) 240deg 300deg,
-    var(--m6) 300deg
-  );
-  color: #f6ede4;
-  cursor: pointer;
-  pointer-events: auto;
-}
-.deck-cell::before {
-  content: "";
-  position: absolute;
-  inset: 1.5px 1.7px;
-  clip-path: var(--cut);
-  background:
-    linear-gradient(
-      118deg,
-      transparent 27%,
-      rgb(255 232 208 / 0.09) 27% 43%,
-      transparent 43% 48%,
-      rgb(255 232 208 / 0.05) 48% 52%,
-      transparent 52%
-    ),
-    linear-gradient(to top, var(--g1), var(--g2)), #120c08;
-}
-.deck-cell > * {
-  position: relative;
-}
-/* The first: a brighter metal, a full pane. */
-.deck-cell[data-best] {
-  --m1: #ffe2c0;
-  --m2: #ffb673;
-  --m3: #b4541a;
-  --m4: #86390d;
-  --m5: #d97a34;
-  --m6: #ffd3a3;
-  --g1: #ff7a1a;
-  --g2: #ff9a4a;
-  color: #140700;
-}
-/* Chosen: white metal round the colour it has beside the others. */
-.deck-cell[data-lane] {
-  --m1: #ffffff;
-  --m2: #f3e9df;
-  --m3: #cfc2b6;
-  --m4: #bfb1a4;
-  --m5: #ddd1c6;
-  --m6: #fbf6f1;
-  --g1: var(--lane);
-  --g2: color-mix(in oklab, var(--lane) 78%, #fff);
-  color: #0d0704;
-}
-.deck-cell[data-lane]::before {
-  inset: 2.5px 2.9px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .deck-cell:not([data-best], [data-lane]):hover {
-    --m1: #ffd9b0;
-    --m2: #d99a63;
-    --m6: #ffc48c;
-    --g1: rgb(255 122 26 / 0.92);
-    --g2: rgb(255 146 60 / 0.42);
-  }
-}
-.deck-axis {
-  position: relative;
-  height: 34px;
-  border-top: 1px solid #4a4038;
-}
-.deck-axis span {
-  position: absolute;
-  top: 12px;
-  color: var(--subtle);
-  font: 400 12px/1 var(--font-mono);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  translate: -50% 0;
-}
-.deck-axis span::before {
-  content: "";
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 1px;
-  height: 6px;
-  background: #4a4038;
-}
-.deck-axis span[data-end="left"] {
-  translate: -8px 0;
-}
-.deck-axis span[data-end="left"]::before {
-  left: 8px;
-}
-.deck-axis span[data-end="right"] {
-  translate: calc(-100% + 8px) 0;
-}
-.deck-axis span[data-end="right"]::before {
-  left: calc(100% - 8px);
-}
-.deck-figure figcaption {
-  max-width: 62ch;
-  margin-top: 4px;
-  color: var(--subtle);
-  font: 400 13px/1.45 var(--font-prose);
 }
 
 /* ---- The chosen, side by side --------------------------------------------- */
@@ -244,10 +155,11 @@
 [data-lane="2"] {
   --lane: #9887ef;
 }
-.deck-side {
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid var(--rule-lo);
+/* One alone wears the colour of its camp. */
+.deck-heads:not(:has(li + li)) > li[data-tone="open"],
+.deck-heads:not(:has(li + li)) ~ .deck-strips [data-tone="open"],
+.rank > li > .rank-more [data-tone="open"] {
+  --lane: #1fa9cf;
 }
 .deck-heads {
   display: grid;
@@ -255,10 +167,19 @@
 }
 .deck-heads li {
   display: flex;
-  gap: 10px;
-  align-items: start;
+  gap: 14px;
+  align-items: center;
 }
-.deck-heads li > span {
+.deck-heads .rank-mark {
+  width: 60px;
+}
+.deck-heads:has(li + li) .rank-mark {
+  width: 40px;
+}
+.deck-heads:has(li + li) .company-mark {
+  scale: 0.7;
+}
+.deck-who-is {
   flex: 1;
   min-width: 0;
 }
@@ -269,8 +190,11 @@
 .deck-heads strong {
   display: block;
   color: var(--text-strong);
-  font: 400 26px/1.12 var(--font-display);
-  letter-spacing: -0.015em;
+  font: 400 clamp(26px, 3vw, 34px) / 1.08 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.deck-heads:has(li + li) strong {
+  font-size: 22px;
 }
 .deck-heads li:not(:only-child) strong::before {
   content: "";
@@ -307,12 +231,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
-  margin: 22px 0 6px;
+  margin: 18px 0 6px !important;
   color: var(--muted);
   font: 400 14px/1.4 var(--font-prose);
 }
 .deck-focus-number .px-value {
-  font-size: clamp(56px, 8vw, 76px);
+  font-size: clamp(64px, 9vw, 104px);
 }
 .deck-strips {
   display: grid;
@@ -320,7 +244,7 @@
 }
 .deck-strip {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) auto;
+  grid-template-columns: 116px minmax(0, 1fr) 134px;
   gap: 4px 16px;
   align-items: center;
   padding: 10px 0;
@@ -333,32 +257,32 @@
 .deck-strip[data-on] dt {
   color: var(--text-strong);
 }
+/* Everyone's place on one line: small cells, and the chosen one's large. */
 .deck-ticks {
   position: relative;
-  height: 22px;
-  margin: 0;
+  height: 24px;
+  margin: 0 9px;
 }
-.deck-ticks svg {
+.deck-ticks::before {
+  content: "";
   position: absolute;
-  inset: 4px 0 0;
-  width: 100%;
-  height: 18px;
-  overflow: visible;
+  inset: 50% -9px auto;
+  height: 1px;
+  background: var(--rule-hi);
 }
-.deck-ticks path {
-  fill: none;
-  stroke: #82766c;
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-.deck-ticks i {
+.deck-ticks > * {
+  --size: 7px;
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  margin-left: -1.5px;
+  top: 50%;
+  width: var(--size);
+  height: calc(var(--size) * 1.155);
+  background: #82766c;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  translate: -50% -50%;
+}
+.deck-ticks > i {
+  --size: 18px;
   background: var(--lane);
-  box-shadow: 0 0 0 1.5px var(--bg);
   transition: left 420ms var(--out);
 }
 .deck-said {
@@ -408,37 +332,21 @@
   margin-top: 12px !important;
 }
 
-/* ---- The ranking: each rule is as long as its number is large ------------- */
-.rank {
-  border-top: 1px solid var(--rule-lo);
-}
+/* ---- The ranking: a bar of cells for every model ------------------------- */
 .rank > li {
   position: relative;
-  border-bottom: 1px solid var(--rule-lo);
-}
-.rank > li::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: calc(var(--share) * 100%);
-  height: 1px;
-  background: #8d8076;
-  transition: width 520ms var(--out);
-}
-.rank > li[data-first]::after,
-.rank > li[data-lane]::after {
-  height: 2px;
-  background: var(--lane, var(--ember));
 }
 .rank > li > button {
   display: grid;
-  grid-template-columns: 26px 20px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template: "place mark name bar number" / 24px 32px minmax(0, 1fr) minmax(
+      0,
+      1.15fr
+    ) 68px;
+  gap: 2px 12px;
   align-items: center;
   width: 100%;
-  min-height: 54px;
-  padding: 8px 0;
+  min-height: 56px;
+  padding: 6px 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -452,27 +360,65 @@
   color: var(--subtle);
   font: 400 12px/1 var(--font-mono);
 }
-.rank .company-mark {
-  color: var(--muted);
+/* Twenty cells: what it has is lit, what is left to a full bar is not. */
+.rank-bar {
+  --row: 5% 100% repeat-x;
+  position: relative;
+  aspect-ratio: 200 / 11;
+  background: var(--cell-empty) 0 0 / var(--row);
+}
+.rank-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cell) 0 0 / var(--row);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 720ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.rank > li[data-full] .rank-bar::after {
+  clip-path: inset(0 var(--rest) 0 var(--from));
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.rank-name {
+  grid-area: name;
+  min-width: 0;
 }
 .rank-name small {
-  margin-left: 8px;
+  display: block;
   color: var(--subtle);
   font: 400 13px/1.3 var(--font-prose);
 }
 .rank b {
-  font: 520 15px/1.25 var(--font-prose);
+  grid-area: number;
+  text-align: right;
+  white-space: nowrap;
+  font: 560 17px/1.25 var(--font-prose);
   font-variant-numeric: tabular-nums;
-}
-.rank > li[data-first] > button :is(i, b) {
-  color: var(--ember-text);
 }
 .rank > li[data-none] > button {
   color: var(--muted);
 }
+.rank > li[data-none] :is(.rank-mark, .rank-bar) {
+  opacity: 0.45;
+}
+/* Chosen: a plate of light behind the whole line. */
+.rank > li[data-lane] {
+  z-index: 0;
+}
+.rank > li[data-lane]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -12px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 18px;
+  background: var(--surface);
+}
 .rank > li[data-none] b {
   color: var(--subtle);
   font-weight: 400;
+  font-size: 14px;
+  white-space: normal;
 }
 .rank > li[data-lane] > button i {
   color: var(--text-strong);
@@ -485,7 +431,7 @@
 }
 .rank-more {
   margin: 0;
-  padding: 0 0 12px 38px;
+  padding: 0 0 12px 36px;
 }
 .rank-foot {
   display: flex;
@@ -493,16 +439,34 @@
   gap: 8px;
   margin-top: 18px;
 }
-@media (max-width: 559.9px) {
+@media (max-width: 699.9px) {
+  .rank > li > button {
+    grid-template:
+      "place mark name number" auto
+      "place mark bar bar" auto / 20px 38px minmax(0, 1fr) auto;
+    gap: 5px 11px;
+    padding: 9px 0;
+  }
+  .rank-mark {
+    grid-area: mark;
+    width: 38px;
+  }
+  .rank-bar {
+    grid-area: bar;
+  }
   .rank-name small {
-    display: block;
-    margin: 1px 0 0;
+    display: inline;
+    margin-left: 7px;
+  }
+  /* One alone opens in its own line of the list. */
+  .deck-heads:not(:has(li + li)) ~ :is(.deck-strips, .deck-hint) {
+    display: none;
   }
 }
 /* Side by side with room enough: the picture stays while the list runs. */
 @media (min-width: 1100px) {
   .deck-board {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
     gap: clamp(36px, 5vw, 80px);
     align-items: start;
   }
@@ -704,7 +668,7 @@
     grid-template-columns: 1fr 1fr;
   }
 }
-:root.motion-reduced :is(.deck-comb, .deck-comb > li, .deck-ticks i, .rank > li)::after,
-:root.motion-reduced :is(.deck-comb, .deck-comb > li, .deck-ticks i) {
+:root.motion-reduced .rank-bar::after,
+:root.motion-reduced .deck-ticks i {
   transition: none;
 }

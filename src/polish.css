@@ -291,10 +291,6 @@ html {
     color var(--dur-fast) ease,
     transform var(--dur-fast) var(--ease-out);
 }
-.design-v2 .button:active:not(:disabled),
-.design-v2 .icon-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
 .design-v2 .button.primary:hover:not(:disabled),
 .strata-inspector .button.primary:hover {
   transition:

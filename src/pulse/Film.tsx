@@ -575,7 +575,7 @@ export default function Film() {
               Score, price and date in one room you can turn
             </Door>
             <Door href="/dashboard?view=continuum" title="Pulse studio">
-              The eight chapters behind “How we know”, beside your work
+              Eight questions, each with a picture you can play with
             </Door>
           </nav>
 

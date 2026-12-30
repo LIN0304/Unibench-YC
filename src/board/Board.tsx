@@ -4,14 +4,7 @@
  * (player.ts). Everything is chosen with a button or a list and read by
  * pressing a cell; nothing is dragged and nothing scrolls sideways.
  */
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import {
   ArrowUpRight,
@@ -35,21 +28,17 @@ import { css, heat } from "../lib/crystal";
 import { ELSE, HOMES } from "../lib/makers";
 import { useReducedMotion } from "../lib/motion";
 import { useMyModels } from "../lib/publicModels";
-import { useSeen } from "../lib/useSeen";
-import { createPlayer } from "../pulse/player";
-import type { Hit, Player } from "../pulse/player";
+import { CellStage, useCellRoom } from "../pulse/CellStage";
+import type { CellStageHandle } from "../pulse/CellStage";
 import { RECENT, dayWords, keyOf, models, readAt, within } from "../space/data";
 import { fighters, finding, nameOf, tableOf, tested, tests } from "./facts";
 import type { PictureId, SpaceModel, TestId } from "./facts";
 import { duelInks, pictureOf } from "./pictures";
-import type { Label, Told } from "./pictures";
+import type { Told } from "./pictures";
 import "../quiet-shell.css";
 import "../components/deck/deck.css";
-import "../cosmic/tag.css";
 import "./board.css";
 
-/** Ground round the picture, for shadows and for a board that turns. */
-const PAD = { x: 16, y: 14 };
 const PICTURES: { id: PictureId; label: string; icon: LucideIcon }[] = [
   { id: "rank", label: "Ranking", icon: ListOrdered },
   { id: "exams", label: "All exams", icon: Grid3x3 },
@@ -62,8 +51,6 @@ const PICTURES: { id: PictureId; label: string; icon: LucideIcon }[] = [
 const ONE_EXAM: readonly PictureId[] = ["rank", "race", "value"];
 /** The pictures hold this many models; the reader may add more than that. */
 const MOST = 40;
-/** The line from the frame to the name, in pixels. */
-const TAG_LINE = 16;
 
 const newestFirst = [...models].reverse();
 const listed = newestFirst.map((model) => ({
@@ -73,35 +60,6 @@ const listed = newestFirst.map((model) => ({
 }));
 const byKey = new Map(listed.map((model) => [model.key, model.index]));
 const ran = newestFirst.filter(tested);
-
-/** The names beside the cells; one that stands in both pictures moves. */
-function Labels({ labels }: { labels: readonly Label[] }) {
-  // Always in one order: a name that changes places in the page would lose
-  // its move. The pictures' own order is in the table.
-  const inOrder = [...labels].sort((a, b) => (a.id < b.id ? -1 : 1));
-  return inOrder.map(
-    ({ id, x, y, text, sub, maker, align = "left", wide, look, dim }) => (
-      <p
-        key={id}
-        className="board-label"
-        data-look={look}
-        data-align={align}
-        data-dim={dim || undefined}
-        style={
-          {
-            "--x": `${x + PAD.x}px`,
-            "--y": `${y + PAD.y}px`,
-            maxWidth: wide,
-          } as CSSProperties
-        }
-      >
-        {maker && <CompanyMark provider={maker} size={18} />}
-        {text && <span>{text}</span>}
-        {sub && <small>{sub}</small>}
-      </p>
-    ),
-  );
-}
 
 export default function Board({
   titleRef,
@@ -118,7 +76,7 @@ export default function Board({
   const [maker, setMaker] = useState("");
   const [picking, setPicking] = useState(false);
   const [more, setMore] = useState(false);
-  const [picked, setPicked] = useState<(Hit & Told) | null>(null);
+  const [picked, setPicked] = useState<Told | null>(null);
 
   /** The last sixty days, and what the reader added, the last added first. */
   const field = useMemo(() => {
@@ -151,80 +109,12 @@ export default function Board({
   }, [field, id]);
   const own = maker && makers.some(([name]) => name === maker) ? maker : "";
 
-  /* ---- The picture ------------------------------------------------------- */
-  const player = useRef<Player | null>(null);
-  const frame = useSeen((seen) => player.current?.awake(seen && !reduced));
-  const plane = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState({ w: 0, wide: false });
-  useLayoutEffect(() => {
-    const box = frame.current!;
-    const measure = () => {
-      const w = box.clientWidth - PAD.x * 2;
-      setRoom((was) => (was.w === w ? was : { w, wide: w >= 620 }));
-    };
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(box);
-    return () => watch.disconnect();
-  }, [frame]);
+  const stage = useRef<CellStageHandle>(null);
+  const [room, measure] = useCellRoom();
   const picture = useMemo(
     () => (room.w ? pictureOf(id, { ...asked, ...room, maker: own }) : null),
     [id, asked, room, own],
   );
-  useEffect(() => {
-    const made = createPlayer(frame.current!, plane.current!, PAD);
-    player.current = made;
-    return () => {
-      made.stop();
-      player.current = null;
-    };
-  }, [frame]);
-  useEffect(() => player.current?.still(reduced), [reduced]);
-  useEffect(() => {
-    setPicked(null);
-    if (picture) player.current?.show(picture, room.w);
-  }, [picture, room.w]);
-
-  const drop = useCallback(() => {
-    setPicked(null);
-    player.current?.hold(null);
-  }, []);
-  const pick = (event: { clientX: number; clientY: number }) => {
-    const box = frame.current!.getBoundingClientRect();
-    const hit = player.current?.find(
-      event.clientX - box.left,
-      event.clientY - box.top,
-    );
-    const told = hit && picture?.tell(hit.mark);
-    if (!hit || !told) return drop();
-    player.current?.hold(hit.mark);
-    setPicked((was) => (was?.mark === hit.mark ? was : { ...hit, ...told }));
-  };
-  useEffect(() => {
-    if (!picked) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !document.querySelector("dialog[open]"))
-        drop();
-    };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [picked, drop]);
-
-  /* ---- The name at the chosen cell --------------------------------------- */
-  const tag = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const box = tag.current;
-    if (!box || !picked) return;
-    const half = box.offsetWidth / 2;
-    const full = frame.current!.clientWidth;
-    const x = Math.max(half + 6, Math.min(full - half - 6, picked.x));
-    const reach = 22 + TAG_LINE;
-    const above = picked.y - reach - box.offsetHeight >= 4;
-    box.dataset.side = above ? "above" : "below";
-    box.style.left = `${x}px`;
-    box.style.top = `${above ? picked.y - reach - box.offsetHeight : picked.y + reach}px`;
-    box.style.setProperty("--at", `${picked.x - x + half}px`);
-  }, [picked, frame]);
 
   const step = (by: number) => {
     const at = tests.findIndex((one) => one.id === test);
@@ -344,51 +234,14 @@ export default function Board({
         </div>
 
         <div className="board-stage">
-          <div
-            className="board-picture"
-            ref={frame}
-            role="img"
-            aria-label={`${found.head} The table after this picture has the same numbers.`}
-            style={{ height: picture ? picture.h + PAD.y * 2 : undefined }}
-            onPointerMove={(event) => {
-              if (event.pointerType !== "mouse") return;
-              const box = event.currentTarget.getBoundingClientRect();
-              player.current?.tip(
-                ((event.clientX - box.left) / box.width) * 2 - 1,
-                ((event.clientY - box.top) / box.height) * 2 - 1,
-              );
-              pick(event);
-            }}
-            onPointerLeave={(event) => {
-              if (event.pointerType !== "mouse") return;
-              player.current?.tip(0, 0);
-              drop();
-            }}
-            onClick={pick}
-          >
-            <div className="board-plane" ref={plane} aria-hidden="true">
-              {picture && <Labels labels={picture.labels} />}
-            </div>
-            {picked && (
-              <div
-                key={picked.mark}
-                className="lock-tag board-tag"
-                ref={tag}
-                aria-hidden="true"
-              >
-                <CompanyMark
-                  provider={picked.maker || picked.models[0].maker}
-                  size={22}
-                />
-                <b>{picked.title}</b>
-                <span>
-                  {picked.lines.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))}
-                </span>
-              </div>
-            )}
-          </div>
+          <CellStage
+            ref={stage}
+            picture={picture}
+            w={room.w}
+            label={`${found.head} The table after this picture has the same numbers.`}
+            onRoom={measure}
+            onPick={setPicked}
+          />
           <div className="board-under">
             <p>
               {picture?.key.ramp && (
@@ -440,10 +293,7 @@ export default function Board({
             {!reduced && (
               <button
                 className="cs-hex"
-                onClick={() => {
-                  drop();
-                  player.current?.replay();
-                }}
+                onClick={() => stage.current?.replay()}
               >
                 <RotateCcw size={15} aria-hidden="true" /> Replay
               </button>

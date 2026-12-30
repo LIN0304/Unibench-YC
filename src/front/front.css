@@ -403,9 +403,6 @@ body:has(> #root > .front) {
   flex: none;
   transition: transform 0.24s var(--out);
 }
-.front :is(a, button).front-button:active {
-  transform: scale(0.97);
-}
 @media (hover: hover) and (pointer: fine) {
   .front :is(a, button).front-button:hover {
     background: rgba(255, 246, 238, 0.17);

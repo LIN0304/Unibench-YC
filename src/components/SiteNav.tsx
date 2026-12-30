@@ -1,10 +1,9 @@
-import { useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Newspaper, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { navigationGroups, views } from "../lib/pages";
 import { BrandMark } from "./BrandMark";
-import { TopicFolders } from "./TopicFolders";
+import { TopicFolders, useTopics } from "./TopicFolders";
 import "./site-nav.css";
 import "../cosmic/topics.css";
 
@@ -17,8 +16,7 @@ const page = (href: string, label: string, Icon: LucideIcon, here = false) => (
 );
 
 /** The dashboard's folders, as links, with Frontier Pulse as the open page. */
-function Folders() {
-  const [open, setOpen] = useState(HOME);
+function Folders({ open, toggle }: ReturnType<typeof useTopics>) {
   return (
     <TopicFolders
       topics={navigationGroups.map(({ label, ids }) => ({
@@ -34,8 +32,7 @@ function Folders() {
             : []),
         ],
       }))}
-      open={open}
-      onOpen={setOpen}
+      {...{ open, toggle }}
       current={HOME}
     />
   );
@@ -51,6 +48,7 @@ export function SiteNav({
 }: {
   drawer: RefObject<HTMLDialogElement | null>;
 }) {
+  const folders = useTopics(HOME);
   return (
     <>
       <nav className="site-nav site-rail" aria-label="Workspace navigation">
@@ -58,7 +56,7 @@ export function SiteNav({
           <BrandMark />
           <span>UniBench</span>
         </a>
-        <Folders />
+        <Folders {...folders} />
       </nav>
       <dialog
         ref={drawer}
@@ -81,7 +79,7 @@ export function SiteNav({
             </button>
           </div>
           <div className="mobile-global-nav">
-            <Folders />
+            <Folders {...folders} />
           </div>
         </nav>
       </dialog>

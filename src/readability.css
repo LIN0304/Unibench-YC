@@ -2095,9 +2095,6 @@ input[type="checkbox"] {
   .release-option.selected {
     box-shadow: inset 0 0 0 1px var(--line-strong);
   }
-  .button:active {
-    transform: translateY(1px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

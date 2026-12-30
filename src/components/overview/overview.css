@@ -194,9 +194,6 @@
 .ov-kpi:hover {
   background-color: var(--surface-raised);
 }
-.ov-kpi:active {
-  scale: 0.99;
-}
 .ov-kpi-label {
   display: flex;
   align-items: center;
@@ -1438,9 +1435,6 @@
     transform var(--motion-disclose) var(--ease-standard),
     translate var(--motion-disclose) var(--ease-standard),
     scale var(--motion-ack) var(--ease-standard);
-}
-.ov-shortcut:active {
-  scale: 0.99;
 }
 .ov-shortcut-icon {
   display: grid;

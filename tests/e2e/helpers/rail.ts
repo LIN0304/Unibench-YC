@@ -22,13 +22,19 @@ const TOPICS: Record<string, string[]> = {
     "Ontology",
     "Report coverage",
   ],
-  Operations: ["Fetch & pricing", "Agent monitor", "Sources", "Evidence"],
+  Operations: [
+    "Fetch & pricing",
+    "Agent monitor",
+    "Score router",
+    "Sources",
+    "Evidence",
+  ],
   Learn: ["Journal"],
 };
 
 /**
- * A page's button in the menu. Topics are folders and one is open at a time,
- * so its topic is opened first, as a reader opens it.
+ * A page's button in the menu. Topics are folders, so its topic is opened
+ * first where it is closed, as a reader opens it.
  */
 export async function menuButton(menu: Locator, name: string) {
   const topic = Object.keys(TOPICS).find((key) => TOPICS[key].includes(name));

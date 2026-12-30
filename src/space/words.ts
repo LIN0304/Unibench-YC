@@ -12,7 +12,7 @@ export interface Word {
   y: number;
   /** -1 ends at x, -0.5 is centred on it, 0 starts there. */
   shift: number;
-  tone: "tick" | "title" | "name" | "pick" | "big" | "mark";
+  tone: "tick" | "title" | "name" | "pick" | "big" | "mark" | "closed" | "open";
   /** A company's mark: before the text, or alone where there is none. */
   mark?: string;
   /** The size of its letters; 12 px unless it says so. */

@@ -53,6 +53,11 @@ export interface Scene {
   over?: Ink;
   /** When its clock starts and ends, in ms from the start of the move. */
   clock?: readonly [number, number];
+  /**
+   * The page holds the clock in its own hand: where it stands, 0 to 1, and
+   * whether it runs. `nudge` the player when it is set.
+   */
+  hand?: { at: () => number; going: () => boolean };
   /** Once they stand, the cells go on to here, for `fly` ms. */
   then?: { sheet: Sheet; fly: number };
   /**
@@ -75,6 +80,8 @@ export interface Player {
   /** `w` is the picture's own width, `zoom` how much larger it is shown. */
   show(scene: Scene, w: number, how?: How, zoom?: number): void;
   replay(): void;
+  /** Draws once more: the page has set the clock. */
+  nudge(): void;
   /** The mark within `reach` of a point of the picture, or null. */
   find(x: number, y: number, reach?: number): Hit | null;
   hold(mark: number | null): void;
@@ -191,9 +198,11 @@ export function createPlayer(
     const { scene, w, zoom } = shown;
     const time = still ? Infinity : now - leg.start;
     const t = clamp(time / leg.fly);
-    const clock = span(time, ...leg.clock);
+    const { hand } = scene;
+    const clock = hand ? hand.at() : span(time, ...leg.clock);
     size();
-    const alive = Boolean(scene.live && !still && watched);
+    const goes = !still && watched && (!hand || hand.going());
+    const alive = Boolean((scene.live || hand) && goes);
     if (scene.live && (alive || !loaded)) {
       if (alive) seconds += gap / 1000;
       scene.live(seconds, leg.ends[1]);
@@ -457,6 +466,10 @@ export function createPlayer(
       was = null;
       from = new Sheet();
       go("fly");
+    },
+    nudge() {
+      loaded = false;
+      wake();
     },
     find(x, y, reach = 22) {
       if (!shown || !leg || !moment) return null;

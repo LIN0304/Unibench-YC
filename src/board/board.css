@@ -165,107 +165,6 @@
   background: #0e0a06;
   box-shadow: inset 0 0 0 1px #251c15;
 }
-.board-picture {
-  position: relative;
-  overflow: hidden;
-  border-radius: 28px 28px 0 0;
-  transition: height 700ms var(--out);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.board-picture canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-.board-plane {
-  position: absolute;
-  inset: 0 0 auto;
-  pointer-events: none;
-}
-.board .board-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 260px;
-  color: var(--text-strong);
-  font: 500 14px/1.2 var(--font-prose);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  transform: translate(var(--x), var(--y)) translate(var(--shift, 0), -50%);
-  transition:
-    transform 950ms cubic-bezier(0.6, 0, 0.2, 1),
-    opacity 240ms linear;
-  animation: board-name 420ms 420ms linear backwards;
-}
-.board-label[data-align="center"] {
-  --shift: -50%;
-  justify-content: center;
-  text-align: center;
-}
-.board-label[data-align="right"] {
-  --shift: -100%;
-  text-align: right;
-}
-.board-label[data-dim] {
-  opacity: 0.34;
-}
-.board-label .company-mark {
-  flex: 0 0 auto;
-}
-.board-label > span:not(.company-mark) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.board-label small {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
-}
-.board-label[data-look="figure"] {
-  font-weight: 560;
-}
-.board-label[data-look="figure"] small {
-  order: -1;
-}
-.board-label[data-look="quiet"] {
-  font-size: 13px;
-  text-shadow:
-    0 0 3px #0e0a06,
-    0 0 3px #0e0a06;
-}
-/* A company's mark stands on its cell. */
-.board-label[data-look="icon"] {
-  gap: 0;
-}
-.board-label[data-look="icon"] .company-mark {
-  color: #0a0604;
-  transform: scale(0.84);
-}
-.board .board-label[data-look="stack"] {
-  display: grid;
-  grid-template-columns: 18px auto;
-  gap: 0 7px;
-}
-.board-label[data-look="stack"] .company-mark {
-  grid-row: 1 / 3;
-  align-self: center;
-}
-.board-label[data-look="corner"] {
-  display: grid;
-  gap: 1px;
-  font-size: 13px;
-  line-height: 1.15;
-  white-space: normal;
-}
-@keyframes board-name {
-  from {
-    opacity: 0;
-  }
-}
 .board-under {
   display: flex;
   align-items: end;
@@ -314,9 +213,6 @@
 .board-act strong {
   color: var(--text-strong);
   font-weight: 600;
-}
-.board-tag > span:last-child > span {
-  display: block;
 }
 
 /* ---- Under it ----------------------------------------------------------- */
@@ -377,10 +273,6 @@
   .board-tabs .cs-hex svg {
     display: none;
   }
-  .board .board-label[data-look="name"] {
-    gap: 5px;
-    font-size: 13px;
-  }
 }
 /* Beside each other where there is room, and the stage stays in sight. */
 @media (min-width: 1000px) {
@@ -404,12 +296,5 @@
   }
   .board-number {
     font-size: 104px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .board-picture,
-  .board .board-label {
-    transition: none;
-    animation: none;
   }
 }

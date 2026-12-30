@@ -238,7 +238,9 @@ One light passes over it, once, when it arrives or is pointed at. Nothing blurs 
 
 Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: a block's arrival 620 ms, lock flash 420 ms, power-on 200 ms.
 
-Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels, sharp all the way; it never grows from nothing. A press gives (`scale(.97)`).
+Everything the reader touches answers in under 300 ms with one curve, `--out` (`cubic-bezier(.23,1,.32,1)`): quick to start, slow to settle. A thing that arrives comes up a few pixels, sharp all the way; it never grows from nothing.
+
+Every button and link gives way under the finger (`src/cosmic/press.ts`): it shrinks a little by `scale`, a flat light opens from the point that was touched and fades, and it springs back once when it is let go. One listener on the document does it for all of them; a page adds nothing. With reduced motion there is none of it.
 
 **Laws:**
 - Counts and numerals change in whole numbers; everything else eases.

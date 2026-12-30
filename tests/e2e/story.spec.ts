@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The simple pages: what a first-time reader meets before "Everything".
+// (Evidence, the Agent monitor, the studio and Model space: their own specs.)
 const VIEWS = [
   "dashboard",
   "frontier",
@@ -15,9 +16,7 @@ const VIEWS = [
   "ontology",
   "releases",
   "live",
-  "monitor",
   "sources",
-  "evidence",
   "journal",
 ];
 const SCREENS = [

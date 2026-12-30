@@ -19,7 +19,7 @@ async function open(page: Page, query = "") {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(NOW);
   await page.goto(`/dashboard?view=board${query}`);
-  await expect(page.locator(".board-plane > canvas")).toBeAttached();
+  await expect(page.locator(".cells-plane > canvas")).toBeAttached();
   await expect(finding(page)).toHaveText(/\.$/);
   return errors;
 }
@@ -29,11 +29,11 @@ const show = (page: Page, name: string) =>
     .getByRole("group", { name: "Picture" })
     .getByRole("button", { name, exact: true })
     .click();
-const tag = (page: Page) => page.locator(".board-tag");
+const tag = (page: Page) => page.locator(".cells-tag");
 /** The rows' names from top to bottom, and where the first one stands. */
 const names = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('.board-label[data-look="name"]')]
+    [...document.querySelectorAll('.cells-label[data-look="name"]')]
       .map((el) => ({
         text: el.querySelector(":scope > span:not(.company-mark)")!
           .textContent!,
@@ -43,7 +43,7 @@ const names = (page: Page) =>
   );
 /** Presses the middle of what a label stands beside, `by` px to its side. */
 const press = async (page: Page, x: number, y: number) => {
-  const picture = page.locator(".board-picture");
+  const picture = page.locator(".cells-picture");
   await picture.scrollIntoViewIfNeeded();
   await picture.click({ position: { x, y } });
 };
@@ -51,7 +51,7 @@ const press = async (page: Page, x: number, y: number) => {
 const inked = (page: Page) =>
   page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>(
-      ".board-plane > canvas",
+      ".cells-plane > canvas",
     )!;
     const { width, height } = canvas;
     const { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
@@ -76,15 +76,15 @@ for (const [width, height] of [
       ).toHaveAttribute("aria-pressed", "true");
       const seen = await page.evaluate(() => {
         const stage = document
-          .querySelector(".board-picture")!
+          .querySelector(".cells-picture")!
           .getBoundingClientRect();
         return {
           page: document.documentElement.scrollWidth,
-          out: [...document.querySelectorAll(".board-label")].filter((el) => {
+          out: [...document.querySelectorAll(".cells-label")].filter((el) => {
             const box = el.getBoundingClientRect();
             return box.left < stage.left - 1 || box.right > stage.right + 1;
           }).length,
-          labels: document.querySelectorAll(".board-label").length,
+          labels: document.querySelectorAll(".cells-label").length,
         };
       });
       expect(seen.page, name).toBe(width);
@@ -121,7 +121,7 @@ test("a pressed cell says what it is and leads on to a duel", async ({
   await open(page);
   // The first model's own cell, beside its name.
   const [{ text: name, y }] = await names(page);
-  const { width } = (await page.locator(".board-picture").boundingBox())!;
+  const { width } = (await page.locator(".cells-picture").boundingBox())!;
   await expect(async () => {
     await press(page, width * 0.45, y);
     await expect(tag(page)).toBeVisible({ timeout: 500 });
@@ -159,7 +159,7 @@ test("one company stands out, and All brings back the rest", async ({
   await open(page);
   const companies = page.getByRole("group", { name: "Company" });
   await companies.getByRole("button", { name: /^Google/ }).click();
-  const dim = page.locator('.board-label[data-look="name"][data-dim]');
+  const dim = page.locator('.cells-label[data-look="name"][data-dim]');
   await expect(dim.first()).toBeVisible();
   expect(await dim.count()).toBeLessThan((await names(page)).length);
   await companies.getByRole("button", { name: "All" }).click();
@@ -207,7 +207,7 @@ test("where the chip can carry it the cells are solid", async ({ page }) => {
   await expect
     .poll(() => inked(page), { timeout: 20_000 })
     .toBeGreaterThan(500);
-  await expect(page.locator(".board-picture > canvas")).toHaveCount(1);
+  await expect(page.locator(".cells-picture > canvas")).toHaveCount(1);
   await show(page, "Battles");
   await expect(finding(page)).toContainText("of its battles");
   expect(errors).toEqual([]);
@@ -221,7 +221,7 @@ test("with motion reduced a picture stands at once, without a replay", async ({
   await show(page, "Race");
   await expect.poll(() => inked(page)).toBeGreaterThan(500);
   await expect(page.getByRole("button", { name: "Replay" })).toHaveCount(0);
-  const plane = page.locator(".board-plane");
+  const plane = page.locator(".cells-plane");
   await expect(plane).toHaveJSProperty("style.transform", "");
   expect(errors).toEqual([]);
 });
