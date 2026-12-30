@@ -41,7 +41,7 @@ The existing `/?view=live` route remains a supported product link. Page selectio
 - Chapter buttons transfer keyboard focus to their destination. Disclosures are native controls. Data-field off mode uses the full hero width. At narrow widths, observations stack and the workload diagram uses two columns so five-digit counts remain readable.
 - Manual motion controls and system reduced-motion preferences are respected. The reactor stops offscreen and while its workspace is hidden. The app can keep Frontier mounted to retain pinned evidence and scenario settings across workspace navigation.
 
-Existing model scores, observatory, benchmark catalog, ontology, report coverage, comparison, and Agent Monitor workspaces remain available. Agent Monitor is a local deterministic planner/simulation; its model execution and costs remain separate from the source-monitoring service.
+Existing model scores, observatory, benchmark catalog, ontology, report coverage, comparison, and Agent Monitor workspaces remain available. The Agent Monitor shows a rehearsal, or a real run on the owner's own computer ([LOCAL.md](LOCAL.md)); both are separate from the source-monitoring service.
 
 ## Fetch & pricing workflow
 

@@ -133,10 +133,22 @@
       "name": "Write a report",
       "goal": "Which AI model should our support desk use? One page.",
       "agents": [
-        { "id": "lead", "name": "Lead" },
-        { "id": "finder", "name": "Finder" },
-        { "id": "counter", "name": "Counter" },
-        { "id": "checker", "name": "Checker" }
+        {
+          "id": "lead",
+          "name": "Lead"
+        },
+        {
+          "id": "finder",
+          "name": "Finder"
+        },
+        {
+          "id": "counter",
+          "name": "Counter"
+        },
+        {
+          "id": "checker",
+          "name": "Checker"
+        }
       ],
       "steps": [
         {
@@ -146,7 +158,14 @@
           "kind": "plan",
           "after": [],
           "do": "Split the goal into what has to be found out, what has to be worked out and what the page must say. A short list for each.",
-          "acts": "trtt"
+          "acts": "trtt",
+          "says": [
+            "What does the desk need to know?",
+            "Read the question again",
+            "Facts first, then the sums",
+            "Two of these can start at once"
+          ],
+          "result": "Five facts to find, three sums"
         },
         {
           "id": "facts",
@@ -155,7 +174,21 @@
           "kind": "find",
           "after": ["plan"],
           "do": "Find the facts the plan asks for. Give a source for each one, and say what you could not find.",
-          "acts": "ssrsrrssrrt"
+          "acts": "ssrsrrssrrt",
+          "says": [
+            "Looked for price pages",
+            "Looked for speed tests",
+            "Read the first price page",
+            "Looked for languages covered",
+            "Read the second price page",
+            "Read a speed test",
+            "Looked for data rules",
+            "Looked for who else uses it",
+            "Read the data rules",
+            "Read two user reports",
+            "Five facts hold, one does not"
+          ],
+          "result": "Five facts, each with a source"
         },
         {
           "id": "numbers",
@@ -164,7 +197,17 @@
           "kind": "count",
           "after": ["plan"],
           "do": "Work out every number the plan asks for. Show the sum behind each one.",
-          "acts": "trxxrxt"
+          "acts": "trxxrxt",
+          "says": [
+            "One ticket first, then a month",
+            "Read how long a ticket is",
+            "Worked out one ticket",
+            "Worked out one month",
+            "Read the busiest week",
+            "Worked out the busiest week",
+            "The sums agree"
+          ],
+          "result": "Three sums, each one shown"
         },
         {
           "id": "draft",
@@ -173,7 +216,18 @@
           "kind": "write",
           "after": ["facts", "numbers"],
           "do": "Write the page from the facts and the numbers you were handed. Plain words, the answer first.",
-          "acts": "rtwwwtww"
+          "acts": "rtwwwtww",
+          "says": [
+            "Read the facts and the sums",
+            "The answer goes first",
+            "Wrote the answer",
+            "Wrote the reasons",
+            "Wrote the cost",
+            "Too long for one page",
+            "Cut it to one page",
+            "Wrote the headline"
+          ],
+          "result": "One page, the answer first"
         },
         {
           "id": "check",
@@ -182,7 +236,18 @@
           "kind": "check",
           "after": ["draft"],
           "do": "Check every claim and number on the page against the facts and sums. List what is wrong or has no source.",
-          "acts": "rrsrxrst"
+          "acts": "rrsrxrst",
+          "says": [
+            "Read the page",
+            "Read the five sources",
+            "Looked up one claim",
+            "Read where it came from",
+            "Did the monthly sum again",
+            "Read the last paragraph",
+            "Looked up a second claim",
+            "Two things to correct"
+          ],
+          "result": "Two things to correct"
         },
         {
           "id": "correct",
@@ -191,7 +256,15 @@
           "kind": "write",
           "after": ["check"],
           "do": "Correct everything the check found. Give the whole page.",
-          "acts": "rwwtw"
+          "acts": "rwwtw",
+          "says": [
+            "Read the two notes",
+            "Corrected the price",
+            "Named the source",
+            "Does it still fit one page?",
+            "Cut one sentence"
+          ],
+          "result": "Both corrected"
         },
         {
           "id": "you",
@@ -206,7 +279,9 @@
           "kind": "write",
           "after": ["you"],
           "do": "Give the final page and nothing else.",
-          "acts": "ww"
+          "acts": "ww",
+          "says": ["Wrote the final page", "Added the list of sources"],
+          "result": "One page, ready to send"
         }
       ]
     },
@@ -215,10 +290,22 @@
       "name": "Build a page",
       "goal": "A web page that shows today's weather, big enough to read from the sofa.",
       "agents": [
-        { "id": "lead", "name": "Lead" },
-        { "id": "eyes", "name": "Eyes" },
-        { "id": "builder", "name": "Builder" },
-        { "id": "checker", "name": "Checker" }
+        {
+          "id": "lead",
+          "name": "Lead"
+        },
+        {
+          "id": "eyes",
+          "name": "Eyes"
+        },
+        {
+          "id": "builder",
+          "name": "Builder"
+        },
+        {
+          "id": "checker",
+          "name": "Checker"
+        }
       ],
       "steps": [
         {
@@ -228,7 +315,14 @@
           "kind": "plan",
           "after": [],
           "do": "Say what the page must do, what it needs and what it leaves out. Name the files.",
-          "acts": "trtt"
+          "acts": "trtt",
+          "says": [
+            "It is read from the sofa",
+            "Read what the weather feed has",
+            "One number and one picture",
+            "Looks and code can start now"
+          ],
+          "result": "One number, one picture"
         },
         {
           "id": "layout",
@@ -237,7 +331,15 @@
           "kind": "look",
           "after": ["plan"],
           "do": "Decide the layout, the sizes and the colours. Say how it looks on a phone.",
-          "acts": "rrtwt"
+          "acts": "rrtwt",
+          "says": [
+            "Read sizes for far-off screens",
+            "Read three weather pages",
+            "The number fills the screen",
+            "Drew the layout",
+            "It works on a phone too"
+          ],
+          "result": "The number fills the screen"
         },
         {
           "id": "code",
@@ -246,7 +348,22 @@
           "kind": "build",
           "after": ["plan"],
           "do": "Write the page the plan describes. It must run as it is.",
-          "acts": "rwwxwwxwwxww"
+          "acts": "rwwxwwxwwxww",
+          "says": [
+            "Read the plan",
+            "Wrote the page",
+            "Wrote the big number",
+            "Opened it: it runs",
+            "Asked the feed for today",
+            "Drew sun, cloud and rain",
+            "Ran it: the number is there",
+            "Made it refresh by itself",
+            "Added the name of the town",
+            "Ran it once more",
+            "Tidied the styles",
+            "Wrote how to open it"
+          ],
+          "result": "It runs: three files"
         },
         {
           "id": "test",
@@ -255,7 +372,17 @@
           "kind": "check",
           "after": ["layout", "code"],
           "do": "Run it, press everything, and compare it with the layout. List what is broken.",
-          "acts": "xrxfrft"
+          "acts": "xrxfrft",
+          "says": [
+            "Opened the page",
+            "Read what it shows",
+            "Cut the network",
+            "No network: an empty page",
+            "Read the error",
+            "Rain at night shows a sun",
+            "Two things are broken"
+          ],
+          "result": "Two things are broken"
         },
         {
           "id": "repair",
@@ -264,7 +391,16 @@
           "kind": "build",
           "after": ["test"],
           "do": "Fix everything on the list and say what you changed.",
-          "acts": "rwxwwx"
+          "acts": "rwxwwx",
+          "says": [
+            "Read the list",
+            "Kept the last good number",
+            "Cut the network: it holds",
+            "Drew a moon",
+            "Chose it after sunset",
+            "Ran everything: it holds"
+          ],
+          "result": "Both mended"
         },
         {
           "id": "phone",
@@ -273,7 +409,14 @@
           "kind": "look",
           "after": ["repair"],
           "do": "Look at the page at the size of a phone. Say what still looks wrong.",
-          "acts": "xrrt"
+          "acts": "xrrt",
+          "says": [
+            "Opened it at phone size",
+            "Read the big number",
+            "Read the small print",
+            "Nothing is cut off"
+          ],
+          "result": "Nothing is cut off"
         },
         {
           "id": "you",
@@ -288,7 +431,13 @@
           "kind": "write",
           "after": ["you"],
           "do": "Say in five lines what was built, how to open it and what is left.",
-          "acts": "rww"
+          "acts": "rww",
+          "says": [
+            "Read what was built",
+            "Wrote how to open it",
+            "Wrote what is left to do"
+          ],
+          "result": "The page, and how to open it"
         }
       ]
     },
@@ -297,10 +446,22 @@
       "name": "Fix a bug",
       "goal": "People are logged out every hour. Find out why and fix it.",
       "agents": [
-        { "id": "lead", "name": "Lead" },
-        { "id": "finder", "name": "Finder" },
-        { "id": "checker", "name": "Checker" },
-        { "id": "builder", "name": "Builder" }
+        {
+          "id": "lead",
+          "name": "Lead"
+        },
+        {
+          "id": "finder",
+          "name": "Finder"
+        },
+        {
+          "id": "checker",
+          "name": "Checker"
+        },
+        {
+          "id": "builder",
+          "name": "Builder"
+        }
       ],
       "steps": [
         {
@@ -310,7 +471,14 @@
           "kind": "plan",
           "after": [],
           "do": "Say what goes wrong, for whom and since when. List where the cause could be.",
-          "acts": "rrtt"
+          "acts": "rrtt",
+          "says": [
+            "Read the report",
+            "Read when it began",
+            "It is always at one hour",
+            "A pass that runs out?"
+          ],
+          "result": "Always after exactly one hour"
         },
         {
           "id": "cause",
@@ -319,7 +487,20 @@
           "kind": "find",
           "after": ["plan"],
           "do": "Read the code and find the cause. Name the file and the line.",
-          "acts": "rrrxrrrxrt"
+          "acts": "rrrxrrrxrt",
+          "says": [
+            "Read how people log in",
+            "Read how a pass is made",
+            "Read how it is renewed",
+            "Listed who asks for a new one",
+            "Read the timer",
+            "Read the last change to it",
+            "Read the tests for it",
+            "Ran it with the clock forward",
+            "Read line 84",
+            "It renews one second too late"
+          ],
+          "result": "It renews one second too late"
         },
         {
           "id": "repeat",
@@ -328,7 +509,16 @@
           "kind": "check",
           "after": ["plan"],
           "do": "Write a small test that shows the bug. It must fail now.",
-          "acts": "rwxwxf"
+          "acts": "rwxwxf",
+          "says": [
+            "Read the login tests",
+            "Wrote a test with a false clock",
+            "Ran it: it passes",
+            "Moved the clock to one hour",
+            "Ran it again",
+            "It fails: logged out"
+          ],
+          "result": "A test that fails each time"
         },
         {
           "id": "patch",
@@ -337,7 +527,17 @@
           "kind": "build",
           "after": ["cause", "repeat"],
           "do": "Fix the cause, not the symptom. As few lines as it takes.",
-          "acts": "rrwwxwx"
+          "acts": "rrwwxwx",
+          "says": [
+            "Read line 84",
+            "Read the failing test",
+            "Renewed it one minute early",
+            "Said why in a comment",
+            "Ran the test: it passes",
+            "Took out the old timer",
+            "Ran it again: it passes"
+          ],
+          "result": "Three lines changed"
         },
         {
           "id": "test",
@@ -346,7 +546,18 @@
           "kind": "check",
           "after": ["patch"],
           "do": "Run the new test and all the others. Say what fails.",
-          "acts": "xxxxrxxt"
+          "acts": "xxxxrxxt",
+          "says": [
+            "Ran the login tests",
+            "Ran the timer tests",
+            "Ran the page tests",
+            "Ran the slow ones",
+            "Read one warning",
+            "Ran that one alone",
+            "Ran all of them again",
+            "Nothing else broke"
+          ],
+          "result": "Every test passes"
         },
         {
           "id": "you",
@@ -361,7 +572,13 @@
           "kind": "write",
           "after": ["you"],
           "do": "Say in five lines what was wrong, what changed and how it was tested.",
-          "acts": "rww"
+          "acts": "rww",
+          "says": [
+            "Read the change again",
+            "Wrote what was wrong",
+            "Wrote how it was tested"
+          ],
+          "result": "Fixed, tested and written up"
         }
       ]
     }

@@ -448,7 +448,7 @@ export function createPlayer(
         light();
       });
   } else light();
-  onIcons(() => {
+  const deaf = onIcons(() => {
     inked = "";
     wake();
   });
@@ -510,6 +510,7 @@ export function createPlayer(
     },
     stop() {
       gone = true;
+      deaf();
       cancelAnimationFrame(frame);
       clearTimeout(again);
       window.removeEventListener("scroll", onScroll);

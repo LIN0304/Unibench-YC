@@ -229,7 +229,7 @@ class Runs:
                         run["folder"], run["write"], act, self.stop)
                 except Failed as error:
                     with self.lock:
-                        step["tries"].append({"model": model_id, "why": str(error)})
+                        step["tries"].append({"model": model_id, "why": str(error), "at": clock()})
                     continue
                 with self.lock:
                     step["output"], step["tokens"], step["cost"] = redact(answer), tokens, cost

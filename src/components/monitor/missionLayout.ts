@@ -1,355 +1,235 @@
-import type { PlanStep } from "../../lib/taskPlan";
-
-export interface MissionNodeBox {
-  id: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-export interface MissionEdge {
-  from: string;
-  to: string;
-  /** The line, ending at the arrow's tip. */
-  path: string;
-  /** An 8px open arrowhead at the tip, drawn as its own path. */
-  head: string;
-  /** Straight-line length of the drawn path, in px. */
-  length: number;
-}
-export interface MissionGraphLayout {
-  width: number;
-  height: number;
-  /** Ladder: two columns, top to bottom. Folded: four columns, two rows. */
-  mode: "folded" | "ladder";
-  /** Kept for callers that still ask whether the ladder is showing. */
-  mobile: boolean;
-  nodes: MissionNodeBox[];
-  edges: MissionEdge[];
-}
-
 /*
- * Two layouts of one unchanged plan. Wide maps fold the plan into four
- * columns and two rows that both read left to right, like a wrapped line of
- * text: the fork (evidence and design, then data and build) runs in the first
- * row between the question and the join, and the last two steps start the
- * second row at the left. The one edge between the rows turns through the
- * gutter under the first row and enters its target's left edge. Gutters
- * between columns are at least 48px, so every dependency is a legible mark,
- * not a hairline pressed between two boxes.
- *
- * Narrower maps use the ladder: two columns, top to bottom, every edge a
- * straight line through a gap of at least 28px, the one horizontal edge
- * (verify to handoff) included.
- *
- * A node holds four lines: its number and title, its state, the routed
- * model, and that model's rank in the one evaluation that decided it.
+ * Where things stand in the two living pictures of the Agent monitor, worked
+ * out from the job's clock alone: any moment can be asked for, in any order,
+ * so the pictures run, stop and go back without a memory of their own.
  */
-export const FOLD = {
-  pad: 24,
-  /* 52px between columns leaves at least 48px of drawn line once the
-     arrow's tip stops short of the target's border. */
-  gutter: 52,
-  maxGutter: 96,
-  maxNode: 188,
-  minNode: 160,
-  top: 8,
-  /* The two lanes of the fork sit 16px apart and the rows 40px apart: in
-     Plex Mono a plate holds two state lines (a running step's words wrap),
-     so the plan keeps its whole first screen at 1440 x 1000 by spending
-     less on the gaps. The edge between the rows still turns through 40px. */
-  laneGap: 16,
-  rowGap: 40,
-  nodeHeight: 94,
-} as const;
-/** The map folds once four readable columns and 48px gutters fit. */
-export const FOLD_MIN_WIDTH = 2 * FOLD.pad + 4 * FOLD.minNode + 3 * FOLD.gutter;
-export const LADDER = {
-  pad: 12,
-  top: 12,
-  rowGap: 32,
-  /** The narrowest gap between the two columns, which the one horizontal
-      edge crosses: at least 28px, like every vertical edge. */
-  minColumnGap: 28,
-  fullHeight: 94,
-  halfHeight: 96,
-  /** Half-width nodes narrower than this wrap their title and model name. */
-  narrow: 150,
-  narrowHeight: 124,
-} as const;
-const HEAD = 8; // arrowhead length
-const TIP_GAP = 2; // the tip stops just short of the node's border
-const RADIUS = 8; // corner radius of orthogonal turns
+import { YOU } from "../../agents/play";
+import type { ActKind, Play, Step } from "../../agents/play";
+import { rounded } from "../../agents/lines";
+import type { Point } from "../../agents/lines";
+import { ease, span } from "../../pulse/sheet";
 
-// Folded slots: [column, row] where row 0 is the upper branch, 1 the lower
-// branch, 0.5 centred in the first row's band, 2 the second row.
-const foldedSlots: Record<string, [number, number]> = {
-  brief: [0, 0.5],
-  evidence: [1, 0],
-  design: [1, 1],
-  data: [2, 0],
-  build: [2, 1],
-  integrate: [3, 0.5],
-  verify: [0, 2],
-  handoff: [1, 2],
-};
-// Ladder slots: [row, column] where column "full" spans both.
-const ladderSlots: Record<string, [number, 0 | 1 | "full"]> = {
-  brief: [0, "full"],
-  evidence: [1, 0],
-  design: [1, 1],
-  data: [2, 0],
-  build: [2, 1],
-  integrate: [3, "full"],
-  verify: [4, 0],
-  handoff: [4, 1],
-};
-
-const round = (n: number) => Math.round(n * 100) / 100;
-
-/** A right-pointing or downward open chevron whose tip is (x, y). */
-function chevron(x: number, y: number, direction: "right" | "down") {
-  const w = 4.5;
-  return direction === "right"
-    ? `M${round(x - HEAD)} ${round(y - w)}L${round(x)} ${round(y)}L${round(x - HEAD)} ${round(y + w)}`
-    : `M${round(x - w)} ${round(y - HEAD)}L${round(x)} ${round(y)}L${round(x + w)} ${round(y - HEAD)}`;
+export interface Row {
+  /** Its middle, and how high it is. */
+  y: number;
+  h: number;
+  /** 0 folded up, 1 open: someone works there. */
+  open: number;
 }
+/** How much more room an open row gets than a folded one. */
+const MORE = 1.35;
+/** A row opens and folds in this part of the job. */
+const FOLD = 0.028;
 
-/** Orthogonal path through `points`, each corner rounded by RADIUS. */
-function orthogonal(points: [number, number][]) {
-  let d = `M${round(points[0][0])} ${round(points[0][1])}`;
-  let length = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [px, py] = points[i - 1];
-    const [x, y] = points[i];
-    length += Math.abs(x - px) + Math.abs(y - py);
-    const next = points[i + 1];
-    if (!next) {
-      d += `L${round(x)} ${round(y)}`;
+/** What follows a step takes this long, or what is left of the job. */
+export const after = (end: number, way: number, total: number) =>
+  Math.max(1e-3, Math.min(way, (total - end) * 0.9));
+/** How far a step's row is open at a moment. */
+export function openAt(step: Step, now: number, total: number) {
+  const { start, end, state } = step;
+  if (start === Infinity || (now >= total && state === "done")) return 0;
+  const way = total * FOLD;
+  return ease(
+    Math.min(
+      span(now, start - way, start),
+      1 - span(now, end, end + after(end, way, total)),
+    ),
+  );
+}
+/** All rows together are always as high as the picture. */
+export function rowsAt(play: Play, now: number, high: number): Row[] {
+  const open = play.steps.map((step) => openAt(step, now, play.total));
+  // The reader's own step has nothing to show but its question.
+  const more = play.steps.map(({ agent }) => MORE * (agent === YOU ? 0.25 : 1));
+  const one =
+    high / open.reduce((sum, value, i) => sum + 1 + value * more[i], 0);
+  let top = 0;
+  return open.map((value, i) => {
+    const h = one * (1 + value * more[i]);
+    top += h;
+    return { y: top - h / 2, h, open: value };
+  });
+}
+/** The row at a height of the picture. */
+export const rowAt = (rows: readonly Row[], y: number) =>
+  rows.findIndex((row) => Math.abs(y - row.y) <= row.h / 2);
+
+/* ---- The lanes of the map ------------------------------------------------ */
+export interface Lanes {
+  x: (agent: number) => number;
+  /** Where the words begin. */
+  text: number;
+  big: number;
+  stop: number;
+}
+export function lanesOf(play: Play, w: number, wide: boolean): Lanes {
+  const n = play.agents.length;
+  const first = wide ? 30 : 22;
+  // On a small phone the lanes stand closer: the words need the room.
+  const gap = wide ? 46 : Math.min(30, (w * 0.36 - first) / n);
+  return {
+    x: (agent) => first + (agent === YOU ? n : agent) * gap,
+    text: first + n * gap + (wide ? 60 : w < 340 ? 30 : 40),
+    big: wide ? 20 : 16,
+    stop: wide ? 14.5 : 12,
+  };
+}
+export interface Way {
+  from: number;
+  to: number;
+  /** When it is gone along. */
+  start: number;
+  end: number;
+  /** The agent's own line, or work that changes hands. */
+  own: boolean;
+}
+/** Every line of the map: an agent's own, and what one hands to another. */
+export function waysOf({ steps, total }: Play): Way[] {
+  const last = new Map<number, number>();
+  return steps.flatMap((step, to) => {
+    const before = last.get(step.agent);
+    last.set(step.agent, to);
+    const free = Math.max(
+      0,
+      before === undefined ? 0 : steps[before].end,
+      ...step.after.map((i) => steps[i].end),
+    );
+    const way = Math.min(step.start - free, total * 0.06);
+    const times = { start: step.start - way, end: step.start };
+    return [
+      ...(before !== undefined && step.agent !== YOU
+        ? [{ from: before, to, ...times, own: true }]
+        : []),
+      ...step.after
+        .filter((from) => from !== before)
+        .map((from) => ({ from, to, ...times, own: false })),
+    ];
+  });
+}
+/** Down its own lane, over between the two rows, and into the stop. */
+export const roadOf = (
+  [ax, ay]: Point,
+  [bx, by]: Point,
+  turn: number,
+  radius: number,
+): Point[] =>
+  Math.abs(ax - bx) < 0.5
+    ? [
+        [ax, ay],
+        [bx, by],
+      ]
+    : rounded(
+        [
+          [ax, ay],
+          [ax, turn],
+          [bx, turn],
+          [bx, by],
+        ],
+        radius,
+      );
+/** Where an agent is: at a step, or on its way to the next. */
+export function agentAt(
+  { steps }: Play,
+  ways: readonly Way[],
+  agent: number,
+  now: number,
+) {
+  let last: number | undefined;
+  for (const [i, step] of steps.entries()) {
+    if (step.agent !== agent) continue;
+    if (step.start <= now) {
+      last = i;
       continue;
     }
-    // Shorten this segment and the next by the radius, joined by a curve.
-    const inLen = Math.abs(x - px) + Math.abs(y - py);
-    const outLen = Math.abs(next[0] - x) + Math.abs(next[1] - y);
-    const r = Math.min(RADIUS, inLen / 2, outLen / 2);
-    const ux = Math.sign(x - px),
-      uy = Math.sign(y - py);
-    const vx = Math.sign(next[0] - x),
-      vy = Math.sign(next[1] - y);
-    d += `L${round(x - ux * r)} ${round(y - uy * r)}`;
-    d += `Q${round(x)} ${round(y)} ${round(x + vx * r)} ${round(y + vy * r)}`;
+    const way = ways.find((one) => one.own && one.to === i);
+    const from =
+      way?.start ?? ways.find((one) => one.to === i)?.start ?? step.start - 0.6;
+    const t =
+      step.start === Infinity ? 0 : ease(span(now, from, step.start - 1e-6));
+    return { last, next: t > 0 ? i : undefined, t };
   }
-  return { d, length };
+  return { last, next: undefined, t: 0 };
 }
 
-/**
- * Responsive presentation only: ids and edges come from the unchanged
- * dependency plan. `measured` raises a node's height when its content needs
- * more room than the default (a long model name wraps rather than being
- * cut), and the rows below move down with it.
- */
-export function buildMissionLayout(
-  steps: PlanStep[],
-  requestedWidth: number,
-  measured: Record<string, number> = {},
-): MissionGraphLayout {
-  const width = Number.isFinite(requestedWidth)
-    ? Math.max(260, requestedWidth)
-    : 800;
-  for (const step of steps)
-    if (!foldedSlots[step.id])
-      throw new Error(`No mission layout for step ${step.id}`);
-  const folded = width >= FOLD_MIN_WIDTH;
-  const need = (id: string, base: number) => Math.max(base, measured[id] ?? 0);
-  const nodes: MissionNodeBox[] = [];
-  let height: number;
-
-  if (folded) {
-    const node = Math.min(
-      FOLD.maxNode,
-      (width - 2 * FOLD.pad - 3 * FOLD.gutter) / 4,
-    );
-    const gutter = Math.min(
-      FOLD.maxGutter,
-      (width - 2 * FOLD.pad - 4 * node) / 3,
-    );
-    const x0 = (width - (4 * node + 3 * gutter)) / 2;
-    const col = (c: number) => x0 + c * (node + gutter);
-    // Each lane is as tall as its tallest node.
-    const laneHeight = (row: number) =>
-      Math.max(
-        FOLD.nodeHeight,
-        ...steps
-          .filter((s) => foldedSlots[s.id][1] === row)
-          .map((s) => need(s.id, FOLD.nodeHeight)),
-      );
-    const upper = laneHeight(0),
-      lower = laneHeight(1);
-    const centred = Math.max(
-      FOLD.nodeHeight,
-      ...steps
-        .filter((s) => foldedSlots[s.id][1] === 0.5)
-        .map((s) => need(s.id, FOLD.nodeHeight)),
-    );
-    const band = Math.max(upper + FOLD.laneGap + lower, centred);
-    const second = FOLD.top + band + FOLD.rowGap;
-    const last = laneHeight(2);
-    for (const step of steps) {
-      const [c, row] = foldedSlots[step.id];
-      const h = need(step.id, FOLD.nodeHeight);
-      const y =
-        row === 0
-          ? FOLD.top
-          : row === 1
-            ? FOLD.top + band - lower
-            : row === 0.5
-              ? FOLD.top + (band - h) / 2
-              : second;
-      nodes.push({ id: step.id, x: col(c), y, width: node, height: h });
-    }
-    height = second + last + FOLD.top;
-  } else {
-    const inner = width - 2 * LADDER.pad;
-    // The gap between the two columns carries the one horizontal edge.
-    const columnGap = Math.min(48, Math.max(LADDER.minColumnGap, inner * 0.06));
-    const half = (inner - columnGap) / 2;
-    const halfBase =
-      half < LADDER.narrow ? LADDER.narrowHeight : LADDER.halfHeight;
-    let y = LADDER.top;
-    for (let row = 0; row <= 4; row++) {
-      const inRow = steps.filter((s) => ladderSlots[s.id][0] === row);
-      const rowHeight = Math.max(
-        ...inRow.map((s) =>
-          need(
-            s.id,
-            ladderSlots[s.id][1] === "full" ? LADDER.fullHeight : halfBase,
-          ),
-        ),
-      );
-      for (const step of inRow) {
-        const column = ladderSlots[step.id][1];
-        nodes.push({
-          id: step.id,
-          x:
-            column === "full"
-              ? LADDER.pad
-              : LADDER.pad + column * (half + columnGap),
-          y,
-          width: column === "full" ? inner : half,
-          height: rowHeight,
-        });
-      }
-      y += rowHeight + LADDER.rowGap;
-    }
-    height = y - LADDER.rowGap + LADDER.top;
-    // Keep the plan's own order for callers that index by step.
-    nodes.sort(
-      (a, b) =>
-        steps.findIndex((s) => s.id === a.id) -
-        steps.findIndex((s) => s.id === b.id),
-    );
-  }
-
-  const box = (id: string) => nodes.find((n) => n.id === id)!;
-  const edges = steps.flatMap((target) =>
-    target.dependsOn.map((from): MissionEdge => {
-      if (!nodes.some((n) => n.id === from))
-        throw new Error(`Unknown dependency ${from}`);
-      const a = box(from),
-        b = box(target.id);
-      let points: [number, number][];
-      let direction: "right" | "down";
-      if (
-        folded &&
-        foldedSlots[target.id][1] === 2 &&
-        foldedSlots[from][1] !== 2
-      ) {
-        // The wrap: down into the gutter under the first row, back to the
-        // left edge of the plan, down beside the target, then into its
-        // left edge.
-        const x1 = a.x + a.width / 2;
-        const y1 = a.y + a.height;
-        const gutterY = b.y - FOLD.rowGap / 2;
-        const laneX = b.x - FOLD.pad / 2;
-        const y2 = b.y + b.height / 2;
-        points = [
-          [x1, y1],
-          [x1, gutterY],
-          [laneX, gutterY],
-          [laneX, y2],
-          [b.x - TIP_GAP, y2],
-        ];
-        direction = "right";
-      } else if (folded || a.y === b.y) {
-        // Left to right: out of the source's right edge, through the
-        // gutter's middle, into the target's left edge.
-        const x1 = a.x + a.width;
-        const y1 = a.y + a.height / 2;
-        const x2 = b.x - TIP_GAP;
-        const y2 = b.y + b.height / 2;
-        const mid = (x1 + x2) / 2;
-        points =
-          Math.abs(y1 - y2) < 0.5
-            ? [
-                [x1, y1],
-                [x2, y2],
-              ]
-            : [
-                [x1, y1],
-                [mid, y1],
-                [mid, y2],
-                [x2, y2],
-              ];
-        direction = "right";
-      } else {
-        // Ladder: straight down, at the narrower box's centre.
-        const x = a.width <= b.width ? a.x + a.width / 2 : b.x + b.width / 2;
-        points = [
-          [x, a.y + a.height],
-          [x, b.y - TIP_GAP],
-        ];
-        direction = "down";
-      }
-      const { d, length } = orthogonal(points);
-      const [tx, ty] = points[points.length - 1];
-      return {
-        from,
-        to: target.id,
-        path: d,
-        head: chevron(tx, ty, direction),
-        length: round(length),
+/* ---- Who uses what -------------------------------------------------------- */
+export const TOOLS = ["think", "search", "read", "run", "write"] as const;
+export type Tool = (typeof TOOLS)[number];
+/** A try that failed was a run. */
+export const toolOf = (kind: ActKind): Tool => (kind === "fail" ? "run" : kind);
+export interface Ribbon {
+  agent: number;
+  tool: Tool;
+  /** Each thing on it: when it was done, in which step, as which one there. */
+  acts: { at: number; step: number; act: number; kind: ActKind }[];
+  /** Its middle at both ends, and how thick it is in the end. */
+  y0: number;
+  y1: number;
+  thick: number;
+}
+export interface Team {
+  agents: { y: number; h: number; total: number }[];
+  tools: { tool: Tool; y: number; h: number; total: number }[];
+  ribbons: Ribbon[];
+}
+/** The streams from the agents to what they do, as thick as there is of it. */
+export function teamOf(play: Play, high: number, most: number): Team {
+  const found = new Map<string, Ribbon>();
+  for (const [i, { agent, acts }] of play.steps.entries()) {
+    if (agent === YOU) continue;
+    for (const [j, { at, kind }] of acts.entries()) {
+      const tool = toolOf(kind);
+      const key = `${agent}-${tool}`;
+      const one = found.get(key) ?? {
+        ...{ agent, tool, acts: [], y0: 0, y1: 0, thick: 0 },
       };
-    }),
+      one.acts.push({ at, step: i, act: j, kind });
+      found.set(key, one);
+    }
+  }
+  const ribbons = [...found.values()].sort(
+    (a, b) =>
+      a.agent - b.agent || TOOLS.indexOf(a.tool) - TOOLS.indexOf(b.tool),
   );
-  return {
-    width,
-    height: round(height),
-    mode: folded ? "folded" : "ladder",
-    mobile: !folded,
-    nodes,
-    edges,
-  };
+  // A real agent may be at two steps at once.
+  for (const { acts } of ribbons) acts.sort((a, b) => a.at - b.at);
+  const sum = (list: Ribbon[]) =>
+    list.reduce((n, { acts }) => n + acts.length, 0);
+  const ofAgent = play.agents.map((_, agent) =>
+    ribbons.filter((one) => one.agent === agent),
+  );
+  const ofTool = TOOLS.map((tool) =>
+    ribbons.filter((one) => one.tool === tool),
+  );
+  const unit = most / Math.max(1, ...[...ofAgent, ...ofTool].map(sum));
+  for (const one of ribbons) one.thick = one.acts.length * unit;
+  const lay = (
+    groups: Ribbon[][],
+    end: "y0" | "y1",
+  ): { y: number; h: number; total: number }[] =>
+    groups.map((group, i) => {
+      const y = ((i + 0.5) * high) / groups.length;
+      const h = sum(group) * unit;
+      let from = y - h / 2;
+      for (const one of group) {
+        one[end] = from + one.thick / 2;
+        from += one.thick;
+      }
+      return { y, h, total: sum(group) };
+    });
+  const agents = lay(ofAgent, "y0");
+  const tools = lay(ofTool, "y1").map((one, i) => ({
+    ...one,
+    tool: TOOLS[i],
+  }));
+  return { agents, tools, ribbons };
 }
-
-export function shortStepTitle(step: PlanStep) {
-  const titles: Record<string, string> = {
-    brief: "Define question",
-    evidence: "Map evidence",
-    data: step.title.includes("Extract")
-      ? "Extract observations"
-      : "Build data",
-    integrate: "Connect evidence",
-    verify: "Verify result",
-    handoff: "Package handoff",
-  };
-  return (
-    titles[step.id] ||
-    step.title
-      .replace("Specify visual encodings", "Design encodings")
-      .replace("Design the analysis", "Design analysis")
-      .replace("Design the interfaces", "Design interfaces")
-      .replace("Build the visual scene", "Build visual scene")
-      .replace("Implement the workspace", "Build workspace")
-      .replace("Run the analysis", "Run analysis")
-  );
+/** The middle line of a stream, slow at both ends. */
+export function streamAt(
+  { y0, y1 }: { y0: number; y1: number },
+  x0: number,
+  x1: number,
+  t: number,
+): Point {
+  const s = t * t * (3 - 2 * t);
+  return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * s];
 }

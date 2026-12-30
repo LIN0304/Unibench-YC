@@ -333,27 +333,22 @@ test("observatory keeps every voxel, replays publications and exports exact cell
   ).toHaveText(beforeName!);
 });
 
-test("a mission remains intact while inspecting model evidence", async ({
+test("a mission remains intact while the scores behind it are looked at", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=monitor");
-  await page.getByRole("button", { name: "Edit mission", exact: true }).click();
+  const job = page.getByRole("button", { name: "Fix a bug", exact: true });
+  await job.click();
+  await expect(page.locator(".mission-steps button")).toHaveCount(7);
   await page
-    .getByRole("textbox", { name: "Mission goal" })
-    .fill("Inspect source integrity and produce a reproducible analysis.");
-  await page
-    .getByRole("button", { name: "Generate plan", exact: true })
+    .getByRole("button", { name: "Change who gets what", exact: true })
+    .first()
     .click();
-  await page
-    .getByRole("button", { name: "Inspect model evidence", exact: true })
-    .click();
-  await expect(page).toHaveURL(/view=models/);
+  await expect(page).toHaveURL(/view=router/);
   await expect(page.locator(".agent-monitor")).not.toBeVisible();
   await (await railButton(page, "Agent monitor")).click();
-  await page.getByRole("button", { name: "Edit mission", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Mission goal" })).toHaveValue(
-    "Inspect source integrity and produce a reproducible analysis.",
-  );
+  await expect(job).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".mission-steps button")).toHaveCount(7);
 });
 
 for (const width of [320, 375, 1440]) {
@@ -414,7 +409,9 @@ test("the hero says what is in here in four plain lines, and never loads the ful
     "aria-label",
     "Overview",
   );
-  const lines = hero.getByRole("list", { name: "What is in here" }).getByRole("listitem");
+  const lines = hero
+    .getByRole("list", { name: "What is in here" })
+    .getByRole("listitem");
   await expect(lines).toHaveText([
     `${en(atlasRecords)} AI tests on record`,
     `${en(fixtureObservations.length)} scores from ${en(fixtureSources.length)} reports`,
@@ -422,9 +419,15 @@ test("the hero says what is in here in four plain lines, and never loads the ful
     `Newest data: ${plainDay(newestRetrieval)}`,
   ]);
   // The status pill names the same day.
-  await expect(page.locator(".topbar")).toContainText(plainDay(newestRetrieval));
-  expect(requested.some((p) => p.endsWith("/data/releases/since-chatgpt.json"))).toBe(true);
-  expect(requested.some((p) => p.endsWith("/data/releases/ledger.json"))).toBe(false);
+  await expect(page.locator(".topbar")).toContainText(
+    plainDay(newestRetrieval),
+  );
+  expect(
+    requested.some((p) => p.endsWith("/data/releases/since-chatgpt.json")),
+  ).toBe(true);
+  expect(requested.some((p) => p.endsWith("/data/releases/ledger.json"))).toBe(
+    false,
+  );
 });
 
 test("the hero prompt is a real Search everything button that opens the palette", async ({
@@ -443,12 +446,16 @@ test("the hero prompt is a real Search everything button that opens the palette"
   // The finale offers the same way on, beside Back to top.
   const finale = page.locator(".ov-finale");
   await finale.scrollIntoViewIfNeeded();
-  await finale.getByRole("button", { name: "Search everything", exact: true }).click();
+  await finale
+    .getByRole("button", { name: "Search everything", exact: true })
+    .click();
   await expect(
     page.getByRole("dialog", { name: "Command palette" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await finale.getByRole("button", { name: "Back to top", exact: true }).click();
+  await finale
+    .getByRole("button", { name: "Back to top", exact: true })
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
@@ -466,7 +473,8 @@ test("the backdrop stays in the hero; below it the panels pass the colour and co
   );
   // One canvas on the page, inside the hero band.
   const canvases = await page.evaluate(() => {
-    const band = document.querySelector("[data-testid='ov-hero']")!
+    const band = document
+      .querySelector("[data-testid='ov-hero']")!
       .getBoundingClientRect();
     return [...document.querySelectorAll(".main-content canvas")].map((c) => {
       const r = c.getBoundingClientRect();
@@ -478,7 +486,12 @@ test("the backdrop stays in the hero; below it the panels pass the colour and co
   });
   expect(canvases.length).toBeLessThanOrEqual(1);
   for (const c of canvases) expect(c).toEqual({ inHero: true, below: true });
-  for (const section of ["#ov-totals", "#ov-charts", "#ov-reading", "#ov-explore"]) {
+  for (const section of [
+    "#ov-totals",
+    "#ov-charts",
+    "#ov-reading",
+    "#ov-explore",
+  ]) {
     await page.locator(section).scrollIntoViewIfNeeded();
     expect(await amberScan(page, section), section).toEqual([]);
     expect(await textFloor(page, section), section).toEqual([]);
@@ -487,7 +500,12 @@ test("the backdrop stays in the hero; below it the panels pass the colour and co
   // The figures below the hero, photographed: no cursor-cream pixel in the
   // collection modules, the coverage bars or the evidence columns (the
   // display-ink headings above them are text, checked by the scan above).
-  for (const figure of [".ov-kpis", ".ov-hbars", ".ov-columns", ".ov-depth-list"]) {
+  for (const figure of [
+    ".ov-kpis",
+    ".ov-hbars",
+    ".ov-columns",
+    ".ov-depth-list",
+  ]) {
     await page.locator(figure).scrollIntoViewIfNeeded();
     expect(await amberPixels(page, figure), figure).toBe(0);
   }
@@ -519,7 +537,9 @@ test("collection modules print the exact counts as plain text", async ({
     en(fixtureSources.length),
   ]);
   // Each module meters one count of a count, with its words beside it.
-  const meters = totals.locator("[data-count][data-single-series] .cs-lcd-words");
+  const meters = totals.locator(
+    "[data-count][data-single-series] .cs-lcd-words",
+  );
   await expect(meters).toHaveCount(4);
   await expect(meters.nth(2)).toHaveText(
     `${en(fixtureNumeric)} of ${en(fixtureObservations.length)} cells numeric`,
@@ -538,10 +558,16 @@ test("counts are ember single-series LCD, categories keep their inks, and only t
   await expect(
     page.locator(".ov-columns[data-single-series][data-count]"),
   ).toHaveCount(1);
-  const bars = latestResults(page).locator(".ov-track i[data-series], .ov-track .ov-dot[data-series]");
+  const bars = latestResults(page).locator(
+    ".ov-track i[data-series], .ov-track .ov-dot[data-series]",
+  );
   expect(await bars.count()).toBeGreaterThan(1);
-  await expect(page.locator(".ov-hbar-track i[data-series]").first()).toBeAttached();
-  await expect(page.locator(".ov-depth-track i[data-series]").first()).toBeAttached();
+  await expect(
+    page.locator(".ov-hbar-track i[data-series]").first(),
+  ).toBeAttached();
+  await expect(
+    page.locator(".ov-depth-track i[data-series]").first(),
+  ).toBeAttached();
   expect(await chromeOnDataScan(page, ".ov")).toEqual([]);
   // The evaluation chips' gliding pill is the pressed chip's own fill (the
   // chip goes transparent once the pill is placed): the selection itself.

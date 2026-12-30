@@ -4,14 +4,7 @@
  * the step only they can do it waits for them. Without a local server it is a
  * rehearsal and says so; with one, the same pictures show a real run.
  */
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { ArrowRight, Check, Pause, Play as PlayIcon } from "lucide-react";
 import { useReducedMotion } from "../lib/motion";
@@ -20,6 +13,7 @@ import { CellStage, useCellRoom } from "../pulse/CellStage";
 import type { CellStageHandle, Told } from "../pulse/CellStage";
 import { TaleStage } from "../pulse/TaleStage";
 import { RunPanel } from "./RunPanel";
+import { useRunClock } from "./clock";
 import { inkOf, minutes, pictureOf } from "./pictures";
 import type { ViewId } from "./pictures";
 import {
@@ -29,7 +23,6 @@ import {
   playOf,
   rehearse,
   savedBy,
-  stepAt,
   taskOf,
 } from "./play";
 import type { Play, Run } from "./play";
@@ -103,98 +96,18 @@ export default function AgentsPage({
       run ? playOf(run, settings.models) : rehearse(taskOf(task), settings),
     [run, settings, task],
   );
-  const live = run?.status === "running" || run?.status === "waiting";
 
   /* ---- The clock --------------------------------------------------------- */
-  // It stands in a ref: the picture reads it for every frame.
-  const time = useRef(0);
-  const [going, setGoing] = useState(false);
-  const goes = useRef(false);
-  goes.current = going;
-  const passed = useRef(false);
-  const [shown, setShown] = useState({ step: 0, gate: false, end: false });
-  const slider = useRef<HTMLInputElement>(null);
   const player = useRef<CellStageHandle>(null);
-  const playing = useRef(play);
-  playing.current = play;
-  const isLive = useRef(live);
-  isLive.current = Boolean(live);
-  const gate = play.steps.find(({ agent }) => agent === YOU);
-  /** It stops in the middle of the reader's own step. */
-  const stopAt = gate && !run ? (gate.start + gate.end) / 2 : Infinity;
-
-  const tellTime = useCallback(() => {
-    const { total } = playing.current;
-    const now = time.current * total;
-    if (slider.current) {
-      slider.current.value = String(Math.round(time.current * 1000));
-      slider.current.style.setProperty("--at", String(time.current));
-    }
-    const next = {
-      step: stepAt(playing.current, now),
-      gate: false,
-      end: time.current >= 1,
-    };
-    return next;
-  }, []);
-  const setTime = useCallback(
-    (to: number) => {
-      time.current = Math.min(1, Math.max(0, to));
-      const next = tellTime();
-      setShown((was) =>
-        was.step === next.step && was.end === next.end ? was : next,
-      );
-      player.current?.nudge();
-    },
-    [tellTime],
-  );
-  useEffect(() => {
-    if (!going) return;
-    let frame = 0;
-    let last = performance.now();
-    const step = (now: number) => {
-      const { total, unit } = playing.current;
-      const gap = Math.min(80, now - last);
-      last = now;
-      // A real run comes back in about the time of a rehearsal.
-      const whole = unit === "act" ? total * PACE : 22_000;
-      const before = time.current * total;
-      let after = before + (gap / whole) * total;
-      let waits = false;
-      if (!passed.current && before <= stopAt && after >= stopAt) {
-        after = stopAt;
-        waits = true;
-      }
-      time.current = Math.min(1, after / total);
-      const next = { ...tellTime(), gate: waits };
-      setShown((was) =>
-        was.step === next.step && was.gate === next.gate && was.end === next.end
-          ? was
-          : next,
-      );
-      if (next.end) return setGoing(false);
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [going, stopAt, tellTime]);
-  // Another job starts from its beginning; without motion it stands done.
   const [near, setNear] = useState(false);
+  const { shown, going, waits, live, slider, hand, toggle, go, pass } =
+    useRunClock({
+      ...{ play, run, near, subject: task, pace: PACE },
+      onTime: (_, set) => {
+        if (set) player.current?.nudge();
+      },
+    });
   const running = run?.id;
-  useLayoutEffect(() => {
-    passed.current = false;
-    setTime(reduced || running ? 1 : 0);
-    setGoing(false);
-  }, [reduced, running, setTime, task]);
-  useEffect(() => {
-    if (near && !reduced && !running) setGoing(true);
-  }, [near, reduced, running, task]);
-  useLayoutEffect(() => {
-    if (live) setTime(1);
-  }, [live, play, setTime]);
-  const waits = run ? run.status === "waiting" : shown.gate && going;
-  const stands = useRef(waits);
-  stands.current = waits;
 
   /* ---- The picture ------------------------------------------------------- */
   const [current, setCurrent] = useState(0);
@@ -202,14 +115,6 @@ export default function AgentsPage({
   const [told, setTold] = useState<Told | null>(null);
   const view = views[current];
   const drawn = useRef<{ view: ViewId; run?: string } | null>(null);
-  const hand = useMemo(
-    () => ({
-      at: () => time.current,
-      going: () => goes.current || isLive.current,
-      waits: () => stands.current,
-    }),
-    [],
-  );
   const picture = useMemo(
     () => (room.w && room.h > 120 ? pictureOf(view, play, room, hand) : null),
     [view, play, room, hand],
@@ -248,8 +153,7 @@ export default function AgentsPage({
       void ask<Run>(`/api/runs/${run.id}`, { action: "approve" }).then(setRun);
       return;
     }
-    passed.current = true;
-    setShown((was) => ({ ...was, gate: false }));
+    pass();
   };
 
   return (
@@ -295,13 +199,7 @@ export default function AgentsPage({
             className="cs-hex agents-play"
             aria-label={going && !waits ? "Stop" : "Play"}
             disabled={live}
-            onClick={() => {
-              if (shown.end) {
-                passed.current = false;
-                setTime(0);
-              }
-              setGoing(!going || shown.end);
-            }}
+            onClick={toggle}
           >
             {going && !waits ? <Pause size={18} /> : <PlayIcon size={18} />}
           </button>
@@ -315,12 +213,7 @@ export default function AgentsPage({
               disabled={live}
               aria-label="How far the job has come"
               aria-valuetext={`Step ${shown.step + 1} of ${play.steps.length}: ${step.title}`}
-              onChange={(event) => {
-                setGoing(false);
-                const to = Number(event.target.value) / 1000;
-                passed.current = to * play.total > stopAt;
-                setTime(to);
-              }}
+              onChange={(event) => go(Number(event.target.value) / 1000)}
             />
             <p aria-live="polite">
               {told ? (

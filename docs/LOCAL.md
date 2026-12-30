@@ -49,7 +49,7 @@ The names of models change. UniBench ships only names it knows; where a field is
 
 ## Run a job
 
-On the **Agent monitor** page, scroll to *Run it for real*, say what should be done and press *Start*. The picture follows the real run: who works, what they do, what they hand over. Nothing starts by itself.
+On the **Agent monitor** page, scroll to *Run it for real*, say what should be done and press *Start*. The picture follows the real run: who works, what they do, what they hand over. Nothing starts by itself. Under *Everything* the same run has its map, its hand-over room and its time lanes, and any step opens to what it did. A run that is still going, one started from a terminal too, is found again when the page is opened or reloaded.
 
 From a terminal, or from inside Claude Code or Codex:
 

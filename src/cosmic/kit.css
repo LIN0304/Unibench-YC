@@ -33,10 +33,10 @@
     .fl-button, .fl-chip, .galaxy-action, .live-button, .domain-badge,
     .story-link, .space-link.primary, .front-button, .front-tests button,
     .mc-link-button, .ov-chip, .ov-prompt, .obs-camera-action, .jr-lead-releases,
-    .mission-edit, .mission-export, .mission-primary, .follow-toggle, .row-action,
+    .row-action,
     .timeline-v2-play, .timeline-v2-step, .timeline-v2-reset,
     .timeline-v2-presets button, .timeline-v2-chip-month button,
-    .jr-filters button, .run-control-buttons button, .rv-dossier-kicker button,
+    .jr-filters button, .rv-dossier-kicker button,
     .rv-featured button, .rv-filter-summary button, .rv-pagination button,
     .strata-publication-nav button, .obs-domain-band button, .obs-layout-tabs button,
     .routing-modes button, .segmented-control button, .mr-presets button,
@@ -68,18 +68,18 @@
   --kit-face: #0f0c0a;
 }
 /* The one thing to do on a view. */
-:root:root :is(.primary, .fl-primary, .live-primary, .mission-primary) {
+:root:root :is(.primary, .fl-primary, .live-primary) {
   --kit-face: var(--ember);
   --kit-edge: var(--ember);
   color: #140700;
 }
 @media (hover: hover) and (pointer: fine) {
-  :root:root :is(.primary, .fl-primary, .live-primary, .mission-primary):hover:not(:disabled) {
+  :root:root :is(.primary, .fl-primary, .live-primary):hover:not(:disabled) {
     --kit-face: #ff9242;
     --kit-edge: #ff9242;
   }
 }
-:root:root :is(.primary, .fl-primary, .live-primary, .mission-primary):active:not(:disabled) {
+:root:root :is(.primary, .fl-primary, .live-primary):active:not(:disabled) {
   --kit-face: #ec6a0e;
   --kit-edge: #ec6a0e;
 }
@@ -183,7 +183,7 @@
     .mc-results-title, .mc-kicker, .mc-rate-figure,
     .rv-intro-copy h2, .rv-dossier-head h3, .rv-scope-heading h4, .rv-inventory strong, .galaxy-headline, .inspector-title,
     .ref-section-title, .prose-panel h3, .cs-prompt, .cx-start h2, .release-title, .release-scope-numeral,
-    .live-metric-figure, .live-section-heading h2, .live-intro h2, .live-price-name h3, .mission-goal, .ev-status-total, .ev-status-count,
+    .live-metric-figure, .live-section-heading h2, .live-intro h2, .live-price-name h3, .ev-status-total, .ev-status-count,
     .deck-focus h2, .jr-featured-body h2, .jr-cover-word, .panel-title, .visual-panel-recovery h3
   ) {
   font-family: var(--font-display);

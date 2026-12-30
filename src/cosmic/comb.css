@@ -141,43 +141,6 @@
   background: var(--muted);
   mask-image: var(--ring);
 }
-:root :is(.graph-legend i:not(.legend-lineage, .legend-arrow), .mission-phase > .mn-lamp, .dag-node-lamp > i) {
-  width: 12px;
-  height: 11px;
-  border: 0;
-  background: var(--muted);
-  mask: var(--ring) center / contain no-repeat;
-}
-:root .dag-node-lamp > i {
-  width: 9px;
-  height: 8px;
-}
-:root .graph-legend .legend-running,
-:root .graph-legend .legend-done,
-:root .graph-legend .legend-failed {
-  background: var(--text-strong);
-}
-:root .graph-legend .legend-blocked {
-  background: var(--negative);
-  mask-image: var(--ring-dash);
-}
-:root :is(.mission-phase > .mn-lamp[data-lit], .dag-node-lamp > i[data-on]) {
-  background: var(--hot);
-  mask-image: var(--dot);
-}
-:root :is(.mission-phase.is-failed > .mn-lamp, .dag-node.failed .dag-node-lamp > i) {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--negative) 0 1.5px,
-    transparent 1.5px 3px
-  );
-  mask-image: var(--dot);
-}
-:root .dag-node.blocked .dag-node-lamp > i {
-  background: var(--negative);
-  mask-image: var(--ring-dash);
-}
-
 /* 4. The section rail: a hairline per section, long and lit where the reader
    is. */
 :root .cs-section-rail a::before {

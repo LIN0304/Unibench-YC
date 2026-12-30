@@ -8,6 +8,7 @@ import type { ViewId } from "../src/agents/pictures";
 import {
   YOU,
   actKinds,
+  orderOf,
   playOf,
   rehearse,
   savedBy,
@@ -141,6 +142,59 @@ describe.each(tasks.map((task) => ({ name: task.name, task })))(
       expect(together).toBeGreaterThan(0);
       expect(stepAt(play, 0)).toBe(0);
       expect(stepAt(play, play.total)).toBe(play.steps.length - 1);
+    });
+    it("says what is done in a few words each, and what came of it", () => {
+      for (const { agent, acts, result } of play.steps) {
+        if (agent === YOU) continue;
+        expect(result!.length).toBeLessThanOrEqual(32);
+        for (const { text } of acts) {
+          expect(text).toBeTruthy();
+          expect(text!.length).toBeLessThanOrEqual(32);
+        }
+      }
+    });
+    it("goes to the next best model where one breaks, wherever it breaks", () => {
+      for (const step of play.steps) {
+        if (step.agent === YOU) continue;
+        const order = orderOf(startSettings(), step.kind!);
+        for (const after of [0, 1, step.acts.length]) {
+          const other = rehearse(task, startSettings(), {
+            breaks: { [step.id]: after },
+          });
+          const broken = other.steps.find(({ id }) => id === step.id)!;
+          expect(broken.tries).toHaveLength(1);
+          expect(broken.tries[0].model?.name).toBe(order[0].name);
+          expect(broken.model?.name).toBe(order[1].name);
+          // The next one does all of it again.
+          const mine = broken.acts.filter(
+            ({ at }) => at > broken.tries[0].end!,
+          );
+          expect(mine.map(({ kind }) => kind)).toEqual(
+            step.acts.map(({ kind }) => kind),
+          );
+          expect(broken.acts).toHaveLength(after + 1 + step.acts.length);
+          expect(other.total).toBeGreaterThanOrEqual(play.total);
+          // Nobody else is touched by it, only later.
+          for (const [i, one] of other.steps.entries())
+            if (one.id !== step.id)
+              expect(one.acts).toHaveLength(play.steps[i].acts.length);
+        }
+      }
+    });
+    it("goes to the model the reader names, and to nobody who is off", () => {
+      const step = play.steps[0];
+      const settings = startSettings();
+      const other = settings.models.find(
+        ({ name }) => name !== step.model!.name,
+      )!;
+      const given = { [step.id]: other.id };
+      expect(rehearse(task, settings, { given }).steps[0].model?.name).toBe(
+        other.name,
+      );
+      other.on = false;
+      expect(rehearse(task, settings, { given }).steps[0].model?.name).toBe(
+        step.model!.name,
+      );
     });
     it.each(ROOMS)("is drawn inside a $name, at any moment", (room) => {
       for (const view of ["map", "done", "time"] as ViewId[])

@@ -54,7 +54,10 @@ export interface Task {
     kind?: string;
     after: string[];
     do?: string;
+    /** A rehearsal: one letter for each thing done, what it is, and the end. */
     acts?: string;
+    says?: string[];
+    result?: string;
   }[];
 }
 export type Source = "yours" | "public" | "lead";

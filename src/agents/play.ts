@@ -3,7 +3,7 @@
  * and every single thing they did on the way. The pictures (pictures.ts) are
  * drawn from this alone, so a rehearsal and a real run look the same.
  */
-import { tasks, winnerOf } from "./routing";
+import { route, tasks } from "./routing";
 import type { RouterModel, Settings, Task } from "./routing";
 
 export const actKinds = [
@@ -38,16 +38,31 @@ export type StepState =
   | "done"
   | "failed"
   | "stopped";
+/** A model that was at a step and could not finish it. */
+export interface Try {
+  model?: { name: string; maker: string };
+  /** When the next one took over, where it is known. */
+  end?: number;
+  why: string;
+}
 export interface Step {
   id: string;
   title: string;
   /** The place of its agent, or -1 for the reader. */
   agent: number;
+  /** The kind of work, as the router names it. */
+  kind?: string;
+  /** The one that does it, or that took it over last. */
   model?: { name: string; maker: string };
+  tries: Try[];
+  /** What came out of it, in a few words. */
+  result?: string;
   /** Where in the list its work comes from. */
   after: number[];
   start: number;
   end: number;
+  /** When the reader says yes, in a rehearsal: it stops there. */
+  asks?: number;
   acts: Act[];
   state: StepState;
 }
@@ -68,8 +83,28 @@ export const YOU = -1;
 /** From one agent to the next, in things done. */
 const WAY = 1.6;
 const GATE = 2.4;
+/** What the reader changes in a rehearsal, by step. */
+export interface Changes {
+  /** It breaks after so many things done, and the next best model has it. */
+  breaks?: Record<string, number>;
+  /** It goes to this model, whatever the scores say. */
+  given?: Record<string, string>;
+}
+/** The models for a step, the one that gets it first. */
+export function orderOf(settings: Settings, kind: string, given?: string) {
+  const ranked = route(settings, kind).models.flatMap(({ id }) => {
+    const model = settings.models.find((one) => one.id === id);
+    return model ? [model] : [];
+  });
+  const first = settings.models.find((model) => model.on && model.id === given);
+  return first ? [first, ...ranked.filter((model) => model !== first)] : ranked;
+}
 /** The job with nobody at work: every step as long as its list of acts. */
-export function rehearse(task: Task, settings: Settings): Play {
+export function rehearse(
+  task: Task,
+  settings: Settings,
+  { breaks = {}, given = {} }: Changes = {},
+): Play {
   const steps: Step[] = [];
   const place = new Map(task.steps.map(({ id }, i) => [id, i]));
   const free = new Map<number, number>();
@@ -83,17 +118,33 @@ export function rehearse(task: Task, settings: Settings): Play {
       ...after.map((i) => steps[i].end + WAY),
       free.has(agent) ? free.get(agent)! + WAY : 0.6,
     );
-    const acts = [...(step.acts ?? "")].map((letter, i) => ({
-      ...{ at: start + 0.4 + i, kind: letters[letter] },
+    const whole = [...(step.acts ?? "")].map((letter, i) => ({
+      ...{ kind: letters[letter], text: step.says?.[i] },
     }));
-    const end = start + (agent === YOU ? GATE : acts.length + 0.6);
+    const order: RouterModel[] = step.kind
+      ? orderOf(settings, step.kind, given[step.id])
+      : [];
+    const acts: Act[] = [];
+    const tries: Try[] = [];
+    let from = start;
+    const broke = breaks[step.id];
+    if (broke !== undefined && order.length > 1) {
+      const why = "It broke off";
+      const parts = [...whole.slice(0, broke), { kind: "fail", text: why }];
+      for (const [i, part] of parts.entries())
+        acts.push({ ...(part as Act), at: from + 0.4 + i });
+      from += parts.length + WAY;
+      tries.push({ model: order[0], end: from - WAY, why });
+    }
+    for (const [i, part] of whole.entries())
+      acts.push({ ...part, at: from + 0.4 + i });
+    const end = from + (agent === YOU ? GATE : whole.length + 0.6);
     free.set(agent, end);
-    const model: RouterModel | undefined = step.kind
-      ? winnerOf(settings, step.kind)
-      : undefined;
     steps.push({
       ...{ id: step.id, title: step.title, agent, after, start, end, acts },
-      ...{ model, state: "done" },
+      ...{ model: order[tries.length], tries, state: "done" },
+      ...{ kind: step.kind, result: step.result },
+      ...(agent === YOU ? { asks: start + GATE / 2 } : {}),
     });
   }
   return {
@@ -121,11 +172,12 @@ export interface Run {
     agent: string;
     after: string[];
     status: StepState;
+    kind?: string | null;
     model: string | null;
     began?: number;
     ended?: number;
     acts: { at: number; kind: string; text: string }[];
-    tries: { model: string; why: string }[];
+    tries: { model: string; why: string; at?: number }[];
     tokens: number;
     cost: number | null;
     output: string;
@@ -163,6 +215,13 @@ export function playOf(run: Run, models: readonly RouterModel[]): Play {
             ? YOU
             : run.agents.findIndex(({ id }) => id === step.agent),
         model: models.find(({ id }) => id === step.model),
+        kind: step.kind ?? undefined,
+        tries: step.tries.map(({ model, why, at: when }) => ({
+          ...{ why, model: models.find(({ id }) => id === model) },
+          end: when === undefined ? undefined : at(when),
+        })),
+        // The first line of what it wrote, without the signs of a heading.
+        result: step.output.match(/[^\s#*>-].*/)?.[0].replace(/[*_`]+/g, ""),
         after: step.after.map((id) => place.get(id)!),
         start: began,
         end:

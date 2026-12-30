@@ -316,7 +316,7 @@ export function createStage(parts: Parts, heard: Heard): Stage {
     awake();
   };
   // A company's mark that arrives late is drawn as soon as it is there.
-  onIcons(() => {
+  const deaf = onIcons(() => {
     inked = "";
     awake();
   });
@@ -398,6 +398,7 @@ export function createStage(parts: Parts, heard: Heard): Stage {
       wake();
     },
     stop() {
+      deaf();
       cancelAnimationFrame(frame);
       frame = 0;
       room = null;

@@ -1,56 +1,11 @@
-import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { PHONE, away, home, quiet, runOf } from "./helpers/local";
 import { GOOD, SCREENS, look, stand, watch } from "./helpers/tale";
 
 // Agent monitor and Score router (docs/LOCAL.md). The local server is played
 // here: what it really does is tested in tests/test_local_router.py.
 test.use({ storageState: { cookies: [], origins: [] } });
-const start = JSON.parse(readFileSync("data/router/start.json", "utf8")) as {
-  models: { id: string; runner: string }[];
-};
-const PHONE = { width: 440, height: 764 };
-const away = (page: Page) =>
-  page.route("**/api/router", (route) =>
-    route.fulfill({ status: 404, json: { error: "Not found" } }),
-  );
-/** A computer with Claude Code on it, which keeps what the page sends. */
-async function home(page: Page) {
-  const kept: { settings: unknown; saved: number } = {
-    settings: {
-      ...{ version: 1, scores: {}, rule: { mode: "best", within: 5 } },
-      models: start.models.map((model) => ({
-        ...{ ...model, on: true, price: null },
-      })),
-      lead: "",
-    },
-    saved: 0,
-  };
-  await page.route("**/api/router", (route) => {
-    if (route.request().method() === "POST") {
-      kept.settings = route.request().postDataJSON();
-      kept.saved += 1;
-    }
-    return route.fulfill({
-      json: {
-        ...{ saved: kept.saved > 0, settings: kept.settings, keys: {} },
-        found: { claude: "/usr/bin/claude", codex: null },
-        states: Object.fromEntries(
-          start.models.map(({ id, runner }) => [
-            id,
-            runner === "claude"
-              ? { ready: true, why: "" }
-              : { ready: false, why: "Not installed" },
-          ]),
-        ),
-      },
-    });
-  });
-  return kept;
-}
 const heading = (page: Page) => page.locator(".tale-words > [data-on]");
-const quiet = (errors: string[]) =>
-  errors.filter((text) => !/40[34]|50[234]|Failed to load/.test(text));
-
 for (const { name, ...size } of SCREENS)
   test(`the job reads three ways on a ${name}`, async ({ page }) => {
     const errors = watch(page);
@@ -143,40 +98,13 @@ test("a real run is started, approved and read on the page", async ({
 }) => {
   await home(page);
   await page.setViewportSize(PHONE);
-  const run = (status: string, at: number) => ({
-    ...{ id: "20261230-120000-abcd", name: "Write a report", error: "" },
-    ...{ goal: "Why?", folder: "/home/me/.unibench/runs/x", status },
-    ...{ seconds: 12 + at, agents: [{ id: "lead", name: "Lead" }] },
-    steps: [
-      {
-        ...{ id: "plan", title: "Plan the work", agent: "lead", after: [] },
-        ...{ status: "done", model: "claude-opus-5-6", began: 0, ended: 8 },
-        acts: [{ at: 3, kind: "write", text: "Two parts" }],
-        ...{ tries: [], tokens: 90, cost: 0.01, output: "Two parts." },
-      },
-      {
-        ...{ id: "ok", title: "You agree", agent: "you", after: ["plan"] },
-        ...{ model: null, began: 8, acts: [], tries: [], tokens: 0 },
-        ...{ status: at ? "done" : "waiting", cost: null, output: "" },
-        ...(at ? { ended: 10 } : {}),
-      },
-      {
-        ...{ id: "text", title: "Write it", agent: "lead", after: ["ok"] },
-        ...{ status: at ? "done" : "queued", model: "claude-opus-5-6" },
-        ...(at ? { began: 10, ended: 15 } : {}),
-        acts: at ? [{ at: 12, kind: "write", text: "The report" }] : [],
-        ...{ tries: [], tokens: 0, cost: null },
-        output: at ? "On the door and on the web." : "",
-      },
-    ],
-  });
   const sent: unknown[] = [];
-  let state = run("waiting", 0);
+  let state = runOf("waiting", 0);
   await page.route("**/api/runs**", (route) => {
     if (route.request().method() === "POST") {
       const body = route.request().postDataJSON();
       sent.push(body);
-      if (body.action === "approve") state = run("done", 3);
+      if (body.action === "approve") state = runOf("done", 3);
     }
     return route.fulfill({ json: state });
   });

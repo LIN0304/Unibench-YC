@@ -390,6 +390,16 @@ Eight questions (`src/studio/`), each with facts of its own (`facts.ts`) and a f
 - **A failure stays in the picture**, as a red cell with a cross.
 - `?view=router` is the back office: the owner's scores decide who gets which kind of work, and the streams at the top move as they are set. How it runs is in [Run UniBench on your own computer](LOCAL.md).
 
+Under *Everything* (`src/components/monitor/`) the same job is one page, live. One line says what goes on now, and every part tells of the same moment:
+
+- **The map opens where someone works.** What is done folds up to one line with its result; the company's mark rides the lines.
+- **Who uses what.** Each thing done leaves its agent as a cell and lands on Search, Read, Run or Write, and the count goes up.
+- **What they hand over**, as words in a room, with *Approve* inside it.
+- **When each was at work**, in lanes. A try that failed keeps its place in front of the model that took over.
+- **One step, opened**: everything it did, why this model has it, and in a rehearsal *Give this step to…* and *Make it fail*. Neither changes the owner's scores.
+
+Nothing on the page moves another part about while the job runs: each part has its height from the start.
+
 ### Evidence
 
 Four pictures (`src/evidence/`): how each test was checked, one number followed back to its page, which tests have a score at all, and what to keep in mind. The whole method, word for word, stands folded under them.

@@ -95,7 +95,6 @@ import { Folder, TopicFolders, useTopics } from "./components/TopicFolders";
 import { keepDepth, readDepth } from "./lib/depth";
 import type { Depth } from "./lib/depth";
 import { chapterForHref } from "./lib/pulse";
-import AgentMonitor from "./components/monitor/AgentMonitor";
 import { FrontierLab } from "./components/frontier/FrontierLab";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
 import {
@@ -145,6 +144,7 @@ const EveryRelease = lazy(() => import("./since/EveryRelease"));
 const StudioPage = lazy(() => import("./studio/StudioPage"));
 const Leaderboard = lazy(() => import("./board/Board"));
 const AgentsPage = lazy(() => import("./agents/AgentsPage"));
+const AgentMonitor = lazy(() => import("./components/monitor/AgentMonitor"));
 const RouterPage = lazy(() => import("./agents/RouterPage"));
 const EvidencePage = lazy(() => import("./evidence/EvidencePage"));
 
@@ -259,10 +259,7 @@ const viewTitles: Record<View, [string, string]> = {
     "Journal",
     "Essays, a release roundup and a digest for every imported report.",
   ],
-  monitor: [
-    "Mission control",
-    "Plan the work. Inspect the route. Rehearse every dependency.",
-  ],
+  monitor: ["Mission control", "One job, every agent, as it happens."],
   router: [
     "Score router",
     "Your scores for every model and kind of work. The best one gets the job, here and on your computer.",
@@ -446,6 +443,8 @@ function ProductApp() {
   // Both keep their state once opened, so they stay mounted, hidden.
   const [frontierVisited, setFrontierVisited] = useState(false);
   const [monitorVisited, setMonitorVisited] = useState(false);
+  // Its code is fetched on the first visit: its blocks are there only then.
+  const [monitorThere, setMonitorThere] = useState(false);
   if (shown === "frontier" && !frontierVisited) setFrontierVisited(true);
   if (shown === "monitor" && !monitorVisited) setMonitorVisited(true);
   const [filters, setFilters] = useState<Filters>(initialFilters);
@@ -866,7 +865,7 @@ function ProductApp() {
     '.topic-fold:not([data-shut]) .rail-button:is([aria-current="page"], [aria-current="true"])',
     `${view}:${[...topics.open]}`,
   );
-  const placeKey = `${shown}:${view}:${post}:${view === "model" ? cardModel : ""}`;
+  const placeKey = `${shown}:${view}:${post}:${view === "model" ? cardModel : ""}${shown === "monitor" && monitorThere ? ":there" : ""}`;
   useScrollReveal(mainElement, placeKey);
   useScrollEdgeFades(mainElement, placeKey);
   useScrollProgress(progressLine, pageHeader, placeKey);
@@ -1051,7 +1050,7 @@ function ProductApp() {
       : view === "continuum"
         ? "Connected story"
         : view === "monitor"
-          ? "Local simulation"
+          ? "Real jobs"
           : view === "live"
             ? "Official source paths"
             : view === "launches"
@@ -1067,7 +1066,7 @@ function ProductApp() {
       : view === "continuum"
         ? "Local workspace"
         : view === "monitor"
-          ? "No executor"
+          ? "Run locally"
           : view === "live"
             ? "Local fetch"
             : view === "launches"
@@ -1681,8 +1680,8 @@ function ProductApp() {
                         </button>
                       </>
                     ) : view === "monitor" ? (
-                      <button className="button" onClick={() => go("models")}>
-                        <Orbit size={16} /> Inspect model evidence
+                      <button className="button" onClick={() => go("router")}>
+                        <Workflow size={16} /> Change who gets what
                       </button>
                     ) : view === "models" ? (
                       <button className="button" onClick={() => go("explore")}>
@@ -2357,7 +2356,12 @@ function ProductApp() {
             )}
             {monitorVisited && (
               <div hidden={shown !== "monitor"}>
-                <AgentMonitor />
+                <Suspense fallback={loading}>
+                  <AgentMonitor
+                    onNavigate={(v) => go(v)}
+                    onThere={setMonitorThere}
+                  />
+                </Suspense>
               </div>
             )}
             {shown === "models" && <ModelWorkspace key={modelsRevision} />}

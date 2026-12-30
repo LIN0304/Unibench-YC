@@ -17,26 +17,26 @@ test("the mission map keeps its place while its steps are pressed in a run", asy
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await full(page, "monitor");
-  const steps = page.locator(".dag-node");
+  const steps = page.locator(".mission-steps button");
   await expect(steps).toHaveCount(8);
-  const heights = () =>
-    steps.evaluateAll((all) =>
-      all.map((el) => (el as HTMLElement).offsetHeight),
-    );
-  await page
-    .getByRole("button", { name: "Run simulation", exact: true })
-    .click();
-  // Eight presses while the run redraws the map several times a second.
+  const parts = () =>
+    page
+      .locator(".mission-map, .mission-steps, .mission-steps button")
+      .evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight));
+  const before = await parts();
+  // Eight presses while the run draws the map for every frame.
   for (let i = 0; i < 8; i += 1) {
     await steps.nth(i).click();
     await page.waitForTimeout(250);
+    expect(await parts()).toEqual(before);
   }
-  await page.getByRole("button", { name: "Pause simulation" }).click();
-  await expect(steps).toHaveCount(8);
-  const rows = await heights();
+  await page
+    .locator(".mission-clock")
+    .getByRole("button", { name: "Stop", exact: true })
+    .click();
   await steps.nth(3).click();
   await page.waitForTimeout(700);
-  expect(await heights()).toEqual(rows);
+  expect(await parts()).toEqual(before);
   expect(errors).toEqual([]);
 });
 

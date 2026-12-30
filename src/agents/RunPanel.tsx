@@ -37,6 +37,26 @@ export function RunPanel({
   // While it runs the page asks for news; it stops with the run.
   const tell = useRef(onRun);
   tell.current = onRun;
+  // One that runs already is followed: the reader may have reloaded the
+  // page, or have started it from a terminal.
+  const none = !run;
+  useEffect(() => {
+    if (!local || !none) return;
+    let gone = false;
+    void ask<{ runs: Pick<Run, "id" | "status">[] }>("/api/runs")
+      .then(({ runs }) =>
+        runs.find(({ status }) => ["running", "waiting"].includes(status)),
+      )
+      .then((found) => found && ask<Run>(`/api/runs/${found.id}`))
+      .then((found) => {
+        if (!gone && found && ["running", "waiting"].includes(found.status))
+          tell.current(found);
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, [local, none]);
   const id = live ? run.id : null;
   useEffect(() => {
     if (!id) return;

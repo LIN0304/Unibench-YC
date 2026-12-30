@@ -3,10 +3,11 @@ import { markUrl } from "../components/CompanyMark";
 
 const SIZE = 96;
 const kept = new Map<string, HTMLCanvasElement | "none" | null>();
-let heard = () => {};
+const heard = new Set<() => void>();
 /** Told when a mark has arrived and the ink should be drawn again. */
 export const onIcons = (tell: () => void) => {
-  heard = tell;
+  heard.add(tell);
+  return () => void heard.delete(tell);
 };
 export function iconOf(maker: string) {
   const known = kept.get(maker);
@@ -24,7 +25,7 @@ export function iconOf(maker: string) {
     g.fillStyle = "#faf7f4";
     g.fillRect(0, 0, SIZE, SIZE);
     kept.set(maker, canvas);
-    heard();
+    for (const tell of heard) tell();
   };
   image.src = url;
   return null;

@@ -257,7 +257,7 @@ Finite effects are marked `[data-ambient]`. Story backdrops settle to a still fr
 - the Observatory rotation;
 - the Pulse radar;
 - progress during a real load, fetch or replay (one breathing cell, for example);
-- the Agent monitor lamp while a simulation the reader started is playing.
+- on the Agent monitor, the dots beside who is at it and the light on the newest line, while the job plays. Stopped, they stand still.
 
 The Overview's simple page opens on its own number, written with every result in view (`numeral` in `src/story/numerals.ts`): one cell per result, in the order of their reports, and one real result named beside it. The simple pages (`src/pulse/player.ts`) draw nothing while they rest: only a picture that turns by itself goes on, and a band of light passes over the board now and then. A scene plays once, when its picture has arrived. No square grid stands behind a chart anywhere: where a picture needs depth or a sense of place, it is a honeycomb.
 

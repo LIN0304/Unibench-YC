@@ -325,7 +325,10 @@ class Job(Home):
         run = self.until(runs, runs.start({"kind": "build", "goal": "x"})["id"], "done", "failed")
         step = run["steps"][0]
         self.assertEqual((run["status"], used, step["model"]), ("done", ["glm-5-4", "gpt-6-2-sol"], "gpt-6-2-sol"))
-        self.assertEqual(step["tries"], [{"model": "glm-5-4", "why": "No credit"}])
+        self.assertEqual([(one["model"], one["why"]) for one in step["tries"]], [("glm-5-4", "No credit")])
+        # The page's time lanes show when the next model took over.
+        self.assertLessEqual(step["began"], step["tries"][0]["at"])
+        self.assertLessEqual(step["tries"][0]["at"], step["ended"])
 
     def test_nobody_can_do_it(self):
         def never(*_, **__):

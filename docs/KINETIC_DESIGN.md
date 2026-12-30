@@ -14,7 +14,7 @@ A local evidence instrument in the Midnight Pro system: graphite surfaces, cool-
 | Score bars and 3D stage | How do configurations compare under a selected evaluation? Inspect the exact native value. | Native units and improvement direction. The 3D stage uses Three.js/WebGL, with exact values available without WebGL. |
 | Capability profiles | How does a model's rank vary across one report's evaluations? Follow a path, inspect a cell and page through evaluations. | Separate tied ranks per evaluation; gaps represent missing cells. No universal score or fabricated time trend. |
 | Timeline and directory | Which dates and observations exist? Filter, replay, search and inspect configurations. | 30 known model release dates and 45 unknown. Publication and retrieval dates remain independent. |
-| Mission dependency map | What can run next, what failed and why? Select steps, rehearse, pause, inject failure, retry and export. | Eight versioned template steps. Explicit local simulation and user-entered price scenarios. |
+| Mission map | Who works now, what failed and who took over? Select steps, rehearse, stop, make a step fail, give it to another model, approve and export. | The job's own steps. A rehearsal is called one; a real run is drawn from what really happened. |
 
 All visualized catalog/model records have detail, table and export paths. The company artwork manifest in `public/company-marks/` preserves pinned acquisition sources, hashes and licenses. Unsupported marks use labeled text identifiers.
 
@@ -28,9 +28,9 @@ The Taste refinement moves filters above the field, keeps mobile selection compa
 
 Profiles begins with the entire source matrix. Each cell links the model, evaluation, six-axis detail weave, exact table and evidence dossier. The row-name rail stays fixed while evaluation columns scroll; selected columns are revealed horizontally. Missing observations and absent model/evaluation combinations remain distinct.
 
-Mission control keeps all eight desktop nodes and the inspector within one workspace. Its mobile ladder retains fork/join edges; setup and pricing move into keyboard-accessible dialogs. Follow execution is opt-in, and manually selecting a step stops automatic following.
+Mission control keeps the map and the opened step side by side on a wide screen; on a phone the step is a keyboard-accessible sheet. The card follows the work until the reader selects a step, and *Follow the work* takes it back.
 
-Mission configuration survives switching to model evidence and back during the same application session. The simulation pauses out of view. Reloading starts a new monitor session; exported JSON preserves the reviewable plan. There is no background scheduler or connected executor.
+The job survives switching to the Score router and back during the same application session. Pictures rest out of view. Reloading starts the rehearsal again, and finds a real run that is still going; exported JSON preserves the plan. What runs models is described in [LOCAL.md](LOCAL.md).
 
 ## Implementation map
 
@@ -43,7 +43,7 @@ src/
     overview/ journal/          Overview bento, Journal and report digests
     observatory/                point field, morphs, inspector, ledger
     models/                     exact scores, profiles, dates, 3D stage
-    monitor/                    composer, DAG and local simulation
+    monitor/                    one job live: map, tools, room, lanes, step
   lib/
     observatory.ts              layouts and keyboard selection
     taskPlan.ts                 ranking, costs and state machine

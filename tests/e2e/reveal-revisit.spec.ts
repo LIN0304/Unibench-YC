@@ -375,7 +375,7 @@ test("entrances the kept views run themselves rest on a revisit too", async ({
   await expect
     .poll(own)
     .toEqual(
-      expect.arrayContaining([expect.stringMatching(/^mission-command-/)]),
+      expect.arrayContaining([expect.stringMatching(/^mission-headline/)]),
     );
   await keepOnScreen(page, ".agent-monitor .mission-command > *", "__monitor");
 
@@ -390,7 +390,11 @@ test("entrances the kept views run themselves rest on a revisit too", async ({
   await (await railButton(page, "Overview")).click();
   await expect(page.locator(".agent-monitor")).toBeHidden();
   expectAtRest(
-    await sampleAfter(page, await pressable(page, "Agent monitor"), "$__monitor"),
+    await sampleAfter(
+      page,
+      await pressable(page, "Agent monitor"),
+      "$__monitor",
+    ),
     "monitor revisit",
   );
 });
@@ -478,7 +482,11 @@ for (const source of ["switch", "system"] as const)
       await expect(page.locator("html")).toHaveClass(/motion-reduced/);
     } else await page.emulateMedia({ reducedMotion: "reduce" });
     expectAtRest(
-      await sampleAfter(page, await pressable(page, "Agent monitor"), monitorBlocks),
+      await sampleAfter(
+        page,
+        await pressable(page, "Agent monitor"),
+        monitorBlocks,
+      ),
       "revisit under reduced motion",
     );
     await expect(page.locator(".reveal-pending")).toHaveCount(0);
@@ -521,7 +529,11 @@ test("a view first seen under reduced motion returns at rest once motion is back
   await page.locator(".ov-kpi").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".ov-kpi.reveal-in").first()).toBeVisible();
   expectAtRest(
-    await sampleAfter(page, await pressable(page, "Agent monitor"), monitorBlocks),
+    await sampleAfter(
+      page,
+      await pressable(page, "Agent monitor"),
+      monitorBlocks,
+    ),
     "revisit with motion",
   );
   await expect(page.locator(".agent-monitor .reveal-in")).toHaveCount(0);
