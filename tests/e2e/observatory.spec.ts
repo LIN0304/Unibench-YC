@@ -6,6 +6,7 @@ import {
   buildObservatoryLayout,
   projectObservatoryPoint,
 } from "../../src/lib/observatory";
+import { railButton } from "./helpers/rail";
 
 async function openObservatory(page: Page) {
   await page.goto("/?view=observatory");
@@ -51,10 +52,7 @@ test("navigation focuses the destination without initial autofocus or stealing s
     .click();
   await expect(page).toHaveURL(/view=explore/);
   await expect(title).toBeFocused();
-  await page
-    .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("button", { name: "Observatory", exact: true })
-    .click();
+  await (await railButton(page, "Observatory")).click();
   await expect(page).toHaveURL(/view=observatory/);
   await expect(title).toBeFocused();
   await page.keyboard.press("/");

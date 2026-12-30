@@ -1,6 +1,6 @@
 # Midnight Pro: the UniBench design system
 
-UniBench is an evidence workspace for exploring benchmark capabilities and comparing reported model results. **Midnight Pro** is its visual system: light in the dark. A nearly black ground, data as ember light, one typeface, quiet glass with round corners, and motion that never breaks. The dashboard is quiet on purpose: a page is a title, a sentence and its evidence, with nothing drawn that carries no information.
+UniBench is an evidence workspace for exploring benchmark capabilities and comparing reported model results. **Midnight Pro** is its visual system: light in the dark. A nearly black ground, data as ember light, a serif for what is said large and a sans for the rest, round quiet controls, and motion that never breaks. The dashboard is quiet on purpose: a page is a title, a sentence and its evidence, with nothing drawn that carries no information.
 
 ## Design direction
 
@@ -17,9 +17,9 @@ One product, five surfaces, and one name for each:
 | Name | What it is | Where |
 | --- | --- | --- |
 | **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
-| **Front door** | What the site does in one look, then the same 255 models from score to price to source. | `/` |
-| **Frontier Pulse** | The interactive story in eight chapters. | `/pulse` |
-| **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
+| **Front door** | What the site does in one look, then the same 254 models from score to price to source. | `/` |
+| **Frontier Pulse** | How AI got better and how we know, in one scroll. | `/pulse` |
+| **Pulse studio** | Eight questions about AI, each with a picture to play with. Its first form, one score followed through eight chapters, stands under *Everything*. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
 | **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
 | **Model Card** | One identity's reported results, with every source, unit and missing value kept. | `/dashboard?view=model&model=<id>` |
@@ -31,32 +31,32 @@ Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench
 Three shapes, and each says one thing, on every page and in the film:
 
 - **A light is a value.** The top of a column or the middle of a point is the number: a score, a price, a day. A bar ends in its brightest part, so the eye goes to the value and not to an area.
-- **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Lit holds a number; hollow means nobody published one. Behind a chart, a cell is lit by how many marks stand in it, and by nothing else.
+- **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Lit holds a number; hollow means nobody published one.
 - **A square tile is the company.** Seven of them, and only in the icon, in its own two flat colours.
 
-Everything is painted as light and seen through one lens (`src/space/lens.ts`): what is bright glows a little into the dark, what is far or near falls out of focus, and only the very hottest light turns cream. On the home page, in the Model space and in the film the models are columns of smoked glass on a dark mirror of honeycomb (`src/space/gl.ts`); on the simple pages they are points of light and lit cells that stand in front of the page (`src/story/solid.ts`). A mark that is not chosen is dark glass that catches the light of the others. Light, blur and depth never carry a number; place does.
+Everything is painted as light and seen through one lens (`src/space/lens.ts`): nothing glows and nothing is out of focus. **Every hexagon is the same**: amber glass in an alloy edge, one lamp up and to the left, one reflection cut hard, no halo. Its look is set once, in `src/lib/crystal.ts` and `crystalGlsl.ts`, for flat charts and 3D alike. A mark that is not chosen is an ember. Light and depth never carry a number; place does.
 
-A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`). While frames take longer than 24 ms it is drawn with fewer pixels. If that does not make it faster, the pixels come back.
+A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`): while frames take longer than 24 ms it is drawn with fewer pixels, if that helps.
 
-A mark changes shape when its job changes, and it never cuts: a column sinks into a point, the point flies and stands up as a cell, the points close up into the icon. No square grid stands behind a chart, and no bar, meter or legend is made of squares. The benchmark map is a honeycomb too: each capability owns exactly as many cells as it has records, in one piece (`src/lib/honeycombMap.ts`). The geometry is one file, `src/space/comb.ts`; in CSS a mark is `clip-path: var(--cell)` and a bar is masked by `var(--comb)` (`src/cosmic/comb.css`); Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
+A mark changes shape when its job changes, and it never cuts: a column sinks into a point, the point flies and stands up as a cell, the points close up into the icon. **The honeycomb stands in charts and grounds, and nowhere else**: no button, tab, card or tag is a hexagon. In the benchmark map each capability owns exactly as many cells as it has records, in one piece (`src/lib/honeycombMap.ts`). The geometry is one file, `src/space/comb.ts`; in CSS a mark is a dot and a bar a row of ticks (`src/cosmic/stencils.ts`); Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
 
 ## The signature motif: evidence cells
 
-The recurring shape is the **evidence cell** — a small honeycomb cell that stands for one real record. Filled cells are numeric results; hollow cells are values a report explicitly leaves missing. Report-only catalog records are hatched, never hollow; a report with no crosswalk rows is written in words from its own record ('No benchmark table on the retrieved page'), never drawn. Article covers are typographic: only real records are drawn as cells. The motif appears wherever it can stay truthful:
+The recurring shape is the **evidence cell** — a small honeycomb cell that stands for one real record. Filled cells are numeric results; hollow cells are values a report explicitly leaves missing. Report-only catalog records are hatched, never hollow; a report with no crosswalk rows is written in words from its own record ('No benchmark table on the retrieved page'), never drawn. The motif appears wherever it can stay truthful:
 
 - The Overview's numeric-results card shows the numeric share of all score cells.
 - Every report digest cover is its report: one honeycomb cell per score, rows for models, columns for evaluations, coloured by provider, drawn whole and never cropped, each cell by what the report printed; the digest itself opens on a labelled report matrix with every cell as a table.
 - **Report matrix.** Every column is numbered over its cells (12px mono, staggered rows with ghost-ink extension lines when two numbers would touch), and a key under the grid names each number verbatim by capability; a pair with no cell reads "No cell" in the table. A scrolling table with a sticky column brings a focused cell wholly clear of that column and its header row.
-- **Release dateline.** On phones, and wherever one ruler label gathers more than a fortnight of releases (a laptop-width lead), the dateline gains a month row, each name centred on the tick of its month's first day. A release that groups configurations lists each configuration's own count in its roundup entry.
+- **Release dateline.** On phones, and wherever one ruler label gathers more than a fortnight of releases, the dateline gains a month row. A release that groups configurations lists each configuration's own count in its roundup entry.
 - The release roundup's cover is its release dateline: one slot per tracked release in date order, a count bar of its imported numeric results on a count head that says "a count, not a ranking", a hollow mark for a release with nothing imported yet, the kind's own mark for a release whose imported cells hold no number, and undated releases in their own bin.
-- Article covers are typographic: the category is set as a figure-size word with its 2px category rule running through it, on a tint of 9% or less, with a line saying what the post is. A cover prints a word whole or leaves it out, never clipped, and draws no cells.
-- **Live figures** carry the motif into prose. A number in a Journal essay is written as a reference, not typed: `{{fig:observations}}` for a count computed from the snapshot, `{{obs:<id>}}` for one exact reported cell, `{{fig:price.<model>.<tier>.<field>}}` for an official rate. Each renders as a small chip with a cell glyph — four marks for a count, one in the provider's colour for an observation, hollow when the report gives no number. Hovering or focusing it shows what it counts and where it comes from; selecting it opens the workspace that holds its records. An essay therefore cannot drift from the dashboard, and a unit test fails if a reference stops resolving.
+- Article covers are typographic: the category as a figure-size word, printed whole or left out, and no cells.
+- **Live figures** carry the motif into prose. A number in a Journal essay is written as a reference, not typed: `{{fig:observations}}` for a count computed from the snapshot, `{{obs:<id>}}` for one exact reported cell, `{{fig:price.<model>.<tier>.<field>}}` for an official rate. Each renders as a small chip with a cell glyph — four marks for a count, one in the provider's colour for an observation, hollow when the report gives no number. Hovering or focusing it shows what it counts and where it comes from; selecting it opens the workspace that holds its records. A unit test fails if a reference stops resolving.
 
 ## Simple first, everything one press away
 
 Every dashboard page has two depths. **Simple** comes first: up to five steps, each one headline, one line and one picture. **Everything** is the whole workspace described below, with nothing removed. The top bar's *Simple / Everything* switch changes between them.
 
-- **One mark is one real record.** Scrolling moves the same marks from chart to chart: a cell in a hive or a table, a dot on a scale. Filled is a number, hollow is a gap.
+- **One mark is one real record.** Scrolling flies the same solid cells from chart to chart, on the stage of the Pulse film. Filled is a number, hollow is a gap. A cell has its company's colour (`src/lib/makers.ts`) and a name has its company's mark.
 - **A mark answers.** Point at it to read it, press it to open its source. Names are real buttons, in reading order.
 - **The number is made of its marks.** The Overview writes *1,664* with 1,664 results, Model releases writes the number of its models: count the cells and you get the figure (`src/story/numerals.ts`).
 - **One look, one answer.** Prices are towers with one cell for each dollar. Two tests are two scales with a line for each model that took both in one report, so a crossing is a disagreement (`towers` and `slopes` in `src/story/scenes.ts`).
@@ -78,9 +78,9 @@ This is each page at **Everything**. The **Overview** is the home page. It reads
 
 The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Pulse studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
 
-The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (columns of light as tall as their score, the last three months lit, four tests to choose from), what it costs (the same columns along a line of prices, and two with one score at 30 times the price), where a number comes from (one column comes close, with its number, its tester and its link), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (the lights close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. It wears the same orange and black as everything else. A 34-second film, tall or wide as the screen is, loads only on a tap. It has music and no voice: one short line of large type at a time carries it, on whole grounds of orange, black and cream. The question *Which AI should you use?* is knocked over by the names of the newest models, which fall and pile up with real weight; every model becomes one block, as tall as its score, and the winner changes with the test; one score is priced in honeycomb cells, thirty against one; and score cards say who tested them. Each scene grows out of the last one: through a cell, into a square of the company mark, out of a full stop. *Don't trust us. Check.* has a screen to itself.
+The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 254 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (columns as tall as their score in their company's colour, the last 60 days stout and lit, four tests to choose from), what it costs (the same columns along a line of prices, and two with one score at four times the price), where a number comes from (one column comes close, with its number, its tester and its link), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (every model becomes one small metal plate of the company mark). The words of one scene give way to the next in the same place, so no part of the scroll is empty. Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. A 34-second film, tall or wide as the screen is, loads only on a tap. It has music and no voice: one short line of large type at a time carries it, on whole grounds of orange, black and cream. The names of the newest models fall and pile up; every model becomes one block, as tall as its score, and the winner changes with the test; one score is priced in honeycomb cells, four against one; and score cards say who tested them.
 
-**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a nearly black ground, ember light, Inter throughout, glass panels with round corners, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
+**Pulse studio**, the story at `/pulse/studio`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a nearly black ground, ember light, the dashboard's type and controls, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
 - **Explore the dashboard** on the first chapter;
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);
@@ -108,7 +108,7 @@ Every identity has its own page, the **Model Card**, at `/dashboard?view=model&m
 
 Every surface that names a model links to its card the same way: a real link, named "<Model> model card", that opens the card in place. The links are on the Overview's latest results, reporting depth and resume strip; in Model scores' dossier, evidence dialog, directory and Every score ledger; on the Frontier lab's **Model card** button; on Journal digest chips, best results and the release roundup; on Fetch & pricing rows; and in ⌘K, where a model opens its card. A modified click opens a new tab.
 
-**The motif: a poster name over a dateline.** The model's name is set as a poster across the cover plate and crosses its bottom seam. From 10 numeric results, the count of them shares the name's baseline, at no more than 0.72 times the name's size. Below 10, and at zero, the same facts are written in words; a lone "0" is never drawn. One rule runs under both to the page edge. It becomes the model's **dateline**: one slot per report in publication order, each a stack of cells (filled for a number, hollow for not reported, dashed for plotted without a number, slashed for not applicable), with undated reports in their own bin. Dates closer than 56px share one label, such as *2–3 Sep 2026*, so labels never overprint. The merge follows the dateline's width: on GPT-5.6 Sol's card, 10 Sep has its own label only where the dateline is about 776px wide or more; below that the three dates read *2–10 Sep 2026*. A dateline narrower than 520px names its ticks by report number, such as *[3–6]*, and lists the dates beneath. The same slots return under **Sources** as a staircase of report ticks.
+**The motif: a poster name over a dateline.** The model's name is set as a poster across the cover plate and crosses its bottom seam. From 10 numeric results, the count of them shares the name's baseline, at no more than 0.72 times the name's size. Below 10, and at zero, the same facts are written in words; a lone "0" is never drawn. One rule runs under both to the page edge. It becomes the model's **dateline**: one slot per report in publication order, each a stack of cells (filled for a number, hollow for not reported, dashed for plotted without a number, slashed for not applicable), with undated reports in their own bin. Dates closer than 56px share one label, such as *2–3 Sep 2026*, so labels never overprint. A dateline narrower than 520px names its ticks by report number, such as *[3–6]*, and lists the dates beneath. The same slots return under **Sources** as a staircase of report ticks.
 
 The card reads top to bottom:
 
@@ -126,7 +126,7 @@ Selecting a row or figure grows it in place into its cohort chart on the same sc
 
 ## Frontier Pulse
 
-Frontier Pulse is the dashboard's design language told as a story. It uses the same tokens, the same motion grammar, the same evidence primitives (`.ev-*`, copied byte for byte) and the same cohort code (`src/lib/cohort.ts`, bundled for the story). It breaks the frame in the dashboard's two ways, plus one structure of its own, the **evidence horizon**. How the files fit together is in [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md). `tests/e2e/pulse-upgrade.spec.ts` (blocks T0–T21) tests these rules in the browser: readiness, the landing, arrivals and passing through, stillness, the field's verb, overlays, reduced motion, amber, the horizon, the masthead, Story tools and the phone strip, the truth of Compare's scales, precision, missing kinds, identities and dates, and the story labels the Journal quotes, which stay on screen exactly as written. Some rules are not tested one by one: the frame rules (deck sizes, the space under the folio rule, the kicker, unit glyphs, Compare's frame floor, small distributions, Context's and Compare's rows, the tall screens' type, Origins on phones, the rail's lane and the short and sideways screens) and the share bar's ink. For those, the layout audits only check that nothing overflows, overlaps, is cropped or falls below the text and target floors.
+Frontier Pulse is the dashboard's design language told as a story. It uses the same tokens, the same motion grammar, the same evidence primitives (`.ev-*`, copied byte for byte) and the same cohort code (`src/lib/cohort.ts`, bundled for the story). It breaks the frame in the dashboard's two ways, plus one structure of its own, the **evidence horizon**. How the files fit together is in [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md). `tests/e2e/pulse-upgrade.spec.ts` (blocks T0–T21) tests these rules in the browser: readiness, the landing, arrivals and passing through, stillness, the field's verb, overlays, reduced motion, amber, the horizon, the masthead, Story tools and the phone strip, the truth of Compare's scales, precision, missing kinds, identities and dates, and the story labels the Journal quotes, which stay on screen exactly as written. The frame rules and the share bar's ink are held only by the layout audits: nothing overflows, overlaps, is cropped or falls below the text and target floors.
 
 ### One horizon, eight scales
 
@@ -229,13 +229,13 @@ The accent is the dashboard's LOCK (`docs/COSMIC.md`): cream, always with a shap
 - **Tall screens.** From 1,134px high the figures' words grow with the height: values from 17 to 22px (1.5vh), row names from 13.5 to 15.5px, and Context's column heads and both conditions planes from 13 to 15px. Metadata keeps 12px.
 - **Origins on phones.** Below 760px the report columns keep their baseline at 70.2% of the height and scale together, so the tallest stays below the heading part actually shown: the deck; the title, where the deck gives way on a phone held sideways; or the folio row, where the title gives way too (568×320). On taller sideways phones (640–760 × 360–414) the title's two parts share one line where both fit, which gives the columns the room the second line took.
 - **The rail's lane.** From 761px, Origins' columns and Absence's fields are laid out right of the chapter rail.
-- **Short and sideways screens.** Where the story's own places would set a chart across the chapter's words, the chart is fitted to the room there is, by one linear map, so every mark keeps its proportion and Absence's two fields keep one cell size, their areas their counts. 1440×900, 1024×768, 800×600 and every taller screen keep the story's own places.
+- **Short and sideways screens.** Where the story's own places would set a chart across the chapter's words, the chart is fitted to the room there is, by one linear map, so every mark keeps its proportion and Absence's two fields keep one cell size, their areas their counts. Taller screens keep the story's own places.
   - *Origins at a desktop width, short (844×340, 812×330, 844×390, 926×428).* The baseline rises until the horizon stands 48px above the transport, room for one whole 40px index row and its focus ring, and every column scales alike so the tallest stays 4px under the title. Where even that leaves no room (a story under about 300px tall) the index's region scrolls and the columns stand 8px tall under the title. Exactly 760px wide the columns fit under the last heading part shown, as on phones.
-  - *Absence at a desktop width, up to about 500px tall.* The fields start 8px under the kinds line and end 8px above the transport. Where there is room (900×500) they end higher, leaving the claim its place under the shorter field, as on taller screens; where that would leave them under 40px tall they take the whole room and the claim waits in Absence's scrolling region. While that region is scrolled over the fields, they and their frame fade out (at once with motion off) and come back when it is at its top again, and any part of it that would rest on the marks (the claim, the filter or its note) starts whole below the transport instead. In a story about 295px tall or less (the studio in an 844×340 window) there is no room under the kinds line at all: the fields give way while the chapter is current, and the counts, 1,664 and 358, are given in the text.
+  - *Absence at a desktop width, up to about 500px tall.* The fields start 8px under the kinds line and end 8px above the transport. Where there is room (900×500) they end higher, leaving the claim its place under the shorter field, as on taller screens; where that would leave them under 40px tall they take the whole room and the claim waits in Absence's scrolling region. While that region is scrolled over the fields, they and their frame fade out (at once with motion off) and come back when it is at its top again, and any part of it that would rest on the marks (the claim, the filter or its note) starts whole below the transport instead. In a story about 295px tall or less the fields give way while the chapter is current, and the text gives the counts.
   - *Absence on phones held sideways (568–760 × 320–430).* The fields stand beside the title as the chapter's figure, from 24px right of its longest line to the text edge and from 12px under the folio rule to its last line, or under the title where that room is narrower than 160px or shorter than 36px, never past the transport.
   - Absence's two groups are honeycombs of one cell size, so their areas are their counts. They have no frame and no share line of their own: the split, or the two counts, carries the shares in words.
   - *Origins on phones held upright (under 760px).* Each report's column is packed again as a tight honeycomb, four to eight cells across, whichever gives the largest cell. One cell is still one result, the foot and the middle of each column stay where they were, and the tallest column is as tall as before.
-  - The charts are measured again after a resize, once the story has sized its letters for the new size, whenever a letter of Origins' or Absence's title changes width, and on leaving reading mode, so a screen brought down from 1440×900 to 844×390 is fitted without a reload.
+  - The charts are measured again after a resize, once the story has sized its letters for the new size, whenever a letter of Origins' or Absence's title changes width and on leaving reading mode.
 
 **The chrome's surface** (owned by the chrome module; other modules read it, never restyle it):
 
@@ -250,7 +250,7 @@ The accent is the dashboard's LOCK (`docs/COSMIC.md`): cream, always with a shap
 
 ## Navigation and composition
 
-The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search; inside Pulse studio it finds evidence in the story.
+The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Each group is a folder: it opens when it is pressed and stays open until it is pressed again, on every page and after a reload; opening one never closes another. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search; inside Pulse studio it finds evidence in the story.
 
 Each workspace change and each journal post is a browser history entry, so Back returns to where the reader came from. Views cross-fade with the View Transitions API where supported, and the page returns to the top.
 
@@ -303,26 +303,107 @@ The browser tests hold the card to the second law directly: every visible text o
 
 Model scores opens on one question: what can the models of a given time do? (`src/components/models/ModelRange.tsx`, `src/lib/modelRange.ts`, `src/lib/capability.ts`.)
 
-- **Recent by default.** Old models cost more for less, so the page opens on the last three months, or on the time the last 65 releases took when that is shorter (never under 30 days). The span shortens by itself as releases speed up. The rule is `src/lib/releasePace.ts`; `npm run data:dates` applies it to the release ledger and writes `data/releases/model-dates.json`, and `npm run check:data` compares the two.
-- **Pick a time by hand.** Every confirmed release is one dot on its day, filled when it has scores here. Drag an edge or the middle, press anywhere, use the arrow keys, or choose 3 months, 6 months or All. The address keeps the choice (`&released=2026-03-05..2026-09-10`, or `&released=all`), and leaves the default out, so a saved link still opens on recent models later.
+- **Recent by default.** Old models cost more for less, so the page opens on the last 60 days, counted from the newest model in the copied reports. The rule is `src/lib/releasePace.ts` over `src/lib/sixtyDays.ts`; `npm run data:dates` applies it to the release ledger (`data/releases/model-dates.json`).
+- **Pick a time by hand.** Every month is a small hive, one cell for each confirmed release, filled when it has scores here. Press a month to see it alone, press a second one for everything between them, or choose 60 days, 6 months or All. Nothing is dragged. The address keeps any choice but the default (`&released=2026-03-05..2026-09-10`, or `all`).
 - **One test, one report.** Each skill opens on the test that covers most models of the range within a single report. The chart sets release date against score; its line is the best so far *in that report*. Nothing is averaged across tests or reports.
 - **Follow a model** lights it in every skill.
 - **Dates are never guessed.** A model without a confirmed release date is named under the chart, and is never called old. The bars further down leave out models known to be outside the range, say how many, and show them on request. Search and the *All models* tab always cover every model.
 - **Report dates are another question.** When a *report* came out, and its replay, sit in *Replay by report date* below, folded until asked for (`&replay=1` opens it).
 
+### Which models a reader sees
+
+- **Sixty days.** Lists of models show the main companies' models from the day each one reached the public to its sixtieth, that first day counted as day 1 (`src/lib/sixtyDays.ts`, `src/lib/publicModels.ts`). "Today" is the reader's own date. Smaller companies are one press away.
+- **Older ones are the reader's to add** from one list of every model, newest first.
+- **Announced is not released.** A model nobody outside can use (`data/availability/held.json`) is named in one strip, *announced, not open to the public yet*, and is in no list, ranking, search or picture. Its numbers stay in the evidence record.
+
+### Model releases and Every release
+
+**Model releases** (`?view=launches`) is one picture and one ranking (`src/components/deck/ModelBoard.tsx`): every model a cell over the axis of the chosen measure, stacked where numbers are close, and under it the same models line by line, ties sharing a place. Up to three can stand side by side. **Every release** (`?view=since`, `src/since/`) counts every model since ChatGPT on 30 November 2022, one cell each, growing outwards, by company and by year; behind it lies its own lattice, never a pattern of another size. Under it a skyline has a tower for each month and a block for each model, and says how many days pass from one to the next. What counts as one is said on the page; `npm run data:since` writes `data/releases/since-chatgpt.json`, and the live list adds what came out after it.
+
+### The Leaderboard
+
+Six pictures made of the same cells (`?view=board`, `src/board/`), on the stage of the Pulse film. `facts.ts` counts, `pictures.ts` says where each cell stands, `src/pulse/player.ts` flies them from one picture into the next.
+
+| Picture | What it answers |
+| --- | --- |
+| Ranking | Who is first in an exam, and which places the margin of error leaves open. |
+| All exams | How every model did in all ten, each exam on its own scale. |
+| Battles | Model against model: the share of the exams both sat that the row wins. |
+| Race | Which company led, quarter by quarter, with its best model so far. |
+| Price | The best score for the money, and what beats a model that costs more. |
+| Duel | Two models in one shape; colour shows who is ahead. |
+
+- **The sentence comes first**, and it is counted from the numbers under it: `finding()` writes it, `tableOf()` gives the same numbers as a table.
+- **An order is not certain.** The Ranking draws every place a margin of error leaves open, and says who else could be first.
+- **Only like with like.** Two models meet in exams both of them sat; no exam is averaged with another, and nothing missing is filled in.
+- **Lines pass under the cells**: each cell is cut out of the ink. Left alone the board lies flat, so a chart is exact; it tips a little with the scroll and the pointer.
+
+Nothing in the product is dragged sideways to be read: a choice moves the picture, never a scrollbar.
+
 ### The model space
 
-One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one mark, and it stays the same mark from the first screen to the last: scrolling walks it from a honeycomb city of release months, to a score chart, into a room with three axes, onto the price wall and the facts wall, and out into a thread through all ten tests. The last stop hands the room over: choose the three axes and turn it.
+Two rooms and five charts (`src/space/`, `?view=space`). A model is one cell in all of them.
 
-- **Several facts at once, one scale each.** Position carries three numbers, brightness the chosen dates, a hollow mark open weights, cream the reader's own pick. Every axis has its own scale and its own wall; two numbers never share one.
-- **A chart is a room seen from the front.** `acts.ts` gives each stop its axes and a place to stand; `layout.ts` turns them into positions; `world.ts` carries marks, walls, ticks and names between stops, and lights the honeycomb behind a chart by how many models stand in each cell. Square to a wall the camera flattens (`fovAt`), so gridlines can be trusted.
-- **The words come from the data.** Headlines such as *40 of 41 older models are beaten* are counted when the page loads, and `tests/space.test.ts` counts them again another way.
-- **A missing number has a place, never a value.** Without a price a mark waits on a shelf marked *No price*; without the score on the upright axis it is left out.
-- **The same dates everywhere.** The page opens on the last three months by the rule above. The chosen range takes 62% of a date axis, and a dashed line says where the scale changes.
-- **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page says so and keeps its table, which follows the same dates.
-- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js, and the page has its own chunk. The front page shares only the drawing part (`painter`), never the page.
+- **A city to turn in the hand.** Every model stands in its maker's street, stacked by date, closed models on one side and open ones on the other. It turns all the way round and stays where it is left; the walls that stand are always the two behind the models (`world.ts`).
+- **Five charts, one question each**, on the pinned stage below: the best score so far in each camp, how far the open camp is behind, what a score costs, who knows and who only guesses, who wins each test. Two colours, orange for closed and blue for open, few names, large numbers (`charts.ts`).
+- **A room of the reader's own**, with any three facts as its sides (`layout.ts`), and under it the same numbers as a list, best first (`ModelBoard`).
+- **The words come from the data.** Headlines are counted when the page loads (`acts.ts`), and `tests/space.test.ts` counts them again another way.
+- **A missing number has a place, never a value.** Without a price a cell waits on a shelf marked *No price*.
+- **The same dates everywhere.** The page opens on the last 60 days by the rule above. Where our lists have hardly a model that new, it shows the newest 60 days they have, and says so.
+- **It rests.** The rooms draw only while something moves. Without WebGL the page keeps its charts' words and its list.
 
-The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `npm run data:independent -- --epoch <zip> --metr <yaml>` rebuilds it from the two downloads, and `npm run check:data` checks it. Vals AI and ARC Prize do not allow their numbers to be republished, so the page only links to them.
+The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `scripts/build-independent.mjs` rebuilds it. Vals AI and ARC Prize do not allow that, so the page only links to them.
+
+### One stage for a tale
+
+Model space, Pulse studio, the Agent monitor and Evidence tell what they have to tell on one pinned stage (`src/pulse/TaleStage.tsx`): a headline, a line, one picture, and a fuse of segments that fills with the scroll and is pressed to jump. The cells of a picture fly into the next (`src/pulse/player.ts`).
+
+- **The title is the finding**, counted from the numbers under it. One line says what a cell is.
+- **Another question needs another picture.** No two pictures of a page share a form or their facts; what a second picture would only repeat is left out.
+- **What can be chosen is chosen right there**, in capsules or a list under the words. A scroll never changes a choice.
+- **It fits.** Each picture is laid out for the room it gets, from a phone of 320 px and a phone on its side to a wide screen: no name on another, no name cut (`tests/written.ts` reads what each picture writes, at seven sizes).
+
+### Pulse studio
+
+Eight questions (`src/studio/`), each with facts of its own (`facts.ts`) and a form of its own (`pictures.ts`):
+
+| Question | Picture |
+| --- | --- |
+| Which company is overdue? | A pulse line for each, a spike for each launch |
+| On which day does AI come out? | A rose of weekdays, one cell for each launch |
+| What do the small words in a name mean? | A tally of the words |
+| How many answers were wrong? | One sheet of 1,443 questions; the wrong ones fall out |
+| Is first place skill or luck? | Two piles of 120 more tries |
+| How much text does a dollar buy? | A wall of pages, with a step where each model stops |
+| How long does a model live? | A line from its first day to its last |
+| Who did better? | Two hives, turned over after the reader's guess |
+
+- **A simulation says so.** The 120 tries are drawn from the margin of error printed with each score, and the picture says *Simulated*. Which exact questions a model got wrong is not published; the cells that fall are as many, not the same ones.
+- **Days without a launch** are counted to the reader's own day while the live list answers, and otherwise to the day our own list was read.
+- `data/history/lives.json` (from `scripts/build-lives.py`) holds the models with a confirmed last day, each with its source.
+
+### The Agent monitor and the Score router
+
+`?view=monitor` (`src/agents/`) shows one job done by several agents, three ways: as lines with a stop for each step, as cells by what was done, and side by side against one alone. A company's mark rides the line of the agent that uses its model. The first thing shown is a **rehearsal** and is called that: who gets a step follows the real scores, how much each step does is made up. A real run, on the owner's own computer, draws the same pictures from what really happened.
+
+- **It waits for the reader.** One station is theirs; nothing passes it without *Approve*. In a real run too.
+- **A failure stays in the picture**, as a red cell with a cross.
+- `?view=router` is the back office: the owner's scores decide who gets which kind of work, by the best score or by the best value ([the rule](LOCAL.md#two-ways-to-choose)), and the streams at the top move as they are set. How it runs is in [Run UniBench on your own computer](LOCAL.md).
+
+Under *Everything* (`src/components/monitor/`) the same job is one page, live. One line says what goes on now, and every part tells of the same moment:
+
+- **The map opens where someone works.** What is done folds up to one line with its result; the company's mark rides the lines. It is there once: a stop gives way to the agent that stands on it, and the mark lies white on a deep field of the agent's colour, clear of the facet the lamp lights.
+- **What the team costs, both ways.** Two columns, one by the best score and one by the best value, each as high as its cost and cut by agent. The room above the lower one is what it saves; a press on a column takes that team. Where a price is not known, no saving is named.
+- **Who uses what.** Each thing done leaves its agent as a cell and lands on Search, Read, Run or Write, and the count goes up.
+- **What they hand over**, as words in a room, with *Approve* inside it.
+- **When each was at work**, in lanes. A try that failed keeps its place in front of the model that took over.
+- **One step, opened**: everything it did, why this model has it, and in a rehearsal *Give this step to…* and *Make it fail*. Neither changes the owner's scores.
+
+Nothing on the page moves another part about while the job runs: each part has its height from the start.
+
+### Evidence
+
+Four pictures (`src/evidence/`): how each test was checked, one number followed back to its page, which tests have a score at all, and what to keep in mind. The whole method, word for word, stands folded under them.
 
 ### The joint grammar
 
@@ -352,19 +433,23 @@ One theme, dark. The values live in `src/cosmic/tokens.css`; [COSMIC.md](COSMIC.
 | `--ember` | `#ff7a1a` | Data, links, the primary button |
 | `--lock` | `#ffe0c4` | Current place, current selection, focus |
 
-Data is orange on black. Where neighbours must be told apart, a mark takes one of five shades of ember (`GLOW` in `src/lib/inks.ts`), and the name beside it says which it is; a shade alone never does. Cream stays the reader's place and choice.
+**The subject of a chart is orange, what stands beside it grey** (`--rival`, `REST`): a ranking lights its leader or the reader's choice, a scroll chart what the sentence is about. Cream stays the reader's place and choice.
+
+**The parts of a whole have a colour each.** Where the question is which part is which (the bar of sources, companies side by side, reports in one matrix), the first eight take `PARTS` in `src/lib/inks.ts`, in that order, and keep it; the rest is grey, and a key names them all. The simple pages' marks take one of five shades of ember (`GLOW`), with the name beside them; a shade alone never says which.
 
 Every text token meets WCAG AA (4.5:1) on every surface it is used on. Selection is always carried by text, borders or position as well as colour.
 
+**A number that stands alone is pixel alloy**: small square plates cut from one bar of metal, and no plate shines past its edge. One per view, never in a sentence or a table. See [Alloy](COSMIC.md#alloy).
+
 ## Typography
 
-Inter Variable sets everything, with the `cv05` and `cv08` alternates so *l* and *I* stay distinct in model names. Titles are large, tight and medium-weight, and may be said in two inks: the point in full, the rest quiet. IBM Plex Mono is kept for code. Words are in sentence case; nothing is set in capitals. Both fonts are bundled locally.
+Two voices. **Newsreader**, a serif cut for display (`--font-display`, SIL Open Font License), says what is large: titles, chart names and numbers. **Inter Variable** says the rest, with the `cv05` and `cv08` alternates so *l* and *I* stay distinct in model names. A title may be said in two inks: the point in full, the rest quiet. IBM Plex Mono is kept for code. Words are in sentence case; nothing is set in capitals. All three are bundled locally.
 
 The scale uses 15px body text, a 14px floor for controls and a 12px floor for any visible text. Page titles run from 38px to 46px with tight tracking; Overview numbers from 30px to 42px; journal prose is 17px at a 1.75 line height with a measure of about 76 characters.
 
 ## Shape and depth
 
-Corners are round on one scale: 18px for a panel, 12px for a field or a card inside it, a full pill for a button. Surfaces separate by one step of light, a thin edge and space rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
+A control is a flat capsule with one hairline (`src/cosmic/kit.css`): chosen, it is raised; the one thing to do on a view is orange. Panels, cards and fields have continuous corners where the browser can draw them (`corner-shape: squircle`). A chart stands on the page itself; a table is hairlines and numbers, with no boxes. Surfaces separate by one step of light, a thin edge and space rather than heavy fills. Hover strengthens a card's hairline border; no card lifts. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
 
 ## Motion
 
@@ -379,6 +464,7 @@ The [Frontier Pulse](#frontier-pulse) section gives the timings.
 
 | Moment                      | Treatment                                                               |
 | --------------------------- | ----------------------------------------------------------------------- |
+| Pressing a button or a link | It gives way under the finger, a flat light opens from the point it was touched, and it springs back when it is let go (`src/cosmic/press.ts`). It moves `scale` alone and nothing with reduced motion |
 | Changing workspace          | The page travels the way the rail runs: moving further down lifts the old page away and raises the new one 16px from below, returning reverses it, and the page title wipes in. One amber indicator glides down the rail to the new workspace. The view transition is the page's only arrival; nothing blurs or re-spaces its letters |
 | Scrolling to a section      | Each kind of block arrives once, in its own way: metric cards lift, section headings wipe up, paired columns slide in from their own side, charts and figures fade in, card grids cascade and panels rise. Charts start drawing only when revealed |
 | Scrolling a page            | A 2px line under the top bar tracks the page, and the page header recedes as the page moves on |
@@ -445,10 +531,12 @@ src/
     evidence/                     Shared evidence primitives: scale heads, scale tracks, cohort charts, evidence marks, unit glyphs, rank marks
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
-  story/                          The simple pages and essays: one WebGL2 stage (solid.ts), its figures, and a hook per page
-  space/                          The model space: data, stops, layouts, the WebGL2 painter and the world that moves
+  story/                          The simple pages and essays: one pinned picture (Picture.tsx, flown by pulse/player.ts), its figures, and a hook per page
+  space/                          The model space: data, its five charts, the rooms and the WebGL2 painter
+  studio/                         Pulse studio: eight questions, their facts and pictures
+  agents/                         Agent monitor and Score router: the rule, a job as a play, its pictures, the panel that runs it
+  evidence/                       Evidence: its counts and four pictures
   lib/
-    disc.ts                       Seats for cells on a disc, none on another: the Overview
     depth.ts                      Simple or Everything: the address, then the reader's last choice
     cohort.ts                     Cell states, competition ranks, scales, nice ticks and the joint grammar
     modelCard.ts / modelCardData.ts  Card routes and the card model built from the snapshot; names and counts for links

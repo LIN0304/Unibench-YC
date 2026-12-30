@@ -8,13 +8,13 @@ import {
   IdCard,
   Search,
 } from "lucide-react";
-import registryData from "../../../data/frontier/registry.json";
+import registryData from "../../lib/releaseRegistry";
 import fixedSources from "../../../data/live/source-registry.json";
 import { downloadFile, safeUrl } from "../../lib/catalog";
 import {
-  frontierModels,
+  openModels as frontierModels,
   scoreBenchmarks,
-  scoreObservations,
+  openObservations as scoreObservations,
   scoreSources,
 } from "../../lib/modelScores";
 import {
@@ -48,6 +48,7 @@ import { ProtocolWorkbench } from "./ProtocolWorkbench";
 import { ReleaseEvidence, useSwapIn } from "./ReleaseEvidence";
 import { ScenarioStudio } from "./ScenarioStudio";
 import "./frontier.css";
+import { makerWords } from "../../lib/makerNames";
 
 const registry: ReleaseRegistry = registryData;
 const dataset: ScoreDataset = {
@@ -463,7 +464,7 @@ export const FrontierLab = memo(function FrontierLab({
   const filteredEntries = releaseEntries.filter(
     (entry) =>
       (!provider || entry.provider === provider) &&
-      `${entry.name} ${entry.provider}`
+      `${entry.name} ${makerWords(entry.provider)}`
         .toLowerCase()
         .includes(query.toLowerCase().trim()),
   );

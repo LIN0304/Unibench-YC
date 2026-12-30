@@ -16,14 +16,14 @@ import {
   releaseWords,
   releasedOn,
 } from "../src/lib/modelRange";
-import { frontierModels, scoreObservations } from "../src/lib/modelScores";
-import { placeNames } from "../src/lib/placeNames";
 import {
-  MOST_RELEASES,
-  daysOf,
-  monthsBefore,
-  recentRange,
-} from "../src/lib/releasePace";
+  frontierModels,
+  isHeldModel,
+  openModels,
+  scoreObservations,
+} from "../src/lib/modelScores";
+import { placeNames } from "../src/lib/placeNames";
+import { daysOf, monthsBefore, recentRange } from "../src/lib/releasePace";
 
 /** One release every `gap` days, back from the last one. */
 const steady = (to: string, gap: number, n = 400) =>
@@ -36,29 +36,20 @@ const length = ({ from, to }: { from: string; to: string }) =>
 describe("how far back recent reaches", () => {
   const to = "2026-09-10";
 
-  it("is three months while releases are few", () => {
-    expect(recentRange(steady(to, 5), to).from).toBe("2026-06-11");
-    expect(recentRange([], to).from).toBe("2026-06-11");
+  it("is sixty days, both ends counted", () => {
+    expect(recentRange(steady(to, 5), to).from).toBe("2026-07-13");
+    expect(recentRange([], to).from).toBe("2026-07-13");
+    expect(length(recentRange([], to))).toBe(60);
   });
 
-  it("gets shorter as releases come faster, and never holds more than its limit", () => {
-    const spans = [1.3, 1, 0.75, 0.6].map((gap) =>
-      recentRange(steady(to, gap), to),
-    );
-    for (const span of spans)
-      expect(span.releases).toBeLessThanOrEqual(MOST_RELEASES);
-    const days = spans.map(length);
-    expect([...days].sort((a, b) => b - a)).toEqual(days);
-    expect(new Set(days).size).toBe(days.length);
-  });
-
-  it("never falls under a month, and never counts what comes after", () => {
-    expect(length(recentRange(steady(to, 0.1, 3000), to))).toBe(30);
+  it("stays sixty days however fast they come, and never counts what comes after", () => {
+    for (const gap of [1, 0.6, 0.1])
+      expect(length(recentRange(steady(to, gap, 3000), to))).toBe(60);
     expect(recentRange(["2026-09-11", "2026-10-01"], to).releases).toBe(0);
   });
 
   it("counts the same length of time before it", () => {
-    const dates = ["2026-09-01", "2026-06-11", "2026-06-10", "2026-03-12"];
+    const dates = ["2026-09-01", "2026-07-13", "2026-07-12", "2026-05-14"];
     expect(recentRange(dates, to)).toMatchObject({ releases: 2, before: 2 });
   });
 
@@ -88,7 +79,7 @@ describe("the models of a range", () => {
   });
 
   it("agrees with the release dates the score files print", () => {
-    for (const { id, releasedAt } of frontierModels)
+    for (const { id, releasedAt } of openModels)
       if (releasedAt) expect(releasedOn(id), id).toBe(releasedAt);
   });
 
@@ -149,7 +140,9 @@ describe("what they can do", () => {
           (o) =>
             o.sourceId === pair.report.id &&
             o.benchmarkId === pair.test.id &&
-            o.value !== null,
+            o.value !== null &&
+            // Not open to the public: never a mark of its own.
+            !isHeldModel(o.modelId),
         );
         expect(pair.marks.length + pair.undated.length).toBe(all.length);
       }

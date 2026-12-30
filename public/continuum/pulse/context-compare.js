@@ -556,12 +556,11 @@
   // the page's widest printed number (or the words after it, which may set
   // under it) and the longest word of a column head. Where the frame cannot
   // give every column that much (a tablet, a report with seven
-  // configurations), the table scrolls sideways under a sticky evaluation
-  // column and fades at the far edge, as it does on a phone (the dashboard's
-  // Every score treatment), rather than setting values into one another
-  // (law 2) or cutting the last head at the frame (law 1). Its unit glyphs
-  // then lead their names' second line, as below 1101 px, so nothing hangs
-  // where the rows scroll past. Widths come from a canvas in the cells' own
+  // configurations), the evaluation's name takes a line of its own over its
+  // values, as on a phone, and the values share the whole width: no table is
+  // ever dragged sideways, no value set into the next (law 2) and no head
+  // cut at the frame (law 1). Its unit glyphs then lead their names' second
+  // line, as below 1101 px. Widths come from a canvas in the cells' own
   // fonts; only the table's room is read, by a ResizeObserver.
   const HEAD_FONT = `540 13px ${kit.token("--sans") || "sans-serif"}`;
   const COL_MIN = 64;
@@ -572,7 +571,7 @@
     return mark ? th.textContent.slice(mark.textContent.length) : th.textContent;
   };
   let tableRoom = 0;
-  let matrixWide = false;
+  let matrixRows = false;
   let fittedTable = null;
   function fitColumns(table) {
     const heads = $$("thead th", table).slice(1);
@@ -622,49 +621,41 @@
       return Math.ceil(Math.min(w, all) + 12 + 4);
     };
     const value = (text) => Math.max(COL_MIN, Math.ceil(text + SIDES + 4));
-    // A phone's held column is 132 px and the frame's 12 px padding, which
-    // the table runs through to the border (23-context-compare.css).
-    const ideal = PHONE_KEY.matches ? 132 + 12 : Math.round(Math.min(230, Math.max(150, tableRoom * 0.32)));
-    // The table's width where it fits: its room (a phone keeps 520 px).
-    const base = Math.max(tableRoom, PHONE_KEY.matches ? 520 : 0);
+    const phone = PHONE_KEY.matches;
+    const ideal = Math.round(Math.min(230, Math.max(150, tableRoom * 0.32)));
     const three = heads.map((th) => headFits(th, 3));
-    // A table that scrolls keeps scrolling until it fits with 16 px to
-    // spare: its rows' new height can take away or give back the matrix's
-    // own scrollbar, which must not flip the layout back and forth. A new
-    // page or report is decided afresh.
-    const slack = matrixWide && table === fittedTable ? 16 : 0;
+    // A rowed table stays rowed until it fits with 16 px to spare: its rows'
+    // new height can take away or give back the matrix's own scrollbar,
+    // which must not flip the layout back and forth. A new page or report is
+    // decided afresh.
+    const slack = matrixRows && table === fittedTable ? 16 : 0;
     fittedTable = table;
     // On a wide screen the evaluation column gives back up to a fifth of
-    // its width (never below 150 px) before the table scrolls: a table a
-    // few pixels too wide fits whole rather than fading a column out for
-    // those pixels. The width it keeps for a value column, or 0 where even
-    // its least leaves the table too wide.
-    const floor = PHONE_KEY.matches ? ideal : Math.max(150, Math.round(ideal * 0.8));
+    // its width (never below 150 px) before the table is rowed: a table a
+    // few pixels too wide fits whole. The width it keeps for a value column,
+    // or 0 where even its least leaves the table too wide.
+    const floor = Math.max(150, Math.round(ideal * 0.8));
     const firstFor = (column) => {
-      if (!(tableRoom > 0)) return 0;
-      const left = Math.floor(base - slack + 0.5 - three.reduce((sum, h) => sum + Math.max(column, h), 0));
+      if (!(tableRoom > 0) || phone) return 0;
+      const left = Math.floor(tableRoom - slack + 0.5 - three.reduce((sum, h) => sum + Math.max(column, h), 0));
       return left >= ideal ? ideal : left >= floor ? left : 0;
     };
     // Each value on one line where the frame holds that; else its words
-    // under it where that fits; and where the table scrolls in any case,
-    // each value on one line again, unless one would take a very wide column
-    // ("58.9 Index score" sets "Index score" under its number).
+    // under it.
     const one = value(Math.max(whole, part));
     const some = value(part);
-    const column = firstFor(one) ? one : firstFor(some) || one > 128 ? some : one;
-    const wide = tableRoom > 0 && !firstFor(column);
+    const column = firstFor(one) ? one : some;
+    const rows = phone || (tableRoom > 0 && !firstFor(column));
     const first = firstFor(column) || ideal;
-    // Where it fits, the columns share the room equally, and only a column
-    // whose head needs more than its share (three lines at most) keeps its
-    // own width. A table that scrolls gives every column its own width, its
-    // head in two lines at most: a long configuration name no longer sets
-    // the whole head row five lines tall.
-    const needs = heads.map((th, i) => Math.max(column, wide ? headFits(th, 2) : three[i]));
-    const fixed = needs.map(() => wide);
-    let share = 0;
-    for (let free = needs.length; !wide && free; ) {
+    // The columns share the room equally, and only a column whose head needs
+    // more than its share (three lines at most) keeps its own width. In rows
+    // they share the whole width.
+    const needs = heads.map((th, i) => Math.max(column, three[i]));
+    const fixed = needs.map(() => false);
+    let share = rows ? tableRoom / Math.max(1, needs.length) : 0;
+    for (let free = needs.length; !rows && free; ) {
       const taken = needs.reduce((sum, n, i) => sum + (fixed[i] ? n : 0), 0);
-      share = (base - first - taken) / free;
+      share = (tableRoom - first - taken) / free;
       const over = needs.findIndex((n, i) => !fixed[i] && n > share + 0.5);
       if (over < 0) break;
       fixed[over] = true;
@@ -679,8 +670,7 @@
     // value's words set under it, so a row reads alike across its cells.
     const stack = Math.min(...widths) < one;
     if (matrix.hasAttribute("data-pj-stack") !== stack) matrix.toggleAttribute("data-pj-stack", stack);
-    const least = `${first + needs.reduce((sum, w) => sum + w, 0)}px`;
-    for (const [name, v] of [["--pj-cx-first", `${first}px`], ["--pj-cx-min", least]])
+    for (const [name, v] of [["--pj-cx-first", `${first}px`], ["--pj-cx-count", String(heads.length)]])
       if (matrix.style.getPropertyValue(name) !== v) matrix.style.setProperty(name, v);
     // A missing cell's words ("null · Not reported") stay on its mark's line
     // where the column holds them, and otherwise take their own line.
@@ -695,9 +685,9 @@
       const split = need > (widths[button.parentElement.cellIndex - 1] || COL_MIN);
       if (button.hasAttribute("data-pj-split") !== split) button.toggleAttribute("data-pj-split", split);
     }
-    if (wide !== matrixWide) {
-      matrixWide = wide;
-      matrix.toggleAttribute("data-pj-wide", wide);
+    if (rows !== matrixRows) {
+      matrixRows = rows;
+      matrix.toggleAttribute("data-pj-rows", rows);
       for (const head of $$("tbody td:first-child[data-pj-unit]", table)) placeGlyph(head);
     }
   }
@@ -717,8 +707,6 @@
     paintContextFrame(state);
     const table = $("table", matrix);
     if (!table) return;
-    // A narrow screen scrolls the table sideways under its fade.
-    if (table.dataset.pjAxis !== "x") table.dataset.pjAxis = "x";
     fitColumns(table);
     watchTable(table);
     const reportRows = index.bySource.get(state.report) || [];
@@ -805,7 +793,7 @@
   // scale says why. The row head's own text stays exactly the evaluation's
   // name (the essay's test reads it), so these are drawn by CSS from data.
   function placeGlyph(head) {
-    const hang = !matrixWide && hangs(head.dataset.pjUnit || "");
+    const hang = !matrixRows && hangs(head.dataset.pjUnit || "");
     const lower = head.dataset.pjDirection === "lower";
     const caption = head.dataset.pjCaption || "";
     const note = [hang ? "" : head.dataset.pjUnit, lower ? "lower is better" : "", caption].filter(Boolean).join(" · ");
@@ -878,52 +866,18 @@
     if (node.hasAttribute("data-pj-x") !== more) node.toggleAttribute("data-pj-x", more);
   };
   matrix.addEventListener("scroll", () => markSideways(matrix), { passive: true });
-  // Scrolled to its sideways end, the table rests on a column's edge: a
-  // little ground after the last column brings the next column boundary
-  // to the held column's hairline, so no sliver of a cut value ("d" of
-  // "Not reported", a track's stub) is left standing beside it. The ground
-  // is the table's own end margin, which moves no box (no observer hears
-  // it) and is measured afresh with each layout.
-  const END_GROUND = 10; // a cell's 3 px side and its button's 8 px, less a pixel
-  const alignEnd = () => {
-    const table = $("table", matrix);
-    const row = table?.tHead?.rows[0];
-    if (!row) return;
-    const now = parseFloat(table.style.marginRight) || 0;
-    const span = matrix.scrollWidth - now - matrix.clientWidth;
-    let tail = 0;
-    if (span > 2 && row.cells.length > 1) {
-      // At no scroll the first configuration starts at the hairline, so a
-      // column's distance from it is the scroll that brings it there
-      // (measured between columns that never stick sideways). A column
-      // whose cut would fall in its own side ground (its cell's and its
-      // button's padding) passes under with no mark or word cut, so it
-      // needs no tail.
-      const from = row.cells[1].offsetLeft;
-      const edges = [...row.cells].slice(1).map((th) => th.offsetLeft - from);
-      const past = edges.filter((at) => at <= span + 0.5).pop() ?? 0;
-      const next = edges.find((at) => at > span + 0.5);
-      if (span - past > END_GROUND && next !== undefined) tail = Math.round(next - span);
-    }
-    const want = tail ? `${tail}px` : "";
-    if (table.style.marginRight !== want) table.style.marginRight = want;
-  };
-  // Both of the matrix's fades (this sideways one and the core's foot fade,
-  // kit markOverflow) are read on its scroll events. A new report or page
-  // is a new table, laid out afresh here (fitColumns, the wide layout,
-  // growRows) after the core has read the old one, and often in a matrix
-  // box of the same size, so nothing would read them again: a table that
-  // now scrolls would cut a column or a row flat at the frame with no cue
-  // (law 1), and one that no longer scrolls would keep a fade over nothing.
-  // So the table's own size is watched, as well as the box's, and a change
-  // of either asks both readers again through the scroll listeners they
-  // already have, in the frame the new layout lands (a resize observer runs
-  // after layout and before paint). The event does not bubble, and no other
+  // The matrix's foot fade (the core's, kit markOverflow) is read on its
+  // scroll events. A new report or page is a new table, laid out afresh here
+  // (fitColumns, growRows) after the core has read the old one, and often in
+  // a matrix box of the same size, so nothing would read it again: a table
+  // that now scrolls would cut a row flat at the frame with no cue (law 1),
+  // and one that no longer scrolls would keep a fade over nothing. So the
+  // table's own size is watched, as well as the box's, and a change of
+  // either asks the reader again through the scroll listener it already
+  // has, in the frame the new layout lands (a resize observer runs after
+  // layout and before paint). The event does not bubble, and no other
   // listener hears it.
-  const remark = () => {
-    alignEnd();
-    matrix.dispatchEvent(new Event("scroll"));
-  };
+  const remark = () => matrix.dispatchEvent(new Event("scroll"));
   const tableSize = "ResizeObserver" in window ? new ResizeObserver(remark) : null;
   let watchedTable = null;
   const watchTable = (table) => {
@@ -947,24 +901,9 @@
   const bringClear = (button) => {
     if (!matrix.contains(button) || document.activeElement !== button || !button.matches(":focus-visible")) return;
     const room = matrix.getBoundingClientRect();
-    const left = room.left + matrix.clientLeft;
     const top = room.top + matrix.clientTop;
     const box = button.getBoundingClientRect();
-    const held = $("tbody tr > td:first-child", matrix);
     const head = $("thead", matrix);
-    // Sideways: only where the table scrolls that way (the evaluation
-    // column is held only then).
-    const spanX = matrix.scrollWidth - matrix.clientWidth;
-    let dx = 0;
-    if (spanX > 2) {
-      const FADE_X = parseFloat(getComputedStyle(matrix).getPropertyValue("--pj-cx-fade")) || 40;
-      const from = held && getComputedStyle(held).position === "sticky" ? held.getBoundingClientRect().right : left;
-      const end = left + matrix.clientWidth;
-      if (box.left - RING < from) dx = box.left - RING - from;
-      else if (box.right + RING > end - (matrix.scrollLeft < spanX - 2 ? FADE_X : 0))
-        // Scrolled to the table's end, no fade is drawn, so the end will do.
-        dx = Math.min(box.right + RING - (end - FADE_X), spanX - matrix.scrollLeft);
-    }
     const spanY = matrix.scrollHeight - matrix.clientHeight;
     let dy = 0;
     if (spanY > 2) {
@@ -974,7 +913,7 @@
       else if (box.bottom + RING > end - (matrix.scrollTop < spanY - 2 ? FADE_Y : 0))
         dy = Math.min(box.bottom + RING - (end - FADE_Y), spanY - matrix.scrollTop);
     }
-    if (dx || dy) matrix.scrollTo({ left: matrix.scrollLeft + dx, top: matrix.scrollTop + dy, behavior: "instant" });
+    if (dy) matrix.scrollTo({ top: matrix.scrollTop + dy, behavior: "instant" });
   };
   matrix.addEventListener("focusin", (event) => {
     const button = event.target instanceof Element ? event.target.closest("td > button") : null;

@@ -56,6 +56,8 @@ export type FeedMemory = Partial<
 >;
 export const OPENROUTER_URL: string;
 export const MODELS_DEV_URL: string;
+/** One of the companies whose models the site shows without being asked. */
+export function isMainCompany(company: string): boolean;
 export const KIND_WORDS: Record<ModelKind, string>;
 export function parseOpenRouter(json: unknown): FeedModel[];
 export function parseModelsDev(json: unknown): FeedModel[];

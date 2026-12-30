@@ -6,6 +6,7 @@ import type {
   PricingSnapshot,
   SourceStatusCounts,
 } from "../../src/lib/liveSources";
+import { isOpenRelease } from "../score-fixture";
 import {
   amberScan,
   contrastOf,
@@ -30,6 +31,10 @@ const pricing = JSON.parse(
     "utf8",
   ),
 ) as PricingSnapshot;
+// The page lists, and counts, only what the public can use.
+pricing.models = pricing.models.filter((m) =>
+  isOpenRelease({ id: m.modelId, name: m.modelName }),
+);
 const verified = pricing.models.filter((m) => m.priceStatus === "verified");
 
 /** Amber may mark the primary action, the selected tab (its indicator lives on the tab list) and focus. */
@@ -211,7 +216,8 @@ test.describe("each missing rate says why in words and borrows no digits", () =>
     page,
   }) => {
     // Every row without a rate: its kind's words, no unit line, no currency
-    // figure, never "stale" — five kinds, counted as the ledger counts them.
+    // figure, never "stale" — four kinds, counted as the ledger counts them (the fifth, an internal
+    // configuration, belongs only to models the public cannot use).
     await page.route("**/api/**", (route) => route.abort());
     const errors = await open(page);
     await page
@@ -244,9 +250,8 @@ test.describe("each missing rate says why in words and borrows no digits", () =>
     expect(kinds).toEqual({
       reference: 8,
       "base-checkpoint": 3,
-      "internal-configuration": 2,
-      unreconciled: 26,
-      "not-published": 4,
+      unreconciled: 23,
+      "not-published": 3,
     });
     expect(errors).toEqual([]);
   });
@@ -258,7 +263,6 @@ test.describe("the model card rate card uses the same words as the pricing ledge
   for (const [id, expected] of [
     ["gpt-5-5", "Not reconciled to a public rate"],
     ["deepseek-v4-1-flash-base", "No API rate for a base checkpoint"],
-    ["claude-mythos-fable-5-fewer-safeguards", "No separately offered API SKU"],
   ] as const)
     test(id, async ({ page }) => {
       await page.route("**/api/**", (route) => route.abort());
@@ -1053,6 +1057,18 @@ test.describe("the rate ladder compares listed rates within one currency on a la
       const line = page.getByTestId("price-model-filter");
       await expect(line).toBeFocused();
       await expect(line).toBeInViewport();
+      // The service's answer shortens the words above the line. The browser
+      // keeps the line in place and corrects the scroll, so measure after it.
+      await expect(page.getByTestId("live-sources")).toHaveAttribute(
+        "data-connected",
+        "true",
+      );
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+      );
       const landed = await page.evaluate(() => window.scrollY);
       expect(landed).toBeGreaterThan(0);
       // The next Tab stays where the reader landed: the line's own button.

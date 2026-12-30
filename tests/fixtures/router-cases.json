@@ -1,0 +1,259 @@
+[
+  {
+    "name": "far ahead: the best one gets it",
+    "kind": "build",
+    "source": "public",
+    "why": "best",
+    "order": [
+      "claude-fable-5-2",
+      "gpt-6-2-sol",
+      "gemini-4-neon"
+    ]
+  },
+  {
+    "name": "within the margin of error: the company with the least to do",
+    "kind": "plan",
+    "source": "public",
+    "why": "close",
+    "order": [
+      "gpt-6-3-astra",
+      "claude-opus-5-6",
+      "gemini-4-neon"
+    ]
+  },
+  {
+    "name": "the next tie goes to yet another company",
+    "kind": "count",
+    "source": "public",
+    "why": "close",
+    "order": [
+      "gemini-4-neon",
+      "claude-fable-5-2",
+      "gpt-6-3-astra"
+    ]
+  },
+  {
+    "name": "nobody checks their own work",
+    "kind": "check",
+    "source": "public",
+    "why": "eyes",
+    "order": [
+      "gemini-4-neon",
+      "claude-opus-5-6"
+    ]
+  },
+  {
+    "name": "nobody measured: the one that plans",
+    "kind": "write",
+    "source": "lead",
+    "why": "lead",
+    "order": [
+      "gpt-6-3-astra"
+    ]
+  },
+  {
+    "name": "the owner names the lead",
+    "kind": "write",
+    "lead": "glm-5-4",
+    "source": "lead",
+    "why": "lead",
+    "order": [
+      "glm-5-4"
+    ]
+  },
+  {
+    "name": "the check looks at whoever wrote it",
+    "kind": "check",
+    "lead": "gemini-4-neon",
+    "source": "public",
+    "why": "eyes",
+    "order": [
+      "gpt-6-2-sol"
+    ]
+  },
+  {
+    "name": "the owner's score outranks the test",
+    "kind": "build",
+    "scores": {
+      "glm-5-4": {
+        "build": 10
+      }
+    },
+    "source": "yours",
+    "why": "best",
+    "order": [
+      "glm-5-4"
+    ]
+  },
+  {
+    "name": "the owner's scores have no margin of error",
+    "kind": "count",
+    "scores": {
+      "claude-fable-5-2": {
+        "count": 91
+      },
+      "gemini-4-neon": {
+        "count": 90
+      }
+    },
+    "source": "yours",
+    "why": "best",
+    "order": [
+      "claude-fable-5-2",
+      "gemini-4-neon"
+    ]
+  },
+  {
+    "name": "a tie of the owner's is shared too",
+    "kind": "count",
+    "scores": {
+      "claude-fable-5-2": {
+        "count": 90
+      },
+      "gemini-4-neon": {
+        "count": 90
+      }
+    },
+    "source": "yours",
+    "why": "close",
+    "order": [
+      "gemini-4-neon",
+      "claude-fable-5-2"
+    ]
+  },
+  {
+    "name": "a far better one may check its own work",
+    "kind": "check",
+    "scores": {
+      "claude-fable-5-2": {
+        "check": 95
+      },
+      "gemini-4-neon": {
+        "check": 60
+      }
+    },
+    "source": "yours",
+    "why": "best",
+    "order": [
+      "claude-fable-5-2",
+      "gemini-4-neon"
+    ]
+  },
+  {
+    "name": "one company alone still has everything done",
+    "kind": "check",
+    "off": [
+      "gpt-6-3-astra",
+      "gpt-6-2-sol",
+      "gemini-4-neon",
+      "gemini-helium",
+      "kimi-k3-1-pro",
+      "glm-5-4"
+    ],
+    "source": "public",
+    "why": "close",
+    "order": [
+      "claude-opus-5-6"
+    ]
+  },
+  {
+    "name": "off is out, and 27 points apart is no tie, however few the questions",
+    "kind": "build",
+    "off": [
+      "claude-fable-5-2"
+    ],
+    "source": "public",
+    "why": "close",
+    "order": [
+      "gpt-6-2-sol",
+      "gemini-4-neon",
+      "kimi-k3-1-pro"
+    ]
+  },
+  {
+    "name": "good enough and cheap",
+    "kind": "build",
+    "rule": {
+      "mode": "value",
+      "within": 5
+    },
+    "scores": {
+      "claude-fable-5-2": {
+        "build": 95
+      },
+      "claude-sonnet-5-6": {
+        "build": 92
+      },
+      "claude-opus-5-6": {
+        "build": 80
+      }
+    },
+    "source": "yours",
+    "why": "cheap",
+    "order": [
+      "claude-sonnet-5-6",
+      "claude-fable-5-2",
+      "claude-opus-5-6"
+    ]
+  },
+  {
+    "name": "by value, plans",
+    "kind": "plan",
+    "rule": {
+      "mode": "value",
+      "within": 5
+    },
+    "source": "public",
+    "why": "cheap",
+    "order": [
+      "gemini-4-neon",
+      "claude-opus-5-6",
+      "gpt-6-3-astra"
+    ]
+  },
+  {
+    "name": "by value, nobody near the best: the best",
+    "kind": "build",
+    "rule": {
+      "mode": "value",
+      "within": 5
+    },
+    "source": "public",
+    "why": "best",
+    "order": [
+      "claude-fable-5-2",
+      "gpt-6-2-sol"
+    ]
+  },
+  {
+    "name": "by value, more may be lost: cheaper still",
+    "kind": "build",
+    "rule": {
+      "mode": "value",
+      "within": 30
+    },
+    "source": "public",
+    "why": "cheap",
+    "order": [
+      "gpt-6-2-sol",
+      "claude-fable-5-2"
+    ]
+  },
+  {
+    "name": "by value, a model without a price comes last",
+    "kind": "find",
+    "rule": {
+      "mode": "value",
+      "within": 50
+    },
+    "source": "public",
+    "why": "cheap",
+    "order": [
+      "gemini-helium",
+      "claude-sonnet-5-6",
+      "gpt-6-2-sol",
+      "gemini-4-neon",
+      "claude-opus-5-6"
+    ]
+  }
+]

@@ -81,15 +81,9 @@
     if (covered()) waiting.add(job);
     else later(job);
   }
-  // Rows rewritten while the dialog covered the rail are brought into view
-  // at once when it closes (reveal): no glide plays behind a closing dialog,
-  // and the reader's pick is in place, whole, as soon as the rail shows.
-  let hushed = false;
   function flushWaiting() {
     if (covered() || !waiting.size) return;
-    hushed = true;
     for (const job of waiting) later(job);
-    later(() => { hushed = false; });
     waiting.clear();
   }
   dialog?.addEventListener("close", flushWaiting);
@@ -254,108 +248,6 @@
   const reactor = $("#frontier-reactor", hero);
   const chips = () => (orbit ? $$(":scope > button", orbit) : []);
   const railRows = () => (rail ? $$(":scope > button", rail) : []);
-  const railHead = () => rail && $(".frontier-rail-head", rail);
-  // The 2px focus ring at its 2px offset needs 4px of room inside a
-  // scroller; rows and chips are scrolled into view with that room kept.
-  const RING = 4;
-
-  // The phone strip shows a release that peeks in at its end once its date
-  // reads whole there (the 6px inset and the 43px date, with a little air);
-  // a thinner sliver waits. At rest the peek is its date alone: the name
-  // starts 62px into a release (21-field.css), past the strip's end.
-  const PEEK = 58;
-  // The releases that waited at the last measure, by id: the story rewrites
-  // the rail's rows on every pick, and its new rows start out as they were
-  // (decorateRail), so a row that waits is never drawn for a frame and then
-  // faded out again.
-  let waitingIds = new Set(), peekIds = new Set();
-  // A release the strip is gliding to (a smooth reveal in flight): it reads
-  // as it slides in, rather than waiting until the glide has brought it in
-  // whole, so the reader's own pick is never briefly invisible.
-  let glide = null;
-  function markRail() {
-    if (!rail) return;
-    const rows = railRows();
-    const out = new Set();
-    // On a phone the rail is a sideways strip under its head, and what a
-    // tap does matches what it lands on. A release wholly in view is picked
-    // by a tap. One passing the strip's start edge (mid-swipe) waits,
-    // transparent and out of the pointer's way, over its whole remnant: a
-    // tap on what looks like empty ground never picks it, and no fragment
-    // of a name is left at that edge. One that peeks in at the end, its date
-    // whole in view (the strip's end fade thins the rest of it), is the cue
-    // that more follow: a tap on it brings it in whole, as a swipe would
-    // (the strip's own click, below), and a tap on it then picks it. A
-    // thinner sliver waits. A
-    // swipe rests on a release's start (21-field.css), and the strip's end
-    // is padded so that its last rest is one too (padStrip): at rest nothing
-    // is cut at the start.
-    const peeks = new Set();
-    if (!wide() && !reading()) {
-      const strip = rail.getBoundingClientRect();
-      for (const row of rows) {
-        if (row.dataset.frontierSelect === glide) continue;
-        const r = row.getBoundingClientRect();
-        if (r.left >= strip.left - 0.5 && r.right <= strip.right + 0.5) continue;
-        // (Within a pixel: stripWidth leaves exactly PEEK at rest, and the
-        // strip's width is measured in whole pixels.)
-        if (r.left >= strip.left - 0.5 && strip.right - r.left >= PEEK - 1) peeks.add(row);
-        else out.add(row);
-      }
-    }
-    for (const row of rows) toggle(row, "data-pj-peek", peeks.has(row));
-    peekIds = new Set([...peeks].map((row) => row.dataset.frontierSelect));
-    for (const row of rows) toggle(row, "data-pj-out", out.has(row));
-    waitingIds = new Set([...out].map((row) => row.dataset.frontierSelect));
-    // New rows now carry their own state: from here on, a change of it is
-    // a change the reader sees, and fades (21-field.css). (One style read
-    // settles the new rows as they are, so dropping the mark below does not
-    // turn the state they were born with into a fade.)
-    const fresh = rows.filter((row) => row.hasAttribute("data-pj-fresh"));
-    if (fresh.length) {
-      void getComputedStyle(fresh[0]).opacity;
-      for (const row of fresh) row.removeAttribute("data-pj-fresh");
-    }
-    // The sliding outline is the rail's own ::before (21-field.css), so it
-    // is told apart: it goes transparent while its row waits, and never
-    // frames an empty band or the half of a row under the head.
-    toggle(rail, "data-pj-mark-out", rows.some((row) => out.has(row) && row.classList.contains("selected")));
-  }
-  // Every release in the strip is one width, set from the strip's own: as
-  // many whole releases as fit at 176px or more, sharing the strip so that
-  // PEEK px of the next one are left over (to within a pixel or two of
-  // rounding). Every rest then shows the same thing: whole releases and the
-  // next one's date peeking in, the cue that more follow, and never a cut
-  // word. (As wide as each name, a 236px release at a 320px phone's start
-  // left 30px of the next: too thin to show, so the strip ended on blank
-  // ground; capped at 236px, a 390px phone's peek showed half a name.) The
-  // wider releases also keep the longest names to two lines.
-  const STRIP_MIN = 176;
-  function stripWidth(view) {
-    const room = view - RING - PEEK;
-    const fit = Math.max(1, Math.floor(room / (STRIP_MIN + RING)));
-    return Math.max(STRIP_MIN, Math.floor(room / fit) - RING);
-  }
-  // The phone strip's end is padded so that its last rest, too, is a
-  // release's start: the strip then never comes to rest with its first
-  // release cut. The pad is what the strip's natural end lacks to bring the
-  // first release from which the rest all fit whole to that start (less
-  // than one release of ground after the last, the list's own end).
-  function padStrip() {
-    if (!rail) return;
-    const rows = railRows(), last = rows.at(-1);
-    if (wide() || reading() || !last) {
-      setVar(rail, "--pj-strip-w", "");
-      return setVar(rail, "--pj-strip-end", "");
-    }
-    const view = rail.clientWidth;
-    setVar(rail, "--pj-strip-w", `${stripWidth(view)}px`);
-    const end = last.offsetLeft + last.offsetWidth + RING;
-    const first = rows.find((row) => end - (row.offsetLeft - RING) <= view + 0.5);
-    const pad = first ? Math.max(0, Math.ceil(first.offsetLeft - RING - (end - view))) : 0;
-    setVar(rail, "--pj-strip-end", pad ? `${pad}px` : "");
-  }
-
   /* ---- The chapter scrolls with the page: a block cut by its top (under the
      masthead, and on a phone the chapter strip under it) or its foot (at
      the transport) waits, transparent, until it is scrolled in whole; the
@@ -486,7 +378,6 @@
     return configCounts.get(release.id);
   };
   const undated = registry.models.filter((release) => !release.releaseDate).length;
-  const seenRows = new WeakSet();
   function decorateRail() {
     const head = rail && $(".frontier-rail-head > span", rail);
     if (head && !$("time", head)) {
@@ -499,14 +390,6 @@
       head.replaceChildren(own(make("b", "", "Frontier registry")), own(make("span", "pj-sep", " · ")), meta);
     }
     for (const row of railRows()) {
-      // A new row starts out as its release was at the last measure, at
-      // once (no fade), so a row that waits never flashes in for a frame.
-      if (!seenRows.has(row)) {
-        seenRows.add(row);
-        row.setAttribute("data-pj-fresh", "");
-        toggle(row, "data-pj-out", waitingIds.has(row.dataset.frontierSelect));
-        toggle(row, "data-pj-peek", peekIds.has(row.dataset.frontierSelect));
-      }
       const release = releases.get(row.dataset.frontierSelect);
       const date = row.firstElementChild;
       if (date?.matches("span") && !$("time", date) && date.textContent !== "Undated") {
@@ -521,7 +404,6 @@
       }
     }
     keepFocus();
-    laneJob(fitRail);
   }
   // The story rewrites the list on every pick, so the row the keyboard just
   // pressed is a new element afterwards and focus falls to the page. For a
@@ -538,90 +420,6 @@
     const row = event.target.closest?.("#frontier-rail > button");
     if (row && (event.key === "Enter" || event.key === " ")) pressed = { id: row.dataset.frontierSelect, at: performance.now() };
   });
-  function fitRail() {
-    padStrip();
-    keepSelectedInView();
-    markRail();
-  }
-  const scrollTo = (row, to, behavior) => {
-    if (behavior === "smooth") {
-      glide = row.dataset.frontierSelect;
-      // (A browser without scrollend lets the glide go after its usual
-      // length.)
-      if (!("onscrollend" in window)) setTimeout(endGlide, 900);
-    }
-    rail.scrollTo({ ...to, behavior });
-  };
-  function endGlide() {
-    if (glide === null) return;
-    glide = null;
-    markRail();
-  }
-  // Scroll one release wholly into the phone strip's view (its own scroll
-  // only, never the chapter's), with room for the focus ring.
-  function reveal(row, behavior = motionOff() || hushed ? "instant" : "smooth") {
-    // (A row the story has replaced since measures all zeros: it would send
-    // the strip back to its start.)
-    if (!rail || !row?.isConnected || wide() || reading() || rail.scrollWidth <= rail.clientWidth + 1) return;
-    // (The phone strip's head reads over the releases, not beside them,
-    // so none of the strip's width is the head's.)
-    const left = row.offsetLeft - RING;
-    const right = row.offsetLeft + row.offsetWidth + RING - rail.clientWidth;
-    // From either side it comes to rest at the strip's start, where a
-    // swipe rests too (21-field.css), so the release before it is never
-    // left half-cut at that edge (the strip's end is padded so that every
-    // release can rest there, padStrip).
-    const next = rail.scrollLeft > left || rail.scrollLeft < right ? left : rail.scrollLeft;
-    if (Math.abs(next - rail.scrollLeft) > 1) scrollTo(row, { left: Math.max(0, next) }, behavior);
-  }
-  // The selected release is always in the rail's view: at load and on
-  // every selection.
-  let inView = null;
-  function keepSelectedInView(force = false) {
-    const row = rail && $(":scope > button.selected", rail);
-    if (!row || (!force && row.dataset.frontierSelect === inView)) return;
-    inView = row.dataset.frontierSelect;
-    reveal(row);
-  }
-  if (rail) {
-    rail.addEventListener("scroll", () => {
-      markRail();
-    }, { passive: true });
-    let idle = 0;
-    if ("onscrollend" in window) rail.addEventListener("scrollend", endGlide);
-    else rail.addEventListener("scroll", () => {
-      clearTimeout(idle);
-      idle = setTimeout(endGlide, 160);
-    }, { passive: true });
-    // A tap on a release peeking in at the phone strip's end brings it in
-    // whole (the release lets the pointer through to the strip, markRail).
-    rail.addEventListener("click", (event) => {
-      if (wide() || reading() || event.target.closest?.("#frontier-rail > button, .frontier-rail-head")) return;
-      const at = (one) => {
-        const r = one.getBoundingClientRect();
-        return event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
-      };
-      const row = railRows().find((one) => one.hasAttribute("data-pj-peek") && at(one));
-      if (row) reveal(row);
-    });
-    // Keyboard focus lands a row wholly in view, clear of the head and the
-    // foot (the browser's own focus scroll stops at the edge). The job runs
-    // a frame later, by which time a tap (whose focus and click arrive
-    // together) has had the story rewrite the list: the release's row is
-    // looked up again then, and only one that still holds the keyboard's
-    // focus is brought in. A row a tap focused is the selection, which
-    // keepSelectedInView brings in by itself; and a row the story has since
-    // replaced measures as if it lay at the list's start.
-    rail.addEventListener("focusin", (event) => {
-      const id = event.target.closest?.("#frontier-rail > button")?.dataset.frontierSelect;
-      if (!id) return;
-      later(() => {
-        const row = rowOf(id);
-        if (row && row === document.activeElement && row.matches(":focus-visible")) reveal(row, "instant");
-      });
-    });
-  }
-
   /* ---- The radar is a pointer instrument that duplicates the rail: hidden
      from assistive technology, out of the tab order (§1.7), its buttons
      re-marked after every re-render of the nodes. ------------------------ */
@@ -823,18 +621,10 @@
     later(drawTether);
   });
 
-  /* ---- On a phone the head reads over the sideways strip of releases: the
-     strip's edge fade leaves its band whole (21-field.css). -------------- */
-  function layBand() {
-    const head = railHead();
-    setVar(rail, "--pj-rail-band", head && !wide() && !reading() ? `${Math.ceil(head.offsetTop + head.offsetHeight)}px` : "");
-  }
-
   // The sliding outline is placed by integration.js from the selected row's
   // offset box whenever a row changes size. A change of the head's height
-  // alone (the phone strip's head takes a third line under 330px) moves
-  // the rows without resizing them, so after a resize the outline is
-  // placed again here, from the same offset box.
+  // alone moves the rows without resizing them, so after a resize the
+  // outline is placed again here, from the same offset box.
   function syncMark() {
     const row = rail && $(":scope > button.selected", rail);
     if (!row || !rail.classList.contains("pj-marked")) return;
@@ -870,11 +660,9 @@
       setVar(hero, "--pj-field-bottom", `${Math.round(innerHeight - transport.top) + air(10, 20, 15)}px`);
     }
     const settle = () => {
-      layBand();
+      // On a phone the rail's releases are cells (99-kit.css).
+      toggle(rail, "data-pj-cells", !wide() && !reading());
       syncMark();
-      padStrip();
-      keepSelectedInView(true);
-      markRail();
       markField();
       kit.measureQuiet();
       if (hot || drawn || kit.chosen("release")) drawTether();

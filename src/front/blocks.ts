@@ -6,13 +6,18 @@
  * a cell and the floor lies at height 0. Everything here is a pure function of
  * the data and the page's measures, so the tests can hold it to the numbers.
  */
+import { alloyAt } from "../cosmic/pixelAlloy";
 import { EMBER_RAMP, GROUND, LINE_MARK, inkRgb01 } from "../lib/inks";
+import { HOMES, inkOf } from "../lib/makers";
 import { cellKey, cellOf } from "../space/comb";
 import { COLUMN_FORM, DOT_FORM, TILE_FORM, lookFrom } from "../space/gl";
-import { models as lines, from, makers } from "./data.json";
+import { today, windowOn } from "../lib/sixtyDays";
+import { models as lines, from as readFrom, makers, rows } from "./data.json";
 
 export interface Model {
   name: string;
+  maker: string;
+  /** Where its maker stands; the last row is shared by the small ones. */
   row: number;
   day: number;
   /** Dollars for a million tokens written; null where nobody says. */
@@ -21,12 +26,23 @@ export interface Model {
   scores: (number | null)[];
   recent: boolean;
 }
+/**
+ * Current: out for sixty days at most, counted on the reader's own calendar.
+ * When nothing here is that new, sixty days back from when it was read; a
+ * clock that runs behind the newest model counts from that model's day.
+ */
+const from = (() => {
+  const newest = Math.max(...lines.map((line) => Number(line.split("|")[2])));
+  const now = windowOn(Math.max(today(), newest)).from;
+  return newest >= now ? now : readFrom;
+})();
 const read = (text: string) => (text === "" ? null : Number(text));
 export const models: Model[] = lines.map((line) => {
-  const [name, row, day, price, ...scores] = line.split("|");
+  const [name, maker, day, price, ...scores] = line.split("|");
   return {
     name,
-    row: Number(row),
+    maker: makers[Number(maker)],
+    row: Math.min(Number(maker), rows - 1),
     day: Number(day),
     price: read(price),
     scores: scores.map(read),
@@ -65,8 +81,10 @@ export const mix = (a: Ink, b: Ink, t: number): Ink => [
   lerp(a[1], b[1], t),
   lerp(a[2], b[2], t),
 ];
-/** Dark glass: an ink too low to give light (space/gl.ts). */
-export const GLASS = mix(DARK, EMBER, 0.62);
+/** A column has its maker's colour, as on every page (lib/makers.ts). */
+export const inkFor = (i: number) => inkRgb01(inkOf(models[i].maker));
+/** Dark glass: what stands behind the subject of a scene, and gives no light. */
+export const glassOf = (i: number) => mix(DARK, inkFor(i), 0.42);
 
 /** A box on the page, from the top left of the picture. */
 export interface Box {
@@ -80,6 +98,8 @@ export interface Plan {
   phone: boolean;
   /** The room each scene leaves for the picture. */
   views: Box[];
+  /** The first scene's words: on a wide screen the picture stands behind them. */
+  words: Box[];
 }
 /** Where the reader stands, in degrees: yaw 0 looks from the front. */
 export interface Pose {
@@ -107,19 +127,19 @@ export interface Stand {
   ink: Float32Array;
   /** 0 where nothing is known: an empty outline. */
   filled: Float32Array;
-  /** How far off the picture turns soft, in cells; and how soft. */
-  focus: { reach: number; blur: number };
+  /** How much light it lays on the floor: only the subject of a scene does. */
+  lit: Float32Array;
   haze: number;
   /** How well the floor mirrors, and how plainly its cells are drawn. */
   gloss: number;
   seams: number;
-  /** At rest these seven are drawn in place of the blocks they are made of. */
-  tiles?: { at: Ink; side: number; ink: Ink }[];
 }
 export const SCENES = ["scores", "price", "source", "gaps", "doors"] as const;
 
 /** A column is a little slimmer than its cell. */
 const WIDE = 0.92;
+/** The current ones are stouter: they are what the reader came for. */
+const STOUT = 1.6;
 /** As high as a score of 100. */
 export const TALL = 21;
 export const ROOM = { w: 74, d: 23 };
@@ -132,49 +152,61 @@ const blank = (look: Look, part: Part): Stand => ({
   form: new Float32Array(n).fill(COLUMN_FORM),
   ink: new Float32Array(n * 3),
   filled: new Float32Array(n).fill(1),
-  focus: { reach: 110, blur: 1 },
+  lit: new Float32Array(n),
   haze: 0.6,
   gloss: 1,
   seams: 1,
 });
 const put = (to: Float32Array, i: number, value: readonly number[]) =>
   to.set(value, i * 3);
-/** The higher the score, the brighter the light. */
-const bright = (score: number) =>
-  mix(GLASS, EMBER, 0.72 + 0.28 * smooth(clamp((score - 25) / 65)));
 /** A column on the floor; without a height it is gone. */
 const column = (
   stand: Stand,
   i: number,
   { u, v }: { u: number; v: number },
   tall: number,
-  ink: Ink,
+  lit: boolean,
+  wide = WIDE,
 ) => {
   put(stand.at, i, [u, tall / 2, v]);
-  put(stand.size, i, tall ? [WIDE, tall, WIDE] : [0, 0, 0]);
-  put(stand.ink, i, ink);
+  put(stand.size, i, tall ? [wide, tall, wide] : [0, 0, 0]);
+  put(stand.ink, i, lit ? inkFor(i) : glassOf(i));
+  // A coloured light tells; a white one would only be fog.
+  stand.lit[i] = lit ? (models[i].maker in HOMES ? 0.7 : 0.15) : 0;
 };
 /**
  * A cell of its own for each: the nearest free one to where its numbers put
  * it. It gives way along the depth first, which only parts what would hide
  * each other; along the width it is a value the reader compares.
  */
-function settle(places: ({ u: number; v: number } | null)[]) {
+function settle(places: ({ u: number; v: number; wide?: number } | null)[]) {
   const taken = new Set<string>();
-  return places.map((place) => {
-    if (!place) return { u: 0, v: 0 };
-    let best = { u: 0, v: 0 };
+  const stout: { u: number; v: number }[] = [];
+  const found = places.map(() => ({ u: 0, v: 0 }));
+  // The stout ones first: whoever comes after them keeps clear.
+  const order = places
+    .map((_, i) => i)
+    .sort((a, b) => (places[b]?.wide ?? 0) - (places[a]?.wide ?? 0));
+  for (const i of order) {
+    const place = places[i];
+    if (!place) continue;
+    const apart = ((place.wide ?? WIDE) + STOUT) / 2;
     let least = Infinity;
     for (let dv = -8; dv <= 8; dv += 1)
       for (let du = -3; du <= 3; du += 1) {
         const at = cellOf(place.u + du, place.v + dv * 0.866, 0.5);
         const far = (at.u - place.u) ** 2 * 8 + (at.v - place.v) ** 2;
-        if (far < least && !taken.has(cellKey(at, 0.5)))
-          [best, least] = [at, far];
+        if (
+          far < least &&
+          !taken.has(cellKey(at, 0.5)) &&
+          stout.every((s) => Math.hypot(s.u - at.u, s.v - at.v) >= apart)
+        )
+          [found[i], least] = [at, far];
       }
-    taken.add(cellKey(best, 0.5));
-    return best;
-  });
+    taken.add(cellKey(found[i], 0.5));
+    if (place.wide) stout.push(found[i]);
+  }
+  return found;
 }
 
 /** Zooms and moves the camera until the part just fills the box. */
@@ -223,7 +255,7 @@ const inset = (box: Box, l: number, t: number, r: number, b: number): Box => ({
 });
 
 const [FIRST, LAST] = [models[0].day, models[n - 1].day];
-/** The last three months take this share of the way, or they would be a sliver. */
+/** The last sixty days take this share of the way, or they would be a sliver. */
 const NEW = 0.5;
 export const dateAt = (day: number) =>
   day < from
@@ -243,7 +275,7 @@ export const along = (share: number) => (share - 0.5) * ROOM.w;
 
 /** 1. The date runs right, makers stand behind each other, higher is better. */
 export function scores(test: number, { size, phone, views }: Plan): Stand {
-  // A phone looks at the last three months; the older ones lead up to them.
+  // A phone looks at the newest; the older ones lead up to them.
   const part: Part = {
     x: phone ? [-9, ROOM.w / 2] : [-ROOM.w / 2, ROOM.w / 2],
     y: [0, TALL * 0.95],
@@ -259,14 +291,16 @@ export function scores(test: number, { size, phone, views }: Plan): Stand {
         ? null
         : {
             u: along(dateAt(model.day)),
-            v: (0.5 - (model.row + 0.5) / makers) * ROOM.d,
+            v: (0.5 - (model.row + 0.5) / rows) * ROOM.d,
+            ...(model.recent && { wide: STOUT }),
           },
     ),
   );
   models.forEach((model, i) => {
     const score = model.scores[test];
     const tall = score === null ? 0 : Math.max(0.3, (score / 100) * TALL);
-    column(stand, i, cells[i], tall, model.recent ? bright(score ?? 0) : GLASS);
+    const wide = model.recent ? STOUT : WIDE;
+    column(stand, i, cells[i], tall, model.recent, wide);
   });
   return stand;
 }
@@ -286,7 +320,7 @@ function market(
     ? { yaw: 0, pitch: 20, fov: 34 }
     : { yaw: 9, pitch: 15, fov: 32 };
   const stand = blank(fit(pose, part, view, size), part);
-  const thick = phone ? 2 : 1.4;
+  const thick = phone ? 2.2 : STOUT;
   const cells = settle(
     models.map((model) =>
       model.scores[0] === null || model.price === null
@@ -305,8 +339,7 @@ function market(
         : Math.max(0.3, (score / 100) * TALL);
     // Two are lit; the rest are the dark they stand out from.
     const one = pair.includes(i);
-    column(stand, i, cells[i], tall, one ? EMBER : GLASS);
-    if (one && tall) put(stand.size, i, [thick, tall, thick]);
+    column(stand, i, cells[i], tall, one, one ? thick : WIDE);
   });
   return stand;
 }
@@ -325,7 +358,8 @@ export function source(plan: Plan, pair: readonly number[]): Stand {
   const view = plan.views[2];
   const stand = market(plan, view, pair);
   const [old, now] = pair;
-  put(stand.ink, old, GLASS);
+  put(stand.ink, old, glassOf(old));
+  stand.lit[old] = 0;
   const [x, , z] = stand.at.subarray(now * 3, now * 3 + 3);
   const top = stand.size[now * 3 + 1];
   const near = plan.phone ? 3.1 : 4.6;
@@ -340,7 +374,6 @@ export function source(plan: Plan, pair: readonly number[]): Stand {
     : inset(view, view.w * 0.1, view.h * 0.5, view.w * 0.1, -view.h * 0.3);
   stand.look = fit({ yaw: 28, pitch: 9, fov: 30 }, part, box, plan.size);
   stand.part = part;
-  stand.focus = { reach: 30, blur: 1 };
   stand.seams = 0.7;
   return stand;
 }
@@ -376,11 +409,11 @@ export function gaps({ size, phone, views }: Plan): Stand {
         v: (Math.floor(rows / 2) - row) * deep,
       },
       score === null ? 0.06 : Math.max(0.12, (score / 100) * high),
-      score === null || !model.recent ? GLASS : bright(score),
+      score !== null && model.recent,
     );
     stand.filled[i] = score === null ? 0 : 1;
   });
-  // The 255 cells are the only honeycomb here: round them it is one mirror.
+  // These cells are the only honeycomb here: round them it is one mirror.
   stand.seams = 0;
   return stand;
 }
@@ -396,7 +429,11 @@ export const TILES = [
   [2, 0],
 ];
 const SIDE = Math.floor(Math.sqrt(n / TILES.length));
-/** 5. The light closes up into the company mark, standing over its likeness. */
+/**
+ * 5. The light closes up into the company mark: small square plates cut from
+ * one piece of metal, like every orange number (cosmic/pixelAlloy.ts). The
+ * last tile is the light one.
+ */
 export function mark({ size, phone, views }: Plan): Stand {
   // Four parts tile and one part air, three times over, less the last air.
   const [across, lift] = [14, 1.6];
@@ -416,29 +453,26 @@ export function mark({ size, phone, views }: Plan): Stand {
   const look = fit({ yaw: 0, pitch: 3, fov: 13 }, part, box, size);
   const stand = blank(look, part);
   stand.form.fill(TILE_FORM);
-  stand.focus = { reach: 110, blur: 0 };
   stand.seams = 0.22;
   const each = SIDE * SIDE;
   const spare = n - each * TILES.length;
   const small = 4 / SIDE;
   models.forEach((_, i) => {
     const k = Math.max(0, i - spare);
-    const [x, y] = TILES[Math.floor(k / each)];
+    const tile = Math.floor(k / each);
+    const [x, y] = TILES[tile];
     const [col, row] = [(k % each) % SIDE, Math.floor((k % each) / SIDE)];
-    put(stand.at, i, [
-      x * 5 + (col + 0.5) * small - across / 2,
-      lift + across - (y * 5 + (row + 0.5) * small),
-      0,
-    ]);
-    const side = i < spare ? 0 : small;
-    put(stand.size, i, [side, side, side && 0.9]);
-    put(stand.ink, i, Math.floor(k / each) === TILES.length - 1 ? HOT : EMBER);
+    const [left, down] = [
+      x * 5 + (col + 0.5) * small,
+      y * 5 + (row + 0.5) * small,
+    ];
+    put(stand.at, i, [left - across / 2, lift + across - down, 0]);
+    const side = i < spare ? 0 : small * 0.84;
+    put(stand.size, i, [side, side, side && 0.5]);
+    const alloy = inkRgb01(alloyAt(left / across, down / across, i));
+    const last = tile === TILES.length - 1;
+    put(stand.ink, i, last ? mix(HOT, alloy, 0.12) : alloy);
   });
-  stand.tiles = TILES.map(([x, y], i) => ({
-    at: [(x - 1) * 5, lift + across - y * 5 - 2, 0],
-    side: 4,
-    ink: i === TILES.length - 1 ? HOT : EMBER,
-  }));
   return stand;
 }
 
@@ -455,7 +489,7 @@ export const standsOf = (
   mark(plan),
 ];
 
-/** The best of the last three months on a test, one for each maker. */
+/** The best current models on a test, one for each maker. */
 export function leaders(test: number, most: number): number[] {
   const seen = new Set<string>();
   return models
@@ -464,7 +498,7 @@ export function leaders(test: number, most: number): number[] {
     .sort((a, b) => b.score! - a.score! || b.model.day - a.model.day)
     .filter(({ model }) => {
       // The last row is shared by the small makers: each counts for itself.
-      const key = model.row === makers - 1 ? model.name : String(model.row);
+      const key = model.row === rows - 1 ? model.name : String(model.row);
       return !seen.has(key) && Boolean(seen.add(key));
     })
     .slice(0, most)

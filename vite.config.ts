@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import type { Connect, Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -32,17 +33,29 @@ const localApi: Plugin = {
   },
 };
 
-/** Shaders are text to the bundler: their notes and indents would be sent too. */
+/** Shaders are text to the bundler: their notes, indents and spaces would be sent too. */
 const smallShaders: Plugin = {
   name: "unibench-small-shaders",
   apply: "build",
   enforce: "pre",
   transform(code, id) {
-    if (!/\/src\/(space\/(gl|wall)|story\/solid)\.ts$/.test(id)) return;
+    if (
+      !/\/src\/(space\/(gl|wall)|story\/solid|lib\/crystalGlsl|pulse\/(marks|solid))\.ts$/.test(
+        id,
+      )
+    )
+      return;
     return {
       code: code.replace(/`[^`]*`/g, (text) =>
         text.includes(";")
-          ? text.replace(/[ \t]*\/\/[^\n]*/g, "").replace(/\n\s+/g, "\n")
+          ? text
+              .replace(/[ \t]*\/\/[^\n]*/g, "")
+              .replace(/\n\s+/g, "\n")
+              .replace(/ ?([=*?:,;{}()<>/&|]) ?/g, "$1")
+              .replace(/ ([+-]) (?![+-])/g, "$1")
+              .replace(/([;{}])\n(?!#)/g, "$1")
+              // three.js reads its own includes, and wants the space.
+              .replace(/#include</g, "#include <")
           : text,
       ),
       map: null,
@@ -51,11 +64,11 @@ const smallShaders: Plugin = {
 };
 
 /**
- * The entry only tells the front door from the product (src/main.tsx). The
- * page's head names the files of whichever it is, so nothing waits for the
- * entry to ask for them: the front door's sheet is there before its words
- * paint, and once it is idle it fetches the product, so the next page opens
- * at once.
+ * The entry only tells the front door and the Pulse film from the product
+ * (src/main.tsx). The page's head names the files of whichever it is, so
+ * nothing waits for the entry to ask for them: a small page's sheet is there
+ * before its words paint, and once it is idle it fetches the product, so the
+ * next page opens at once.
  */
 const pageFiles: Plugin = {
   name: "unibench-page-files",
@@ -88,27 +101,44 @@ const pageFiles: Plugin = {
         ]);
         return { js: js.map((f) => `/${f}`), css: css.map((f) => `/${f}`) };
       };
-      const [front, product] = [
+      const [front, film, product] = [
         filesOf("/src/front/Front.tsx"),
+        filesOf("/src/pulse/Film.tsx"),
         filesOf("/src/product.tsx"),
       ].map((files) => JSON.stringify(files));
       return [
         {
           tag: "script",
           injectTo: "head",
-          children: `(function(front,product){
-  function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;if(!/css$/.test(file))l.crossOrigin="";document.head.append(l)}
+          children: `(function(front,film,product){
+  function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;l.crossOrigin="";document.head.append(l)}
   function hint(files,js,css){files.js.forEach(function(f){add(js,f,js==="prefetch"&&"script")});files.css.forEach(function(f){add(css,f,"style")})}
-  if(!("front" in document.documentElement.dataset))return hint(product,"modulepreload","preload");
-  front.css.forEach(function(f){document.write('<link rel="stylesheet" crossorigin href="'+f+'">')});
-  front.js.forEach(function(f){add("modulepreload",f)});
+  var on=document.documentElement.dataset,small="front" in on?front:"film" in on&&film;
+  if(!small)return hint(product,"modulepreload","preload");
+  small.css.forEach(function(f){document.write('<link rel="stylesheet" crossorigin href="'+f+'">')});
+  small.js.forEach(function(f){add("modulepreload",f)});
   if(!(navigator.connection||{}).saveData)addEventListener("load",function(){setTimeout(hint,2500,product,"prefetch","prefetch")});
-})(${front},${product})`,
+})(${front},${film},${product})`,
         },
       ];
     },
   },
 };
+
+/** The icons src/front/Front.tsx names, by their files: "arrow-up-right". */
+const frontIcons = new Set(
+  /import \{([^}]*)\} from "lucide-react"/
+    .exec(
+      readFileSync(new URL("./src/front/Front.tsx", import.meta.url), "utf8"),
+    )![1]
+    .split(",")
+    .map((name) =>
+      name
+        .trim()
+        .replace(/(?<!^)[A-Z]/g, "-$&")
+        .toLowerCase(),
+    ),
+);
 
 export default defineConfig({
   plugins: [smallShaders, react(), localApi, pageFiles],
@@ -167,7 +197,8 @@ export default defineConfig({
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
           // One small file every picture shares, on every page.
-          if (/\/src\/space\/(comb|pace)\.ts/.test(id)) return "comb";
+          if (/\/src\/(space\/(comb|pace)|lib\/crystalGlsl)\.ts/.test(id))
+            return "comb";
           // The front page draws with these and nothing else of the space.
           if (/\/src\/space\/(gl|lens|words)\.ts/.test(id)) return "painter";
           if (
@@ -176,6 +207,9 @@ export default defineConfig({
           )
             return "space";
           if (id.includes("/node_modules/three/")) return "three";
+          // The front page waits for its own few icons, not for the app's.
+          const icon = /lucide-react\/.*\/icons\/([\w-]+)\.js/.exec(id)?.[1];
+          if (icon && !frontIcons.has(icon)) return "icons";
           if (id.includes("/node_modules/")) return "vendor";
         },
       },

@@ -27,7 +27,7 @@
   --code-font:
     "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --code: var(--accent);
-  --rail-expanded: 224px;
+  --rail-expanded: 236px;
 }
 
 html,
@@ -270,6 +270,7 @@ samp {
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-strong);
   font-size: var(--type-control);
@@ -279,9 +280,6 @@ samp {
   transition:
     background-color 0.16s ease-out,
     transform 0.16s var(--out);
-}
-.design-v2 .button:active:not(:disabled) {
-  transform: scale(0.97);
 }
 .design-v2 .button:hover:not(:disabled) {
   border-color: transparent;
@@ -302,6 +300,7 @@ samp {
 }
 .design-v2 .button-count {
   border-radius: var(--round);
+  corner-shape: round;
   padding: 0 7px;
 }
 .design-v2 input[type="search"],
@@ -310,6 +309,7 @@ samp {
 .design-v2 .filter-select,
 .design-v2 select {
   border-radius: var(--round);
+  corner-shape: round;
 }
 /* The browser's own arrow never shows: every menu wears the site's. */
 .design-v2
@@ -456,6 +456,7 @@ samp {
     border: 1px solid transparent;
     padding: 0 10px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
   .design-v2 .command-button kbd {
@@ -687,6 +688,7 @@ samp {
 }
 .design-v2 .rail-badge {
   border-radius: var(--round);
+  corner-shape: round;
   background: none;
   color: var(--muted);
   font: 400 13px var(--font-prose);
@@ -700,8 +702,6 @@ samp {
 /* ---- Top bar ----------------------------------------------------------- */
 .design-v2 .topbar {
   background: var(--glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--rule-lo);
   font-family: var(--font-prose);
 }
@@ -736,12 +736,14 @@ samp {
   display: flex;
   padding: 3px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .design-v2 .topbar .cs-tab {
   min-height: 32px;
   padding: 0 14px;
   border-radius: var(--round);
+  corner-shape: round;
   font: 500 14px var(--font-prose);
   letter-spacing: -0.012em;
   transition:
@@ -760,6 +762,7 @@ samp {
   min-height: 36px;
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   font-family: var(--font-prose);
 }
@@ -784,16 +787,13 @@ samp {
   height: 36px;
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   background: none;
 }
 .design-v2 .topbar .icon-button:hover {
   background: var(--fill);
 }
-/* Reduce motion pressed: the cursor's fill with ink and a check glyph. */
-.design-v2 .topbar .motion-toggle[aria-pressed="true"] {
-  background: var(--lock);
-  color: var(--lock-ink);
-}
+/* Reduce motion pressed: raised like any chosen control, with a check glyph. */
 .design-v2 .topbar .motion-toggle[aria-pressed="true"]:disabled {
   opacity: 1;
 }

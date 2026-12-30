@@ -91,8 +91,22 @@ export function plate(
   ink: string,
 ) {
   if (w <= 0 || h <= 0) return;
+  // Its corners are cut, never round: as deep as half its height, it is a
+  // long hexagon.
+  const [c, d] = [Math.min(soft, w / 2, h / 2) * 0.58, Math.min(soft, h / 2)];
   pen.beginPath();
-  pen.roundRect(x, y, w, h, Math.min(soft, w / 2, h / 2));
+  if (!d) pen.rect(x, y, w, h);
+  else
+    trace(pen, [
+      [x + c, y],
+      [x + w - c, y],
+      [x + w, y + d],
+      [x + w, y + h - d],
+      [x + w - c, y + h],
+      [x + c, y + h],
+      [x, y + h - d],
+      [x, y + d],
+    ]);
   pen.fillStyle = ink;
   pen.fill();
 }

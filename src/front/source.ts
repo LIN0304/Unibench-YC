@@ -3,7 +3,8 @@
  * same helpers as the dashboard. This runs when the data changes
  * (npm run data:front), not in the browser: the front door loads the few
  * kilobytes it writes instead of every report. tests/front.test.ts fails
- * when data.json no longer says what this file says.
+ * when data.json no longer says what this file says. The boards are the
+ * simple Overview's and lie in a file of their own (src/story/boards.json).
  */
 import { domains } from "../data/ontology";
 import { valueWithUnit } from "../lib/frontierLab";
@@ -16,15 +17,16 @@ import {
   snapshotThrough,
   sourceSummaries,
 } from "../lib/overview";
+import { isHeld } from "../lib/publicModels";
 import {
-  RECENT,
+  dayOf,
   makers,
-  models,
+  models as every,
   pricePages,
   readAt,
-  recent,
-  rowOf,
+  sixtyDays,
   testById,
+  within,
 } from "../space/data";
 import type { TestId } from "../space/data";
 import { resultDomain } from "../story/cells";
@@ -46,15 +48,20 @@ const candidates = sourceSummaries
       .filter((e) => e.benchmark.direction === "higher")
       .map(({ benchmark }) => {
         const set = resultsFor(source.id, benchmark.id);
+        // A model nobody outside can use is in the report, not on this board.
+        const open = set.ranked.filter(
+          ({ observation, model }) => !isHeld(observation.modelId, model?.name),
+        );
         return {
           source,
           benchmark,
           set,
-          makers: new Set(set.ranked.map((r) => r.model?.provider)).size,
+          open,
+          makers: new Set(open.map((r) => r.model?.provider)).size,
           skill: resultDomain(set.ranked[0].observation),
         };
       })
-      .filter((c) => c.set.ranked.length >= ROWS && c.makers >= 3),
+      .filter((c) => c.open.length >= ROWS && c.makers >= 3),
   );
 
 /**
@@ -63,7 +70,7 @@ const candidates = sourceSummaries
  * that is not on the board yet if possible.
  */
 const shown = new Set<string>();
-const boards = SKILLS.flatMap((skill): Board[] => {
+export const boards = SKILLS.flatMap((skill): Board[] => {
   const [pick] = candidates
     .filter((c) => c.skill === skill)
     .sort(
@@ -76,7 +83,7 @@ const boards = SKILLS.flatMap((skill): Board[] => {
         a.benchmark.name.localeCompare(b.benchmark.name),
     );
   if (!pick) return [];
-  const { source, benchmark, set } = pick;
+  const { source, benchmark, set, open } = pick;
   shown.add(source.id);
   const { max } = resultScale(set);
   return [
@@ -88,8 +95,8 @@ const boards = SKILLS.flatMap((skill): Board[] => {
       reportId: source.id,
       url: source.url,
       date: source.publishedAt!,
-      of: set.ranked.length,
-      rows: set.ranked.slice(0, ROWS).map(({ observation, model, value }) => ({
+      of: open.length,
+      rows: open.slice(0, ROWS).map(({ observation, model, value }) => ({
         modelId: observation.modelId,
         model: model?.name ?? observation.modelId,
         maker: model?.provider ?? "Unknown",
@@ -105,16 +112,24 @@ const boards = SKILLS.flatMap((skill): Board[] => {
 const TESTS: TestId[] = ["maths", "program", "science", "facts"];
 const [STORY] = TESTS;
 
+/** The blocks are as tall as a score: a model nobody has run has none here. */
+const models = every.filter(({ scores }) => Object.keys(scores).length > 0);
+const named = makers.slice(0, -1);
+const companies = [...new Set([...named, ...models.map((m) => m.maker)])];
+/** The sixty days up to the day the numbers were read. */
+const window = sixtyDays(dayOf(readAt));
+const current = models.filter((m) => within(m, window));
 /**
- * An older model and one from the last three months with the same score, to
- * the percent, where the older one costs the most times more.
+ * Two current models with the same score, to the percent, where one costs the
+ * most times more.
  */
-const [pair] = models
-  .filter((m) => m.day < RECENT.from && m.price && m.scores[STORY])
+const [pair] = current
+  .filter((m) => m.price && m.scores[STORY])
   .flatMap((old) =>
-    recent
+    current
       .filter(
         (now) =>
+          now !== old &&
           now.price &&
           now.scores[STORY] &&
           now.scores[STORY][0] >= old.scores[STORY]![0] &&
@@ -129,10 +144,10 @@ export const frontData: FrontData = {
   numeric: collectionTotals.numeric,
   reports: collectionTotals.sources,
   through: snapshotThrough,
-  boards,
   readAt,
-  from: RECENT.from,
-  makers: makers.length,
+  from: window.from,
+  makers: companies,
+  rows: makers.length,
   tests: TESTS.map((id) => {
     const { label, name, url } = testById.get(id)!;
     return { label, name, url };
@@ -140,15 +155,15 @@ export const frontData: FrontData = {
   models: models.map((m) =>
     [
       m.name,
-      rowOf(m),
+      companies.indexOf(m.maker),
       m.day,
       m.price?.[0] ?? "",
       ...TESTS.map((id) => m.scores[id]?.[0] ?? ""),
     ].join("|"),
   ),
   pair: {
-    old: pair.old.index,
-    now: pair.now.index,
+    old: models.indexOf(pair.old),
+    now: models.indexOf(pair.now),
     maker: pair.now.maker,
     page: {
       name: pricePages[pair.now.price![1]].name,

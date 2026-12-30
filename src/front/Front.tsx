@@ -16,18 +16,21 @@ import {
   Waves,
   X,
 } from "lucide-react";
+import { PixelNumber } from "../cosmic/PixelNumber";
 import { BrandMark } from "../components/BrandMark";
 import {
   prefersReducedMotion,
   setMotionSetting,
   useMotionSetting,
 } from "../lib/motion";
+import { ELSE, HOMES } from "../lib/makers";
 import { dollars, leaders, models, percent } from "./blocks";
 import type { Box, Plan } from "./blocks";
 import { numeric, pair, reports, tests, through } from "./data.json";
 import { WARP_MS, createStage, seenAt } from "./stage";
 import type { Stage } from "./stage";
 import "./front.css";
+import "../cosmic/kit.css";
 
 const num = (n: number) => n.toLocaleString("en-US");
 const day = (date: string) =>
@@ -57,25 +60,39 @@ function boxIn(frame: HTMLElement, el: HTMLElement): Box {
 const WIDE = "(min-width: 860px), (min-width: 560px) and (max-height: 480px)";
 function measure(root: HTMLElement): Plan {
   const pin = root.querySelector<HTMLElement>(".front-pin")!;
-  const views = [...root.querySelectorAll<HTMLElement>(".scene-view")];
-  const places = views.map((view) =>
-    boxIn(view.closest<HTMLElement>(".scene-frame")!, view),
-  );
+  const placesOf = (what: string) =>
+    [...root.querySelectorAll<HTMLElement>(what)].map((el) =>
+      boxIn(el.closest<HTMLElement>(".scene-frame")!, el),
+    );
   return {
     size: { w: pin.offsetWidth, h: pin.offsetHeight },
     phone: !window.matchMedia(WIDE).matches,
-    views: places,
+    views: placesOf(".scene-view"),
+    words: placesOf(".scene-scores .scene-words > *"),
   };
 }
 
 /** What each scene is about, in the row of steps under them. */
 const SCENES = ["Scores", "Price", "Source", "Gaps", "Next"];
+/** A scene has stood still for this much of the screen when it is read. */
+const REST = 0.9;
 /** Where the page rests on each scene, in px from the top. */
 const rests = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>(".scene")].map((scene, i) => {
     const frame = scene.firstElementChild as HTMLElement;
-    return i ? scene.offsetTop + frame.offsetHeight / 2 : 0;
+    return i ? scene.offsetTop + frame.offsetHeight * REST : 0;
   });
+/** What the colours of the columns say. */
+const KEYS = [...Object.entries(HOMES), ["Others", ELSE]];
+const Keys = () => (
+  <span className="front-keys">
+    {KEYS.map(([name, ink]) => (
+      <span key={name} style={{ "--ink": ink } as CSSProperties}>
+        {name}
+      </span>
+    ))}
+  </span>
+);
 
 function Go({
   href,
@@ -193,6 +210,8 @@ export default function Front() {
     el.querySelectorAll<HTMLElement>(".scene").forEach((scene, i) => {
       const seen = Math.min(seenAt(at - i), seenAt(page - i));
       scene.style.setProperty("--seen", seen.toFixed(3));
+      // They rise into place, and leave upward, away from the picture.
+      scene.style.setProperty("--way", page > i ? "-1" : "1");
       scene.toggleAttribute("data-on", seen > 0.5);
     });
     const here = Math.round(page);
@@ -446,6 +465,7 @@ export default function Front() {
                 ))}
               </ol>
               <p className="scene-note">
+                <Keys />
                 <span className="front-hint">Higher is better. </span>
                 Tested by <Away href={tests[test].url}>Epoch AI</Away>
               </p>
@@ -479,6 +499,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
+                <Keys />
                 <span className="front-hint">Each column is a model. </span>
                 Prices from <Away href={pair.page.url}>{pair.page.name}</Away>,
                 read {day(pair.page.readAt)}
@@ -498,8 +519,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view">
                 <strong className="front-number">
-                  {newer.scores[0]!.toFixed(1)}
-                  <i>%</i>
+                  <PixelNumber>{`${newer.scores[0]!.toFixed(1)}%`}</PixelNumber>
                 </strong>
               </div>
             </div>
@@ -536,6 +556,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
+                <Keys />
                 One cell for each model. Taller is better.
               </p>
             </div>
@@ -567,8 +588,8 @@ export default function Front() {
                 },
                 {
                   href: "/pulse",
-                  name: "Play the full story",
-                  line: "Eight chapters through the same results.",
+                  name: "Watch AI get better",
+                  line: "Every exam since ChatGPT, in one scroll.",
                 },
               ].map((door) => (
                 <li key={door.href}>

@@ -176,7 +176,7 @@
     {
       "id": "grok-4-6",
       "name": "Grok 4.6",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releasedAt": "2026-08-12",
       "status": "verified-release",
       "sourceUrl": "https://x.ai/news/grok-4-6",

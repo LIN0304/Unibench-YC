@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import {
+  currentModels,
   priceWords,
   sinceExact,
   sinceWords,
@@ -18,9 +19,11 @@ const SHOWN = 5;
 export function NewestModels({ onOpenAll }: { onOpenAll: () => void }) {
   const { status, feed } = useLiveModels();
   if (!feed && status === "failed") return null;
-  const models = feed?.models
-    .filter((model) => model.kind === "text")
-    .slice(0, SHOWN);
+  const models =
+    feed &&
+    currentModels(feed.models, [])
+      .filter((model) => model.kind === "text")
+      .slice(0, SHOWN);
   return (
     <section
       className="ov-card ov-newest cs-bracketed"

@@ -16,7 +16,6 @@ import { identityName } from "../../lib/modelCardData";
 import { dayRangeLabel, formatDay } from "../../lib/modelCardLayout";
 import { prefersReducedMotion } from "../../lib/motion";
 import { EvidenceMark } from "../evidence/EvidenceMark";
-import { hexPath } from "../../space/comb";
 
 /**
  * The laid-out width of an element in whole pixels, kept current by a
@@ -566,8 +565,10 @@ function NoneYetMark({ size, ink }: { size: 8 | 12; ink?: string }) {
       aria-hidden="true"
       focusable="false"
     >
-      <path
-        d={hexPath(size / 2, size / 2, ((size - stroke) * Math.sqrt(3)) / 4)}
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={(size - stroke) / 2}
         strokeWidth={stroke}
       />
     </svg>

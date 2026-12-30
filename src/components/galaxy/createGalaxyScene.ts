@@ -51,7 +51,9 @@ type SystemObjects = {
   group: THREE.Group;
   label: HTMLButtonElement;
   text: HTMLSpanElement;
-  glow: THREE.Sprite | null;
+  /** The stone at its middle and its two orbits; none for unresolved records. */
+  sun: THREE.Mesh | null;
+  orbits: THREE.LineBasicMaterial[];
   /** Primary records of this system in view. */
   count: number;
   width: number;
@@ -163,19 +165,30 @@ const COARSE_PX = 4;
 
 const resolvedIds = new Set<string>(domains.map((domain) => domain.id));
 
-function glowTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const context = canvas.getContext("2d")!;
-  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gradient.addColorStop(0, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.12, "rgba(255,255,255,.7)");
-  gradient.addColorStop(0.36, "rgba(255,255,255,.14)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
+/**
+ * A cut stone with six sides: `profile` runs from its foot to its top as
+ * [distance from the axis, height] pairs. Every face is flat, so the key
+ * light draws each one in a tone of its own with a hard edge between them.
+ */
+function gem(profile: readonly (readonly [number, number])[]) {
+  return new THREE.LatheGeometry(
+    profile.map(([out, up]) => new THREE.Vector2(out, up)),
+    6,
+  );
 }
+/** The full stone has a flat table at both ends; the small one only its points. */
+const GEM = [
+  [0, -0.86],
+  [0.6, -0.86],
+  [1.08, 0],
+  [0.6, 0.86],
+  [0, 0.86],
+] as const;
+const GEM_SMALL = [
+  [0, -1],
+  [1.08, 0],
+  [0, 1],
+] as const;
 
 function circleGeometry(radius: number) {
   return new THREE.BufferGeometry().setFromPoints(
@@ -511,15 +524,16 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
   canvas.style.touchAction = "pan-y";
 
   scene.add(new THREE.AmbientLight(0xd8d2cc, 1.6));
-  const light = new THREE.DirectionalLight(0xf6f3ef, 3.5);
+  const light = new THREE.DirectionalLight(0xf6f3ef, 2.6);
   light.position.set(20, 45, 25);
   scene.add(light);
   const rim = new THREE.DirectionalLight(0xd2cbc4, 2.1);
   rim.position.set(-40, 10, -40);
   scene.add(rim);
 
-  const planetGeometry = new THREE.SphereGeometry(1, 16, 12);
+  const planetGeometry = gem(GEM);
   const planetMaterial = new THREE.MeshStandardMaterial({
+    flatShading: true,
     roughness: 0.52,
     metalness: 0.24,
     emissive: 0x564f49,
@@ -551,12 +565,11 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
       return mesh;
     },
   );
-  // A planet drawn at most COARSE_PX in radius is drawn from a coarser
-  // sphere, the rest from the full one. At that size the coarse outline
-  // keeps within half a pixel of the full one, so the field looks the
-  // same, and a field of small planets asks far less of a renderer
-  // without a graphics card.
-  const coarseGeometry = new THREE.SphereGeometry(1, 8, 6);
+  // A planet drawn at most COARSE_PX in radius is drawn from the smaller
+  // stone, the rest from the full one. At that size the two outlines keep
+  // within half a pixel of each other, so the field looks the same, and a
+  // field of small planets asks less of a renderer without a graphics card.
+  const coarseGeometry = gem(GEM_SMALL);
   const drawn = (geometry: THREE.BufferGeometry, material: THREE.Material) => {
     const mesh = new THREE.InstancedMesh(
       geometry,
@@ -603,23 +616,8 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
   });
-  const texture = glowTexture();
-  const addGlow = (color: string, size: number) => {
-    const material = new THREE.SpriteMaterial({
-      map: texture,
-      color,
-      transparent: true,
-      opacity: 0.5,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const sprite = new THREE.Sprite(material);
-    sprite.scale.setScalar(size);
-    return sprite;
-  };
-
   // No "core" at the centre: the ontology has no such node, so nothing is
-  // drawn there. Only capability systems get a sun, a glow and orbit rings;
+  // drawn there. Only capability systems get a sun and orbit rings;
   // records without a resolved capability keep their planets and a plain
   // label, but are never drawn as a thirteenth system.
   let sunCount = 0;
@@ -627,26 +625,30 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
     const resolved = resolvedIds.has(system.id);
     const group = new THREE.Group();
     group.position.fromArray(system.position);
-    let glow: THREE.Sprite | null = null;
+    let sun: SystemObjects["sun"] = null;
+    const orbits: SystemObjects["orbits"] = [];
     if (resolved) {
-      const sun = new THREE.Mesh(
-        new THREE.SphereGeometry(0.56, 20, 14),
-        new THREE.MeshBasicMaterial({ color: system.color }),
+      sun = new THREE.Mesh(
+        gem(GEM),
+        new THREE.MeshStandardMaterial({
+          color: system.color,
+          emissive: system.color,
+          emissiveIntensity: 0.2,
+          roughness: 0.6,
+          flatShading: true,
+        }),
       );
+      sun.scale.setScalar(0.72);
       sun.userData.domainId = system.id;
-      glow = addGlow(system.color, 5.8);
-      group.add(sun, glow);
+      group.add(sun);
       for (const radius of [system.radius * 0.48 + 1.4, system.radius + 1.4]) {
-        group.add(
-          new THREE.Line(
-            circleGeometry(radius),
-            new THREE.LineBasicMaterial({
-              color: system.color,
-              transparent: true,
-              opacity: 0.22,
-            }),
-          ),
-        );
+        const orbit = new THREE.LineBasicMaterial({
+          color: system.color,
+          transparent: true,
+          opacity: 0.22,
+        });
+        orbits.push(orbit);
+        group.add(new THREE.Line(circleGeometry(radius), orbit));
       }
     }
     scene.add(group);
@@ -675,7 +677,8 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
       group,
       label,
       text,
-      glow,
+      sun,
+      orbits,
       count: 0,
       width: 0,
       height: 0,
@@ -2581,9 +2584,10 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
       ).length;
       item.group.visible = item.count > 0;
       if (item.resolved && item.count > 0) sunCount++;
-      if (item.glow)
-        item.glow.material.opacity =
-          data.domain === item.system.id ? 0.85 : 0.5;
+      // The chosen system: a larger stone, and its orbits drawn in full.
+      const chosen = data.domain === item.system.id;
+      item.sun?.scale.setScalar(chosen ? 1.25 : 0.72);
+      for (const orbit of item.orbits) orbit.opacity = chosen ? 0.7 : 0.22;
       // On a narrow field the name stands alone (the index under the field
       // gives every count); the label's accessible name always has it.
       const count = document.createElement("span");
@@ -3001,7 +3005,6 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
       });
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
-      texture.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

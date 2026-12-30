@@ -44,6 +44,15 @@
   line-gap-override: 0%;
 }
 
+/* Newsreader (OFL, public/fonts/newsreader-LICENSE.txt) at its display cut,
+   one weight, Latin only: 24 kB for every title on the site and in Pulse. */
+@font-face {
+  font-family: "Newsreader Display";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/newsreader-display.woff2") format("woff2");
+}
+
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -54,7 +63,7 @@
   --surface-raised: #151210;
   --surface-sunken: #030202;
   --plate: #1a1613;
-  --glass: rgba(12, 10, 8, 0.72);
+  --glass: #0e0c0a;
   --scrim: rgba(3, 2, 2, 0.72);
 
   /* 2.1.2 Text tiers. Every tier clears 4.5:1 on all five surfaces. */
@@ -63,6 +72,8 @@
   --muted: #a8a09a;
   --subtle: #968e87;
   --missing: #8f867f;
+  /* A bar that is not the subject of its chart. */
+  --rival: #8d8076;
   /* Ember for type (kickers, frame labels, group heads): ΔE 15 from the
      cursor and more, so a label never reads as a selection. */
   --ember-text: #ff8f3a;
@@ -77,23 +88,18 @@
   --hot: #fff6e8;
   /* LOCK: the cursor. The current place, the selection, the primary
      action, focus and the hover reticle, always with a shape as well. */
-  /* One cell of the honeycomb, lying on a side (src/space/comb.ts). */
-  --cell: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-  /* The honeycomb as stencils (combMask.ts): a strip of it, the strip with
-     hollow cells, and one cell whole, hollow and dashed. Used in comb.css. */
-  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10.39' height='12' viewBox='0 0 10.39 12'%3E%3Cpath d='M5.2 0.6l4.68 2.7v5.4l-4.68 2.7l-4.68 -2.7v-5.4z'/%3E%3C/svg%3E");
-  --comb-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M4.16 6l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-6.24 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM-6.24 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM14.55 0l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24zM14.55 12l3.12 -5.4h6.24l3.12 5.4l-3.12 5.4h-6.24z'/%3E%3C/svg%3E");
-  --comb-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20.78' height='12' viewBox='0 0 20.78 12'%3E%3Cpath d='M4.66 6l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM-5.74 0l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM-5.74 12l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM15.05 0l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74zM15.05 12l2.87 -4.97h5.74l2.87 4.97l-2.87 4.97h-5.74z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
-  --cell-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M0.35 6l3.29 -5.7h6.58l3.29 5.7l-3.29 5.7h-6.58z'/%3E%3C/svg%3E");
-  --cell-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
-  --cell-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13.86' height='12' viewBox='0 0 13.86 12'%3E%3Cpath d='M1 6l2.96 -5.13h5.93l2.96 5.13l-2.96 5.13h-5.93z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
+  /* Stencils for bars and marks (stencils.ts). Used in comb.css. */
+  --ticks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='12' viewBox='0 0 4 12'%3E%3Cpath d='M0 0h2.6v12h-2.6z'/%3E%3C/svg%3E");
+  --ticks-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='4' viewBox='0 0 12 4'%3E%3Cpath d='M0 1.4h12v2.6h-12z'/%3E%3C/svg%3E");
+  --ticks-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0.5 1.9h11v5.6h-11z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0.6 6a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0z'/%3E%3C/svg%3E");
+  --ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M1.2 6a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0z' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
+  --ring-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M1.2 6a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0z' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='2.6 1.6'/%3E%3C/svg%3E");
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a8a09a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.4l2.4 2.4 4.6-5.2' fill='none' stroke='%23140700' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --lock: #ffe0c4;
   --lock-ink: #140a04;
   --lock-soft: rgba(255, 224, 196, 0.12);
-  --lock-glow:
-    0 0 0 3px rgba(255, 224, 196, 0.16), 0 0 22px rgba(255, 224, 196, 0.18);
 
   --ink-display: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
   /* Quiet fills for buttons, chips and the selected place. */
@@ -135,12 +141,15 @@
   /* A title rests above its line and never crosses it. */
   --cross: -16px;
   --cross-figure: -0.5em;
-  --panel-radius: 18px;
+  --panel-radius: 12px;
   --control-radius: 12px;
   --round: 99px;
 
-  /* 2.2 Type. One face for everything, Inter: large and light for titles,
-     quiet for the rest. --font-mono is for text that is code. */
+  /* 2.2 Type. Three voices. Newsreader, a serif cut for display, says the
+     large things: titles, and a number that stands alone. Inter says the
+     rest. --font-mono is for places in a list, counts beside a name and
+     text that is code. */
+  --font-display: "Newsreader Display", "Iowan Old Style", Georgia, serif;
   --font-mono:
     "IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, SFMono-Regular,
     Menlo, Consolas, "Liberation Mono", monospace;

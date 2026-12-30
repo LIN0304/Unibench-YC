@@ -1,7 +1,7 @@
 /*
  * The intro film: flat colour, big words, and three ideas. New models pile up;
  * one picture shows them all, and the winner changes with the test; one score
- * can cost thirty times another; and every number says who tested it.
+ * can cost four times another; and every number says who tested it.
  *
  * Every picture is worked out from its time alone, so any frame can be drawn
  * in any order (scripts/build-intro.mjs). The numbers and the names come from
@@ -17,7 +17,7 @@ import {
   percent,
   smooth,
 } from "../../src/front/blocks";
-import { pair, tests } from "../../src/front/data.json";
+import { from, pair, tests } from "../../src/front/data.json";
 import { hive } from "../../src/space/comb";
 import { fall, type Box } from "./fall";
 import {
@@ -72,7 +72,8 @@ const cues = {
   pops: [] as number[],
   coins: [] as number[],
 };
-const fresh = models.filter((model) => model.recent);
+/** Out in the sixty days before the lists were read, whatever day it is now. */
+const fresh = models.filter((model) => model.day >= from);
 const ground = (ink: string) => plate(pen, 0, 0, W, H, 0, ink);
 const inside = (shape: () => void, paint: () => void) => {
   pen.save();
@@ -251,9 +252,9 @@ function sceneAsk(t: number) {
 
 /* ---- 2. How many ------------------------------------------------------------ */
 const COUNT = pick(
-  ["38 new models", "in three months."],
-  ["38 new", "models", "in three", "months."],
-).map((line) => line.replace("38", String(fresh.length)));
+  ["23 new models", "in 60 days."],
+  ["23 new", "models", "in 60", "days."],
+).map((line) => line.replace("23", String(fresh.length)));
 cues.pops.push(cut.count);
 function sceneCount(t: number) {
   ground(ORANGE);
@@ -495,9 +496,9 @@ cues.pops.push(cut.taller + 0.95, PRESS + 0.75, PRESS + 1);
 /** Names that hop over the floor while it is still flat. */
 const HOP = 0.25;
 const HOPS = [
-  "Kimi K3.1 Pro",
-  "GPT-6 Luna",
-  "Muse Wonder",
+  "GLM-5.4",
+  "GPT-6.3 Astra",
+  "Muse Ember 1.1",
   "Claude Opus 5.6",
   "Gemini Helium",
 ].map((name, i) => ({ name, at: cut.blocks + 0.75 + i * HOP }));
@@ -613,7 +614,7 @@ function sceneBlocks(t: number) {
         ...top(model.name),
         t - PRESS - 0.7 - i * 0.25,
         i ? 0.6 : -0.6,
-        i ? 26 : pick(54, 78),
+        i ? 26 : pick(54, 104),
       ),
     );
 
@@ -703,10 +704,12 @@ const MORPH = cut.price;
 /** One cell of the comb is what the cheap one costs; the dear one is so many. */
 const COUNT_UP = [MORPH + 0.75, 1.1] as const;
 /** When the one line about it comes. */
-const LINE_30 = 22.5;
+const LINE_TIMES = 22.5;
 const CELLS = (() => {
-  const r = pick(27, 25.5);
-  const [x, y] = pick([446, 98], [58, 272]);
+  // A few cells stand large, in one row; many fill a small comb.
+  const few = times <= 5;
+  const r = few ? pick(52, 44) : pick(27, 25.5);
+  const [x, y] = few ? pick([470, 137], [78, 316]) : pick([446, 98], [58, 272]);
   const wide = r * Math.sqrt(3);
   return Array.from({ length: times }, (_, i) => {
     const row = Math.floor(i / 10);
@@ -719,7 +722,7 @@ const CELLS = (() => {
   });
 })();
 CELLS.forEach(({ at }) => cues.coins.push(at));
-const ONE = { ...CELLS[0], y: pick(326, 588) };
+const ONE = { ...CELLS[0], y: pick(318, 588) };
 cues.taps.push(SLAP + 0.07);
 cues.pops.push(MORPH + 0.42);
 const MUTED = "#c9b39d";
@@ -882,10 +885,10 @@ function scenePair(t: number) {
     lines(
       t,
       pick([`${times}× the price.`], [`${times}×`, "the price."]),
-      LINE_30,
+      LINE_TIMES,
       Infinity,
       {
-        ...pick({ x: 38, y: 490, size: 124 }, { x: 30, y: 718, size: 116 }),
+        ...pick({ x: 38, y: 490, size: 124 }, { x: 30, y: 728, size: 116 }),
         ink: CREAM,
         gap: 0.16,
       },
@@ -896,7 +899,7 @@ function scenePair(t: number) {
   const land = s <= 0 ? 0 : 1 + 0.9 * Math.exp(-s * 16) * Math.cos(s * 17);
   const go = inOut(part(t, MORPH, 0.6));
   const at = pick([480, 440, 96], [270, 482, 80]);
-  const to = pick([308, 54, 29], [418, 66, 34]);
+  const to = pick([368, 54, 29], [418, 66, 34]);
   sticker(
     "Same score.",
     lerp(at[0], to[0], go),

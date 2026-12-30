@@ -1,3 +1,4 @@
+import { isHeld } from "./publicModels";
 export interface ScoreSource {
   id: string;
   name: string;
@@ -117,17 +118,44 @@ const merged = mergeScoreDatasets(bundles);
 export const scoreSources = merged.sources.sort((a, b) =>
   (a.publishedAt || "").localeCompare(b.publishedAt || ""),
 );
+/*
+ * A report can hold numbers for a model only its maker's partners can use
+ * (publicModels.ts). The record keeps every number, so its counts stay whole,
+ * and the model goes without its name: "Not public yet (Anthropic A)".
+ * Whatever ranks, lists or offers models takes openModels and
+ * openObservations instead, which leave it out.
+ */
+const heldIds = new Set<string>();
+const letters = new Map<string, number>();
+for (const model of merged.models) {
+  if (!isHeld(model.id, model.name)) continue;
+  heldIds.add(model.id);
+  const nth = letters.get(model.provider) ?? 0;
+  letters.set(model.provider, nth + 1);
+  model.name = `Not public yet (${model.provider} ${String.fromCharCode(65 + nth)})`;
+}
+export const isHeldModel = (modelId: string) => heldIds.has(modelId);
+
 export const frontierModels = merged.models.sort(
   (a, b) =>
     a.provider.localeCompare(b.provider) || a.name.localeCompare(b.name),
 );
-export const scoreObservations = merged.observations;
+export const frontierModelById = new Map(frontierModels.map((m) => [m.id, m]));
+export const scoreObservations = merged.observations.map((o) =>
+  heldIds.has(o.modelId) && o.reportedModelLabel
+    ? { ...o, reportedModelLabel: frontierModelById.get(o.modelId)!.name }
+    : o,
+);
 export const scoreBenchmarks = merged.benchmarks;
 export const scoreSourceById = new Map(scoreSources.map((s) => [s.id, s]));
-export const frontierModelById = new Map(frontierModels.map((m) => [m.id, m]));
 export const scoreBenchmarkById = new Map(
   scoreBenchmarks.map((b) => [b.id, b]),
 );
+export const openModels = frontierModels.filter((m) => !heldIds.has(m.id));
+export const openObservations = scoreObservations.filter(
+  (o) => !heldIds.has(o.modelId),
+);
+
 export const DAY = 86_400_000;
 export const dateNumber = (date: string) =>
   isCalendarDate(date) ? Date.parse(`${date}T00:00:00Z`) / DAY : NaN;
@@ -165,8 +193,7 @@ export const providerColor = (provider: string) =>
     NVIDIA: "#a27c71",
     Mistral: "#d5cdca",
     "Mistral AI": "#d5cdca",
-    xAI: "#efdac2",
-    SpaceXAI: "#efdac2",
+    SpaceXSI: "#efdac2",
     MiniMax: "#bb8271",
     "Thinking Machines Lab": "#847f7a",
     Xiaomi: "#b49873",

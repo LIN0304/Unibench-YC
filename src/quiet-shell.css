@@ -1,7 +1,6 @@
 /*
  * The shell around a page that is one picture (the simple pages, the model
- * space): no grille, no status, and only the current group of the rail is
- * open. Loaded with those pages only.
+ * space): no grille and no status. Loaded with those pages only.
  */
 .app-shell.design-v2[data-depth="simple"] {
   --story-top: 62px;
@@ -23,4 +22,17 @@
   min-width: 0;
   margin: 0;
   padding: 0;
+}
+/* The switch needs the room of the way back: the menu has it too. */
+@media (max-width: 760px) {
+  .app-shell.design-v2[data-depth="simple"] .topbar .brand-subtitle {
+    display: none;
+  }
+}
+
+/* The narrowest phones: the two depths stand clear of the mark. */
+@media (max-width: 359.9px) {
+  .design-v2 .topbar-actions .cs-tab {
+    padding-inline: 9px;
+  }
 }

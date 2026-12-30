@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { railButton } from "./helpers/rail";
 
 // Shell and overlay motion (command palette, dialogs, breadcrumb). Motion
 // explains a change and never stands in for it: the selected result, the
@@ -193,7 +194,7 @@ test("the current page label is strong in every shell and travels with page chan
   await expect(current).toHaveText("Overview");
   await expect(current).toHaveCSS("view-transition-name", "crumb-current");
   const strong = await current.evaluate((node) => getComputedStyle(node).color);
-  await page.locator('.rail-button[aria-label="Benchmark catalog"]').click();
+  await (await railButton(page, "Benchmark catalog")).click();
   await expect(current).toHaveText("Benchmark catalog");
   await expect(current).toHaveCSS("color", strong);
 });

@@ -41,6 +41,11 @@ const BUDGET = {
      is 4 kB of it. React is two thirds of the rest. */
   frontGz: 105 * KB,
   frontCssBytes: 50 * KB,
+  /* Frontier Pulse ("/pulse"): the same, with every release's name in it.
+     125 kB until the film got its second half (nine scenes on where a number
+     comes from, their words and their figures), which is 10 kB of it. */
+  filmGz: 136 * KB,
+  filmCssBytes: 50 * KB,
   /* The app behind it (src/product.tsx), which was the entry until the front
      door got its own. Main JS: baseline + 40 kB gz (U0 itself stays within + 15). */
   entryGz: BASELINE.entryGz + 40 * KB,
@@ -55,6 +60,19 @@ const BUDGET = {
     // file, fetched once, in place of a chart library.
     story: 48,
     space: 45,
+    // The film's solid cells, without three, which is its own chunk.
+    solid: 8,
+    // The Leaderboard: six pictures and their words; its cells are the film's.
+    Board: 16,
+    // The pages told on one pinned stage, and the stage itself.
+    TaleStage: 6,
+    StudioPage: 13,
+    AgentsPage: 12,
+    // The same job with everything on it, and what it costs with each of the
+    // two teams. What both pages show is a chunk of its own, fetched once.
+    AgentMonitor: 17,
+    RouterPage: 8,
+    EvidencePage: 8,
     "cosmic-field": 14,
     "cosmic-forge": 120,
   },
@@ -137,15 +155,17 @@ function measure(dir) {
     if (!key) throw new Error(`the manifest has no ${name} chunk`);
     return key;
   };
-  const front = new Set(seen);
-  const walkFront = (key) => {
-    if (front.has(key)) return;
-    front.add(key);
-    for (const next of manifest[key]?.imports ?? []) walkFront(next);
-  };
-  walkFront(pageOf("Front"));
-  const frontGz = jsOf(front);
-  const frontCssBytes = cssOf(front);
+  const entryOnly = [...seen];
+  const [front, film] = ["Front", "Film"].map((name) => {
+    const page = new Set(entryOnly);
+    const walkPage = (key) => {
+      if (page.has(key)) return;
+      page.add(key);
+      for (const next of manifest[key]?.imports ?? []) walkPage(next);
+    };
+    walkPage(pageOf(name));
+    return page;
+  });
   const app = manifest[pageOf("product")];
   visit(pageOf("product"));
   const initialGz = jsOf(seen);
@@ -179,8 +199,10 @@ function measure(dir) {
     .filter((file) => /ibm-plex-mono-.*\.woff2$/.test(file))
     .map((file) => relative(dir, file));
   return {
-    frontGz,
-    frontCssBytes,
+    frontGz: jsOf(front),
+    frontCssBytes: cssOf(front),
+    filmGz: jsOf(film),
+    filmCssBytes: cssOf(film),
     entryGz: gz(join(dir, app.file)),
     initialGz,
     chunks,
@@ -242,6 +264,8 @@ const skip = (name, why) =>
 
 check("Front door JS: entry + static imports (gz)", m.frontGz, BUDGET.frontGz);
 check("Front door CSS (raw)", m.frontCssBytes, BUDGET.frontCssBytes);
+check("Pulse film JS: entry + static imports (gz)", m.filmGz, BUDGET.filmGz);
+check("Pulse film CSS (raw)", m.filmCssBytes, BUDGET.filmCssBytes);
 check("App JS (gz)", m.entryGz, BUDGET.entryGz);
 check("Initial JS: entry + static imports (gz)", m.initialGz, BUDGET.initialGz);
 for (const [name, limit] of Object.entries(BUDGET.chunks))

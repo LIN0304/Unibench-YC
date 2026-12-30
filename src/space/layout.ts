@@ -4,12 +4,28 @@
  * x to the right, y up, z towards the reader's left when they look from the
  * side. Pure functions, so the tests can hold them to the data.
  */
-import { FIRST, LAST, makers, models, valueOn, within } from "./data";
-import type { AxisId, Range, SpaceModel, TestId } from "./data";
-import { DOT_FORM } from "./gl";
+import {
+  FIRST,
+  LAST,
+  NONE,
+  inView,
+  makerWord,
+  makers,
+  models,
+  streetOf,
+  streets,
+  valueOn,
+} from "./data";
+import type { Added, AxisId, Camp, Range } from "./data";
+import { COLUMN_FORM, DOT_FORM } from "./gl";
 
-/** How thick a model is in the first act, for its width. */
-export const CITY_THICK = 1;
+/**
+ * In the first act a model is a plate of a tower: how thick, for its width.
+ * A phone is higher than it is wide, so its towers may be too.
+ */
+export const cityThick = (room: Room) => (room.phone ? 0.72 : 0.5);
+/** The dark seam between two plates. */
+const SEAM = 0.1;
 
 export interface Room {
   /** Half-lengths would hide the units: whole sides, in px. */
@@ -25,8 +41,9 @@ export interface Axes {
 }
 /**
  * Where the reader stands, in degrees: yaw 0 faces the back wall, 90 the left
- * one, pitch 90 the floor. `fov` is the perspective away from those faces;
- * straight in front of a wall it fades out, so a wall reads as a flat chart.
+ * one and so on all the way round, pitch 90 the floor. `fov` is the
+ * perspective away from those faces; straight in front of a wall it fades
+ * out, so a wall reads as a flat chart.
  */
 export interface Pose {
   yaw: number;
@@ -36,12 +53,12 @@ export interface Pose {
 export const FLAT_FOV = 0.4;
 /** The nearer to a wall's front, the flatter. */
 export function fovAt({ yaw, pitch, fov }: Pose): number {
-  const off = (angle: number) =>
-    Math.min(Math.abs(angle), Math.abs(angle - 90));
+  /** Degrees to the nearest wall's front, whichever of the four it is. */
+  const off = (angle: number) => Math.abs(angle - Math.round(angle / 90) * 90);
   const away = pitch > 45 ? 90 - pitch : Math.max(pitch, off(yaw));
   return FLAT_FOV + (fov - FLAT_FOV) * smooth(clamp(away / 18));
 }
-export type Shape = "city" | "room" | "loom";
+export type Shape = "city" | "room";
 export type Dim = "x" | "y" | "z";
 
 export interface Tick {
@@ -105,7 +122,10 @@ export function ticksOf(axis: AxisId, range: Range, stretched = true): Tick[] {
   const at = scaleOf(axis, range, stretched);
   if (axis === "stack") return [];
   if (axis === "maker")
-    return makers.map((text, row) => ({ at: at(row), text }));
+    return makers.map((maker, row) => ({
+      at: at(row),
+      text: makerWord(maker),
+    }));
   if (axis === "price")
     return [0.5, 1, 5, 10, 50, 100].map((usd) => ({
       at: at(usd),
@@ -168,108 +188,80 @@ export function along(dim: Dim, axis: AxisId, room: Room, at: number): number {
   return dim === "z" ? side / 2 - px : px - side / 2;
 }
 
-/** Tests from left to right in the loom: the least alike stand far apart. */
-export const LOOM: TestId[] = [
-  "science",
-  "contest",
-  "maths",
-  "research",
-  "facts",
-  "furniture",
-  "game",
-  "chess",
-  "learning",
-  "program",
-];
-export const loomX = (test: TestId, room: Room) => {
-  const inset = room.phone ? 14 : 48;
-  return (
-    -room.w / 2 +
-    inset +
-    (LOOM.indexOf(test) / (LOOM.length - 1)) * (room.w - inset * 2)
-  );
-};
-
-/** Every score as a knot of its model's thread. */
-export const knots = models.flatMap((model) =>
-  LOOM.flatMap((test) => (model.scores[test] ? [{ model, test }] : [])),
-);
-/** The test a model's own block stands on when the threads are out. */
-export const homeTest = (model: SpaceModel): TestId =>
-  model.scores.maths ? "maths" : LOOM.find((test) => model.scores[test])!;
-
 export interface Layout {
   /** x, y, z for every model. */
   at: Float32Array;
   /** Its width; 0 when an axis has no number for it to stand on. */
   size: Float32Array;
-  /** A dot where it says a number, a honeycomb cell where it is counted. */
+  /** A dot where it says a number, a honeycomb plate where it is counted. */
   form: number;
 }
-/** Half a cell of the honeycomb: on the floor a cell is a month wide. */
+/** Half a cell of the honeycomb. */
 export const combHalf = (room: Room) => ({
-  floor: room.phone ? 9 : Math.max(9, cityCell(room).wide / 2),
+  floor: room.phone ? 9 : 11,
   wall: room.phone ? 10 : 15,
 });
 export const blockSizes = (room: Room) =>
-  room.phone ? { lit: 10.5, old: 5.5 } : { lit: 14, old: 7 };
+  room.phone ? { lit: 21, old: 9 } : { lit: 24, old: 10 };
 
+/** Quarters since the year 0: a column of the first act is a quarter wide. */
+export const quarterOf = (day: number) => {
+  const date = new Date(day * 86_400_000);
+  return date.getUTCFullYear() * 4 + Math.floor(date.getUTCMonth() / 3);
+};
 export function cityCell(room: Room) {
-  const start = new Date(FIRST * 86_400_000);
-  const end = new Date(LAST * 86_400_000);
-  const months =
-    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-    end.getUTCMonth() -
-    start.getUTCMonth() +
-    1;
-  return { months, wide: (room.w - 20) / months };
+  const first = quarterOf(FIRST);
+  const quarters = quarterOf(LAST) - first + 1;
+  return { first, quarters, wide: (room.w - 20) / quarters };
 }
+/**
+ * The lanes of the city, from the back: a camp's name has a lane of its own,
+ * and its companies stand in front of it.
+ */
+export interface CityLane {
+  camp: Camp;
+  /** A company, or nothing where the camp's name lies. */
+  maker?: string;
+}
+export const lanes: CityLane[] = streets.flatMap((street, i) =>
+  street.camp === streets[i - 1]?.camp
+    ? [street]
+    : [{ camp: street.camp }, street],
+);
+const laneOfStreet = streets.map((street) => lanes.indexOf(street));
+export const laneZ = (lane: number, room: Room) =>
+  ((lane + 0.5) / lanes.length - 0.5) * room.d;
 
 export function layoutOf(
   shape: Shape,
   axes: Axes,
   range: Range,
   room: Room,
+  added: Added = NONE,
 ): Layout {
   const at = new Float32Array(models.length * 3);
   const size = new Float32Array(models.length);
   const { lit, old } = blockSizes(room);
   if (shape === "city") {
-    const { wide } = cityCell(room);
-    const lane = room.d / makers.length;
-    const side = Math.min(wide * 0.86, lane * 0.76);
-    const start = new Date(FIRST * 86_400_000);
+    const { first, wide } = cityCell(room);
+    const lane = room.d / lanes.length;
+    const side = Math.min(wide * 0.92, lane * 0.8);
+    const thick = cityThick(room);
     const stacks = new Map<string, number>();
     for (const model of models) {
-      const date = new Date(model.day * 86_400_000);
-      const month =
-        (date.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-        date.getUTCMonth() -
-        start.getUTCMonth();
-      const row = valueOn(model, "maker")!;
-      const key = `${month}:${row}`;
+      const quarter = quarterOf(model.day) - first;
+      const street = streetOf(model);
+      const key = `${quarter}:${street}`;
       const below = stacks.get(key) ?? 0;
       stacks.set(key, below + 1);
       const i = model.index * 3;
-      at[i] = -room.w / 2 + 10 + (month + 0.5) * wide;
-      // One light over the other, the lowest just above the floor.
-      at[i + 1] = -room.h / 2 + (below + 0.62) * side * (CITY_THICK + 0.12);
-      at[i + 2] = along("z", "maker", room, (row + 0.5) / makers.length);
+      at[i] = -room.w / 2 + 10 + (quarter + 0.5) * wide;
+      at[i + 1] =
+        -room.h / 2 + (below * (thick + SEAM) + thick / 2 + 0.04) * side;
+      at[i + 2] = laneZ(laneOfStreet[street], room);
       size[model.index] = side;
     }
-    return { at, size, form: DOT_FORM };
-  }
-  if (shape === "loom") {
-    const time = timeScale(range, true);
-    for (const model of models) {
-      const test = homeTest(model);
-      const i = model.index * 3;
-      at[i] = loomX(test, room);
-      at[i + 1] = along("y", test, room, model.scores[test]![0] / 100);
-      at[i + 2] = -along("z", "date", room, time(model.day));
-      size[model.index] = within(model, range) ? lit * 0.7 : old * 0.5;
-    }
-    return { at, size, form: DOT_FORM };
+    return { at, size, form: COLUMN_FORM };
   }
   const scale = {
     x: scaleOf(axes.x, range),
@@ -292,7 +284,7 @@ export function layoutOf(
               (side / 2 - 8 - luck(model.index + d * 311) * (shelf(room) - 22));
       } else at[i + d] = along(dim, axis, room, scale[dim](value));
     });
-    size[model.index] = !stands ? 0 : within(model, range) ? lit : old;
+    size[model.index] = !stands ? 0 : inView(model, range, added) ? lit : old;
   }
   return { at, size, form: DOT_FORM };
 }

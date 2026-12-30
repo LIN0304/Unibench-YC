@@ -136,16 +136,7 @@ body:has(> #root > .front) {
   min-height: 36px;
   margin: 0 6px 0 10px;
   padding: 0 16px;
-  border-radius: 99px;
-  background: var(--text-strong);
-  color: #0b0907;
-  font-weight: 520;
-  transition:
-    background 0.16s ease-out,
-    transform 0.16s var(--out);
-}
-.front-bar-top nav a:last-child:active {
-  transform: scale(0.97);
+  color: var(--text-strong);
 }
 .front-motion {
   display: grid;
@@ -153,6 +144,7 @@ body:has(> #root > .front) {
   width: 38px;
   height: 38px;
   border-radius: 50%;
+  corner-shape: round;
   color: var(--subtle);
   transition: color 0.16s ease-out;
 }
@@ -161,11 +153,8 @@ body:has(> #root > .front) {
   color: var(--lock);
 }
 @media (hover: hover) and (pointer: fine) {
-  .front-bar-top :is(nav a:not(:last-child), button):hover {
+  .front-bar-top :is(nav a, button):hover {
     color: var(--text-strong);
-  }
-  .front-bar-top nav a:last-child:hover {
-    background: #fff;
   }
 }
 /* How far down the page the picture has come. */
@@ -236,22 +225,41 @@ body:has(> #root > .front) {
   line-height: 1.12;
   letter-spacing: -0.035em;
 }
+/* A company's mark, before the name of its model. */
+.front-names i {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.4em;
+  background: currentColor;
+  mask: var(--mark-url) center / contain no-repeat;
+  corner-shape: round;
+  vertical-align: -0.22em;
+}
 .front-names [data-tone="pick"],
 .front-names [data-tone="pick"] b {
   color: var(--lock);
 }
 
 /* ---- The scenes --------------------------------------------------------- */
+/* Each scene begins under the one before it, so that the words of both hold
+   still while they change places (REST in Front.tsx). */
 .scene {
   position: relative;
-  height: 190vh;
-  height: 190svh;
+  height: 270vh;
+  height: 270svh;
+  margin-top: -100vh;
+  margin-top: -100svh;
   pointer-events: none;
 }
-.scene-scores,
+.scene-scores {
+  height: 180vh;
+  height: 180svh;
+  margin-top: 0;
+}
 .scene-doors {
-  height: 160vh;
-  height: 160svh;
+  height: 200vh;
+  height: 200svh;
 }
 .scene-frame {
   position: sticky;
@@ -347,6 +355,25 @@ body:has(> #root > .front) {
   vertical-align: -2px;
 }
 
+/* What the colours of the columns say. */
+.front-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+  color: var(--text);
+  font-size: 12px;
+}
+.front-keys span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 10px;
+  margin-right: 6px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--ink);
+}
+
 /* ---- Buttons ------------------------------------------------------------ */
 .front :is(a, button).front-button {
   display: inline-flex;
@@ -358,8 +385,6 @@ body:has(> #root > .front) {
   border-radius: 99px;
   background: rgba(255, 246, 238, 0.1);
   box-shadow: inset 0 0 0 1px rgba(255, 246, 238, 0.1);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
   color: var(--text-strong);
   font-size: 15px;
   font-weight: 520;
@@ -371,15 +396,12 @@ body:has(> #root > .front) {
 }
 .front a.front-button.primary {
   background: var(--ember);
-  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
+  box-shadow: none;
   color: #140700;
 }
 .front-button svg {
   flex: none;
   transition: transform 0.24s var(--out);
-}
-.front :is(a, button).front-button:active {
-  transform: scale(0.97);
 }
 @media (hover: hover) and (pointer: fine) {
   .front :is(a, button).front-button:hover {
@@ -420,8 +442,6 @@ body:has(> #root > .front) {
   border-radius: 99px;
   background: rgba(20, 17, 15, 0.6);
   box-shadow: inset 0 0 0 1px var(--rule-lo);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
 }
 .front-tests::before {
   content: "";
@@ -509,16 +529,8 @@ body:has(> #root > .front) {
 .front-number {
   /* It stands in the light of its own column (source in blocks.ts). */
   margin-top: 7cqh;
-  color: var(--text-strong);
   font-size: min(29cqw, 38cqh);
-  font-weight: 560;
-  line-height: 1;
-  letter-spacing: -0.065em;
-  font-variant-numeric: tabular-nums;
-}
-.front-number i {
-  color: var(--ember);
-  font-style: normal;
+  font-weight: 400;
 }
 .front-facts div {
   display: grid;
@@ -640,8 +652,6 @@ body:has(> #root > .front) {
 }
 .front-video::backdrop {
   background: rgba(3, 2, 2, 0.86);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
 }
 .front-video video {
   display: block;
@@ -660,9 +670,8 @@ body:has(> #root > .front) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
   color: var(--text-strong);
 }
 
@@ -700,6 +709,9 @@ body:has(> #root > .front) {
   }
   .front-tests button {
     font-size: 12px;
+  }
+  .scene-price .front-hint {
+    display: none;
   }
 }
 @media (max-width: 699.9px), (max-width: 859.9px) and (min-height: 480.1px) {
@@ -787,9 +799,11 @@ body:has(> #root > .front) {
   }
   .scene-scores .scene-note {
     position: absolute;
-    top: calc(var(--head) + 5.4svh + 60px);
+    top: calc(var(--head) + 5.4svh + 54px);
     right: calc(var(--gutter) + 10px);
     margin: 0;
+    line-height: 1.5;
+    text-align: right;
   }
   .scene:is(.scene-price, .scene-gaps) .scene-side {
     margin: 0 calc(var(--gutter) * -1);
@@ -800,9 +814,13 @@ body:has(> #root > .front) {
     z-index: 2;
     top: calc(var(--head) + 5.4svh + 76px);
     right: var(--gutter);
-    max-width: 30ch;
+    max-width: 320px;
     line-height: 1.5;
     text-align: right;
+  }
+  .front-keys {
+    justify-content: flex-end;
+    margin-bottom: 4px;
   }
   .scene-gaps .scene-note {
     top: calc(var(--head) + 6svh);
@@ -859,6 +877,8 @@ body:has(> #root > .front) {
     padding-top: var(--head);
   }
   .scene-words p {
+    /* Clear of the first name over the picture beside it. */
+    max-width: 36ch;
     margin-top: 8px;
     font-size: 14px;
     line-height: 1.4;
@@ -918,6 +938,7 @@ body:has(> #root > .front) {
 .front[data-picture="off"] .scene-frame {
   position: relative;
   height: auto;
+  margin-top: 0;
   min-height: 0;
 }
 .front[data-picture="off"] .scene .scene-frame {
@@ -942,14 +963,13 @@ body:has(> #root > .front) {
 
 /* ---- Motion ------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* Words come out of a soft focus, a line after a line. */
+  /* Words rise into place, a line after a line. */
   :root:not(.motion-reduced) .scene:not(.scene-scores) .scene-words > *,
   :root:not(.motion-reduced) .front-number {
-    filter: blur(calc((1 - var(--seen, 1)) * 10px));
-    transform: translateY(calc((1 - var(--seen, 1)) * 26px));
+    transform: translateY(calc((1 - var(--seen, 1)) * var(--way, 1) * 26px));
   }
   :root:not(.motion-reduced) .scene:not(.scene-scores) .scene-words p {
-    transform: translateY(calc((1 - var(--seen, 1)) * 44px));
+    transform: translateY(calc((1 - var(--seen, 1)) * var(--way, 1) * 44px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

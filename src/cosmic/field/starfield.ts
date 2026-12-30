@@ -61,24 +61,20 @@ const BEACON_PEAK = 0.72;
 const BANDS = BACKDROP_GLYPH.length;
 const POINT_FILL = [BACKDROP_GLYPH[0], BACKDROP_GLYPH[3]] as const;
 
-// The beacon: a 3×3 PX plus (hot core, flare arms) in a Bayer-thinned
-// ember halo, as PX offsets with a band and an alpha share each.
+// The beacon: a 3×3 PX plus (hot core, flare arms), as PX offsets with a
+// band and an alpha share each. Nothing round it: it ends at its own edge.
 const BEACON_DX: number[] = [];
 const BEACON_DY: number[] = [];
 const BEACON_BAND: number[] = [];
 const BEACON_SHARE: number[] = [];
-for (let dy = -2; dy <= 2; dy += 1)
-  for (let dx = -2; dx <= 2; dx += 1) {
+for (let dy = -1; dy <= 1; dy += 1)
+  for (let dx = -1; dx <= 1; dx += 1) {
     const ring = Math.max(Math.abs(dx), Math.abs(dy));
     const plus = dx === 0 || dy === 0;
     let band = -1;
-    let share = 1;
+    const share = 1;
     if (ring === 0) band = 0;
     else if (ring === 1 && plus) band = 2;
-    else if (bayerAt(dx + 2, dy + 2) < 0.25) {
-      band = 3;
-      share = 0.5;
-    }
     if (band < 0) continue;
     BEACON_DX.push(dx);
     BEACON_DY.push(dy);

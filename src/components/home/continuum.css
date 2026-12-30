@@ -184,9 +184,7 @@
   position: absolute;
   inset: 0;
   z-index: 100;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
   animation: continuum-dim 320ms ease both;
 }
 @keyframes continuum-dim {
@@ -285,6 +283,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--flare);
 }
 /* One ping each time the guide follows the story to a chapter (PulseGuide
@@ -306,6 +305,7 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: transparent;
   color: var(--subtle);
   cursor: pointer;
@@ -534,6 +534,7 @@
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-strong);
   font: inherit;
@@ -574,9 +575,6 @@
 }
 .pg-try button:hover .pg-try-icon {
   scale: 1.08;
-}
-.pg-try button:active {
-  scale: 0.985;
 }
 /* Each press is acknowledged where it was made: the icon (no value, so it
    may spring) turns to a check, and a ring flashes once. PulseGuide keys
@@ -716,6 +714,7 @@
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-strong);
   font: 600 13px/1.25 var(--sans);
@@ -768,8 +767,6 @@
     inset: 0;
     z-index: 3;
     background: color-mix(in srgb, var(--bg) 58%, transparent);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
     transition: opacity var(--motion-continuity) ease;
   }
   @starting-style {

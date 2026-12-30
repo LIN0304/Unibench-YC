@@ -707,22 +707,22 @@ describe("release dateline layout", () => {
   const roundup = postBySlug.get("frontier-release-roundup");
   const releases = roundup?.kind === "roundup" ? roundup.releases : [];
 
-  it("places all 26 releases, the 5 undated apart, in date order", () => {
+  it("places all 24 releases, the 5 undated apart, in date order", () => {
     for (const width of [358, 768, 1238]) {
       const layout = releaseDatelineLayout(releases, { width, band: 88 });
-      expect(layout.slots).toHaveLength(26);
+      expect(layout.slots).toHaveLength(24);
       const undated = layout.slots.filter((s) => s.day == null);
       expect(undated).toHaveLength(5);
       expect(layout.bin?.label).toBe("Undated · 5");
       // Dated first, oldest to newest, then the bin after the break.
-      const dated = layout.slots.slice(0, 21);
+      const dated = layout.slots.slice(0, 19);
       for (let i = 1; i < dated.length; i++)
         expect(dated[i].day!).toBeGreaterThanOrEqual(dated[i - 1].day!);
-      expect(layout.slots.slice(21).every((s) => s.day == null)).toBe(true);
-      expect(layout.breakX!).toBeGreaterThan(dated[20].x);
+      expect(layout.slots.slice(19).every((s) => s.day == null)).toBe(true);
+      expect(layout.breakX!).toBeGreaterThan(dated[18].x);
       expect(layout.breakX!).toBeLessThan(undated[0].x);
       // Slots never share a place, and each keeps its gap to the next.
-      for (let i = 1; i < 26; i++)
+      for (let i = 1; i < 24; i++)
         expect(
           layout.slots[i].x - layout.slots[i - 1].x,
         ).toBeGreaterThanOrEqual(
@@ -758,7 +758,7 @@ describe("release dateline layout", () => {
         );
       // Every dated release is named by exactly one label.
       const named = layout.labels.flatMap((l) => l.numbers);
-      expect(named).toEqual(Array.from({ length: 21 }, (_, i) => i + 1));
+      expect(named).toEqual(Array.from({ length: 19 }, (_, i) => i + 1));
       for (const label of layout.labels)
         expect(label.width).toBe(labelWidth(label.text));
       if (layout.compact) {
@@ -791,7 +791,7 @@ describe("release dateline layout", () => {
           ),
         ).toBeLessThanOrEqual(1);
     }
-    expect(layout.slots.filter((s) => s.height > 0)).toHaveLength(15);
+    expect(layout.slots.filter((s) => s.height > 0)).toHaveLength(13);
   });
 
   it("gives each ruler label exactly the releases its days cover, so one leader serves them", () => {

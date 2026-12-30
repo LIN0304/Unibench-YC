@@ -243,6 +243,7 @@ select:focus-visible {
   padding: 10px 14px;
   gap: 9px;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .button.small {
   min-height: 36px;
@@ -393,6 +394,7 @@ select:focus-visible {
 .segmented-control {
   padding: 3px;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .segmented-control button {
   min-height: 34px;
@@ -2092,9 +2094,6 @@ input[type="checkbox"] {
   }
   .release-option.selected {
     box-shadow: inset 0 0 0 1px var(--line-strong);
-  }
-  .button:active {
-    transform: translateY(1px);
   }
 }
 

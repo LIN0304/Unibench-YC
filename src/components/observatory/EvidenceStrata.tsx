@@ -31,6 +31,8 @@ import { cellState, cellStateLabel, countScale } from "../../lib/cohort";
 import { formatDay } from "../../lib/modelCardLayout";
 import { cardInputs } from "../../lib/modelCardData";
 import { motionMs, REPLAY_STEP_MS, useReducedMotion } from "../../lib/motion";
+import { ReportHives } from "./ReportHives";
+import type { HiveReport } from "./ReportHives";
 import { CompanyMark } from "../CompanyMark";
 import "./strata.css";
 
@@ -164,6 +166,18 @@ function reportName(report: Report) {
   return `${head}: ${report.rows.length} cells, ${report.counts.numeric} numeric, ${report.missing} without a number`;
 }
 
+/** The year most reports share goes without saying under a small hive. */
+const lastYear = reports
+  .flatMap(({ date }) => date?.match(/\d{4}/) ?? [])
+  .sort()
+  .at(-1);
+const hiveReports: HiveReport[] = reports.map((report) => ({
+  ...{ index: report.index, id: report.source.id, name: report.source.name },
+  date: report.date?.replace(` ${lastYear}`, "") ?? "Undated",
+  kinds: report.kinds,
+  label: reportName(report),
+}));
+
 /* ---- Geometry ----------------------------------------------------------
    A voxel is one honeycomb cell seen from above its corner: a six-sided lid
    in a slot 8 × 4 units and faces 5 tall. Cell i of a report sits at x = i mod 4, z = ⌊i / 4⌋ mod 4 in layer
@@ -196,7 +210,7 @@ const PLINTH = "M4 3L20 11L4 19L-12 11Z";
     The plot hands both to strata.css (PITCH_VARS), which lifts each layer
     group by them, so the drawing and the head share one pair of numbers. */
 const PITCH = { stacked: 5.2, expanded: 7.2 };
-/* Set once on the plot's scroller and never changed, so they cost no
+/* Set once on the plot and never changed, so they cost no
    restyle; the section's is-expanded class picks which one the layers use. */
 const PITCH_VARS = {
   "--strata-pitch-stacked": `${PITCH.stacked}px`,
@@ -211,8 +225,9 @@ const DAY_Y = 20;
 const MONTH_Y = 34;
 const COUNT_Y = 54;
 const FOOT_H = 62;
-/** Head lane, left of the plot and outside its scroller. */
+/** Head lane, left of the plot, and the air before it (strata.css). */
 const LANE = 48;
+const INSET = 12;
 /** The plot's floor: with the lane, the chart never renders below 860px. */
 const PLOT_MIN = 860 - LANE;
 const PAD_LEFT = 14;
@@ -565,9 +580,8 @@ export function EvidenceStrata({
   // replay and makes column scrolling immediate, live.
   const reduced = useReducedMotion();
   const section = useRef<HTMLElement>(null);
-  const chartScroller = useRef<HTMLDivElement>(null);
+  const figure = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(PLOT_MIN);
-  const [revealRequest, setRevealRequest] = useState(0);
   const [visible, setVisible] = useState(false);
   const selected =
     reports.find((r) => r.source.id === selectedId) || reports[0];
@@ -575,7 +589,8 @@ export function EvidenceStrata({
   const pitchUnits = expanded ? PITCH.expanded : PITCH.stacked;
   const plot = useMemo(() => plotLayout(available), [available]);
   const frame = plotFrame(plot.s, pitchUnits);
-  const scrollable = available < PLOT_MIN - 0.5;
+  // Too narrow for a column a report: the reports stand as hives instead.
+  const narrow = available < PLOT_MIN - 0.5;
   const revealedCounts = useMemo(() => {
     const counts = Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<
       Kind,
@@ -629,16 +644,15 @@ export function EvidenceStrata({
     if (section.current) observer.observe(section.current);
     return () => observer.disconnect();
   }, []);
-  // The plot is drawn 1:1 at the scroller's width (never below its floor),
-  // so type keeps its size; a wide plot draws larger voxels and a narrow one
-  // keeps its floor and scrolls.
+  // The plot is drawn 1:1 at the figure's width, so type keeps its size; a
+  // wide plot draws larger voxels, and under its floor the hives take over.
   useLayoutEffect(() => {
-    const scroller = chartScroller.current;
-    if (!scroller) return;
-    const measure = () => setAvailable(scroller.clientWidth);
+    const box = figure.current;
+    if (!box) return;
+    const measure = () => setAvailable(box.clientWidth - LANE - INSET);
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(scroller);
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
   // One report per step, on the replay tick the timeline shares.
@@ -657,67 +671,12 @@ export function EvidenceStrata({
     return () => window.clearInterval(timer);
   }, [replaying]);
 
-  /** Scrolls a report's column into the scroller's view when it is not. */
-  const revealColumn = (id: string, animate: boolean) => {
-    const scroller = chartScroller.current;
-    if (!scroller) return;
-    const column = [
-      ...scroller.querySelectorAll<SVGGElement>(".strata-column"),
-    ].find((element) => element.dataset.sourceId === id);
-    if (!column) return;
-    const viewport = scroller.getBoundingClientRect();
-    const bounds = column.getBoundingClientRect();
-    const left =
-      bounds.left - viewport.left - scroller.clientLeft + scroller.scrollLeft;
-    const right = left + bounds.width;
-    const inset = Math.min(20, scroller.clientWidth / 10);
-    if (
-      left >= scroller.scrollLeft + inset &&
-      right <= scroller.scrollLeft + scroller.clientWidth - inset
-    )
-      return;
-    const destination = Math.max(
-      0,
-      Math.min(
-        scroller.scrollWidth - scroller.clientWidth,
-        (left + right - scroller.clientWidth) / 2,
-      ),
-    );
-    scroller.scrollTo({
-      left: destination,
-      top: scroller.scrollTop,
-      behavior: animate && !reduced ? "smooth" : "instant",
-    });
-  };
-  const revealRef = useRef(revealColumn);
-  revealRef.current = revealColumn;
-  useEffect(() => {
-    const scroller = chartScroller.current;
-    if (!scroller) return;
-    revealRef.current(selectedId, true);
-    let width = scroller.clientWidth;
-    const observer = new ResizeObserver(() => {
-      if (width === scroller.clientWidth) return;
-      width = scroller.clientWidth;
-      revealRef.current(selectedId, false);
-    });
-    observer.observe(scroller);
-    return () => observer.disconnect();
-  }, [selectedId, reduced, revealRequest, plot.spacing]);
-  // A report focused in the list brings its column into view too, so the
-  // outline that follows focus is never off-screen. Losing focus scrolls
-  // nothing.
-  useEffect(() => {
-    if (focusedId) revealRef.current(focusedId, true);
-  }, [focusedId]);
-
   const pick = (index: number) => {
     if (index < 0 || index >= total) return;
     const id = reports[index].source.id;
     // Another record swaps in with its fade; the same record stays as it is.
     setInstantId((current) => (current === id ? current : null));
     setSelectedId(id);
-    setRevealRequest((request) => request + 1);
     setThrough((n) => Math.max(n, index + 1));
     setPlaying(false);
   };
@@ -744,13 +703,15 @@ export function EvidenceStrata({
             <b>{revealedCounts[kind].toLocaleString("en")}</b>
           </li>
         ))}
-        <li className="strata-legend-layer">
-          {LAYER_GLYPH}
-          <span>1 layer = 16 cells</span>
-        </li>
+        {!narrow && (
+          <li className="strata-legend-layer">
+            {LAYER_GLYPH}
+            <span>1 layer = 16 cells</span>
+          </li>
+        )}
       </ul>
     ),
-    [revealedCounts],
+    [revealedCounts, narrow],
   );
   const reportList = useMemo(
     () => (
@@ -973,21 +934,24 @@ export function EvidenceStrata({
           <span className="instrument-kicker">Evidence over time</span>
           <h2>Every observation leaves a trace.</h2>
           <p>
-            One cell for each acquired score, sixteen to a layer, one
-            column per report in publication order.
+            {narrow
+              ? "One hive for each report, one cell for each score we copied from it. Press a hive to open its report."
+              : "One cell for each acquired score, sixteen to a layer, one column per report in publication order."}
           </p>
         </div>
-        <button
-          className="button"
-          onClick={() => {
-            setGlide((n) => n + 1);
-            setExpanded(!expanded);
-          }}
-          aria-pressed={expanded}
-        >
-          {ICONS.layers}
-          {expanded ? "Stack layers" : "Expand layers"}
-        </button>
+        {!narrow && (
+          <button
+            className="button"
+            onClick={() => {
+              setGlide((n) => n + 1);
+              setExpanded(!expanded);
+            }}
+            aria-pressed={expanded}
+          >
+            {ICONS.layers}
+            {expanded ? "Stack layers" : "Expand layers"}
+          </button>
+        )}
       </header>
       {/* The figure (the readout and the plot) spans the whole section where
           it is wide enough, over the inspector's column, so the chart is
@@ -996,7 +960,7 @@ export function EvidenceStrata({
           keeps the right column beside both. */}
       <div className="strata-workspace">
         <div className="strata-stack">
-          <div className="strata-figure">
+          <div className="strata-figure" ref={figure}>
             <div className="strata-readout">
               <span className="strata-head-words">
                 cells acquired · a count, not a score
@@ -1011,188 +975,191 @@ export function EvidenceStrata({
                 </span>
               </span>
             </div>
-            <div className="strata-plot">
-              <svg
-                className="strata-head"
-                width={LANE}
-                height={frame.height}
-                style={{ height: frame.height }}
-                data-scale-max={scale.max}
-                data-direction="count"
-                data-pitch={frame.pitch}
-                data-zero={frame.y0}
-                data-voxel-scale={plot.s}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <g
-                  className="strata-stage"
-                  style={{ transform: `translateY(${frame.y0}px)` }}
-                >
-                  <rect
-                    className="strata-head-line"
-                    x="41.5"
-                    width="1"
-                    y={-HEAD_LAYERS * frame.pitch}
-                    height={HEAD_LAYERS * frame.pitch}
-                  />
-                  {scale.ticks.map((tick) => (
-                    <g
-                      key={tick}
-                      className="strata-head-tick"
-                      data-tick={tick}
-                      style={{
-                        transform: `translateY(${(-tick / LAYER) * frame.pitch}px)`,
-                      }}
-                    >
-                      <line x1="37" x2={LANE} y1="0" y2="0" />
-                      <text x="33" y="0" dy="0.35em" textAnchor="end">
-                        {tick.toLocaleString("en")}
-                      </text>
-                    </g>
-                  ))}
-                </g>
-              </svg>
-              <div
-                className="strata-scroll"
-                ref={chartScroller}
-                style={PITCH_VARS}
-                tabIndex={scrollable ? 0 : undefined}
-                role="region"
-                aria-label={
-                  scrollable
-                    ? "Publication cell chart, scroll horizontally for all reports"
-                    : "Publication cell chart"
-                }
-              >
+            {narrow ? (
+              <ReportHives
+                reports={hiveReports}
+                through={through}
+                selectedId={selectedId}
+                onPick={onPick}
+              />
+            ) : (
+              <div className="strata-plot">
                 <svg
-                  className="strata-svg"
-                  width={plot.width}
+                  className="strata-head"
+                  width={LANE}
                   height={frame.height}
                   style={{ height: frame.height }}
-                  role="img"
-                  aria-label={`${revealedCells.toLocaleString("en")} acquired score cells across ${through} of ${total} reports, one cell per score, sixteen to a layer. Height counts cells, not model performance. The report list below names every report.`}
+                  data-scale-max={scale.max}
+                  data-direction="count"
+                  data-pitch={frame.pitch}
+                  data-zero={frame.y0}
+                  data-voxel-scale={plot.s}
+                  aria-hidden="true"
+                  focusable="false"
                 >
-                  {/* The stage's origin is the head's zero, so expanding the
-                    layers moves this one group and the layers inside it. */}
                   <g
                     className="strata-stage"
                     style={{ transform: `translateY(${frame.y0}px)` }}
                   >
-                    {/* The floor the columns stand on: its back edge is the
-                      head's zero, its front edge the baseline. It is ground,
-                      like the lines, and breaks where the dates stop. */}
-                    {breakX === null ? (
-                      <path
-                        className="strata-floor"
-                        d={floorPath(0, plot.width - 4, frame.base, {
-                          left: true,
-                          right: true,
-                        })}
-                      />
-                    ) : (
-                      <>
-                        <path
-                          className="strata-floor"
-                          d={floorPath(0, breakX - 11, frame.base, {
-                            left: true,
-                            right: false,
-                          })}
-                        />
-                        <path
-                          className="strata-floor is-undated"
-                          d={floorPath(
-                            breakX + 11,
-                            plot.width - 4,
-                            frame.base,
-                            { left: false, right: true },
-                          )}
-                        />
-                      </>
-                    )}
-                    {/* Extension lines of the layer head: ground under the
-                      columns. The zero line is the floor's back edge. */}
+                    <rect
+                      className="strata-head-line"
+                      x="41.5"
+                      width="1"
+                      y={-HEAD_LAYERS * frame.pitch}
+                      height={HEAD_LAYERS * frame.pitch}
+                    />
                     {scale.ticks.map((tick) => (
-                      <line
+                      <g
                         key={tick}
-                        className={`strata-ext${tick === 0 ? " is-zero" : ""}`}
-                        x1="0"
-                        x2={plot.width}
-                        y1="0"
-                        y2="0"
+                        className="strata-head-tick"
+                        data-tick={tick}
                         style={{
                           transform: `translateY(${(-tick / LAYER) * frame.pitch}px)`,
                         }}
-                      />
+                      >
+                        <line x1="37" x2={LANE} y1="0" y2="0" />
+                        <text x="33" y="0" dy="0.35em" textAnchor="end">
+                          {tick.toLocaleString("en")}
+                        </text>
+                      </g>
                     ))}
-                    {/* The baseline is the floor's front edge: it starts
+                  </g>
+                </svg>
+                <div
+                  className="strata-canvas"
+                  style={PITCH_VARS}
+                  role="region"
+                  aria-label="Publication cell chart"
+                >
+                  <svg
+                    className="strata-svg"
+                    width={plot.width}
+                    height={frame.height}
+                    style={{ height: frame.height }}
+                    role="img"
+                    aria-label={`${revealedCells.toLocaleString("en")} acquired score cells across ${through} of ${total} reports, one cell per score, sixteen to a layer. Height counts cells, not model performance. The report list below names every report.`}
+                  >
+                    {/* The stage's origin is the head's zero, so expanding the
+                    layers moves this one group and the layers inside it. */}
+                    <g
+                      className="strata-stage"
+                      style={{ transform: `translateY(${frame.y0}px)` }}
+                    >
+                      {/* The floor the columns stand on: its back edge is the
+                      head's zero, its front edge the baseline. It is ground,
+                      like the lines, and breaks where the dates stop. */}
+                      {breakX === null ? (
+                        <path
+                          className="strata-floor"
+                          d={floorPath(0, plot.width - 4, frame.base, {
+                            left: true,
+                            right: true,
+                          })}
+                        />
+                      ) : (
+                        <>
+                          <path
+                            className="strata-floor"
+                            d={floorPath(0, breakX - 11, frame.base, {
+                              left: true,
+                              right: false,
+                            })}
+                          />
+                          <path
+                            className="strata-floor is-undated"
+                            d={floorPath(
+                              breakX + 11,
+                              plot.width - 4,
+                              frame.base,
+                              { left: false, right: true },
+                            )}
+                          />
+                        </>
+                      )}
+                      {/* Extension lines of the layer head: ground under the
+                      columns. The zero line is the floor's back edge. */}
+                      {scale.ticks.map((tick) => (
+                        <line
+                          key={tick}
+                          className={`strata-ext${tick === 0 ? " is-zero" : ""}`}
+                          x1="0"
+                          x2={plot.width}
+                          y1="0"
+                          y2="0"
+                          style={{
+                            transform: `translateY(${(-tick / LAYER) * frame.pitch}px)`,
+                          }}
+                        />
+                      ))}
+                      {/* The baseline is the floor's front edge: it starts
                         where the floor's pointed ends meet the front. */}
-                    {breakX === null ? (
-                      <line
-                        className="strata-baseline"
-                        x1={frame.base}
-                        x2={plot.width - 4 - frame.base}
-                        y1={frame.base}
-                        y2={frame.base}
-                      />
-                    ) : (
-                      <>
+                      {breakX === null ? (
                         <line
                           className="strata-baseline"
                           x1={frame.base}
-                          x2={breakX - 11}
-                          y1={frame.base}
-                          y2={frame.base}
-                        />
-                        <text
-                          className="strata-break"
-                          x={breakX}
-                          y={frame.base}
-                          dy="0.32em"
-                          textAnchor="middle"
-                        >
-                          ≈
-                        </text>
-                        <line
-                          className="strata-baseline is-undated"
-                          x1={breakX + 11}
                           x2={plot.width - 4 - frame.base}
                           y1={frame.base}
                           y2={frame.base}
                         />
-                      </>
-                    )}
-                    {reports.map((report, i) => (
-                      <StrataColumn
-                        key={report.source.id}
-                        report={report}
-                        x={plot.x[i]}
-                        spacing={plot.spacing}
-                        s={plot.s}
-                        pitch={pitchUnits}
-                        y0={frame.y0}
-                        height={frame.height}
-                        revealed={i < through}
-                        selected={report.source.id === selectedId}
-                        focused={report.source.id === focusedId}
-                        onPick={onPick}
-                      />
-                    ))}
-                    {undatedCount > 0 && (
-                      <text
-                        className="strata-undated-label"
-                        x={(plot.x[dated] + plot.x[total - 1]) / 2}
-                        y={frame.base + DAY_Y}
-                        textAnchor="middle"
-                      >
-                        Undated · {undatedCount}{" "}
-                        {undatedCount === 1 ? "report" : "reports"}
-                      </text>
-                    )}
-                  </g>
-                </svg>
+                      ) : (
+                        <>
+                          <line
+                            className="strata-baseline"
+                            x1={frame.base}
+                            x2={breakX - 11}
+                            y1={frame.base}
+                            y2={frame.base}
+                          />
+                          <text
+                            className="strata-break"
+                            x={breakX}
+                            y={frame.base}
+                            dy="0.32em"
+                            textAnchor="middle"
+                          >
+                            ≈
+                          </text>
+                          <line
+                            className="strata-baseline is-undated"
+                            x1={breakX + 11}
+                            x2={plot.width - 4 - frame.base}
+                            y1={frame.base}
+                            y2={frame.base}
+                          />
+                        </>
+                      )}
+                      {reports.map((report, i) => (
+                        <StrataColumn
+                          key={report.source.id}
+                          report={report}
+                          x={plot.x[i]}
+                          spacing={plot.spacing}
+                          s={plot.s}
+                          pitch={pitchUnits}
+                          y0={frame.y0}
+                          height={frame.height}
+                          revealed={i < through}
+                          selected={report.source.id === selectedId}
+                          focused={report.source.id === focusedId}
+                          onPick={onPick}
+                        />
+                      ))}
+                      {undatedCount > 0 && (
+                        <text
+                          className="strata-undated-label"
+                          x={(plot.x[dated] + plot.x[total - 1]) / 2}
+                          y={frame.base + DAY_Y}
+                          textAnchor="middle"
+                        >
+                          Undated · {undatedCount}{" "}
+                          {undatedCount === 1 ? "report" : "reports"}
+                        </text>
+                      )}
+                    </g>
+                  </svg>
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <div className="strata-main">
             {legend}
@@ -1269,18 +1236,21 @@ export function EvidenceStrata({
                       : "Publication order"}
               </span>
             </div>
-            {reportList}
+            {!narrow && reportList}
           </div>
         </div>
         {inspector}
       </div>
       <div className="strata-caption">
         <p>
-          Height counts acquired cells, not model performance. Columns follow
-          publication order, one slot per report, so their spacing is ordinal,
-          not time{datedRange ? ` (dated reports run from ${datedRange})` : ""}.
+          {narrow
+            ? "A hive's size counts acquired cells, not model performance. Hives follow publication order"
+            : "Height counts acquired cells, not model performance. Columns follow publication order, one slot per report, so their spacing is ordinal, not time"}
+          {datedRange ? ` (dated reports run from ${datedRange})` : ""}.
           {undatedCount > 0 &&
-            " Reports without a publication date follow the ≈ break."}{" "}
+            (narrow
+              ? " Reports without a publication date come last."
+              : " Reports without a publication date follow the ≈ break.")}{" "}
           Model release dates are separate.
         </p>
       </div>

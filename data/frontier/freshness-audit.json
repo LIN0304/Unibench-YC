@@ -949,7 +949,7 @@
     {
       "modelId": "grok-4-3",
       "name": "Grok 4.3",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "role": "historical-comparator",
       "sourceIds": [
         "inkling-small"
@@ -961,7 +961,7 @@
     {
       "modelId": "grok-4-5",
       "name": "Grok 4.5",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "role": "historical-comparator",
       "sourceIds": [
         "grok-4-6"
@@ -973,7 +973,7 @@
     {
       "modelId": "grok-4-6",
       "name": "Grok 4.6",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "role": "current-registry",
       "sourceIds": [
         "gemini-3-8-flash-flash-cyber",

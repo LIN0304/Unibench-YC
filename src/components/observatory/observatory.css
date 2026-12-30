@@ -36,6 +36,7 @@
   min-height: 36px;
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   cursor: pointer;
   background: none;
   color: inherit;
@@ -139,20 +140,13 @@
   min-height: 39px;
   border: 1px solid var(--obs-line);
   border-radius: var(--round);
+  corner-shape: round;
   padding: 0 32px 0 11px;
   background: var(--obs-panel);
   color: var(--obs-text);
   font: 14px inherit;
   font-family: inherit;
   cursor: pointer;
-}
-.obs-domain-select > svg {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  translate: 0 -50%;
-  color: var(--obs-muted);
-  pointer-events: none;
 }
 .obs-domain-select select:focus-visible {
   outline: 2px solid var(--obs-acid);
@@ -190,9 +184,6 @@
   background: color-mix(in srgb, var(--obs-text) 12%, transparent);
   padding: 2px 8px;
   border-radius: 99px;
-}
-.obs-ledger-actions button:nth-child(2) {
-  border-left: 1px solid var(--obs-line);
 }
 .obs-arrow-open {
   transform: rotate(180deg);
@@ -253,6 +244,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
+  corner-shape: round;
   background: #e3deda;
 }
 .kinetic-observatory .obs-pause {
@@ -260,7 +252,6 @@
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border-left: 1px solid var(--obs-line);
 }
 /* The state's word keeps one width ("Motion on", "Held", "Paused",
    "Focused", "Static layout"), so the toolbar never shifts as the pointer
@@ -327,6 +318,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
+  corner-shape: round;
   background: #cfc6be;
 }
 
@@ -465,6 +457,7 @@
   height: 6px;
   margin-top: 5px;
   border-radius: 50%;
+  corner-shape: round;
   background: #cfc6be;
 }
 /* An evidence plane: its name, and its count on the line below. */
@@ -548,6 +541,7 @@
     border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
   border-radius: var(--round);
+  corner-shape: round;
 }
 .kinetic-observatory .obs-camera-action:not(:disabled):hover {
   color: var(--obs-strong);
@@ -568,6 +562,7 @@
   border: 1px solid #312e2c;
   background: #100d09e6;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .kinetic-observatory .obs-zoom button {
   display: grid;
@@ -627,6 +622,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  corner-shape: round;
   flex: 0 0 auto;
 }
 .kinetic-observatory .obs-inspector h3 {
@@ -676,6 +672,7 @@
    for report-only records (the field's own hollow). */
 .obs-record-facts dd i {
   border-radius: 50%;
+  corner-shape: round;
   width: 6px;
   height: 6px;
   flex: 0 0 auto;
@@ -687,6 +684,7 @@
   display: inline-block;
   border: 1px solid #cbc1b9;
   border-radius: 50%;
+  corner-shape: round;
   width: 7px;
   height: 7px;
   background: none;
@@ -842,15 +840,15 @@
   border-top: 1px solid var(--obs-line);
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 7px;
-  padding: 12px 15px;
+  gap: 8px;
+  padding: 14px 16px;
 }
 .kinetic-observatory .obs-domain-band button {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 31px;
-  padding: 0 9px;
+  min-height: 34px;
+  padding: 0 12px;
   color: #c0b6ae;
   font-size: 14px;
   border: 1px solid transparent;
@@ -859,11 +857,13 @@
     border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
     color var(--motion-ack, 110ms) var(--ease-standard, ease);
   border-radius: var(--round);
+  corner-shape: round;
 }
 .obs-domain-band button i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
 }
 .obs-domain-band button b {
   font-size: 12px;
@@ -1073,6 +1073,7 @@
   color: var(--obs-strong);
   padding: 0 15px;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .obs-sr-only {
   position: absolute;
@@ -1345,11 +1346,12 @@
     text-align: left;
   }
   .obs-domain-band {
-    padding: 10px;
-    gap: 2px;
+    padding: 14px;
+    gap: 8px;
   }
   .kinetic-observatory .obs-domain-band button {
-    padding: 0 7px;
+    min-height: 40px;
+    padding: 0 13px;
   }
   .obs-caption {
     padding: 13px 17px;
@@ -1460,16 +1462,6 @@
   .obs-caption {
     padding: 11px 14px;
   }
-  /* The band is the capability list on a phone: it wraps to show every
-     domain, never a clipped scroller. */
-  .obs-domain-band {
-    gap: 0 2px;
-    padding: 8px 10px;
-  }
-  .kinetic-observatory .obs-domain-band button {
-    min-height: 28px;
-    font-size: 13px;
-  }
 }
 /* Too narrow for the filter beside the ledger button: each takes a line. */
 @media (max-width: 480px) {
@@ -1557,6 +1549,7 @@
    reads without JS. */
 .obs-layout-tabs.has-sliding-indicator::after {
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--text-strong);
 }
 .obs-layout-tabs:is([data-indicator="placed"], [data-indicator="ready"])

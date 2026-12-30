@@ -12,7 +12,7 @@ async function open(
   page: Page,
   size = DESK,
   motion: "reduce" | "no-preference" = "no-preference",
-  path = "/pulse",
+  path = "/pulse/studio",
 ) {
   await page.setViewportSize(size);
   await page.emulateMedia({ reducedMotion: motion });

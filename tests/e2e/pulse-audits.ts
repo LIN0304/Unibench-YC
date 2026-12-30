@@ -183,7 +183,12 @@ function pulseAuditLib() {
 
   // Visible text nodes under a scope, with their first client rect.
   // aria-hidden and pointer-events: none text is included (hung glyphs,
-  // [n], folio numbers); screen-reader copies are not.
+  // [n], folio numbers); screen-reader copies, clipped to nothing, are not.
+  const clippedAway = (el: Element | null) => {
+    for (let a = el; a && a !== document.body; a = a.parentElement)
+      if (getComputedStyle(a).clipPath === "inset(50%)") return true;
+    return false;
+  };
   function texts(scopeSelector: string, view: View = {}) {
     const out: {
       node: Node;
@@ -198,7 +203,8 @@ function pulseAuditLib() {
         if (
           !node.textContent!.trim() ||
           !el ||
-          el.closest(".sr-only, .pulse-sr, .pj-count-exact")
+          el.closest(".sr-only, .pulse-sr, .pj-count-exact") ||
+          clippedAway(el)
         )
           continue;
         const style = getComputedStyle(el);
@@ -397,7 +403,8 @@ function pulseAuditLib() {
   }
 
   // A5 targets: every control ≥ 24×24 (range inputs included); row targets ≥ 40 tall.
-  // Inline links in running text are exempt (WCAG 2.5.8).
+  // Inline links in running text are exempt (WCAG 2.5.8). A report in the story
+  // is a numbered cell of a grid, not a row: it is held to 24×24.
   function targets(scopeSelector = ".panel.active, .masthead, .transport") {
     const found: string[] = [];
     for (const el of document.querySelectorAll(
@@ -417,7 +424,11 @@ function pulseAuditLib() {
         found.push(
           `${nameOf(el)} ${Math.round(r.width)}×${Math.round(r.height)} (< 24)`,
         );
-      else if (el.matches(ROWS) && r.height < 40)
+      else if (
+        el.matches(ROWS) &&
+        r.height < 40 &&
+        !(el.matches(".source-card") && r.width < 60)
+      )
         found.push(`row ${nameOf(el)} ${Math.round(r.height)} px tall (< 40)`);
     }
     return found;

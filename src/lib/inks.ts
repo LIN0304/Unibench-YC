@@ -19,15 +19,31 @@ export const CHOSEN = "#ff8f3a";
 export const LINE_MARK = "#a35a22";
 /** Missing values, "Undated", "Not surveyed". */
 export const MISSING = "#8f867f";
+/** What stands beside the subject of a picture: grey, and 3:1 or more. */
+export const REST = "#776c64";
+
+/**
+ * The parts of a whole, when what matters is which part is which: one colour
+ * each, in this order, as far as eight, and grey for the rest. Neighbours stay
+ * apart for colour-blind readers too (worst pair ΔE 10.7, OKLab × 100), every
+ * one clears 3:1 on a panel, and a key names them all.
+ * tests/parts.test.ts checks it.
+ */
+export const PARTS = [
+  "#f26a1b",
+  "#00a888",
+  "#d28e05",
+  "#e24d8b",
+  "#338ced",
+  "#eb6263",
+  "#9887ef",
+  "#0aac23",
+] as const;
+export const PART_REST = "#776c64";
+export const PART_OWN = "#cfc6be";
 
 /** The chrome ramp, hottest first: hot, flare, ember. Never a data series. */
 export const EMBER_RAMP = ["#fff6e8", "#ff8a22", "#ff7a1a"] as const;
-
-/**
- * Every result at once, orange on black: a shade for each report in turn, so
- * a ring reads as one report. The front door's disc and the Overview's.
- */
-export const REPORT_SHADES = ["#ff7a1a", "#ffa468", "#e2560f"] as const;
 
 /**
  * The simple pages paint every record in one of these, by its maker or its

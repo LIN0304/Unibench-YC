@@ -1,0 +1,161 @@
+/*
+ * A picture of cells and the names on it (CellStage.tsx). The canvases lie
+ * under the names; the tag at a chosen cell is cosmic/tag.css.
+ */
+.cells-picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  transition: height 700ms var(--out);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.cells-picture, .cells-plane) > canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.cells-plane {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.cells-label {
+  margin: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 260px;
+  color: var(--text-strong);
+  font: 500 14px/1.2 var(--font-prose);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translate(var(--x), var(--y)) translate(var(--shift, 0), -50%);
+  transition:
+    transform 950ms cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 240ms linear;
+  animation: cells-name 420ms 420ms linear backwards;
+}
+.cells-label[data-align="center"] {
+  --shift: -50%;
+  justify-content: center;
+  text-align: center;
+}
+.cells-label[data-align="right"] {
+  --shift: -100%;
+  text-align: right;
+}
+.cells-label[data-dim] {
+  opacity: 0.34;
+}
+.cells-label .company-mark {
+  flex: 0 0 auto;
+}
+.cells-label > span:not(.company-mark) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cells-label small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.cells-label[data-look="figure"] {
+  font-weight: 560;
+}
+.cells-label[data-look="figure"] small {
+  order: -1;
+}
+.cells-label[data-look="quiet"] {
+  font-size: 13px;
+  text-shadow:
+    0 0 3px #0e0a06,
+    0 0 3px #0e0a06;
+}
+/* A company's mark stands on its cell. */
+.cells-label[data-look="icon"] {
+  gap: 0;
+}
+.cells-label[data-look="icon"] .company-mark {
+  color: #0a0604;
+  transform: scale(0.84);
+}
+.cells-label[data-look="stack"] {
+  display: grid;
+  grid-template-columns: 18px auto;
+  gap: 0 7px;
+}
+.cells-label[data-look="stack"] .company-mark {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.cells-label[data-look="corner"] {
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 1.15;
+  white-space: normal;
+}
+@keyframes cells-name {
+  from {
+    opacity: 0;
+  }
+}
+/* A large number in pixel alloy: orange, or blue where it is about that. */
+.cells-label[data-look="big"] {
+  overflow: visible;
+  color: var(--ember);
+  font: 400 34px/1 var(--font-display);
+}
+.cells-label[data-look="big"] > span {
+  overflow: visible;
+}
+.cells-label[data-cool] canvas {
+  filter: hue-rotate(168deg) brightness(1.18);
+}
+/* Words on a large cell: the question, who answers it best, how well. */
+.cells-label[data-look="cell"],
+.cells-label[data-look="foot"] {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: 600 13px/1.14 var(--font-prose);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: normal;
+}
+.cells-label[data-look="cell"] {
+  color: #140700;
+}
+.cells-label:is([data-look="cell"], [data-look="foot"]) > span {
+  overflow: visible;
+  text-wrap: balance;
+}
+.cells-label[data-look="cell"] small {
+  order: -1;
+  color: inherit;
+  font-size: 1em;
+  font-weight: 500;
+}
+.cells-label[data-look="foot"] small {
+  font-size: 12px;
+}
+.cells-tag > span:last-child > span {
+  display: block;
+}
+@media (max-width: 359.9px) {
+  .cells-label[data-look="name"] {
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cells-picture,
+  .cells-label {
+    transition: none;
+    animation: none;
+  }
+}

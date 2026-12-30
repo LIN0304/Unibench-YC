@@ -5,7 +5,10 @@ import "@fontsource-variable/inter";
 // smears the instrument's strokes. 700 also warms at idle (App.tsx).
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/700.css";
-import { isFront } from "./front/route";
+import { pressable } from "./cosmic/press";
+import { isFilm, isFront } from "./front/route";
+
+pressable();
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 const render = (Page: React.ComponentType) =>
@@ -15,16 +18,21 @@ const render = (Page: React.ComponentType) =>
     </React.StrictMode>,
   );
 
-// The front door is small; the dashboard and the story are many times its
-// size. Each address loads its own, and vite.config.ts names those files in
-// the page's head, so neither waits for this one to ask.
-if (isFront(window.location)) {
-  void import("./front/Front").then((front) => render(front.default));
-  // A link into the story, pasted over the front door's own address.
+// The front door and Frontier Pulse are small; the dashboard is many times
+// their size. Each address loads its own, and vite.config.ts names those
+// files in the page's head, so neither waits for this one to ask. (Two
+// imports in one `?:` would share the list of files of the second.)
+const page = [
+  { is: isFront, load: () => import("./front/Front") },
+  { is: isFilm, load: () => import("./pulse/Film") },
+].find(({ is }) => is(window.location));
+if (page) {
+  void page.load().then((module) => render(module.default));
+  // A link into Pulse studio, pasted over this page's own address.
   window.addEventListener("hashchange", () => {
-    if (!isFront(window.location)) window.location.reload();
+    if (!page.is(window.location)) window.location.reload();
   });
 } else {
   delete document.documentElement.dataset.front;
-  void import("./product").then((product) => render(product.default));
+  void import("./product").then((module) => render(module.default));
 }

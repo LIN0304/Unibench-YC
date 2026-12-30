@@ -936,14 +936,14 @@
   // not applicable, dotted = no captured cell. The outline differs, not only the colour,
   // and the words beside it carry the meaning.
   kit.evidenceMark = (state, size = 12, name = "ev-mark ev-ink") => {
-    const stroke = size === 8 ? 1.25 : size === 48 ? 2 : 1.5, wide = (size - stroke) / 2, high = wide * Math.sqrt(3) / 2, mid = size / 2;
+    const stroke = size === 8 ? 1.25 : size === 48 ? 2 : 1.5, r = (size - stroke) / 2, mid = size / 2;
     const dash = state === "unlabeled-chart-point" ? (size === 8 ? "2.4 1.6" : "3 2") : state === "absent" ? (size === 8 ? "0.01 2.4" : "0.01 3") : "";
-    const at = (x, y) => `${(mid + x * wide).toFixed(2)} ${(mid + y * high).toFixed(2)}`;
+    const low = (mid - r * Math.SQRT1_2).toFixed(2), high = (mid + r * Math.SQRT1_2).toFixed(2);
     return (
       `<svg class="${name}" data-state="${state}" data-size="${size}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">` +
-      `<path d="M${[at(1, 0), at(0.5, 1), at(-0.5, 1), at(-1, 0), at(-0.5, -1), at(0.5, -1)].join("L")}Z" stroke-linejoin="round" stroke-width="${state === "absent" ? stroke + 0.25 : stroke}"` +
+      `<circle cx="${mid}" cy="${mid}" r="${r}" stroke-width="${state === "absent" ? stroke + 0.25 : stroke}"` +
       `${dash ? ` stroke-dasharray="${dash}"` : ""}${state === "absent" ? ' stroke-linecap="round"' : ""}/>` +
-      (state === "not-applicable" ? `<path d="M${at(-0.5, 1)}L${at(0.5, -1)}" stroke-width="${stroke}" stroke-linecap="round"/>` : "") +
+      (state === "not-applicable" ? `<line x1="${low}" y1="${high}" x2="${high}" y2="${low}" stroke-width="${stroke}" stroke-linecap="round"/>` : "") +
       "</svg>"
     );
   };
@@ -1187,6 +1187,12 @@
   for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
     window.addEventListener(type, () => { clearTimeout(anchorTimer); anchor = null; }, { capture: true, passive: true });
   }
+  // So does one who picks a chapter outside this page, in the studio's guide.
+  const go = app.go;
+  app.go = (act, ...rest) => {
+    if (anchor && act !== anchor.act) { clearTimeout(anchorTimer); anchor = null; }
+    return go(act, ...rest);
+  };
   for (const chapter of chapters) {
     chapter.button.append(make("span", "pulse-index-name", chapter.name));
   }
@@ -1225,7 +1231,9 @@
   const tools = make("div", "pulse-tools");
   const readButton = make("button", "pulse-tool pulse-read", "Read as article");
   readButton.type = "button";
+  let settling = 0;
   readButton.addEventListener("click", () => {
+    const { act } = app.getState();
     // The journal toggles reading mode from its own #reading-toggle control.
     const trigger = make("button");
     trigger.id = "reading-toggle";
@@ -1234,6 +1242,14 @@
     trigger.click();
     trigger.remove();
     sync(true);
+    // Chapters lay themselves out for the other form a moment later, so the
+    // ones below move: measure again, and keep the reader in the same one.
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      const here = Math.abs(scrollY - app.getOffsets()[act]) < innerHeight / 4;
+      window.dispatchEvent(new Event("resize"));
+      if (here) app.go(act, 0, false);
+    }, 260);
   });
   const shareButton = make("button", "pulse-tool pulse-share", "Copy link");
   shareButton.type = "button";
@@ -1926,7 +1942,7 @@
   const PROVIDER = {
     OpenAI: "#f8f0ed", Anthropic: "#bb6a51", Google: "#b5853f", DeepSeek: "#c4ad93", "Moonshot AI": "#dbb8ab",
     Moonshot: "#dbb8ab", Meta: "#aca4a2", Alibaba: "#bd6c01", Zhipu: "#b47a53", "Z.ai": "#b47a53", NVIDIA: "#a27c71",
-    Mistral: "#d5cdca", "Mistral AI": "#d5cdca", xAI: "#efdac2", SpaceXAI: "#efdac2", MiniMax: "#bb8271",
+    Mistral: "#d5cdca", "Mistral AI": "#d5cdca", SpaceXSI: "#efdac2", MiniMax: "#bb8271",
     "Thinking Machines Lab": "#847f7a", Xiaomi: "#b49873", Tencent: "#98918d",
   };
   const providerColor = (provider = "") =>

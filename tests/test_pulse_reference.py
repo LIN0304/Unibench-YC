@@ -31,6 +31,8 @@ class PulseReferenceTests(unittest.TestCase):
         cls.integrated = cls.files["pulse.html"].decode()
         cls.snapshot = pulse.embedded_json(cls.integrated, "snapshot-data")
         cls.registry = pulse.embedded_json(cls.integrated, "frontier-data")
+        _, cls.held = pulse.without_held_names(
+            cls.snapshot["models"], cls.current["models"], json.loads((ROOT / "data/availability/held.json").read_text()))
 
     def test_reference_is_byte_identical_to_recovered_source(self):
         self.assertEqual(self.files["reference.html"], pulse.REFERENCE.read_bytes())
@@ -59,7 +61,11 @@ class PulseReferenceTests(unittest.TestCase):
         self.assertEqual(self.summary["nonnumeric"], 358)
 
     def test_original_manifest_provider_marks_and_provenance_are_preserved(self):
-        self.assertEqual(self.snapshot["providerMarks"], self.original["providerMarks"])
+        # One company goes by another name now, and stands with the mark of its own site.
+        marks, original = dict(self.snapshot["providerMarks"]), dict(self.original["providerMarks"])
+        original.pop("SpaceXAI")
+        self.assertEqual(marks.pop("SpaceXSI"), (pulse.ROOT / "public/company-marks/spacexsi.svg").read_text())
+        self.assertEqual(marks, original)
         self.assertEqual(self.snapshot["manifest"]["originalSnapshot"], self.original["manifest"])
         self.assertEqual(self.snapshot["manifest"]["inputArchiveSha256"], self.original["manifest"]["inputArchiveSha256"])
         sources = {source["id"]: source for source in self.snapshot["sources"]}
@@ -87,7 +93,9 @@ class PulseReferenceTests(unittest.TestCase):
     def test_no_unreviewed_original_specs_leak_into_current_registry(self):
         original_registry = pulse.embedded_json(self.html, "frontier-data")
         self.assertTrue(any(row["contextTokens"] for row in original_registry["models"]))
-        count = len(json.loads((ROOT / "data/frontier/registry.json").read_text())["models"])
+        # Models their makers have not opened to the public are not listed.
+        count = len([row for row in json.loads((ROOT / "data/frontier/registry.json").read_text())["models"] if row["id"] not in self.held])
+        self.assertTrue(self.held)
         self.assertEqual(len(self.registry["models"]), count)
         self.assertIn(f'<span>FRONTIER</span><b>{count:02d}</b><small>VERIFIED RELEASES</small>', self.integrated)
         for model in self.registry["models"]:
@@ -119,11 +127,25 @@ class PulseReferenceTests(unittest.TestCase):
                 self.assertEqual(model["inputUSDPerMTok"], price.get("input"))
                 self.assertEqual(model["outputUSDPerMTok"], price.get("output"))
 
+    def test_a_model_not_open_to_the_public_keeps_its_numbers_but_not_its_name(self):
+        names = {model["id"]: model["name"] for model in self.snapshot["models"]}
+        for model in self.current["models"]:
+            if model["id"] in self.held:
+                self.assertRegex(names[model["id"]], r"^Not public yet \((Anthropic|Google|OpenAI) [A-Z]\)$")
+            else:
+                self.assertEqual(names[model["id"]], model["name"])
+        self.assertIn("claude-mythos-5-1", self.held)
+        self.assertNotIn("claude-fable-5-1", self.held)
+        self.assertEqual(len({names[identity] for identity in self.held}), len(self.held))
+
     def test_dates_remain_source_verified_not_build_time(self):
         releases = json.loads((ROOT / "data/frontier/registry.json").read_text())
         self.assertEqual(self.registry["verifiedAt"], releases["verifiedAt"])
         by_id = {model["id"]: model for model in self.registry["models"]}
         for entry in releases["models"]:
+            if entry["id"] in self.held:
+                self.assertNotIn(entry["id"], by_id)
+                continue
             self.assertEqual(by_id[entry["id"]]["releaseDate"], entry["releasedAt"] or "")
             self.assertEqual(by_id[entry["id"]]["verifiedAt"], entry["verifiedAt"])
 

@@ -33,7 +33,10 @@ const DAY_MS = 86400000;
 /** Two lists that mean one release name days no further apart than this. */
 const SAME_RELEASE_MS = 3 * DAY_MS;
 
-/** OpenRouter's company slugs, in the names the rest of the site uses. */
+/**
+ * OpenRouter's company slugs, in the names the rest of the site uses. A
+ * company goes by its newest name: xAI is SpaceXSI since October 2026.
+ */
 const COMPANIES = {
   alibaba: "Alibaba",
   qwen: "Alibaba",
@@ -54,10 +57,14 @@ const COMPANIES = {
   openai: "OpenAI",
   tencent: "Tencent",
   thinkingmachines: "Thinking Machines Lab",
-  "x-ai": "xAI",
+  "x-ai": "SpaceXSI",
   xiaomi: "Xiaomi",
   "z-ai": "Z.ai",
 };
+
+const MAIN = new Set(Object.values(COMPANIES));
+/** One of the companies whose models the site shows without being asked. */
+export const isMainCompany = (company) => MAIN.has(company);
 
 /*
  * models.dev lists 300+ providers, most of which resell. These are makers'
@@ -84,7 +91,7 @@ const MAKERS = {
   stepfun: ["StepFun", /^step/i],
   thinkingmachines: ["Thinking Machines Lab"],
   upstage: ["Upstage", /^(solar|syn)/i],
-  xai: ["xAI"],
+  xai: ["SpaceXSI"],
   xiaomi: ["Xiaomi", /^mimo/i],
   zai: ["Z.ai", /^(glm|cogview|cogvideo)/i],
 };

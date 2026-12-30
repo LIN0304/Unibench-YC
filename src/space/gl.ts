@@ -1,17 +1,19 @@
 /*
- * The site's own small renderer (WebGL 2): columns of smoked glass on a
- * polished honeycomb floor, points of light, cells and lines, each drawn as
- * many copies of one shape in one call and seen through one lens (lens.ts).
- * A library would weigh more than the whole page.
+ * The site's own small renderer (WebGL 2): columns and cut hexagons on a
+ * polished honeycomb floor, cells and lines, each drawn as many copies of one
+ * shape in one call and seen through one lens (lens.ts). They are the site's
+ * one hexagon (lib/crystal.ts): one lamp stands up and to the left, every face
+ * has one even tone, and light ends where the face ends. A library would
+ * weigh more than the whole page.
  *
- * What is lit is told by its ink alone: a mark in ember or cream gives light,
- * a mark in a darker ink is dark glass that only catches it. The floor takes
- * its light from the marks that stand on it, and mirrors them.
+ * The floor takes its light from the bright marks that stand on it, and
+ * mirrors all of them.
  *
  * A solid has one number for its form, and every value between is a shape on
  * the way: 0 a tile (the company mark, and nothing else), 1 a honeycomb
- * column, 2 a point of light.
+ * column, 2 a cut hexagon that faces the eye.
  */
+import { CUT_GLSL } from "../lib/crystalGlsl";
 import { GROUND, inkRgb01 } from "../lib/inks";
 import { GLSL, LIGHT_GLSL, compile, createLens } from "./lens";
 import type { Plate, Program } from "./lens";
@@ -35,11 +37,7 @@ export interface Camera {
    */
   window?: { x: number; y: number; w: number; h: number; soft: number };
   floor?: Floor;
-  /** What is sharp: this far from the eye, give or take `reach`. */
-  focus?: { at: number; reach: number; blur: number };
   seconds?: number;
-  /** How strongly light spreads: 1 as it is meant to be. */
-  glow?: number;
   /** How far the corners sink into the dark: 0 leaves every colour as it is. */
   edge?: number;
 }
@@ -63,13 +61,17 @@ export interface Floor {
 }
 const WAVES = 3;
 
-/** Numbers per copy in each batch. */
-export const BLOCK = 14; // x y z, w h d, r g b, filled, flat, turn, form, lay
+/**
+ * Numbers per copy in each batch. `filled`: 1 a solid, 0 nothing but an
+ * outline, -1 a ring: open on top, and its sides let the dark through.
+ * `lamp`: how much light it lays on the floor, 0 to 1, where its ink alone
+ * would not be bright enough to give any.
+ */
+export const BLOCK = 14; // x y z, w h d, r g b, filled, lamp, turn, form, lay
 export const [TILE_FORM, COLUMN_FORM, DOT_FORM] = [0, 1, 2];
 /** `facing`: 0 lies on the floor, 1 stands across the x axis, 2 across z. */
 export const CELL = 10; // x y z, half width, r g b, fill, rim, facing
 export const LINE = 12; // x y z, x y z, r g b, alpha, width, dash (below 0: it tapers off)
-export const GLOW = 8; // x y z, radius, r g b, alpha
 
 export interface Batch {
   data: Float32Array;
@@ -83,7 +85,6 @@ export const batch = (size: number, most: number): Batch => ({
 const HEAD = `${GLSL}
 uniform vec3 uHaze; // distance, reach, strength
 uniform vec3 uGround;
-uniform vec3 uFocus; // distance, reach, blur
 uniform vec4 uFloor; // y, half a cell, power, gloss
 uniform vec3 uFrom; // where the eye is
 uniform vec4 uLit; // the part of the floor that is lit: x z, x z
@@ -91,12 +92,9 @@ uniform sampler2D uLight;
 float haze(float w) {
   return uHaze.z * smoothstep(-0.35, 1.0, (w - uHaze.x) / uHaze.y);
 }
-float blurAt(float w) {
-  return clamp(abs(w - uFocus.x) / uFocus.y - .12, 0., 1.) * uFocus.z;
-}
 float lightAt(vec2 xz) {
   // Many lights together are brighter than one, but never blinding.
-  return 1. - exp(-textureLod(uLight, (xz - uLit.xy) / (uLit.zw - uLit.xy), 0.).r * 1.15);
+  return 1. - exp(-textureLod(uLight, (xz - uLit.xy) / (uLit.zw - uLit.xy), 0.).a * 1.15);
 }
 ${LIGHT_GLSL}
 // The light that prints as this very ink; an ink above one is brighter still.
@@ -108,6 +106,11 @@ vec3 asInk(vec3 ink) {
 }
 const vec3 EMBER = vec3(1., .185, .014);
 const vec3 HOT = vec3(1., .3, .055);
+// The colour of that light: of the marks that give it.
+vec3 tintAt(vec2 xz) {
+  vec4 all = textureLod(uLight, (xz - uLit.xy) / (uLit.zw - uLit.xy), 0.);
+  return mix(EMBER, all.rgb / max(all.a, 1e-4), smoothstep(0., .02, all.a));
+}
 // What the glass mirrors: a dark room with one long warm window, low on a side.
 vec3 room(vec3 d) {
   float low = exp(-pow(max(d.y - .02, 0.) * 5.5, 1.3));
@@ -122,19 +125,19 @@ layout(location=1) in vec2 ball; // the same place on a dot: out, up
 layout(location=2) in vec3 iAt;
 layout(location=3) in vec3 iSize;
 layout(location=4) in vec3 iInk;
-layout(location=5) in vec3 iLook; // filled, flat (-1: lit, without a rim), turn
+layout(location=5) in vec3 iLook; // filled, lamp, turn
 layout(location=6) in vec2 iForm; // form, lay (1: the column lies along x)
 uniform mat4 uView;
 uniform vec3 uEye;
 uniform float uMirror;
 out vec3 vPlace;
-out vec3 vOff;
 out vec3 vWorld;
 out float vFar; // on a dot: from its middle (0) to its edge (1)
 flat out vec3 vInk;
 flat out vec4 vLook; // filled, flat, form, the light it gives
 flat out vec3 vSize;
 flat out float vNear; // the light on the floor round its foot
+flat out vec4 vTurned; // cos and sin of its turn, then of its lay
 out float vW;
 void main() {
   vec2 a = abs(ring.xy);
@@ -148,97 +151,95 @@ void main() {
   mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
   float lc = cos(iForm.y * 1.5707963), ls = sin(iForm.y * 1.5707963);
   mat3 lay = mat3(lc, -ls, 0., ls, lc, 0., 0., 0., 1.);
-  // A dot is a disc that faces the eye, whatever way its block was turned.
+  // A dot is a hexagon that faces the eye, whatever way its block was turned.
   vec3 right = normalize(cross(abs(uEye.y) > 0.99 ? vec3(0., 0., 1.) : vec3(0., 1., 0.), uEye));
-  vec3 disc = ((right * ring.x + cross(uEye, right) * ring.y) * ball.x + uEye) * 0.5 * iSize.x;
-  vOff = mix(turn * lay * (vPlace * iSize), disc, round_);
-  vWorld = iAt + vOff;
-  if (uMirror < 0.) { vWorld.y = 2. * uFloor.x - vWorld.y; vOff.y = -vOff.y; }
+  vec3 disc = ((right * ring.x + cross(uEye, right) * ring.y) * ball.x * hex * 2. + uEye) * 0.5 * iSize.x;
+  vec3 off = mix(turn * lay * (vPlace * iSize), disc, round_);
+  vWorld = iAt + off;
+  if (uMirror < 0.) { vWorld.y = 2. * uFloor.x - vWorld.y; }
   vFar = ball.x;
   gl_Position = uView * vec4(vWorld, 1.);
   vW = gl_Position.w;
   vInk = iInk;
   vec3 light = linear(iInk);
-  float lit = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * iLook.x;
+  float lit = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * abs(iLook.x);
   vLook = vec4(iLook.xy, iForm.x, lit);
   vSize = iSize;
+  vTurned = vec4(c, s, lc, ls);
   vNear = uFloor.z > 0. ? lightAt(iAt.xz) * uFloor.z : 0.;
 }`;
 const BLOCK_FRAG = `${HEAD}
+${CUT_GLSL}
 in vec3 vPlace;
-in vec3 vOff;
 in vec3 vWorld;
 in float vFar;
 flat in vec3 vInk;
 flat in vec4 vLook;
 flat in vec3 vSize;
 flat in float vNear;
+flat in vec4 vTurned;
 in float vW;
 uniform vec3 uEye;
 uniform float uMirror;
 out vec4 ink;
 float px(float d) { return d / max(fwidth(d), 1e-5); }
+// How far a place on the face lies toward the lamp, as the face is turned.
+float toLamp(vec2 p, vec3 ahead, vec3 right) {
+  vec3 at = vec3(vTurned.z * p.x, -vTurned.w * p.x, p.y);
+  at = vec3(vTurned.x * at.x + vTurned.y * at.z, at.y, vTurned.x * at.z - vTurned.y * at.x);
+  return .81 * (at.y - dot(at, ahead)) - .59 * dot(at, right);
+}
 void main() {
   float round_ = clamp(vLook.z - 1., 0., 1.);
-  vec3 n = normalize(cross(dFdx(vOff), dFdy(vOff)));
   vec3 to = normalize(uFrom - vWorld);
-  if (dot(n, to) < 0.) n = -n;
-  float filled = vLook.x, lit = vLook.w;
+  float filled = max(vLook.x, 0.), known = abs(vLook.x);
   vec3 own = asInk(vInk);
 
-  // How far to the nearest hard edge of a tile or a column.
-  vec2 a = abs(vPlace.xz);
+  // Which side this is, from its place alone: a side is a few pixels wide, so
+  // what the screen makes of its slope would shake along every edge.
   bool six = vLook.z > 0.5;
-  float slant = a.x * 0.5 + a.y * 0.8660254;
-  float reach = six ? max(a.x, slant) : max(a.x, a.y);
+  float step_ = six ? 1.0471976 : 1.5707963;
+  float faces = floor(atan(vPlace.z, vPlace.x) / step_ + .5) * step_;
+  vec2 way = vec2(cos(faces), sin(faces)), across = vec2(-way.y, way.x);
   // Along the side it is on, from the middle of that side.
-  float along = six ? (a.x > slant ? a.y : abs(a.y * 0.5 - a.x * 0.8660254)) : min(a.x, a.y);
-  float corner = (six ? 0.2886751 : 0.5) - along;
-  float wide = max(min(vSize.x, vSize.z), 1e-3);
-  float wall = 0.5 - reach, cap = 0.5 - abs(vPlace.y);
-  bool top = px(cap) < px(wall);
+  float corner = (six ? .2886751 : .5) - abs(dot(vPlace.xz, across));
+  // How far to the nearest hard edge of a tile or a column.
+  float wall = .5 - dot(vPlace.xz, way), cap = .5 - abs(vPlace.y);
+  vec2 dx = dFdx(vPlace.xz), dy = dFdy(vPlace.xz);
+  float pxWall = wall / max(abs(dot(dx, way)) + abs(dot(dy, way)), 1e-5);
+  float pxCorner = corner / max(abs(dot(dx, across)) + abs(dot(dy, across)), 1e-5);
+  bool top = px(cap) < pxWall;
+  vec3 n = normalize((top ? vec3(0., sign(vPlace.y), 0.) : vec3(way.x, 0., way.y)) / max(vSize, 1e-4));
+  n = vec3(vTurned.z * n.x + vTurned.w * n.y, vTurned.z * n.y - vTurned.w * n.x, n.z);
+  n = vec3(vTurned.x * n.x + vTurned.y * n.z, n.y * uMirror, vTurned.x * n.z - vTurned.y * n.x);
+  if (dot(n, to) < 0.) n = -n;
 
-  // The polished edge between two faces tilts, and catches the light.
-  float bevel = top ? 1. - smoothstep(0., .07, wall) : 1. - smoothstep(0., .07, cap * vSize.y / wide);
-  vec3 m = top ? normalize(n + normalize(vec3(vPlace.x, 0., vPlace.z) + 1e-4) * bevel * .8)
-    : normalize(n + vec3(0., uMirror, 0.) * bevel * .8);
-  float see = clamp(dot(m, to), 0., 1.);
-  float fresnel = .035 + .965 * pow(1. - see, 5.);
-  vec3 dark = room(reflect(-to, m)) * fresnel * 1.35;
+  float fresnel = .035 + .965 * pow(1. - clamp(dot(n, to), 0., 1.), 5.);
+  vec3 dark = room(reflect(-to, n)) * fresnel;
 
-  // Smoked glass: the light sits in the head and sinks down inside it.
-  float below = max(cap, 0.) * vSize.y / wide;
-  if (vPlace.y * uMirror * uMirror < 0.) below = (0.5 - vPlace.y) * vSize.y / wide;
-  float head = exp(-below * .5), core = exp(-below * 1.5), tail = exp(-below * .16);
-  float line = 1. - smoothstep(.7, 1.8, px(corner));
-  float thick = smoothstep(2., 9., px(corner) + px(.2886751 - corner));
-  vec3 hue = mix(linear(vInk), vec3(1.), .0);
-  vec3 hot = hue + vec3(0., .115, .041);
-  vec3 side = hot * 6. * core + hue * (1.5 * head + .05 * tail) * (.4 + .9 * pow(1. - see, 3.))
-    + hue * line * mix(.35, 1., thick) * (1.8 * head + .6 * tail);
-  float r = length(vPlace.xz) * 1.8;
-  vec3 cap_ = mix(hot * 9., hue * 5., smoothstep(.1, 1., r));
-  vec3 glass = dark + (top ? cap_ : side) * lit;
-  // Dark glass keeps its own ink in its edges, so it is still seen.
-  float edges = 1. - smoothstep(1., 2., min(max(px(wall), px(cap)), max(px(wall), px(corner))));
-  glass += hue * (1. - lit) * (edges * mix(.3, 1., thick) * (.14 + .22 * vNear) + (top ? .05 : .01)) * filled;
-  // Light from the floor climbs up it.
-  float foot = max((vWorld.y - uFloor.x) * uMirror, 0.) / wide;
-  if (!top) glass += EMBER * vNear * exp(-foot * .8) * .16;
-  // Nothing but an outline where nothing is known.
-  glass = mix(uGround + hue * edges * .9, glass, filled);
+  // The site's hexagon (lib/crystal.ts): a face of glass and the walls below
+  // it, seen from where the reader stands.
+  vec3 ahead = normalize(vec3(uEye.x, 0., uEye.z) + 1e-5), right = vec3(ahead.z, 0., -ahead.x);
+  vec3 tone = top ? glass(vInk, toLamp(vPlace.xz * 2., ahead, right), toLamp(way, ahead, right), wall)
+    : cut(vInk, .16 * dot(n, ahead) - .78 * dot(n, right) + .8 * n.y * uMirror - .2);
+  float foot = max((vWorld.y - uFloor.x) * uMirror, 0.) / max(min(vSize.x, vSize.z), 1e-3);
+  // Where nothing is known there are only edges; a ring is open on top.
+  float edges = 1. - smoothstep(1., 2., min(max(pxWall, px(cap)), max(pxWall, pxCorner)));
+  vec3 cell = mix(uGround + linear(vInk) * edges * .9, asInk(tone) + dark * .5, known);
+  if (known > filled) cell = top ? mix(cell, uGround, smoothstep(.19, .21, wall)) : cell * .8;
 
   // The company mark: its own two colours, lit evenly from within.
   vec3 tile = own * mix(.42, 1.12, pow(max(dot(n, uEye), 0.), 2.)) * filled;
-  vec3 solid = six ? glass : mix(tile, glass, smoothstep(0., .5, vLook.z));
-  solid = mix(solid, own, max(vLook.y, 0.));
+  vec3 solid = six ? cell : mix(tile, cell, smoothstep(0., .5, vLook.z));
 
-  // A point of light, or a ring where nothing is known.
-  float ring = 1. - smoothstep(1.2, 2.2, px(1. - vFar));
-  vec3 dot_ = mix(uGround + own * ring, (own + vec3(0., .16, .08) * lit) * mix(1., 4.2 - 3. * vFar, lit), filled);
+  // A dot is the same, facing the eye; a hole in it where it is open.
+  vec2 lamp = vec2(-.59, .81);
+  vec3 cutFace = asInk(glass(vInk, dot(vPlace.xz, lamp) * 2., dot(way, lamp), .5 - vFar * .5));
+  vec3 bare = mix(uGround + own * (1. - smoothstep(1.2, 2.2, px(1. - vFar))), mix(uGround, cutFace, smoothstep(.56, .6, vFar)), known);
+  vec3 dot_ = mix(bare, cutFace, filled);
   vec3 light = mix(solid, dot_, round_);
-  if (uMirror < 0.) light *= exp(-foot * (six ? .1 : .16));
-  ink = expose(mix(light, uGround, haze(vW)), blurAt(vW));
+  if (uMirror < 0.) light *= exp(-foot * .12);
+  ink = expose(mix(light, uGround, haze(vW)));
 }`;
 
 const FLOOR_VERT = `${HEAD}
@@ -291,16 +292,17 @@ void main() {
   float beat = pow(.5 + .5 * sin(uSize.z * .5 + luck * 40.), 14.);
   float fresnel = .04 + .96 * pow(1. - clamp(dot(n, to), 0., 1.), 5.);
   vec3 light = room(reflect(-to, n)) * fresnel * .3;
-  light += EMBER * max(dot(n.xz, fall), 0.) * 1.6;
-  light += EMBER * (C * .01 * (.4 + 1.2 * luck) + (held * .035 + crest * .05) * (.5 + luck) + beat * .012 * (.2 + C));
-  light += mix(EMBER, HOT, clamp(L - .5, 0., 1.)) * seam * (L * L * .85 + L * .06 + .005 + held * .4 + crest * .8);
+  vec3 tint = tintAt(g);
+  light += tint * max(dot(n.xz, fall), 0.) * 1.6;
+  light += tint * C * .01 * (.4 + 1.2 * luck) + EMBER * ((held * .035 + crest * .05) * (.5 + luck) + beat * .012 * (.2 + C));
+  light += mix(tint, tint * .84 + HOT * .16, clamp(L - .5, 0., 1.)) * seam * (L * L * .85 + L * .06 + .005 + held * .4 + crest * .8);
   float gloss = clamp(.18 + fresnel * 2.4, 0., .95) * (.75 + .5 * luck) * uFloor.w;
-  vec3 seen = textureLod(uGlass, gl_FragCoord.xy / uSize.xy + n.xz * .05, 1.2 + luck * 1.6).rgb;
-  light += seen / (1.02 - min(max(seen.r, max(seen.g, seen.b)), .9)) * gloss * (1. - seam);
+  vec3 seen = textureLod(uGlass, gl_FragCoord.xy / uSize.xy + n.xz * .012, 0.).rgb;
+  light += seen / (1.02 - min(max(seen.r, max(seen.g, seen.b)), .9)) * gloss * .5 * (1. - seam);
   // It ends in the dark, never in an edge.
   float gone = smoothstep(.55, 1.7, length(g) / uHaze.y);
   light = mix(light, vec3(0.), max(gone, 1. - uFloor.z));
-  ink = expose(uGround + light, blurAt(vW));
+  ink = expose(uGround + light);
 }`;
 // The light of every mark, laid on the floor as a soft spot under it.
 const SPOT_VERT = `${HEAD}
@@ -311,22 +313,26 @@ layout(location=5) in vec3 iLook;
 uniform float uSpread;
 out vec2 vCorner;
 flat out float vPower;
+flat out vec3 vTint;
 void main() {
   vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
   vCorner = q;
   vec3 light = linear(iInk);
   float lifted = max(iAt.y - iSize.y * .5 - uFloor.x, 0.) / uSpread;
-  vPower = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * iLook.x * exp(-lifted * 2.)
+  float most = max(light.r, max(light.g, light.b));
+  vTint = light / max(most, 1e-4);
+  vPower = max(smoothstep(.62, .95, most), iLook.y) * abs(iLook.x) * exp(-lifted * 2.)
     * smoothstep(0., .02, iSize.y / uSpread);
   gl_Position = vec4((iAt.xz + q * uSpread - uLit.xy) / (uLit.zw - uLit.xy) * 2. - 1., 0., 1.);
 }`;
 const SPOT_FRAG = `${HEAD}
 in vec2 vCorner;
 flat in float vPower;
+flat in vec3 vTint;
 out vec4 ink;
 void main() {
   float far = dot(vCorner, vCorner) * 6.5;
-  ink = vec4(vPower * (exp(-far) * .5 + exp(-far * 5.2) * .35) * step(far, 6.5));
+  ink = vec4(vTint, 1.) * vPower * (exp(-far) * .5 + exp(-far * 5.2) * .35) * step(far, 6.5);
 }`;
 
 const CELL_VERT = `${HEAD}
@@ -368,7 +374,7 @@ void main() {
   float body = inside * vLook.x * (0.35 + 0.65 * reach * reach);
   float alpha = max(body, line * vLook.y) * (1. - vHaze) * seen;
   if (alpha < 0.004) discard;
-  ink = vec4(expose(vInk * (1. + vLook.x), 0.).rgb, alpha);
+  ink = vec4(expose(vInk * (1. + vLook.x)).rgb, alpha);
 }`;
 
 const LINE_VERT = `${HEAD}
@@ -398,7 +404,7 @@ void main() {
   gl_Position = at;
   vAt = vec3(corner.x * len, across, 1.) * at.w;
   vPen = vec3(iPen.x * .5, iPen.y, len);
-  vInk = vec4(expose(asInk(iInk.rgb), 0.).rgb, iInk.a);
+  vInk = vec4(expose(asInk(iInk.rgb)).rgb, iInk.a);
   vHaze = haze(at.w);
 }`;
 const LINE_FRAG = `${HEAD}
@@ -415,30 +421,6 @@ void main() {
   float one = max(length(vec2(dFdx(at.y), dFdy(at.y))), 1e-4), half_ = vPen.x * left;
   float seen = clamp((max(half_, one * .5) - abs(at.y)) / one + .5, 0., 1.) * min(1., half_ / (one * .5));
   ink = vec4(vInk.rgb, vInk.a * left * seen * (1. - vHaze));
-}`;
-
-const GLOW_VERT = `${HEAD}
-layout(location=0) in vec2 corner;
-layout(location=1) in vec4 iAt; // x y z radius
-layout(location=2) in vec4 iInk;
-uniform mat4 uView;
-uniform vec4 uSize;
-out vec2 vCorner;
-out vec4 vInk;
-void main() {
-  gl_Position = uView * vec4(iAt.xyz, 1.);
-  float near = uHaze.x / gl_Position.w;
-  gl_Position.xy += corner * iAt.w * near * 2. / uSize.xy * gl_Position.w;
-  vCorner = corner;
-  vInk = vec4(linear(iInk.rgb), iInk.a * (1. - haze(gl_Position.w)));
-}`;
-const GLOW_FRAG = `${HEAD}
-in vec2 vCorner;
-in vec4 vInk;
-out vec4 ink;
-void main() {
-  float far = 1. - min(1., length(vCorner));
-  ink = vec4(vInk.rgb * vInk.a * far * far * far * .5, 0.);
 }`;
 
 /**
@@ -481,7 +463,6 @@ export interface Scene {
   large?: Batch;
   /** Between the blocks: threads and guides. */
   threads: Batch;
-  glows: Batch;
 }
 
 export function createPainter(canvas: HTMLCanvasElement) {
@@ -501,7 +482,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
     listed: boolean;
     size: number;
   }
-  type Name = "blocks" | "large" | "cells" | "lines" | "glows";
+  type Name = "blocks" | "large" | "cells" | "lines";
   let kits: Record<Name, Kit>;
   let floor: Program;
   let spot: Program;
@@ -578,7 +559,6 @@ export function createPainter(canvas: HTMLCanvasElement) {
       blocks: solid(skin()),
       cells: kit(CELL_VERT, CELL_FRAG, quad, [2], [4, 3, 3]),
       lines: kit(LINE_VERT, LINE_FRAG, strip, [2], [3, 3, 4, 2]),
-      glows: kit(GLOW_VERT, GLOW_FRAG, quad, [2], [4, 4]),
     };
     floor = compile(gl, FLOOR_VERT, FLOOR_FRAG);
     spot = compile(gl, SPOT_VERT, SPOT_FRAG);
@@ -589,18 +569,13 @@ export function createPainter(canvas: HTMLCanvasElement) {
   };
   build();
 
-  let [wide, high, ratio, smooth] = [1, 1, 1, true];
+  let [wide, high, smooth] = [1, 1, true];
   const size = () => {
-    if (!lens.resize(canvas.width, canvas.height, ratio, smooth)) return;
+    if (!lens.resize(canvas.width, canvas.height, smooth)) return;
     const [w, h] = [canvas.width >> 1, canvas.height >> 1].map((px) =>
       Math.max(1, px),
     );
     glass = lens.plate(w, h);
-    gl.texParameteri(
-      gl.TEXTURE_2D,
-      gl.TEXTURE_MIN_FILTER,
-      gl.LINEAR_MIPMAP_LINEAR,
-    );
     lens.depth(w, h, 0);
   };
 
@@ -608,19 +583,13 @@ export function createPainter(canvas: HTMLCanvasElement) {
   let lit = [0, 0, 1, 1];
   const tell = (
     { at }: Program,
-    { view, eye, from, far, reach, haze, floor: ground_, focus }: Camera,
+    { view, eye, from, far, reach, haze, floor: ground_ }: Camera,
   ) => {
     gl.uniformMatrix4fv(at.uView, false, view);
     gl.uniform3f(at.uEye, ...eye);
     gl.uniform3f(at.uFrom, ...from);
     gl.uniform3f(at.uHaze, far, reach, haze);
     gl.uniform3f(at.uGround, ...under);
-    gl.uniform3f(
-      at.uFocus,
-      focus?.at ?? far,
-      focus?.reach ?? 1e6,
-      focus?.blur ?? 0,
-    );
     gl.uniform4f(
       at.uFloor,
       ground_?.y ?? -1e6,
@@ -715,9 +684,6 @@ export function createPainter(canvas: HTMLCanvasElement) {
       draw(blocks, scene.blocks, camera, again);
       if (scene.large) draw(large, scene.large, camera, again);
     }
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, glass.tex);
-    gl.generateMipmap(gl.TEXTURE_2D);
   };
   const lay = (camera: Camera, at: Floor) => {
     gl.useProgram(floor.program);
@@ -748,7 +714,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
   return {
     /** `fine` smooths every edge; a slow machine goes without. */
     resize(w: number, h: number, px: number, fine = true) {
-      [wide, high, ratio, smooth] = [w, h, px, fine];
+      [wide, high, smooth] = [w, h, fine];
       canvas.width = Math.round(w * px);
       canvas.height = Math.round(h * px);
     },
@@ -759,10 +725,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
         camera.floor && camera.floor.power > 0.004 ? camera.floor : null;
       gl.depthMask(true);
       if (under_) prepare(scene, camera, under_);
-      lens.open(
-        under.map((part) => part / (1 + Math.max(...under))),
-        0,
-      );
+      lens.open(under.map((part) => part / (1 + Math.max(...under))));
       gl.disable(gl.BLEND);
       draw(kits.blocks, scene.blocks, camera);
       if (scene.large) draw(kits.large, scene.large, camera);
@@ -783,14 +746,8 @@ export function createPainter(canvas: HTMLCanvasElement) {
       if (scene.cells) draw(kits.cells, scene.cells, camera);
       draw(kits.lines, scene.walls, camera);
       draw(kits.lines, scene.threads, camera);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      draw(kits.glows, scene.glows, camera);
       gl.depthMask(true);
-      lens.close({
-        glow: camera.glow,
-        seconds: camera.seconds,
-        edge: camera.edge,
-      });
+      lens.close({ seconds: camera.seconds, edge: camera.edge });
     },
     dispose() {
       canvas.removeEventListener("webglcontextlost", lost);

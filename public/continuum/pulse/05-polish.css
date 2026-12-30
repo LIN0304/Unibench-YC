@@ -91,7 +91,7 @@
   translate: var(--pj-thumb-x, 0) var(--pj-thumb-y, 0);
   border-radius: 9px;
   background: var(--accent);
-  box-shadow: 0 8px 22px -12px var(--accent);
+  box-shadow: none;
   opacity: 0;
   pointer-events: none;
 }

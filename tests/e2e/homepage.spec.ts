@@ -1,6 +1,6 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { fixtureObservations } from "../score-fixture";
+import { fixtureObservations, isOpenRelease } from "../score-fixture";
 const registryFixture = JSON.parse(
   readFileSync("data/frontier/registry.json", "utf8"),
 );
@@ -20,9 +20,11 @@ async function expectHome(page: Page): Promise<Frame> {
 }
 
 for (const width of [375, 818]) {
-  test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({ page }) => {
+  test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = await expectHome(page);
     await frame.getByRole("button", { name: "Open motion controls" }).click();
     await frame.getByRole("button", { name: "Reading view ↗" }).click();
@@ -32,7 +34,12 @@ for (const width of [375, 818]) {
         const r = hero.querySelector(selector)!.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, right: r.right };
       };
-      return { rail: rect(".frontier-rail"), providers: rect(".provider-orbit"), width: innerWidth, scrollWidth: document.documentElement.scrollWidth };
+      return {
+        rail: rect(".frontier-rail"),
+        providers: rect(".provider-orbit"),
+        width: innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
     });
     expect(layout.providers.top).toBeGreaterThanOrEqual(layout.rail.bottom);
     expect(layout.rail.right).toBeLessThanOrEqual(layout.width);
@@ -40,7 +47,7 @@ for (const width of [375, 818]) {
   });
 }
 
-test("/pulse serves the recovered Pulse experience with local assets and current evidence", async ({
+test("/pulse/studio serves the recovered Pulse experience with local assets and current evidence", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -55,7 +62,7 @@ test("/pulse serves the recovered Pulse experience with local assets and current
       remote.push(url.href);
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await expectHome(page);
   const data = await frame.locator("#snapshot-data").textContent();
   const registry = JSON.parse(
@@ -64,7 +71,9 @@ test("/pulse serves the recovered Pulse experience with local assets and current
   expect(JSON.parse(data!).observations).toHaveLength(
     fixtureObservations.length,
   );
-  expect(registry.models).toHaveLength(registryFixture.models.length);
+  expect(registry.models).toHaveLength(
+    registryFixture.models.filter(isOpenRelease).length,
+  );
   await expect(frame.locator(".side-index button")).toHaveCount(8);
   if (process.env.ATLAS_EXPECT_PRODUCTION === "1")
     await expect(page.locator('script[src*="/@vite/client"]')).toHaveCount(0);
@@ -78,7 +87,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   }, info) => {
     await page.setViewportSize({ width, height: 1080 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = await expectHome(page);
     const entry = frame.getByRole("link", { name: /^Open dashboard/ });
     await expect(entry).toBeVisible();
@@ -157,11 +166,9 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
       .first();
     await expect(back).toBeVisible();
     await back.click();
-    if (phone)
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "AI model scores you can check.",
-      );
-    else await expectHome(page);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      phone ? "AI model scores you can check." : "Watch AI get better.",
+    );
   });
 }
 
@@ -170,7 +177,7 @@ test("home and dashboard remain separate documents with native browser history",
 }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await expectHome(page);
   await frame.getByRole("link", { name: /^Open dashboard/ }).click();
   await expect(page.locator(".app-shell")).toBeVisible();
@@ -178,7 +185,9 @@ test("home and dashboard remain separate documents with native browser history",
     .getByRole("link", { name: "Back to Frontier Pulse", exact: true })
     .first()
     .click();
-  await expectHome(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Watch AI get better.",
+  );
   await page.goBack();
   await expect(page.locator(".app-shell")).toBeVisible();
   await page.goBack();

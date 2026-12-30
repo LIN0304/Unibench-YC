@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   atlas,
+  namedToday,
   benchmarks,
   byId,
   domainCounts,
@@ -106,7 +107,12 @@ describe("complete original source integrity", () => {
         expect(
           annotated[key as keyof Benchmark],
           `${original.id}.${key}`,
-        ).toEqual(value);
+        ).toEqual(
+          // The one thing that moves with time: what a company is called.
+          key === "name" || key === "family"
+            ? namedToday(String(value))
+            : value,
+        );
     }
   });
 

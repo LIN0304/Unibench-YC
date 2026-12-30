@@ -670,7 +670,7 @@
     {
       "key": "spacexai:grok-4-3",
       "name": "Grok 4.3",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": "grok-4-3",
       "ledgerId": "grok-4-3",
@@ -689,7 +689,7 @@
     {
       "key": "spacexai:grok-4-5",
       "name": "Grok 4.5",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": "grok-4-5",
       "ledgerId": "grok-4-5",
@@ -700,7 +700,7 @@
     {
       "key": "spacexai:grok-4-6",
       "name": "Grok 4.6",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": "grok-4-6",
       "ledgerId": "grok-4-6",
@@ -3949,7 +3949,7 @@
     {
       "key": "spacexai:grok-2-1212",
       "name": "Grok-2 (1212)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-2-1212",
@@ -3969,7 +3969,7 @@
     {
       "key": "spacexai:grok-2-vision-1212",
       "name": "Grok-2 Vision (1212)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-2-vision-1212",
@@ -3989,7 +3989,7 @@
     {
       "key": "spacexai:grok-3",
       "name": "Grok 3",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-3",
@@ -4008,7 +4008,7 @@
     {
       "key": "spacexai:grok-4-0709",
       "name": "Grok 4 (0709)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-4-0709",
@@ -4027,7 +4027,7 @@
     {
       "key": "spacexai:grok-4-1-fast-non-reasoning",
       "name": "Grok 4.1 Fast (non-reasoning)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-4-1-fast-reasoning",
@@ -4046,7 +4046,7 @@
     {
       "key": "spacexai:grok-4-1-fast-reasoning",
       "name": "Grok 4.1 Fast (reasoning)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-4-1-fast-reasoning",
@@ -4065,7 +4065,7 @@
     {
       "key": "spacexai:grok-4-fast-non-reasoning",
       "name": "Grok 4 Fast (non-reasoning)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-4-fast-reasoning",
@@ -4084,7 +4084,7 @@
     {
       "key": "spacexai:grok-4-fast-reasoning",
       "name": "Grok 4 Fast (reasoning)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-4-fast-reasoning",
@@ -4103,7 +4103,7 @@
     {
       "key": "spacexai:grok-code-fast-1",
       "name": "Grok Code Fast 1",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-code-fast-1",
@@ -4122,7 +4122,7 @@
     {
       "key": "spacexai:grok-imagine-image-pro",
       "name": "Grok Imagine Image Pro",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-imagine-image-pro",
@@ -4141,7 +4141,7 @@
     {
       "key": "spacexai:grok-imagine-image-quality",
       "name": "Grok Imagine Image (quality)",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-imagine-image-quality",
@@ -4160,7 +4160,7 @@
     {
       "key": "spacexai:grok-voice-2.0",
       "name": "Grok Voice 2.0",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-voice-2.0",
@@ -4180,7 +4180,7 @@
     {
       "key": "spacexai:grok-voice-transcribe-1.0",
       "name": "Grok Voice Transcribe 1.0",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "platform": "first-party-api",
       "catalogModelId": null,
       "ledgerId": "ledger:spacexai:grok-voice-transcribe-1.0",

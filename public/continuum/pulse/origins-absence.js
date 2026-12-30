@@ -679,6 +679,7 @@
   let deckScroll = 0, deckReport = null, deckPress = false, deckFocus = null;
   const rowOf = (id) => (id ? $(`:scope > .source-card[data-source="${CSS.escape(id)}"]`, deck) : null);
   if (deck) {
+    deck.setAttribute("aria-label", "Source reports");
     deck.addEventListener("scroll", () => {
       if (!deck.querySelector(":scope > .source-card:not([data-pj-row])")) deckScroll = deck.scrollLeft;
     }, { passive: true });
@@ -2551,15 +2552,25 @@
       }
       return { used, got };
     };
-    let plans = plansFor(P, innerWidth > 1100, capTop);
+    // Two rows of numbered reports; where they would run under the transport,
+    // one row across the chart's width (99-kit.css), not beside the plane.
+    panel.removeAttribute("data-pj-o-onerow");
+    const plansNow = (top) => plansFor(P, innerWidth > 1100, top).filter((plan) => plan.d !== "side" || !panel.hasAttribute("data-pj-o-onerow"));
+    let plans = plansNow(capTop);
     let { used, got } = choose(plans);
+    if (!P && innerWidth >= 1000 && got.end > floor + 0.5) {
+      panel.setAttribute("data-pj-o-onerow", "");
+      M = null;
+      plans = plansNow(capTop);
+      ({ used, got } = choose(plans));
+    }
     // Where even the caption would rest under the transport (800 x 600),
     // it looks for a place under the toggle in the chart's sky, as a key
     // beside the columns, before it is left to the scrolling stack.
     if (!P && !capTop && box(caption, panel).bottom > floor + 0.5) {
       if (placeCaptionTop(true)) {
         capTop = true;
-        plans = plansFor(P, innerWidth > 1100, true);
+        plans = plansNow(true);
         ({ used, got } = choose(plans));
       } else got = applyPlan(plans[used], base, P);
     }
@@ -2842,7 +2853,7 @@
     for (const name of ["pjOCap", "pjOCapAt"]) delete caption.dataset[name];
     if (modes) delete modes.dataset.pjOForm;
     if (baseline) delete baseline.dataset.pjOLinks;
-    for (const name of ["data-pj-o-planelink", "data-pj-o-planemeta", "data-pj-o-modes", "data-pj-o-compact", "data-pj-o-scroll", "data-pj-o-land-beside", "data-pj-o-deck-off", "data-pj-o-kicker-off", "data-pj-o-land-top", "data-pj-o-toggle-first", "data-pj-o-sparse", "data-pj-o-sideways", "data-pj-o-guides", "data-pj-o-gfill", "data-pj-o-deck-bare", "data-pj-o-land-links-off"]) origins.removeAttribute(name);
+    for (const name of ["data-pj-o-onerow", "data-pj-o-planelink", "data-pj-o-planemeta", "data-pj-o-modes", "data-pj-o-compact", "data-pj-o-scroll", "data-pj-o-land-beside", "data-pj-o-deck-off", "data-pj-o-kicker-off", "data-pj-o-land-top", "data-pj-o-toggle-first", "data-pj-o-sparse", "data-pj-o-sideways", "data-pj-o-guides", "data-pj-o-gfill", "data-pj-o-deck-bare", "data-pj-o-land-links-off"]) origins.removeAttribute(name);
     columnsOff = { kicker: false, deck: false, bare: false };
     stack.removeAttribute("data-pj-bare");
     stack.scrollTop = 0;

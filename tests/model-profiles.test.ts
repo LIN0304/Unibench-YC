@@ -26,7 +26,7 @@ describe("acquired company artwork provenance", () => {
     const assets = manifest.assets.filter(
       (asset: { sha256?: string }) => asset.sha256,
     );
-    expect(assets).toHaveLength(13);
+    expect(assets).toHaveLength(29);
     for (const asset of assets) {
       const content = readFileSync(`public/company-marks/${asset.id}.svg`);
       expect(createHash("sha256").update(content).digest("hex")).toBe(
@@ -36,9 +36,19 @@ describe("acquired company artwork provenance", () => {
       expect(content.toString()).not.toMatch(
         /<script|\bon\w+=|<foreignObject|javascript:/i,
       );
-      expect(asset.url).toMatch(
-        /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[a-f0-9]{40}\//,
-      );
+      // A commit, or one version of a package with the hash of its archive.
+      if (asset.package) {
+        expect(asset.package).toMatch(/@\d+\.\d+\.\d+$/);
+        expect(asset.packageSha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(asset.url).toMatch(/^https:\/\/registry\.npmjs\.org\//);
+      } else if (asset.pageSha256) {
+        // Or the company's own site, with the hash of the page it was on.
+        expect(asset.pageSha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(asset.url).toMatch(/^https:\/\/[a-z.]+\/$/);
+      } else
+        expect(asset.url).toMatch(
+          /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[a-f0-9]{40}\//,
+        );
     }
   });
 });

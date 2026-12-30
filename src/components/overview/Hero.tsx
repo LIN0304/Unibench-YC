@@ -10,10 +10,10 @@ import {
   snapshotThrough,
 } from "../../lib/overview";
 
-/** The ledger index's two counts, or why they are not shown (yet). */
-type LedgerLine =
+/** How many models came out since ChatGPT, or why that is not shown (yet). */
+type ReleaseLine =
   | { state: "loading" }
-  | { state: "ready"; confirmed: number; unverified: number }
+  | { state: "ready"; releases: number }
   | { state: "failed" };
 
 const en = (n: number) => n.toLocaleString("en");
@@ -36,24 +36,17 @@ export const fixturePage = Boolean(
  * The top of the Overview: what is in here, in four plain lines, the way
  * into Search everything, and the forge (or its 2D field) behind them.
  * Every number is a real count: the catalog's records, the score
- * observations and reports, the release ledger index's confirmed and
- * unverified releases, and the newest retrieval day. The release index
- * loads here alone, by dynamic import; the full ledger is never requested
- * on the Overview.
+ * observations and reports, the releases the page "Every release" counts
+ * (sinceChatGPT.ts), and the newest retrieval day. That list loads by dynamic
+ * import; the full ledger is never requested on the Overview.
  */
 export function Hero() {
-  const [ledger, setLedger] = useState<LedgerLine>({ state: "loading" });
+  const [ledger, setLedger] = useState<ReleaseLine>({ state: "loading" });
   useEffect(() => {
     let live = true;
-    import("../../lib/releases")
-      .then((m) => m.loadLedgerIndex())
-      .then((index) => {
-        if (live)
-          setLedger({
-            state: "ready",
-            confirmed: index.counts.confirmed,
-            unverified: index.counts.unverified,
-          });
+    import("../../lib/sinceChatGPT")
+      .then(({ releases }) => {
+        if (live) setLedger({ state: "ready", releases: releases.length });
       })
       .catch(() => live && setLedger({ state: "failed" }));
     return () => {
@@ -65,7 +58,7 @@ export function Hero() {
     `${en(benchmarks.length)} AI tests on record`,
     `${en(scoreObservations.length)} scores from ${en(scoreSources.length)} reports`,
     ledger.state === "ready"
-      ? `${en(ledger.confirmed)} model releases confirmed, ${en(ledger.unverified)} not yet`
+      ? `${en(ledger.releases)} models came out since ChatGPT`
       : ledger.state === "failed"
         ? "Model releases could not be read"
         : "Counting model releases",

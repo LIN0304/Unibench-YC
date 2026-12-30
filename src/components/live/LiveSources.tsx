@@ -28,6 +28,7 @@ import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { DIRECTORY_ROWS, useFlip } from "../../lib/flip";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
 import { useSlidingIndicator } from "../../lib/motion";
+import { isHeld } from "../../lib/publicModels";
 import { identityName } from "../../lib/modelCardData";
 import { formatDay } from "../../lib/modelCardLayout";
 import {
@@ -57,6 +58,7 @@ import { RateLadder } from "./RateLadder";
 import { AsOf, SourceHealth } from "./SourceHealth";
 import "./live.css";
 import sourceRegistry from "../../../data/live/source-registry.json";
+import { makerWords } from "../../lib/makerNames";
 
 const fixedSourceById = new Map(
   sourceRegistry.sources.map((source) => [source.id, source]),
@@ -66,9 +68,13 @@ const snapshots = import.meta.glob("../../../data/pricing/models.json", {
   eager: true,
   import: "default",
 });
-const initialPricing = Object.values(snapshots)[0] as
-  | PricingSnapshot
-  | undefined;
+/** Without the models nobody outside can use (publicModels.ts). */
+const openOnly = (snapshot: PricingSnapshot): PricingSnapshot => ({
+  ...snapshot,
+  models: snapshot.models.filter((m) => !isHeld(m.modelId, m.modelName)),
+});
+const pricingFile = Object.values(snapshots)[0] as PricingSnapshot | undefined;
+const initialPricing = pricingFile && openOnly(pricingFile);
 const scopeNames: Record<string, string> = {
   all: "All registered sources",
   price: "API pricing",
@@ -660,7 +666,7 @@ export function LiveSources() {
         const key = pricingKey(result[2].value);
         if (key !== keys.current.pricing) {
           keys.current.pricing = key;
-          setPricing(result[2].value);
+          setPricing(result[2].value && openOnly(result[2].value));
         }
       }
     },
@@ -850,7 +856,7 @@ export function LiveSources() {
             (priceAvailability === "rates"
               ? entry.priceStatus === "verified"
               : entry.priceStatus !== "verified")) &&
-          `${entry.modelName} ${entry.provider}`
+          `${entry.modelName} ${makerWords(entry.provider)}`
             .toLowerCase()
             .includes(priceQuery.trim().toLowerCase()),
       ),

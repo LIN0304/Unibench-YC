@@ -5,17 +5,10 @@
  * cuts. The picture follows the scroll on a spring, and rests when nothing
  * moves.
  */
+import { markUrl } from "../components/CompanyMark";
 import { LOCK, inkRgb01 } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
-import {
-  BLOCK,
-  GLOW,
-  LINE,
-  TILE_FORM,
-  batch,
-  createPainter,
-  lookFrom,
-} from "../space/gl";
+import { BLOCK, LINE, batch, createPainter, lookFrom } from "../space/gl";
 import type { Camera, Scene } from "../space/gl";
 import { pacer } from "../space/pace";
 import { OVER, createWriter, wide } from "../space/words";
@@ -46,6 +39,7 @@ import {
 import type { Ink, Look, Plan, Stand } from "./blocks";
 
 const CREAM = inkRgb01(LOCK);
+type Pair = [number, number];
 const n = models.length;
 /** How long a followed link flies into the picture before its page opens. */
 export const WARP_MS = 420;
@@ -60,12 +54,12 @@ const SWAY_MS = 20_000;
 const FOLLOW = 0.15;
 
 /**
- * The words leave early in the travel between two scenes and come late. They
- * are gone by a fifth of the way, where their scene stops holding still and
- * the scroll would carry them over the picture.
+ * One scene's words leave, and the next one's come in the same place, while
+ * both hold still (front.css). The two never lie over each other, and the
+ * reader is never left without either.
  */
 export const seenAt = (off: number) =>
-  1 - smooth(clamp(off > 0 ? (off - 0.07) / 0.13 : (-off - 0.14) / 0.28));
+  1 - smooth(clamp(off > 0 ? (off - 0.14) / 0.3 : (-off - 0.24) / 0.3));
 const travel = (part: number) => {
   const t = clamp((part - 0.12) / 0.76);
   // Slow at both ends and flat in between: no moment where it lurches.
@@ -101,7 +95,6 @@ export function createStage(
     blocks: batch(BLOCK, n),
     large: batch(BLOCK, 8),
     threads: batch(LINE, n + 32),
-    glows: batch(GLOW, 1),
   };
 
   let plan: Plan | null = null;
@@ -187,12 +180,13 @@ export function createStage(
     });
     const tall = px() * (1.2 + OVER) + 4;
     // Up to the words above the picture.
-    const ceiling = view.y - 40;
+    const low = plan!.phone || plan!.size.h < 500;
+    const ceiling = view.y - (low ? 40 : 28);
     // Where each name could hang: in the middle over its column or to a side,
     // as low as the columns under it allow.
     const spots = (i: number) => {
       const { x, y: top } = tops[i];
-      const w = wide(models[i].name, px());
+      const w = wide(models[i].name, px()) + (markOf(i) ? px() * 1.6 : 0);
       return [-0.5, -0.1, -0.9].flatMap((shift) => {
         const left = x + shift * w;
         const [from, to] = [left - 2, left + w + 2];
@@ -225,6 +219,15 @@ export function createStage(
           z >= y)
       );
     };
+    /** Off the page's own words, with room between. */
+    const free = ({ from, to, top, lift }: Spot) =>
+      plan!.words.every(
+        ({ x, y, w, h }) =>
+          from >= x + w + 14 ||
+          to <= x - 14 ||
+          top - lift - tall / 2 >= y + h + 8 ||
+          top - lift + tall / 2 <= y - 8,
+      );
     /** Every name of the list in its place, the lines as short as can be. */
     const place = (list: number[]) => {
       let least = Infinity;
@@ -242,7 +245,7 @@ export function createStage(
             lift += 4
           ) {
             const here = { ...spot, lift };
-            if (!done.every((one) => clear(one, here))) continue;
+            if (!free(here) || !done.every((one) => clear(one, here))) continue;
             next([...done, here], length + lift);
             break;
           }
@@ -262,6 +265,8 @@ export function createStage(
       if (kept.length === most) return;
     }
   };
+  /** Its maker's drawing, where there is one. */
+  const markOf = (i: number) => markUrl(models[i].maker);
   /** Names are a little larger where there is room for it. */
   const px = () => (plan!.phone ? 12 : 13);
 
@@ -349,14 +354,8 @@ export function createStage(
     };
     camera = cameraOf(look, lerp(a.haze, b.haze, t));
     camera.seconds = still ? 0 : (time % 1e6) / 1000;
-    camera.focus = {
-      at: camera.far,
-      reach: lerp(a.focus.reach, b.focus.reach, t),
-      blur: lerp(a.focus.blur, b.focus.blur, t),
-    };
-    // No tile of the company mark is darker than another.
-    const own = lerp(a.tiles ? 1 : 0, b.tiles ? 1 : 0, t);
-    camera.edge = 0.9 * (1 - own);
+    // No plate of the company mark is darker than its light makes it.
+    camera.edge = 0.9 * lerp(...([a, b].map((s) => s.form[0]) as Pair), t);
     const { project } = camera;
 
     // The light under the pointer, and the rings that run over the floor.
@@ -393,9 +392,7 @@ export function createStage(
     if (swap >= 1) before = null;
     const { blocks, threads, walls } = scene;
     blocks.count = threads.count = walls.count = scene.large!.count = 0;
-    const { tiles } = b;
     const flying = a.form[0] !== b.form[0];
-    const closed = Boolean(tiles) && (from === next || t >= 1);
     for (let i = 0; i < n; i += 1) {
       const k = i * 3;
       // The one the third scene is about keeps step with the camera.
@@ -440,12 +437,11 @@ export function createStage(
       now.at.set(at, k);
       now.size.set(sides, k);
       now.pick[i] = toward(now.pick[i], i === hover ? 1 : 0, 14);
-      if (sides[0] < 0.02 || sides[1] < 0.02 || closed) continue;
+      if (sides[0] < 0.02 || sides[1] < 0.02) continue;
       const pick = now.pick[i];
       const inkAt = (s: Stand) => [...s.ink.subarray(k, k + 3)] as Ink;
-      let ink = mix(mix(inkAt(a), inkAt(b), share), CREAM, pick);
+      const ink = mix(mix(inkAt(a), inkAt(b), share), CREAM, pick);
       if (flying) {
-        ink = mix(ink, EMBER, round * 0.8);
         // A spark leaves a little of its way behind it.
         const was = Math.max(0, own - 0.07);
         const from = [0, 1, 2].map(
@@ -457,7 +453,7 @@ export function createStage(
           "threads",
           at,
           from,
-          EMBER,
+          ink,
           round * 0.8,
           sides[0] * look.zoom * 0.7,
           -1,
@@ -473,7 +469,7 @@ export function createStage(
           ...sides,
           ...ink,
           Math.max(lerp(a.filled[i], b.filled[i], share), round),
-          0,
+          lerp(a.lit[i], b.lit[i], share),
           0,
           form,
           0,
@@ -482,15 +478,6 @@ export function createStage(
       );
       to.count += 1;
     }
-
-    if (closed)
-      for (const { at, side, ink } of tiles!) {
-        blocks.data.set(
-          [...at, side, side, 0.9, ...ink, 1, -1, 0, TILE_FORM, 0],
-          blocks.count * BLOCK,
-        );
-        blocks.count += 1;
-      }
 
     /* What the floor says, and who stands on it. */
     const all: Word[] = [];
@@ -536,7 +523,7 @@ export function createStage(
         0,
         front,
       );
-      say("new", "Last 3 months", middle, {
+      say("new", "Last 60 days", middle, {
         y: middle.y + 14,
         tone: "title",
         alpha: word(one) * risen,
@@ -582,7 +569,10 @@ export function createStage(
       for (const [k, i] of pair.entries()) {
         const p = project(...([old, new_][k] as Ink));
         say(`pair:${i}`, models[i].name, p, {
+          mark: markOf(i),
           y: p.y - 40,
+          // On a phone they stand close: each keeps to its own side.
+          shift: plan.phone ? [-0.22, -0.78][k] : -0.5,
           over: dollars(models[i].price!),
           tone: "name",
           px: px(),
@@ -612,6 +602,7 @@ export function createStage(
           1,
         );
         say(`lead:${i}`, models[i].name, p, {
+          mark: markOf(i),
           y: p.y - lift,
           over: percent(models[i].scores[test]!),
           shift,
@@ -640,6 +631,7 @@ export function createStage(
         `${model.name}${nearest === 1 && model.price ? `, ${dollars(model.price)}` : ""}`,
         p,
         {
+          mark: markOf(hover),
           y: p.y - 30,
           over: score === null ? "No score" : percent(score),
           tone: "pick",

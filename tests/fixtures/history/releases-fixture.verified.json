@@ -65,7 +65,7 @@
    "_fixture": "confirmed day, in UniBench"
   },
   {
-   "provider": "SpaceXAI",
+   "provider": "SpaceXSI",
    "model": "Grok 4.5",
    "family": "Grok 4.5",
    "apiIds": [],
@@ -73,7 +73,7 @@
    "date": "2026-07-16",
    "precision": "day",
    "sourceUrl": "https://x.ai/news",
-   "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+   "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
    "evidence": "Introducing Grok 4.5 | Grok 4.5 is SpaceXAI's smartest model built for coding, agentic tasks, and knowledge work. | Jul 16, 2026",
    "sourceType": "primary",
    "inUniBench": true,
@@ -370,7 +370,7 @@
    "date": "2023-11-03",
    "precision": "day",
    "sourceUrl": "https://x.ai/news",
-   "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+   "sourceTitle": "SpaceXSI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
    "evidence": "Announcing Grok | Grok is an AI modeled after the Hitchhiker's Guide to the Galaxy. ... | Nov 3, 2023",
    "sourceType": "primary",
    "inUniBench": false,
@@ -895,7 +895,7 @@
    "_fixture": "corrected bare date"
   },
   {
-   "provider": "SpaceXAI",
+   "provider": "SpaceXSI",
    "apiId": "grok-voice-2.0",
    "model": "Grok Voice 2.0",
    "providerState": "Deprecated",

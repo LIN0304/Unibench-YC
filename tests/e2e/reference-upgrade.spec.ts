@@ -10,6 +10,7 @@ import {
   targets,
   textFloor,
 } from "./helpers/audit";
+import { railButton } from "./helpers/rail";
 
 // Ontology, Sources and Evidence: every count derived from the snapshot, a
 // field of one cell per catalog record, one evidence chain that prints each
@@ -60,7 +61,19 @@ async function open(
     await page.evaluate(
       () => (document.documentElement.dataset.theme = "light"),
     );
+  if (view === "evidence") await unfold(page);
   return errors;
+}
+
+/** Evidence keeps its long words folded under its pictures: opens them all. */
+async function unfold(page: Page) {
+  const folds = page.locator(".evidence-workspace > details");
+  await expect(folds).toHaveCount(4);
+  for (const fold of await folds.all()) {
+    await expect(fold).not.toHaveAttribute("open", "");
+    await fold.locator(":scope > summary").click();
+    await expect(fold).toHaveAttribute("open", "");
+  }
 }
 
 /** Asks the page's own modules (served by Vite), so expectations are derived. */
@@ -206,13 +219,11 @@ test("the evidence field draws one cell per record in four labelled groups that 
     // Figures are set at figure size, digits included (never a 12px digit
     // inside a large box).
     const sizes = await page
-      .locator(
-        ".ev-status-total [aria-hidden], .ev-status-count:not([data-words]) [aria-hidden]",
-      )
+      .locator(".ev-status-total [aria-hidden], .ev-status-count [aria-hidden]")
       .evaluateAll((els) =>
         els.map((el) => parseFloat(getComputedStyle(el).fontSize)),
       );
-    expect(sizes).toHaveLength(4);
+    expect(sizes).toHaveLength(5);
     // --type-figure is at least 2rem.
     const rem = await page.evaluate(() =>
       parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -224,48 +235,35 @@ test("the evidence field draws one cell per record in four labelled groups that 
     for (const size of sizes.slice(1))
       expect(sizes[0]).toBeGreaterThanOrEqual(size);
     if (width >= 1024) expect(sizes[0]).toBeGreaterThan(sizes[1] * 1.2);
-    // The rule is seen on both sides of the numeral: it bleeds through the
-    // cover's padding to its borders, and the plate interrupts it.
+    // The rule is as wide as the fold the figure stands in, no wider.
     const rule = await page.evaluate(() => {
       const frame = document.querySelector(".ev-status-frame")!;
       const line = getComputedStyle(frame, "::before");
       const box = frame.getBoundingClientRect();
-      const cover = document.querySelector(".ref-cover")!;
-      const coverBox = cover.getBoundingClientRect();
-      const border = parseFloat(getComputedStyle(cover).borderLeftWidth);
-      const plate = document
-        .querySelector(".ev-status-total")!
-        .getBoundingClientRect();
+      const fold = frame.closest("details")!.getBoundingClientRect();
       return {
-        left: box.left + parseFloat(line.left),
-        right: box.right - parseFloat(line.right),
-        coverLeft: coverBox.left + border,
-        coverRight: coverBox.right - border,
-        plateLeft: plate.left,
+        left: box.left + parseFloat(line.left) - fold.left,
+        right: box.right - parseFloat(line.right) - fold.right,
         height: parseFloat(line.height),
       };
     });
     expect(rule.height).toBe(1);
-    expect(Math.abs(rule.left - rule.coverLeft)).toBeLessThanOrEqual(1);
-    expect(Math.abs(rule.right - rule.coverRight)).toBeLessThanOrEqual(1);
-    expect(rule.plateLeft - rule.left).toBeGreaterThanOrEqual(8);
+    expect(Math.abs(rule.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(rule.right)).toBeLessThanOrEqual(1);
     expect(cross.text).toContain(
       "catalog records by evidence status · a record is counted once",
     );
 
-    // B5: the cells stand on the cover's bottom border.
-    const baseline = await page.evaluate(() => {
-      const cover = document.querySelector(".ref-cover")!;
-      const box = cover.getBoundingClientRect();
-      const border = parseFloat(getComputedStyle(cover).borderBottomWidth);
-      const lowest = Math.max(
-        ...[...document.querySelectorAll(".ev-status-cells > i")].map(
-          (cell) => cell.getBoundingClientRect().bottom,
-        ),
+    // The cells keep clear of the fold's lower edge.
+    const room = await page.evaluate(() => {
+      const cells = [...document.querySelectorAll(".ev-status-cells > i")];
+      const fold = cells[0].closest("details")!.getBoundingClientRect();
+      return (
+        fold.bottom -
+        Math.max(...cells.map((cell) => cell.getBoundingClientRect().bottom))
       );
-      return { inner: box.bottom - border, lowest };
     });
-    expect(Math.abs(baseline.lowest - baseline.inner)).toBeLessThanOrEqual(1);
+    expect(room).toBeGreaterThanOrEqual(16);
 
     // The table lists the four counts.
     await page.getByText("Show as table").click();
@@ -324,7 +322,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
   }
 });
 
-test("report-only records are hatched and small counts are written in words", async ({
+test("report-only records are hatched and every count is a numeral", async ({
   page,
 }) => {
   // Several widths and both themes on a busy machine.
@@ -365,17 +363,14 @@ test("report-only records are hatched and small counts are written in words", as
     page.locator(".ev-status-legend .ev-status-swatch[data-report-only]"),
   ).toHaveCount(1);
 
-  // Counts from ten are numerals; under ten, words.
+  // One row of numbers: every count is a numeral.
   const heads = await page.locator(".ev-status-group").evaluateAll((nodes) =>
     nodes.map((node) => ({
       count: Number(node.getAttribute("data-count")),
       text: node.querySelector(".ev-status-count")!.textContent,
     })),
   );
-  for (const head of heads)
-    if (head.count < 10) expect(head.text).not.toMatch(/\d/);
-    else expect(head.text).toContain(String(head.count));
-  expect(heads.find((head) => head.count === 6)?.text).toBe("six");
+  for (const head of heads) expect(head.text).toContain(String(head.count));
   await expect(
     page.locator(".ev-chain-note").filter({ hasText: "crosswalk rows" }),
   ).toContainText("Two reports have no crosswalk rows");
@@ -1121,6 +1116,8 @@ test("the discovery partition accounts for all 527 records on a scale that conta
   // Arrival with motion on: the bar grows from zero, and its in-place
   // labels show only once it has reached them.
   await open(page, "ontology", { still: false });
+  // Its page is under another topic of the menu, which is opened first.
+  await railButton(page, "Sources");
   await page.waitForTimeout(1500);
   const arrival = await sampleFrames(
     page,
@@ -1311,7 +1308,7 @@ test("reference views use amber only for place, selection and focus", async ({
           ? page.locator(".ontology-children button").first()
           : view === "sources"
             ? page.locator(".source-card a").first()
-            : page.locator(".limitation summary").first();
+            : page.locator(".evidence-workspace > details > summary").first();
       await hoverTarget.hover();
       await page.waitForTimeout(200);
       expect(

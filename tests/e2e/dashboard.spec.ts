@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { menuButton, railButton } from "./helpers/rail";
 
 async function openAtlas(page: Page, query = "?view=explore") {
   const runtimeErrors: string[] = [];
@@ -17,16 +18,14 @@ async function chooseView(page: Page, name: string) {
     });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await page
-      .getByRole("navigation", { name: "Mobile workspaces", exact: true })
-      .getByRole("button", { name, exact: true })
-      .click();
+    const menu = page.getByRole("navigation", {
+      name: "Mobile workspaces",
+      exact: true,
+    });
+    await (await menuButton(menu, name)).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   } else {
-    await page
-      .getByRole("navigation", { name: "Workspace navigation", exact: true })
-      .getByRole("button", { name, exact: true })
-      .click();
+    await (await railButton(page, name)).click();
   }
 }
 
@@ -440,14 +439,15 @@ test("source and evidence views preserve catalog provenance", async ({
   await expect(page.locator(".evidence-workspace")).toContainText(
     "separate collection of primary publisher reports",
   );
-  await expect(page.locator(".limitation").first()).toBeVisible();
-  const limitationSummaries = await page
-    .locator(".limitation summary")
-    .allTextContents();
-  expect(limitationSummaries.join(" ")).toContain("Claude Fable/Mythos 5.1");
-  expect(limitationSummaries.join(" ")).toContain("Gemini 3.8");
-  await page.locator(".limitation summary").first().click();
-  await expect(page.locator(".limitation").first()).toHaveAttribute("open", "");
+  // Folded until they are asked for, and then word for word.
+  const limits = page
+    .locator(".evidence-workspace > details")
+    .filter({ hasText: "word for word" });
+  await expect(limits).not.toHaveAttribute("open", "");
+  await limits.locator("summary").click();
+  await expect(limits.locator("li")).toHaveCount(12);
+  await expect(limits).toContainText("Claude Fable/Mythos 5.1");
+  await expect(limits).toContainText("Gemini 3.8");
 });
 
 test("evidence and source filters retain exact catalog counts through pagination and sorting", async ({

@@ -136,7 +136,7 @@ test("comparison typography remains readable for multiple selected benchmarks", 
   }
 });
 
-test("SVG labels retain a readable physical size and mobile tables scroll internally", async ({
+test("SVG labels retain a readable physical size and a phone holds the whole table", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 1000 });
@@ -155,22 +155,20 @@ test("SVG labels retain a readable physical size and mobile tables scroll intern
     );
   expect(labels.length).toBeGreaterThan(10);
   expect(Math.min(...labels)).toBeGreaterThanOrEqual(12);
+  // Nothing of the table waits past the edge: no row is dragged sideways.
   const scroll = await page.locator(".table-scroll").evaluate((element) => ({
     scroll: element.scrollWidth,
     client: element.clientWidth,
-    overflow: getComputedStyle(element).overflowX,
   }));
-  expect(scroll.scroll).toBeGreaterThan(scroll.client);
-  expect(scroll.overflow).toBe("auto");
-  await page.locator(".table-scroll").evaluate((element) => {
-    element.scrollLeft = element.scrollWidth;
+  expect(scroll.scroll).toBeLessThanOrEqual(scroll.client);
+  const inspect = page.getByRole("button", {
+    name: "Inspect details for Humanity's Last Exam — Full",
+    exact: true,
   });
-  await expect(
-    page.getByRole("button", {
-      name: "Inspect details for Humanity's Last Exam — Full",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(inspect).toBeVisible();
+  const box = (await inspect.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
 });
 
 test("larger typography does not disable reduced-motion preferences or search", async ({

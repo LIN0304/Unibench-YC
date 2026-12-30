@@ -8,7 +8,7 @@ const PHONE = { width: 393, height: 683 };
 
 async function open(
   page: Page,
-  path: "/pulse" | "/dashboard?view=continuum",
+  path: "/pulse/studio" | "/dashboard?view=continuum",
   size: { width: number; height: number },
   motion: "reduce" | "no-preference" = "reduce",
 ) {
@@ -26,7 +26,7 @@ async function chapter(frame: Frame, act: number) {
   await expect(frame.locator("body")).toHaveAttribute("data-act", String(act));
 }
 
-for (const path of ["/pulse", "/dashboard?view=continuum"] as const)
+for (const path of ["/pulse/studio", "/dashboard?view=continuum"] as const)
   for (const [size, margin] of [
     [PHONE, 20],
     [{ width: 320, height: 640 }, 16],
@@ -104,9 +104,8 @@ test("Scenario states its cutoff once and writes out its sum", async ({
     "12 items × 2 models + 12 checks = 36 calls. Each item can be retried once, so 72 at most.",
   );
   await expect(panel.locator(".policy-stat:nth-child(2) b")).toHaveText("36");
-  const cream = () =>
-    pressed.evaluate((b) => getComputedStyle(b).backgroundColor);
-  expect(await cream()).not.toBe("rgb(250, 247, 244)");
+  // The level in force is the raised one of the three.
+  await expect(pressed).toHaveCSS("background-color", "rgb(52, 43, 36)");
 
   // A preset is a level of care: what the reader typed stays as it was.
   const items = panel.locator('input[data-policy="items"]');
@@ -117,7 +116,8 @@ test("Scenario states its cutoff once and writes out its sum", async ({
   await expect(items).toHaveValue("13");
   await expect(panel.locator('input[data-policy="usd"]')).toHaveValue("0.5");
   await expect(pressed).toHaveText("Redundant");
-  await expect.poll(cream).toBe("rgb(250, 247, 244)");
+  await expect(pressed).toHaveCount(1);
+  await expect(pressed).toHaveCSS("background-color", "rgb(52, 43, 36)");
   // The plan asks for more models than pass: the sum says which it used.
   await expect(panel.locator(".pj-sc-mix")).toContainText("3 models per item");
   await expect(panel.locator(".pj-sc-flow-note")).toContainText(

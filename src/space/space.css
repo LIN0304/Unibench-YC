@@ -3,6 +3,8 @@
  * reader walks. Ember marks data, white marks the reader's own choice.
  */
 .space {
+  --camp-closed: #f26a1b;
+  --camp-open: #1fa9cf;
   color: var(--text);
   font: 400 15px/1.45 var(--font-prose);
 }
@@ -13,7 +15,7 @@
 .space :is(ul, ol) {
   list-style: none;
 }
-.space button {
+:where(.space) button {
   padding: 0;
   border: 0;
   background: none;
@@ -53,24 +55,24 @@
   padding: 0 34px 0 18px;
   border: 0;
   border-radius: var(--round);
+  corner-shape: round;
   appearance: none;
   background: var(--fill) var(--chevron) right 16px center no-repeat;
   color: var(--text-strong);
   font: 400 14px/1.2 var(--font-prose);
   text-overflow: ellipsis;
 }
-.space-scroll {
-  height: calc(var(--story-high) * (1 + var(--steps)));
-}
-.space-stage {
-  position: sticky;
-  top: var(--story-top);
+/* A room fills one screen; the page scrolls on under it. */
+.space-hall {
+  position: relative;
   height: var(--story-high);
   overflow: clip;
 }
 .space-picture {
   position: absolute;
   inset: 0;
+  outline: none;
+  /* A finger that starts sideways turns it, one that starts down scrolls. */
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -95,10 +97,6 @@
   color: var(--muted);
 }
 
-.space[data-failed] :is(.space-words .space-link, .space-dots) {
-  display: none;
-}
-
 /* ---- Names in the room --------------------------------------------------- */
 .space-names {
   position: absolute;
@@ -119,8 +117,44 @@
 .space-names [data-tone="title"] {
   color: var(--text);
 }
-.space-names [data-tone="tall"] {
-  writing-mode: vertical-rl;
+/* A camp's name lies in its own street, before its companies. */
+.space-names :is([data-tone="closed"], [data-tone="open"]) {
+  color: var(--text-strong);
+  font-weight: 640;
+}
+.space-names :is([data-tone="closed"], [data-tone="open"])::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 11px;
+  margin-right: 6px;
+  background: var(--camp-closed);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  vertical-align: -1px;
+}
+.space-names [data-tone="open"]::before {
+  background: var(--camp-open);
+}
+.space-names i {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.4em;
+  background: currentColor;
+  mask: var(--mark-url) center / contain no-repeat;
+  corner-shape: round;
+  vertical-align: -0.22em;
+}
+/* On its stone: dark on the lit face. */
+.space-names [data-tone="mark"] {
+  color: #140700;
+  line-height: 1;
+}
+.space-names [data-tone="mark"] i {
+  display: block;
+  width: 1em;
+  height: 1em;
+  margin: 0;
 }
 .space-names [data-tone="name"] {
   color: var(--text-strong);
@@ -146,10 +180,9 @@
   /* As wide as the card, which stands in the same column. */
   width: clamp(372px, 34.5vw, 540px);
   padding: clamp(24px, 6svh, 60px) 0 0 max(36px, 4.5vw);
-  opacity: var(--seen);
   pointer-events: none;
 }
-.space-words[data-on] :is(button, select) {
+.space-words :is(button, select) {
   pointer-events: auto;
 }
 .space-words :is(h1, h2) {
@@ -185,23 +218,14 @@
   min-height: 44px;
   color: var(--text-strong);
 }
-.space-words .space-link {
-  margin-top: 10px;
-}
 .space .space-link.primary {
   min-height: 48px;
   padding: 0 24px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--ember);
-  box-shadow: 0 10px 40px -12px rgba(255, 122, 26, 0.55);
   color: var(--on-accent);
   font-weight: 560;
-  transition:
-    background-color 160ms ease-out,
-    transform 160ms var(--out);
-}
-.space .space-link.primary:active {
-  transform: scale(0.97);
 }
 .space-axes {
   display: grid;
@@ -226,6 +250,7 @@
   gap: 2px;
   padding: 4px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .space-axes [role="group"] {
@@ -236,6 +261,7 @@
   min-height: 34px;
   padding: 0 15px;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
   font: 400 14px/1 var(--font-prose);
   white-space: nowrap;
@@ -247,45 +273,6 @@
   background: var(--text-strong);
   color: var(--lock-ink);
   font-weight: 560;
-}
-
-.space-leaders {
-  max-width: 400px;
-  margin-top: 18px !important;
-  font-size: 14px;
-}
-.space-leaders li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  border-top: 1px solid var(--rule-lo);
-}
-.space-leaders li > span {
-  flex: 0 0 112px;
-  white-space: nowrap;
-  color: var(--muted);
-}
-.space .space-leaders button {
-  overflow: hidden;
-  min-height: 30px;
-  color: var(--text-strong);
-  font-size: 14px !important;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.space .space-leaders button[aria-pressed="true"] {
-  color: var(--lock);
-}
-.space-leaders em {
-  color: var(--muted);
-  font-style: normal;
-  white-space: nowrap;
-}
-.space-leaders strong {
-  margin-left: auto;
-  color: var(--text-strong);
-  font: 560 14px/1 var(--font-prose);
 }
 
 /* ---- One model ------------------------------------------------------------ */
@@ -303,7 +290,6 @@
   box-shadow:
     inset 0 0 0 1px var(--rule-lo),
     0 24px 60px -20px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(22px) saturate(1.3);
   font-size: 14px;
 }
 /* The text scrolls; the name and the way out stay. */
@@ -323,7 +309,15 @@
   font: 540 20px/1.25 var(--font-prose);
   letter-spacing: -0.035em;
 }
-.space .space-card header button {
+.space-card header h3 {
+  margin-right: auto;
+}
+.space .space-card header .cs-button {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.space .space-card header button:last-child {
   display: grid;
   flex: none;
   place-items: center;
@@ -368,163 +362,99 @@
   color: var(--muted);
 }
 
-/* ---- Stops ---------------------------------------------------------------- */
-.space-dots {
+/* ---- Ways of turning it --------------------------------------------------- */
+.space .space-turns {
   position: absolute;
-  top: 50%;
-  right: 6px;
-  display: grid;
-  translate: 0 -50%;
+  z-index: 1;
+  right: max(24px, 3vw);
+  bottom: 84px;
+  padding: 3px;
 }
-.space .space-dots button {
+.space .space-hall[data-room="all"] .space-turns {
+  bottom: 18px;
+}
+.space .space-turns button {
   display: grid;
+  flex: none;
+  grid-auto-flow: column;
+  gap: 7px;
   place-items: center;
-  width: 28px;
-  height: 26px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  color: var(--text-strong);
 }
-.space-dots button::before {
-  content: "";
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--text-strong);
-  opacity: 0.3;
-  transform: scaleX(0.5);
-  transform-origin: 100% 50%;
-  transition:
-    transform 320ms var(--out),
-    opacity 200ms ease-out;
+.space .space-turns .space-home {
+  min-width: 124px;
+  color: var(--muted);
 }
-.space-dots button:hover::before {
-  opacity: 0.8;
-}
-.space-dots button[aria-current]::before {
-  background: var(--ember);
-  opacity: 1;
-  transform: none;
+.space .space-turns .space-home[data-turned] {
+  color: var(--text-strong);
 }
 
-/* ---- The time control ----------------------------------------------------- */
+/* ---- The bar under it ------------------------------------------------------ */
 .space-bar {
   position: absolute;
-  inset: auto max(36px, 4.5vw) 14px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 236px;
-  gap: 10px 28px;
-  align-items: start;
-}
-.space-key {
+  inset: auto max(36px, 4.5vw) 18px;
   display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 0 20px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 18px;
+  gap: 10px 12px;
+  align-items: center;
 }
-.space-key li::before {
+.space-camps button small {
+  margin-left: 3px;
+  color: inherit;
+  font-size: 0.93em;
+  opacity: 0.72;
+}
+.space button[data-camp]::before {
   content: "";
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 12px;
   margin-right: 7px;
-  border-radius: 50%;
-  background: var(--ember);
+  background: var(--ink, var(--camp-closed));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  vertical-align: -1px;
 }
-.space-key [data-mark="old"]::before {
-  background: #713d17;
+.space button[data-camp="open"] {
+  --ink: var(--camp-open);
 }
-.space-key [data-mark="open"]::before {
-  border: 1.5px solid var(--ember);
-  background: none;
+.space .space-camps button {
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+.space-bar .camp-key {
+  margin-right: auto;
+}
+.space-follow {
+  flex: 0 1 236px;
+  min-width: 0;
 }
 .space-follow select {
   width: 100%;
 }
-.space-track {
-  position: relative;
-  height: 40px;
-  border-bottom: 1px solid var(--rule-lo);
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.space-track:active {
-  cursor: grabbing;
-}
-/* Releases of one stretch of time, in cells one on top of the other. */
-.space-track > i {
-  position: absolute;
-  bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: rgba(255, 246, 238, 0.2);
-  pointer-events: none;
-  transition: background-color 220ms var(--out);
-}
-.space-track > i[data-in] {
-  background: var(--ember);
-}
-.space-window {
-  position: absolute;
-  inset-block: 0;
-  border-radius: 8px 8px 0 0;
-  background: var(--fill);
-  pointer-events: none;
-}
-.space-edge {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: -1px;
-  width: 36px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-/* The grips stand outside the range, so two close edges stay apart. */
-.space-edge[data-part="from"] {
-  translate: -100%;
-}
-.space-edge::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: 1px;
-  background: var(--text-strong);
-}
-.space-edge::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 24px;
-  margin-top: -12px;
-  border-radius: 5px;
-  background: var(--text-strong);
-}
-
-.space-edge[data-part="from"]::before,
-.space-edge[data-part="from"]::after {
-  right: 0;
-}
-.space-edge[data-part="to"]::before,
-.space-edge[data-part="to"]::after {
-  left: 0;
-}
-.space-range ol {
-  position: relative;
-  height: 22px;
-  margin-top: 3px;
-}
-.space-range li {
-  position: absolute;
-  color: var(--muted);
-  font: 400 12px/18px var(--font-prose);
+.space .space-bar .cs-button {
+  min-height: 42px;
+  padding: 0 20px;
+  white-space: nowrap;
 }
 
 /* ---- Under the room ------------------------------------------------------- */
 .space-end {
   padding: clamp(40px, 9svh, 96px) max(36px, 4.5vw) 56px;
+}
+.space-end h2 {
+  color: var(--text-strong);
+  font: 400 clamp(34px, 4.4vw, 60px) / 1.05 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.space-end .space-sub {
+  margin: 8px 0 20px;
+  color: var(--muted);
+}
+.space-end > .space-link {
+  margin-top: 28px;
 }
 .space-end details {
   margin-top: 24px;
@@ -542,45 +472,13 @@
   margin-bottom: 14px;
   color: var(--muted);
 }
-.space-end li {
+.space-end details li {
   padding: 5px 0;
 }
-.space-table {
-  overflow: auto;
-  max-height: 70svh;
-}
-.space-table table {
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.space-table :is(th, td) {
-  padding: 9px 18px 9px 0;
-  border-bottom: 1px solid var(--rule-lo);
-  text-align: left;
-  white-space: nowrap;
-}
-.space-table thead th {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  background: var(--bg);
-  color: var(--muted);
-  font-weight: 400;
-}
-.space-table tbody th {
-  color: var(--text-strong);
-  font-weight: 500;
-}
-
 @media (hover: hover) {
   .space [role="group"] button:not([aria-pressed="true"]):hover {
     color: var(--text-strong);
   }
-}
-/* What the card says about one model, the list says about the best. */
-.space[data-picked] .space-leaders {
-  visibility: hidden;
 }
 @media (max-width: 1300px) and (min-width: 900px),
   (max-width: 899.9px) and (orientation: landscape),
@@ -591,23 +489,12 @@
 }
 /* A lower window: the card takes the words' place. */
 @media (max-height: 860px) and (orientation: landscape) {
-  .space[data-picked] .space-words {
+  .space-hall[data-picked] .space-words {
     visibility: hidden;
   }
 }
 @media (max-width: 1100px) and (min-width: 900px),
   (min-width: 560px) and (max-width: 899.9px) and (orientation: landscape) {
-  .space-bar {
-    grid-template-columns: 280px minmax(0, 1fr);
-    gap: 8px 24px;
-  }
-  .space-follow {
-    grid-column: 1;
-  }
-  .space-range {
-    grid-column: 2;
-    grid-row: 2 / 4;
-  }
   .space-card {
     bottom: 142px;
     max-height: calc(100% - 160px);
@@ -633,9 +520,6 @@
     font-size: 15px;
     line-height: 1.4;
   }
-  .space-words .space-link {
-    display: none;
-  }
   .space-axes {
     gap: 8px 6px;
     margin-top: 10px;
@@ -645,7 +529,7 @@
     padding: 0 24px 0 12px;
     font-size: 16px;
   }
-  .space[data-picked] .space-words {
+  .space-hall[data-picked] .space-words {
     visibility: hidden;
   }
   .space-card {
@@ -666,27 +550,34 @@
   .space-card dl div {
     padding: 2px 0;
   }
-  .space-leaders {
-    display: none;
+  .space .space-hall[data-room] .space-turns {
+    right: 50%;
+    bottom: 78px;
+    translate: 50% 0;
   }
-  .space-key {
-    gap: 0 14px;
-    font-size: 12px;
-    white-space: nowrap;
+  .space .space-hall[data-room="yours"] .space-turns {
+    bottom: 104px;
   }
   .space-bar {
-    inset-inline: 20px;
-    bottom: max(8px, env(safe-area-inset-bottom));
-    grid-template-columns: minmax(0, 1fr) 150px;
-    gap: 6px 8px;
+    inset-inline: 16px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
   }
-  .space-range {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    padding-inline: 4px;
+  .space-bar .camp-key {
+    flex: 1 0 100%;
+    justify-content: center;
+    margin: 0;
   }
-  .space-track {
-    height: 34px;
+  .space .space-camps {
+    width: 100%;
+  }
+  .space-follow {
+    flex: 1 1 0;
+  }
+  .space .space-bar .cs-button {
+    min-height: 48px;
   }
   .space [role="group"] button {
     min-height: 40px;
@@ -698,18 +589,11 @@
     padding: 0 30px 0 16px;
     font-size: 16px;
   }
-  .space-dots {
-    display: none;
-  }
   .space-end {
     padding-inline: 20px;
   }
 }
 @media (max-width: 379.9px) {
-  .space-bar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .space-key,
   .space-words:has(.space-axes) > p {
     display: none;
   }
@@ -723,15 +607,9 @@
   .space-words {
     padding-top: 24px;
   }
-  .space .space-leaders button {
-    min-height: 26px;
-  }
 }
 @media (max-height: 640px) and (orientation: landscape) and (min-width: 560px) {
-  .space-leaders,
-  .space-key,
-  .space-dots,
-  .space-words .space-link {
+  .space-bar .camp-key {
     display: none;
   }
   .space-words {
@@ -751,12 +629,10 @@
   }
   .space-bar {
     bottom: 6px;
-    grid-template-columns: auto minmax(0, 1fr) 168px;
-    gap: 6px 20px;
+    gap: 6px 12px;
   }
-  .space-range,
-  .space-follow {
-    grid-area: auto;
+  .space .space-turns {
+    bottom: 54px;
   }
   .space-card {
     bottom: 78px;

@@ -6,20 +6,24 @@
 import { useSyncExternalStore } from "react";
 import {
   KIND_WORDS,
+  isMainCompany,
   sinceTime,
   type Feed,
   type LiveModel,
   type ModelPrice,
 } from "../../supabase/functions/_shared/model-feed.js";
+import { isHeld, modelKey, today, windowOn } from "./publicModels";
 
 export {
   KIND_WORDS,
+  isMainCompany,
   money,
   priceWords,
   sinceTime,
   sinceWords,
   tokens,
 } from "../../supabase/functions/_shared/model-feed.js";
+import { makerWords } from "./makerNames";
 export type { LiveModel, ModelPrice };
 
 export const POLL_MS = 60_000;
@@ -56,7 +60,9 @@ export function readFeed(json: unknown): Feed<LiveModel> | null {
       typeof model?.id === "string" &&
       typeof model.name === "string" &&
       typeof model.company === "string" &&
-      /^https:\/\//.test(model.url),
+      /^https:\/\//.test(model.url) &&
+      // A model on its maker's list alone may still be for a chosen few.
+      (model.from?.includes("openrouter") || !isHeld(model.name, model.id)),
   );
   return models.length && Number.isFinite(Date.parse(feed.checkedAt))
     ? { ...feed, models }
@@ -114,6 +120,27 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** The day a model reached an API, counted from the epoch; 0 for no date. */
+export const sinceDay = ({ since }: LiveModel) =>
+  Math.floor(sinceTime(since) / DAY_MS);
+/**
+ * What a page shows without being asked: a main company's models from the
+ * last sixty days, and whatever the reader added.
+ */
+export function currentModels(
+  models: readonly LiveModel[],
+  mine: readonly string[],
+  day = today(),
+): LiveModel[] {
+  const { from } = windowOn(day);
+  const own = new Set(mine);
+  return models.filter(
+    (model) =>
+      own.has(modelKey(model.name)) ||
+      (isMainCompany(model.company) && sinceDay(model) >= from),
+  );
+}
+
 export const useLiveModels = () => useSyncExternalStore(subscribe, () => state);
 
 /** On an API for less than three days. */
@@ -155,7 +182,8 @@ export function pick(models: LiveModel[], filters: Filters): LiveModel[] {
   const rows = models.filter((model) => {
     if (filters.company && model.company !== filters.company) return false;
     if (filters.kind && model.kind !== filters.kind) return false;
-    const text = `${model.name} ${model.company} ${model.id}`.toLowerCase();
+    const text =
+      `${model.name} ${makerWords(model.company)} ${model.id}`.toLowerCase();
     return words.every((word) => text.includes(word));
   });
   // The feed is newest first already.

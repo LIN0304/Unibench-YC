@@ -9,12 +9,9 @@ import {
 import type { ReactNode, RefObject } from "react";
 import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
 import type { ModelCard as CardData } from "../../lib/modelCard.types";
-import { getModelCard } from "../../lib/modelCardData";
+import { heldBack, openCard } from "../../lib/modelCardData";
 import { prefersReducedMotion } from "../../lib/motion";
-import {
-  scoreCsv,
-  scoreObservations,
-} from "../../lib/modelScores";
+import { scoreCsv, scoreObservations } from "../../lib/modelScores";
 import { downloadFile } from "../../lib/catalog";
 import { McChapters } from "./McChapters";
 import { McCover } from "./McCover";
@@ -54,9 +51,9 @@ type Props = {
  * neighbouring model's results under this id would be a substitution.
  */
 export function ModelCard(p: Props) {
-  const { card } = getModelCard(p.modelId);
-  if (!card) return <UnknownCard id={p.modelId} titleRef={p.titleRef} />;
-  return <CardView {...p} card={card} />;
+  const open = openCard(p.modelId);
+  if (!open) return <UnknownCard id={p.modelId} titleRef={p.titleRef} />;
+  return <CardView {...p} card={open.card} />;
 }
 
 function UnknownCard({
@@ -80,9 +77,11 @@ function UnknownCard({
       </header>
       <div role="alert" className="mc-alert">
         <p>
-          {id
-            ? `No model with the id “${id}” is in this snapshot.`
-            : "No model id was given."}{" "}
+          {!id
+            ? "No model id was given."
+            : heldBack(id)
+              ? "This model is announced, but not open to the public yet, so it has no card."
+              : `No model with the id “${id}” is in this snapshot.`}{" "}
           No other model was substituted.
         </p>
         {/* A plain link: Model scores opens on its own default, not on a
@@ -203,10 +202,9 @@ function besideRailTop(el: HTMLElement, root: HTMLElement | null) {
 /** Moves focus to a section's heading (or the section), then scrolls to it. */
 function focusSection(target: HTMLElement | null) {
   if (!target) return;
-  const heading =
-    target.matches("h1, h2, h3")
-      ? target
-      : target.querySelector<HTMLElement>("h2, h3");
+  const heading = target.matches("h1, h2, h3")
+    ? target
+    : target.querySelector<HTMLElement>("h2, h3");
   const focusable = heading ?? target;
   if (!focusable.hasAttribute("tabindex")) focusable.tabIndex = -1;
   focusable.focus({ preventScroll: true });
@@ -285,10 +283,12 @@ function CardView({
     // on this very card (the app keeps the card mounted for those).
     const fromHistory = () => setSelectedId(readObservation());
     const fromLink = (event: Event) => {
-      const detail = (event as CustomEvent<{
-        modelId?: string;
-        observationId?: string;
-      }>).detail;
+      const detail = (
+        event as CustomEvent<{
+          modelId?: string;
+          observationId?: string;
+        }>
+      ).detail;
       if (detail?.modelId !== id) return;
       if (document.activeElement instanceof HTMLElement)
         origin.current = document.activeElement;
@@ -335,7 +335,9 @@ function CardView({
       return;
     }
     const inSection = (selector: string) =>
-      section?.isConnected ? section.querySelector<HTMLElement>(selector) : null;
+      section?.isConnected
+        ? section.querySelector<HTMLElement>(selector)
+        : null;
     const fallback =
       inSection(".mc-more") ??
       resultElement(rootRef.current, observationId) ??
@@ -571,7 +573,10 @@ function CardView({
       label: "Results by capability",
     },
     d === "specimen" &&
-      hasChapters && { id: "mc-results", label: "Other cells in these reports" },
+      hasChapters && {
+        id: "mc-results",
+        label: "Other cells in these reports",
+      },
     showCoverage && {
       id: "mc-sec-coverage",
       label: "Where the evidence comes from",

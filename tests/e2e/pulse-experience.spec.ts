@@ -148,7 +148,7 @@ test("the story opens and ends in the dashboard", async ({ page }) => {
 test("the home page shows a branded intro until the journal is ready", async ({
   page,
 }) => {
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const intro = page.locator(".continuum-intro");
   await expect(intro).toHaveAttribute("aria-hidden", "true");
   await expect(intro).toHaveClass(/is-done/);
@@ -286,17 +286,19 @@ test("on a short phone Context and Compare scroll to every row, caption and acti
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  // Scroll the chapter to its end, then check the last things a reader needs
-  // sit above the transport, uncovered.
+  // Scroll the chapter to its end, or a row to the middle, then check the
+  // last things a reader needs sit above the transport, uncovered.
   const reach = (selectors: string[]) =>
     page.evaluate((list) => {
       const panel = document.querySelector<HTMLElement>(".panel.active")!;
-      panel.scrollTop = panel.scrollHeight;
       const transport = document
         .querySelector(".transport")!
         .getBoundingClientRect();
       return list.map((selector) => {
         const element = panel.querySelector(selector)!;
+        if (/\btr\b/.test(selector))
+          element.scrollIntoView({ block: "center", behavior: "instant" });
+        else panel.scrollTop = panel.scrollHeight;
         const box = element.getBoundingClientRect();
         const hit = document.elementFromPoint(
           box.left + Math.min(box.width / 2, 40),

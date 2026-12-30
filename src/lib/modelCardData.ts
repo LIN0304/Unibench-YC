@@ -28,6 +28,8 @@ import { cellState, cohortIndex, cohortKey, scaleFor } from "./cohort";
 import {
   frontierModelById,
   frontierModels,
+  isHeldModel,
+  openObservations,
   scoreBenchmarkById,
   scoreBenchmarks,
   scoreObservations,
@@ -40,6 +42,7 @@ import type { BenchmarkReview } from "./benchmarkReviews";
 import releaseRegistry from "../../data/frontier/registry.json";
 import pricingSnapshot from "../../data/pricing/models.json";
 import freshnessAudit from "../../data/frontier/freshness-audit.json";
+import { isHeld } from "./publicModels";
 import cardCuration from "../../data/frontier/card-curation.json";
 
 const reviewRef = (review: BenchmarkReview): ReviewRef => ({
@@ -52,6 +55,21 @@ const reviewRef = (review: BenchmarkReview): ReviewRef => ({
   summary: review.summary,
   caveats: review.caveats,
 });
+
+/** A record of a model nobody outside can use, without its name. */
+const unnamed = (id: string) =>
+  frontierModelById.get(id)?.name ?? "Not public yet";
+const registryModels = (releaseRegistry.models as RegistryEntry[]).map(
+  (entry) =>
+    isHeld(entry.id, entry.name)
+      ? { ...entry, name: unnamed(entry.scoreModelIds[0] ?? entry.id) }
+      : entry,
+);
+const pricedModels = (pricingSnapshot.models as PricingEntry[]).map((entry) =>
+  isHeld(entry.modelId, entry.modelName)
+    ? { ...entry, modelName: unnamed(entry.modelId) }
+    : entry,
+);
 
 const curation = cardCuration as CardCuration;
 const curationProblems = validateCardCuration(curation, {
@@ -66,8 +84,9 @@ export const cardInputs: ModelCardInputs = {
   models: frontierModels,
   benchmarks: scoreBenchmarks,
   observations: scoreObservations,
-  registry: releaseRegistry.models as RegistryEntry[],
-  pricing: pricingSnapshot.models as PricingEntry[],
+  registry: registryModels,
+  pricing: pricedModels,
+  offers: (id) => !isHeldModel(id),
   audit: freshnessAudit.models as AuditEntry[],
   domains: domains.map((d) => ({
     id: d.id,
@@ -120,7 +139,7 @@ export function getModelCard(id: string): {
 }
 
 const registryOnlyNames = new Map(
-  (releaseRegistry.models as RegistryEntry[])
+  registryModels
     .filter((entry) => !entry.scoreModelIds.length)
     .map((entry) => [entry.id, entry.name]),
 );
@@ -128,6 +147,20 @@ const registryOnlyNames = new Map(
 /** Display name for a score identity or a registry-only release. */
 export function identityName(id: string): string | null {
   return frontierModelById.get(id)?.name ?? registryOnlyNames.get(id) ?? null;
+}
+
+/** Announced, but nobody outside can use it (publicModels.ts). */
+export const heldBack = (id: string) => isHeldModel(id) || isHeld(id);
+
+/**
+ * The card a reader can open, with its title. A model held back has none,
+ * and neither has an id nobody knows.
+ */
+export function openCard(id: string): { name: string; card: ModelCard } | null {
+  if (heldBack(id)) return null;
+  const { card } = getModelCard(id);
+  const name = identityName(id);
+  return card && name ? { name, card } : null;
 }
 
 /** Counts for the 75 score identities, from the observations alone. */
@@ -180,7 +213,8 @@ export function cohortPeers(
 } | null {
   const benchmark = scoreBenchmarkById.get(benchmarkId);
   if (!benchmark) return null;
-  cohorts ??= cohortIndex(scoreObservations);
+  // The same company every ranking on the site keeps (modelScores.ts).
+  cohorts ??= cohortIndex(openObservations);
   const list = cohorts.get(cohortKey(sourceId, benchmarkId)) ?? [];
   return {
     scale: scaleFor(

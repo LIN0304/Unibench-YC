@@ -42,7 +42,7 @@ test("the Motion switch keeps the story as still as a system request", async ({
   await page.addInitScript(() =>
     localStorage.setItem("unibench-motion", "reduced"),
   );
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await frameOf(page);
   await expect(frame.locator("html")).toHaveAttribute("data-motion", "reduced");
   await expect(frame.locator("body")).toHaveAttribute("data-pj-motion", "off");
@@ -184,7 +184,7 @@ test("the scenario's estimates change exactly, never through figures no policy p
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await frameOf(page);
   await go(frame, 7);
   const seen = await frame.evaluate(async () => {
@@ -222,7 +222,7 @@ test("a second order mid-glide carries on from where the rows are, without overs
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const frame = await frameOf(page);
   await go(frame, 4);
   // The chapter's arrival has drawn the bars.

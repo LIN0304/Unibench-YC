@@ -126,8 +126,16 @@ const MAKERS = {
   "Google DeepMind,Google": "Google",
   "Meta AI": "Meta",
   Moonshot: "Moonshot AI",
-  "Mistral AI,Nvidia": "Mistral AI",
   Nvidia: "NVIDIA",
+  "Thinking Machines": "Thinking Machines Lab",
+  xAI: "SpaceXSI",
+  "Microsoft Research": "Microsoft",
+  "Allen Institute for AI": "Ai2",
+};
+/** One made by several stands with the first that is named, as in the list since ChatGPT. */
+const makerOf = (organization) => {
+  const [first] = organization.split(",");
+  return MAKERS[first] ?? first;
 };
 /** METR's names for models Epoch ran too. */
 const METR = {
@@ -222,7 +230,7 @@ function build(zipPath, metrPath) {
         continue;
       const model = models.get(name) ?? {
         name,
-        maker: MAKERS[row.Organization] ?? row.Organization,
+        maker: makerOf(row.Organization),
         date: row["Release date"],
         ...(/^Open weights/.test(about.accessibility) && { open: true }),
         scores: {},

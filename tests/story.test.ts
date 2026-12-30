@@ -6,14 +6,13 @@ import { benchmarkReviews, researchRecords } from "../src/lib/benchmarkReviews";
 import { essaysWithPicture, journalPosts } from "../src/lib/journal";
 import { identityName } from "../src/lib/modelCardData";
 import {
-  frontierModels,
+  openModels,
   scoreObservations,
   scoreSourceById,
 } from "../src/lib/modelScores";
 import { collectionTotals } from "../src/lib/overview";
 import { recordsByDomain } from "../src/story/cells";
 import {
-  useEvidence,
   useExplore,
   useObservatory,
   useOntology,
@@ -25,7 +24,7 @@ import { useLineage } from "../src/story/graph";
 import { essays } from "../src/story/essays";
 import type { EssayStory } from "../src/story/essays";
 import type { Area, Figure } from "../src/story/figures";
-import { useJournal, useLive, useMonitor } from "../src/story/operations";
+import { useJournal, useLive } from "../src/story/operations";
 import {
   useCompare,
   useFrontier,
@@ -58,12 +57,10 @@ const stories: Record<string, Story> = {
   ontology: tell(useOntology),
   releases: tell(useReleases),
   live: tell(useLive),
-  monitor: tell(useMonitor),
   sources: tell(useSources),
-  evidence: tell(useEvidence),
   journal: tell(useJournal),
 };
-for (const model of frontierModels)
+for (const model of openModels)
   stories[`model ${model.id}`] = tell(() => useModelCard(model.id));
 
 const area = (W: number, H: number, phone: boolean): Area => {
@@ -90,6 +87,11 @@ const places = new Set([
   "launches",
   "continuum",
   "space",
+  "since",
+  // Pages with a stage of their own.
+  "monitor",
+  "router",
+  "evidence",
 ]);
 const posts = new Set(journalPosts.map((post) => post.slug));
 const hubs = new Set(benchmarks.map((b) => b.source));
@@ -190,7 +192,6 @@ describe("the simple pages", () => {
       "lineage",
       "ontology",
       "sources",
-      "evidence",
     ])
       expect(cells(page), page).toHaveLength(benchmarks.length);
     expect(cells("reviews")).toHaveLength(
@@ -219,15 +220,12 @@ describe("the simple pages", () => {
       ["dashboard", 0],
       ["dashboard", 2],
       ["dashboard", 3],
-      ["observatory", 0],
       ["observatory", 1],
       ["observatory", 2],
       ["explore", 0],
       ["ontology", 0],
       ["sources", 0],
       ["sources", 1],
-      ["evidence", 0],
-      ["evidence", 1],
       ["journal", 1],
     ] as const) {
       const story = stories[page];
@@ -236,6 +234,32 @@ describe("the simple pages", () => {
           placed(story.steps[step].draw(stage, story.cells.length)),
           `${page}, step ${step + 1}, ${stage.W}px`,
         ).toBe(story.cells.length);
+    }
+  });
+});
+
+describe("the ball of tests", () => {
+  it("shows its near half, and every record as it turns", () => {
+    const { cells, steps } = stories.observatory;
+    for (const stage of stages) {
+      const { live, spots, ball } = steps[0].draw(stage, cells.length);
+      const out = spots.slice();
+      const seen = new Set<number>();
+      for (let seconds = 0; seconds < 72; seconds += 3) {
+        live!(seconds, out);
+        let near = 0;
+        for (let i = 0; i < cells.length; i += 1) {
+          if (out[i * 4 + 3] <= 0) continue;
+          near += 1;
+          seen.add(i);
+          expect(
+            Math.hypot(out[i * 4] - ball!.x, out[i * 4 + 1] - ball!.y),
+          ).toBeLessThanOrEqual(ball!.r + 0.01);
+        }
+        expect(near / cells.length).toBeGreaterThan(0.4);
+        expect(near / cells.length).toBeLessThan(0.6);
+      }
+      expect(seen.size).toBe(cells.length);
     }
   });
 });

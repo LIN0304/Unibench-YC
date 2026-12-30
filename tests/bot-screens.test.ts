@@ -195,7 +195,9 @@ describe("the bot's screens", () => {
 
   it("uses the site's own company colours", () => {
     for (const name of [
-      ..."OpenAI Anthropic Google DeepSeek Meta Alibaba NVIDIA xAI".split(" "),
+      ..."OpenAI Anthropic Google DeepSeek Meta Alibaba NVIDIA SpaceXSI".split(
+        " ",
+      ),
       ..."MiniMax Xiaomi Tencent Cohere Inworld ByteDance Z.ai".split(" "),
       "Moonshot AI",
       "Mistral AI",

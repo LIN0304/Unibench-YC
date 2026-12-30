@@ -1,0 +1,674 @@
+/*
+ * The model board, the list of older models and the strip that names the
+ * models nobody can use yet (ModelBoard, ModelPicker, HeldStrip). Cells are
+ * clipped, so what a finger can press is the cell and not its box.
+ */
+.deck {
+  display: grid;
+  gap: 14px;
+}
+:where(.deck) :is(ol, ul, dl, dd, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-heads small a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hi);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.deck-heads small svg {
+  display: inline;
+  margin-left: 2px;
+  color: var(--ember-text);
+  vertical-align: -1px;
+}
+.deck-measures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+:is(.deck, .deck-picker, .hive, .lm) .cs-hex {
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--text-strong);
+  font: 500 14px/1.1 var(--font-prose);
+  cursor: pointer;
+}
+.deck-measures .cs-hex.cs-hex {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 7px;
+  align-items: center;
+}
+.deck-measures .cs-hex.cs-hex small {
+  margin-left: 0;
+}
+.cs-hex > span[aria-hidden] {
+  display: inline-flex;
+}
+:is(.deck, .deck-picker, .hive, .lm) .cs-hex small {
+  margin-left: 4px;
+  color: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.deck-what,
+.deck-hint {
+  max-width: 76ch;
+  color: var(--muted);
+  font: 400 15px/1.45 var(--font-prose);
+}
+.deck-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+}
+/* One number at a time: the one before, the list, the next. */
+.deck-choose {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round);
+  background: var(--surface);
+}
+.deck-choose button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  background: none;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+:root:root:root .deck-choose select {
+  min-width: 164px;
+  min-height: 46px;
+  padding: 0 30px 0 6px;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-strong);
+  font: 560 16px/1.2 var(--font-prose);
+}
+/* One edge round all three; the list has its own only while it is held. */
+:root:root:root .deck-choose select:not(:focus-visible) {
+  --kit-edge: transparent;
+  --kit-face: transparent;
+}
+
+.deck .deck-tools > [role="group"]:not(.deck-choose, .deck-measures) button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+/* ---- Cells ---------------------------------------------------------------- */
+/* One cut cell, lit from the upper left, in each camp's colour and unlit. */
+.deck {
+  --cell-closed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop stop-color='%23ff8f3f'/%3E%3Cstop offset='1' stop-color='%23f26a1b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 .4 19.2 5.7v10.6L10 21.6.8 16.3V5.7z'/%3E%3Cpath fill='rgb(120 40 4 / .38)' d='M10 11 19.2 5.7v10.6L10 21.6z'/%3E%3Cpath fill='rgb(255 214 170 / .34)' d='M10 .4 19.2 5.7 10 11 .8 5.7z'/%3E%3Cpath fill='none' stroke='%23ffd9b4' stroke-width='.9' d='M.8 5.7 10 .4l9.2 5.3'/%3E%3C/svg%3E");
+  --cell-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop stop-color='%233cc4e8'/%3E%3Cstop offset='1' stop-color='%231794ba'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 .4 19.2 5.7v10.6L10 21.6.8 16.3V5.7z'/%3E%3Cpath fill='rgb(4 58 84 / .4)' d='M10 11 19.2 5.7v10.6L10 21.6z'/%3E%3Cpath fill='rgb(214 246 255 / .34)' d='M10 .4 19.2 5.7 10 11 .8 5.7z'/%3E%3Cpath fill='none' stroke='%23c9f2ff' stroke-width='.9' d='M.8 5.7 10 .4l9.2 5.3'/%3E%3C/svg%3E");
+  --cell-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop stop-color='%23241c16'/%3E%3Cstop offset='1' stop-color='%231a1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 .4 19.2 5.7v10.6L10 21.6.8 16.3V5.7z'/%3E%3Cpath fill='rgb(0 0 0 / .3)' d='M10 11 19.2 5.7v10.6L10 21.6z'/%3E%3Cpath fill='rgb(255 240 224 / .05)' d='M10 .4 19.2 5.7 10 11 .8 5.7z'/%3E%3Cpath fill='none' stroke='%233a2f27' stroke-width='.9' d='M.8 5.7 10 .4l9.2 5.3'/%3E%3C/svg%3E");
+}
+.deck [data-lane="0"],
+.deck [data-key] {
+  --cell: var(--cell-closed);
+}
+.deck [data-tone="open"] {
+  --cell: var(--cell-open);
+}
+/* A company's mark on its cell. */
+.rank-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  aspect-ratio: 20 / 22;
+  background: var(--cell, var(--cell-closed)) center / 100% 100% no-repeat;
+}
+.rank-mark .company-mark {
+  color: #140700;
+}
+
+.deck-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.deck-look {
+  min-width: 0;
+}
+
+/* ---- The chosen, side by side --------------------------------------------- */
+[data-lane="0"] {
+  --lane: #ff7a1a;
+}
+[data-lane="1"] {
+  --lane: #00a888;
+}
+[data-lane="2"] {
+  --lane: #9887ef;
+}
+/* One alone wears the colour of its camp. */
+.deck-heads:not(:has(li + li)) > li[data-tone="open"],
+.deck-heads:not(:has(li + li)) ~ .deck-strips [data-tone="open"],
+.rank > li > .rank-more [data-tone="open"] {
+  --lane: #1fa9cf;
+}
+.deck-heads {
+  display: grid;
+  gap: 12px;
+}
+.deck-heads li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.deck-heads .rank-mark {
+  width: 60px;
+}
+.deck-heads:has(li + li) .rank-mark {
+  width: 40px;
+}
+.deck-heads:has(li + li) .company-mark {
+  scale: 0.7;
+}
+.deck-who-is {
+  flex: 1;
+  min-width: 0;
+}
+.deck-heads li + li {
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-lo);
+}
+.deck-heads strong {
+  display: block;
+  color: var(--text-strong);
+  font: 400 clamp(26px, 3vw, 34px) / 1.08 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.deck-heads:has(li + li) strong {
+  font-size: 22px;
+}
+.deck-heads li:not(:only-child) strong::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 3px;
+  background: var(--lane);
+  vertical-align: 0.1em;
+}
+.deck-heads small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 400 14px/1.4 var(--font-prose);
+}
+.deck-drop {
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 13px/1 var(--font-prose);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.deck-drop:hover {
+  color: var(--text-strong);
+}
+.deck-focus-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 18px 0 6px !important;
+  color: var(--muted);
+  font: 400 14px/1.4 var(--font-prose);
+}
+.deck-focus-number .px-value {
+  font-size: clamp(64px, 9vw, 104px);
+}
+.deck-strips {
+  display: grid;
+  margin: 8px 0 0;
+}
+.deck-strip {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 134px;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule-lo);
+}
+.deck-strip dt {
+  color: var(--muted);
+  font: 400 14px/1.25 var(--font-prose);
+}
+.deck-strip[data-on] dt {
+  color: var(--text-strong);
+}
+/* Everyone's place on one line: small cells, and the chosen one's large. */
+.deck-ticks {
+  position: relative;
+  height: 24px;
+  margin: 0 9px;
+}
+.deck-ticks::before {
+  content: "";
+  position: absolute;
+  inset: 50% -9px auto;
+  height: 1px;
+  background: var(--rule-hi);
+}
+.deck-ticks > * {
+  --size: 7px;
+  position: absolute;
+  top: 50%;
+  width: var(--size);
+  height: calc(var(--size) * 1.155);
+  background: #82766c;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  translate: -50% -50%;
+}
+.deck-ticks > i {
+  --size: 18px;
+  background: var(--lane);
+  transition: left 420ms var(--out);
+}
+.deck-said {
+  display: flex;
+  grid-column: 3;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: flex-end;
+  min-width: 128px;
+  margin: 0;
+}
+/* Two or three: each on a line of its own under the ticks. */
+.deck-heads:has(li + li) ~ .deck-strips .deck-strip {
+  grid-template-columns: 104px minmax(0, 1fr);
+}
+.deck-heads:has(li + li) ~ .deck-strips .deck-said {
+  grid-column: 2;
+  justify-content: flex-start;
+}
+.deck-heads:has(li + li) ~ .deck-strips .deck-said::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--lane);
+}
+.deck-heads:has(li + li) ~ .deck-strips .deck-said small {
+  margin-left: auto;
+}
+.deck-said b {
+  color: var(--text-strong);
+  font: 560 15px/1.3 var(--font-prose);
+  font-variant-numeric: tabular-nums;
+}
+.deck-said b[data-none] {
+  color: var(--muted);
+  font-weight: 400;
+}
+.deck-said small {
+  color: var(--subtle);
+  font: 400 12px/1.3 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+.deck-hint {
+  margin-top: 12px !important;
+}
+
+/* ---- The ranking: a bar of cells for every model ------------------------- */
+.rank > li {
+  position: relative;
+}
+.rank > li > button {
+  display: grid;
+  grid-template: "place mark name bar number" / 24px 32px minmax(0, 1fr) minmax(
+      0,
+      1.15fr
+    ) 68px;
+  gap: 2px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-strong);
+  font: 480 15px/1.25 var(--font-prose);
+  letter-spacing: -0.008em;
+  text-align: left;
+  cursor: pointer;
+}
+.rank i {
+  color: var(--subtle);
+  font: 400 12px/1 var(--font-mono);
+}
+/* Twenty cells: what it has is lit, what is left to a full bar is not. */
+.rank-bar {
+  --row: 5% 100% repeat-x;
+  position: relative;
+  aspect-ratio: 200 / 11;
+  background: var(--cell-empty) 0 0 / var(--row);
+}
+.rank-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cell) 0 0 / var(--row);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 720ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.rank > li[data-full] .rank-bar::after {
+  clip-path: inset(0 var(--rest) 0 var(--from));
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.rank-name {
+  grid-area: name;
+  min-width: 0;
+}
+.rank-name small {
+  display: block;
+  color: var(--subtle);
+  font: 400 13px/1.3 var(--font-prose);
+}
+.rank b {
+  grid-area: number;
+  text-align: right;
+  white-space: nowrap;
+  font: 560 17px/1.25 var(--font-prose);
+  font-variant-numeric: tabular-nums;
+}
+.rank > li[data-none] > button {
+  color: var(--muted);
+}
+.rank > li[data-none] :is(.rank-mark, .rank-bar) {
+  opacity: 0.45;
+}
+/* Chosen: a plate of light behind the whole line. */
+.rank > li[data-lane] {
+  z-index: 0;
+}
+.rank > li[data-lane]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -12px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.rank > li[data-none] b {
+  color: var(--subtle);
+  font-weight: 400;
+  font-size: 14px;
+  white-space: normal;
+}
+.rank > li[data-lane] > button i {
+  color: var(--text-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rank > li > button:hover .rank-name {
+    text-decoration: underline 1px;
+    text-underline-offset: 3px;
+  }
+}
+.rank-more {
+  margin: 0;
+  padding: 0 0 12px 36px;
+}
+.rank-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+@media (max-width: 699.9px) {
+  .rank > li > button {
+    grid-template:
+      "place mark name number" auto
+      "place mark bar bar" auto / 20px 38px minmax(0, 1fr) auto;
+    gap: 5px 11px;
+    padding: 9px 0;
+  }
+  .rank-mark {
+    grid-area: mark;
+    width: 38px;
+  }
+  .rank-bar {
+    grid-area: bar;
+  }
+  .rank-name small {
+    display: inline;
+    margin-left: 7px;
+  }
+  /* One alone opens in its own line of the list. */
+  .deck-heads:not(:has(li + li)) ~ :is(.deck-strips, .deck-hint) {
+    display: none;
+  }
+}
+/* Side by side with room enough: the picture stays while the list runs. */
+@media (min-width: 1100px) {
+  .deck-board {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    gap: clamp(36px, 5vw, 80px);
+    align-items: start;
+  }
+  .deck-look {
+    position: sticky;
+    top: calc(var(--nav-height) + 20px);
+  }
+  .rank-more {
+    display: none;
+  }
+}
+
+/* ---- The list of every model ----------------------------------------------- */
+.deck-picker {
+  width: min(760px, 100vw - 32px);
+  max-height: min(820px, 100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule-hi);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.deck-picker::backdrop {
+  background: rgba(3, 2, 2, 0.82);
+}
+.deck-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: inherit;
+  padding: 20px 20px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.deck-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.deck-picker h2 {
+  font: 400 28px/1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.deck-picker p {
+  color: var(--muted);
+}
+.deck-search {
+  position: relative;
+  display: block;
+}
+.deck-search svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 18px;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.deck-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px 0 44px;
+  font-size: 16px;
+}
+.deck-older {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 0 18px;
+}
+.deck-older > li {
+  display: grid;
+}
+.deck-old {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 22px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule-lo);
+  background: none;
+  color: var(--text-strong);
+  font: 500 15px/1.2 var(--font-prose);
+  text-align: left;
+  cursor: pointer;
+}
+.deck-old small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font: 400 13px/1.2 var(--font-prose);
+}
+/* An empty ring; pressed, a lit disc with a tick. */
+.deck-old i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #6f6862;
+  border-radius: 50%;
+  corner-shape: round;
+  color: #140700;
+}
+.deck-old[aria-pressed="true"] i {
+  border-color: var(--ember);
+  background: var(--ember);
+}
+/* Shown to everyone: a tick, and nothing to press. */
+.deck-old[data-current] {
+  cursor: default;
+}
+.deck-old[data-current] i {
+  border-color: transparent;
+  color: var(--ember-text);
+}
+.deck-who {
+  display: grid;
+  place-items: center;
+}
+.deck-rest {
+  align-self: center;
+  flex: none;
+}
+.deck-picker footer {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 -20px;
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule-lo);
+  background: var(--surface);
+}
+.deck-picker footer [role="status"] {
+  margin-right: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Announced, not open yet ---------------------------------------------- */
+.deck-held {
+  border-top: 1px solid var(--rule-lo);
+}
+.deck-held summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--text);
+  font: 500 15px/1.3 var(--font-prose);
+  cursor: pointer;
+}
+.deck-held p {
+  max-width: 70ch;
+  color: var(--muted);
+}
+.deck-held ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 28px;
+  margin: 8px 0 16px;
+}
+.deck-held li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.deck-held strong {
+  display: block;
+  color: var(--text-strong);
+  font: 560 15px/1.3 var(--font-prose);
+}
+.deck-held span {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--font-prose);
+}
+
+@media (max-width: 559.9px) {
+  .deck-measures .cs-hex.cs-hex {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .deck-picker {
+    width: 100vw;
+    max-width: none;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  }
+  .deck-older {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+:root.motion-reduced .rank-bar::after,
+:root.motion-reduced .deck-ticks i {
+  transition: none;
+}

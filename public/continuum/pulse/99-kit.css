@@ -1,0 +1,213 @@
+/* The kit of controls and type in the story, the dashboard's own
+   (src/cosmic/kit.css): a control is a flat capsule with one hairline, quiet
+   until it is chosen; what is said large is said in the serif. */
+@property --kit-face { syntax: "<color>"; inherits: false; initial-value: #14110e; }
+@property --kit-edge { syntax: "<color>"; inherits: false; initial-value: #3b332c; }
+@font-face {
+  font-family: "Newsreader Display";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/newsreader-display.woff2") format("woff2");
+}
+
+/* 1. The plate --------------------------------------------------------------- */
+:root:root:root:root:root .pulse-enhanced :is(
+    select, .pj-open, .pj-cta, .pj-door, .primary, .pair-open, .pulse-tool, .scenario-adjust, .round-action,
+    .masthead nav > button, .masthead nav > a, .transport button, .context-tools > button, .pj-seg > button,
+    .pj-sc-link, #sort-button, #clear-bin, #dialog-close, #lab-show-matrix, #lab-show-scanner, #matrix-prev, #matrix-next,
+    #run-step, #run-retry, #run-reset, #inline-lab-pin-baseline, #inline-lab-export-policy, #inline-lab-rescan, #frontier-reactor-core,
+    #provider-orbit > button, .frontier-rail-head > button, .pj-field-more, .matrix-caption button, .chart-bottom > button,
+    .policy-presets > button, .scenario-candidates > button, .lab-actions > button, .scenario-exit > button, #source-deck > .source-card
+  ),
+:root:root:root:root:root .pulse-enhanced .panel.compare :is(.cohort-tabs, .pj-seg) > button,
+:root:root:root:root:root .pulse-enhanced:not(.read-mode) .hero #frontier-rail[data-pj-cells] > button {
+  border: 0;
+  border-radius: 99px !important;
+  corner-shape: round;
+  box-shadow: inset 0 0 0 1px var(--kit-edge);
+  background: var(--kit-mark, none) var(--kit-face);
+}
+:root:root:root:root:root .pulse-enhanced :is(.pj-open, .pj-door, .pj-sc-link, .round-action, #dialog-close) { padding-inline: 16px; }
+:root:root:root:root:root:root .pulse-enhanced select:not([multiple], [size]) {
+  --kit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9bfb6' stroke-width='1.4'/%3E%3C/svg%3E") right 16px center / 10px 6px no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 16px 36px;
+}
+
+/* 2. States ------------------------------------------------------------------ */
+@media (hover: hover) and (pointer: fine) {
+  :root .pulse-enhanced :is(button, a, select):hover:not(:disabled) { --kit-face: #211b16; --kit-edge: #6b5c50; }
+}
+:root .pulse-enhanced :is(button, a):active:not(:disabled) { --kit-face: #0f0c0a; }
+:root:root .pulse-enhanced :is(.pj-cta, button.primary):not(:disabled) { --kit-face: var(--ember); --kit-edge: var(--ember); color: #140700; }
+@media (hover: hover) and (pointer: fine) {
+  :root:root .pulse-enhanced :is(.pj-cta, button.primary):hover:not(:disabled) { --kit-face: #ff9242; --kit-edge: #ff9242; }
+}
+:root:root:root .pulse-enhanced :is(button, a)[aria-pressed="true"],
+:root:root:root .pulse-enhanced .context-tools > button.active { --kit-face: #342b24; --kit-edge: #8d7d70; }
+:root:root:root:root:root .pulse-enhanced :is(.pj-seg, .context-tools, .policy-presets, #source-deck, #provider-orbit) > button[aria-pressed="true"],
+:root:root:root:root:root .pulse-enhanced :is(#source-deck, #provider-orbit) > button[aria-pressed="true"] > * { color: var(--text-strong) !important; }
+:root:root .pulse-enhanced :is(button, select):disabled { --kit-face: #0b0908; --kit-edge: #221d19; }
+
+/* 3. One choice of a few lies in a track; one thumb, the chosen capsule,
+   slides between them. */
+:root:root:root:root .pulse-enhanced .pj-seg {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #0f0c0a;
+  box-shadow: inset 0 0 0 1px #2c2520;
+}
+:root:root:root:root .pulse-enhanced .pj-seg::before { border-radius: 99px; background: #342b24; box-shadow: inset 0 0 0 1px #8d7d70; }
+:root:root:root:root:root .pulse-enhanced .pj-seg > button:not([aria-pressed="true"], :hover, :focus-visible),
+:root:root:root:root:root .pulse-enhanced .pj-seg.pj-seg-on > button[aria-pressed="true"] { --kit-face: transparent; --kit-edge: transparent; }
+
+/* 4. The bar that carries the story: one long capsule, solid. ---------------- */
+:root:root .pulse-enhanced .transport { border-radius: 28px; }
+
+/* 5. Chapters. On a phone each is a cell with its number, and the open one
+   says its name: all of them are in sight, none is a swipe away. ------------- */
+:root:root body.pulse-enhanced[data-pj-chrome="home"] .side-index::before {
+  border-radius: 99px;
+  background: #342b24;
+  box-shadow: inset 0 0 0 1px #8d7d70;
+}
+:root:root body.pulse-enhanced[data-pj-chrome="home"] .side-index.pj-marked button[aria-current="true"],
+:root:root body.pulse-enhanced[data-pj-chrome="home"] .side-index.pj-marked button[aria-current="true"] .pulse-index-name { color: var(--text-strong); }
+@media (min-width: 761px) {
+  :root:root body.pulse-enhanced[data-pj-chrome="home"] .side-index::before { left: 0; width: var(--pj-ind-w, 0); }
+}
+
+/* 6. The reports: eighteen numbered cells in two rows, all in sight. Press
+   one and its plate, beside or below, tells the rest. ------------------------ */
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: repeat(9, minmax(0, 54px));
+  gap: 4px;
+  right: var(--pj-edge-end);
+  padding-inline: 4px 0;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck > .source-card {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  place-items: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+}
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck > .source-card > .pj-row-n { grid-area: 1 / 1; font-size: 13px; }
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck > .source-card > :is(b, .pj-row-meta) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  font: 13px/1 var(--face);
+  white-space: nowrap;
+}
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck :is(.mini-track, .pj-index-mark) { display: none; }
+/* A phone keeps the plate a scroll away, so there the open report's own name
+   and date stand under the cells. */
+@media (max-width: 760px) {
+  :root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck:not([hidden]) { padding-bottom: 24px; }
+  :root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck > .source-card { position: static; min-height: 40px; transform-style: flat; }
+  :root:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck > .source-card[aria-pressed="true"] > :is(b, .pj-row-meta) {
+    grid-area: auto;
+    top: auto;
+    bottom: 2px;
+    left: 4px;
+    justify-self: start;
+    width: auto;
+    max-width: calc(100% - 158px);
+    height: 18px;
+    clip-path: none;
+    color: var(--mp-strong) !important;
+    font: 560 13px/18px var(--face);
+    text-overflow: ellipsis;
+  }
+  :root:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck > .source-card[aria-pressed="true"] > .pj-row-meta {
+    right: 0;
+    left: auto;
+    justify-self: end;
+    max-width: none;
+    color: var(--muted) !important;
+    font-weight: 400;
+  }
+}
+@media (min-width: 761px) and (max-height: 560px) {
+  :root:root .pulse-enhanced.cinematic:not(.read-mode) .origins #source-deck:not([hidden]) { grid-template-columns: repeat(18, minmax(0, 44px)); }
+}
+/* Where two rows would run under the bar: one, across the chart's width
+   (origins-absence.js decides). */
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-onerow] #source-deck:not([hidden]) { grid-template-columns: repeat(18, minmax(0, 44px)); gap: 2px; }
+:root:root .pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-onerow] #source-deck > .source-card { min-height: 30px; }
+
+/* The releases on a phone are cells too (21-field.css): bright for the open
+   one, and one that has results is lettered brighter than one that has not. */
+:root:root .pulse-enhanced:not(.read-mode) .hero #frontier-rail[data-pj-cells] { border-radius: 0 !important; }
+:root:root:root .pulse-enhanced:not(.read-mode) .hero #frontier-rail[data-pj-cells] > button.selected { --kit-face: #342b24; --kit-edge: #8d7d70; }
+:root:root .pulse-enhanced:not(.read-mode) .hero #frontier-rail[data-pj-cells] > button > span:first-child { color: var(--muted); }
+:root:root .pulse-enhanced:not(.read-mode) .hero #frontier-rail[data-pj-cells] > button:is([data-evidence="cells"], .selected) > span:first-child { color: var(--text-strong); }
+
+/* 6b. The protocol scanner on a phone: each field is a block, its state beside
+   its name and the two observations side by side under them. Nothing scrolls
+   sideways. */
+@media (max-width: 760px) {
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table-wrap { overflow-x: visible; border: 0; -webkit-mask-image: none; mask-image: none; }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table { display: block; width: 100%; min-width: 0; }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table tbody { display: block; }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule-lo);
+  }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table tbody :is(th, td) { width: auto; min-width: 0; max-width: none; padding: 0; border: 0; overflow-wrap: anywhere; }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table td.scan-state { grid-area: 1 / 2; justify-self: end; }
+  :root:root .pulse-enhanced .panel.context #protocol-inline .scan-table td:not(.scan-state) { color: var(--muted); }
+}
+
+/* 7. Panels, tags and chosen rows have the dashboard's corners: they ease into
+   their sides where the browser can draw it. --------------------------------- */
+.pulse-enhanced { --pj-panel: 14px; --pj-tag: 9px; --cell: 50%; }
+:root:root .pulse-enhanced :is(.matrix-shell, .pj-cmp-frame, .policy-panel, .scenario-output, .pj-lw-plane, .trace-node, #tool-dialog, #hover-card, #toast, .frontier-rail, .pj-report-plane) { border-radius: var(--pj-panel) !important; }
+:root:root .pulse-enhanced :is(.pj-frame-chip, .ev-chip, .pj-scan-state, .bar-row, .pj-sc-field input, #matrix td > button, #pulse-shortcuts, .pulse-scrub-preview, .pulse-index-name, kbd, #pin-count, #frontier-count, .reactor-node > span) { border-radius: var(--pj-tag) !important; }
+@supports (corner-shape: squircle) {
+  .pulse-enhanced { --pj-panel: 18px; --pj-tag: 12px; }
+  .pulse-enhanced :is(.matrix-shell, .pj-cmp-frame, .policy-panel, .scenario-output, .pj-lw-plane, #tool-dialog, #hover-card, #toast, .frontier-rail, .pj-report-plane, .pj-frame-chip, .ev-chip, .pj-scan-state, .bar-row, .pj-sc-field input, #matrix td > button, #pulse-shortcuts, .pulse-scrub-preview, .pulse-index-name, kbd, #pin-count, #frontier-count, .reactor-node > span, .side-index button) { corner-shape: squircle; }
+}
+/* (The chosen step's outline glides from step to step as one drawn frame:
+   its corners and the plate's under it are the same.) */
+:root:root .pulse-enhanced .trace-node { border-radius: 14px !important; }
+:root:root .pulse-enhanced .pj-lw-ring { rx: 14px; ry: 14px; }
+:root:root .pulse-enhanced .panel.horizon .scenario-context button.pj-sc-link { margin-top: 8px; padding-inline: 16px; }
+:root:root .pulse-enhanced .panel.horizon :is(.scenario-context button.pj-sc-link, .scenario-exit > button) { text-decoration: none; }
+:root:root:root .pulse-enhanced .panel.hero .hero-stats .round-action { display: inline-flex; align-items: center; gap: 0.3em; text-decoration: none; }
+:root:root .pulse-enhanced .transport .pulse-tool { margin-inline: 2px; }
+
+/* 8. Type: titles, and numbers that stand alone. ----------------------------- */
+.pulse-enhanced { --font-display: "Newsreader Display", "Iowan Old Style", Georgia, ui-serif, serif; }
+:root:root:root:root .pulse-enhanced :is(
+    .type-line, .panel h2, .pj-kicker, .pj-eval-kicker, .pj-eval-text, .coverage-big strong,
+    .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation), .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) span,
+    .policy-stat b, .pj-dock-head h3, .pj-pager-name, .sc-big, .sc-title, .scene-stage h2, .sc-stop strong
+  ),
+:root:root:root:root .pulse-enhanced :is(.type-line, .panel h2, .pj-kicker, .sc-title, .scene-stage h2) :is(span, em, b) {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+@media (forced-colors: active) {
+  :root:root:root:root:root .pulse-enhanced :is(button, select, .pj-open, .pj-cta, .pj-door) { border: 1px solid ButtonText; background: ButtonFace; }
+}

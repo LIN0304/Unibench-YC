@@ -24,7 +24,7 @@ async function home(
 ): Promise<Frame> {
   await page.setViewportSize({ width, height });
   if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;
@@ -50,8 +50,8 @@ test("the field's release rail says what the snapshot holds for each release", a
       /^\d/.test(text) ? "cells" : "registry",
     );
   }
-  // Beside the name in the list, under it on a phone's strip of cards; a row
-  // always holds its label, and rows never overlap.
+  // Beside the name in the list. On a phone the releases are a strip of marks,
+  // and one line under it names the chosen one. Rows never overlap.
   for (const width of [1440, 1024, 440]) {
     await page.setViewportSize({ width, height: 800 });
     await nextFrame(frame);
@@ -65,14 +65,27 @@ test("the field's release rail says what the snapshot holds for each release", a
           bottom: box.bottom,
           left: box.left,
           right: box.right,
+          chosen: row.classList.contains("selected"),
+          // The label beside the name, on its line.
+          beside: label.left >= name.right - 0.5 && label.top < name.bottom,
+          name: name.top,
           label: label.bottom,
-          under: label.top >= name.bottom - 0.5,
+          end: label.right,
         };
       }),
     );
+    expect(layout.filter((row) => row.chosen)).toHaveLength(1);
     layout.forEach((row, i) => {
-      expect(row.label).toBeLessThanOrEqual(row.bottom + 0.5);
-      expect(row.under).toBe(width <= 760);
+      if (width > 760)
+        expect(row.label).toBeLessThanOrEqual(row.bottom + 0.5);
+      else if (row.chosen)
+        expect(row.name).toBeGreaterThanOrEqual(
+          Math.max(...layout.map((other) => other.bottom)) - 0.5,
+        );
+      if (width > 760 || row.chosen) {
+        expect(row.beside).toBe(true);
+        expect(row.end).toBeLessThanOrEqual(width);
+      }
       const last = layout[i - 1];
       if (i)
         expect(
@@ -357,8 +370,20 @@ test("the radar's sweep pings each release as it passes, and the rail's highligh
   expect(first.iterations).toBe(Infinity);
   expect(first.pings.map((ping) => ping.at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 8));
   for (const ping of first.pings) expect(ping.lag).toBeLessThan(1);
+  // The radar is below the fold, and the page's own scroll brings it up: a
+  // scroll inside the chapter would be taken back to where the page is.
+  const node = frame.locator(".reactor-node").nth(3);
+  await page.mouse.move(720, 450);
+  await expect
+    .poll(async () => {
+      const box = (await node.boundingBox())!;
+      if (box.y + box.height < 800) return true;
+      await page.mouse.wheel(0, 300);
+      return false;
+    })
+    .toBe(true);
   // The story redraws the nodes on a new selection; their pings keep time.
-  await frame.locator(".reactor-node").nth(3).click();
+  await node.click();
   await expect(frame.locator(".reactor-node").nth(3)).toHaveClass(/selected/);
   for (const ping of (await timing()).pings) expect(ping.lag).toBeLessThan(1);
   // One highlight comes to rest on the selected row.

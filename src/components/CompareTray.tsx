@@ -17,6 +17,8 @@ const hiddenOn = [
   "frontier",
   "dashboard",
   "space",
+  "since",
+  "board",
   "models",
   "monitor",
   "model",

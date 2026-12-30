@@ -17,16 +17,19 @@ import {
   Search,
   Target,
 } from "lucide-react";
-import releaseRegistry from "../../data/frontier/registry.json";
+import releaseRegistry from "../lib/releaseRegistry";
 import { benchmarks } from "../lib/catalog";
+import { makerWords } from "../lib/makerNames";
 import { identitySummaries } from "../lib/modelCardData";
-import { frontierModels, scoreObservations } from "../lib/modelScores";
+import {
+  openModels as frontierModels,
+  openObservations as scoreObservations,
+} from "../lib/modelScores";
 import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
 import { useReducedMotion, useSlidingIndicator } from "../lib/motion";
 import { LcdStrip } from "../cosmic";
-import "./command-palette.css";
 
 export type PaletteAction =
   | { kind: "view"; view: string }
@@ -180,7 +183,7 @@ function buildItems(views: Props["views"]): Item[] {
           m.name,
           `${m.provider} · ${summary?.numeric ?? 0} numeric · ${plural(summary?.reports ?? 0, "report")}`,
           { kind: "model", modelId: m.id },
-          `${m.id} ${[...(aliases.get(m.id) ?? [])].join(" ")}`,
+          `${m.id} ${makerWords(m.provider)} ${[...(aliases.get(m.id) ?? [])].join(" ")}`,
         ),
         wholeDetail: true,
       };
@@ -196,7 +199,7 @@ function buildItems(views: Props["views"]): Item[] {
           release.name,
           "Registry only · no imported results",
           { kind: "model", modelId: release.id },
-          `${release.id} ${release.provider}`,
+          `${release.id} ${makerWords(release.provider)}`,
         ),
         wholeDetail: true,
       })),
@@ -536,11 +539,7 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                 role="presentation"
                 data-row={`${item.group}:${item.id}`}
               >
-                {heading && (
-                  <span className="palette-group">
-                    {heading}
-                  </span>
-                )}
+                {heading && <span className="palette-group">{heading}</span>}
                 {/* The option box stays at its layout position; only its body
                     (and the group heading) glide, so the highlight and
                     scrolling always measure where the row will rest. */}

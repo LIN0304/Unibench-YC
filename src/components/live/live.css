@@ -132,6 +132,7 @@
   padding: 9px 28px 9px 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--round);
+  corner-shape: round;
   text-overflow: ellipsis;
 }
 .live-button {
@@ -145,6 +146,7 @@
   background: var(--fill);
   color: var(--text);
   border-radius: var(--round);
+  corner-shape: round;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -319,6 +321,7 @@
   max-width: 560px;
   min-width: 0;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .live-search input {
   border: 0;
@@ -1641,6 +1644,7 @@
 }
 .rate-ladder-key[data-mark="input"] i {
   border-radius: 50%;
+  corner-shape: round;
 }
 .rate-ladder-currency {
   --rate-ladder-grid: var(--ev-spine);
@@ -1790,6 +1794,7 @@
 }
 .rate-ladder-mark[data-mark="input"]::before {
   border-radius: 50%;
+  corner-shape: round;
 }
 .rate-ladder-value {
   grid-column: value;

@@ -22,6 +22,7 @@ import "./cosmic/motion.css";
 import "./motion.css";
 // Per-page restyles, one file per page unit, last of all.
 import "./cosmic/pages/shell.css";
+import "./cosmic/topics.css";
 import "./cosmic/pages/palette.css";
 import "./cosmic/pages/overview.css";
 import "./cosmic/pages/models.css";
@@ -38,7 +39,9 @@ import "./cosmic/pages/monitor.css";
 import "./cosmic/pages/journal.css";
 import "./cosmic/pages/lineage.css";
 import "./cosmic/pages/launches.css";
-// Last of all: the honeycomb every bar and mark is cut from.
+// The honeycomb every bar and mark is cut from, and last of all the plate
+// every control is drawn on.
 import "./cosmic/comb.css";
+import "./cosmic/kit.css";
 
 export default App;

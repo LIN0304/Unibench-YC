@@ -46,8 +46,9 @@ type Props = {
 };
 
 /* ---- Geometry ----------------------------------------------------------
-   The 2D plot is drawn in its own units: a 1000 × 630 box that the SVG
-   scales to its frame. Every record has one slot, computed once from the
+   The 2D plot is drawn in its own units: a 1000 × 630 box, or on a phone a
+   560 × 960 one, that the SVG scales to its frame, so the whole map is in
+   sight at any width. Every record has one slot, computed once from the
    whole catalog (grouped by primary capability, ordered by id), so a
    filter only hides dots: the records that stay never move, and a gap is
    where a hidden record sits. Halos and labels are placed from the whole
@@ -57,12 +58,10 @@ type Props = {
    hit pad) starting below the rings of its own lowest dots, and the box
    grows with --map-k. The anchors leave every box clear of every other
    cluster's selection and focus rings too, by a pixel or more, up to the
-   largest k a fitted plot reaches (1.3, at 600px): Mathematics sits high
+   largest k a fitted plot reaches (1.4, at 560px): Mathematics sits high
    above Agents, Knowledge up and right of Language, and Language and
    Retrieval a little above Safety and Unresolved. */
-const VIEW_W = 1000;
-const VIEW_H = 630;
-const anchors: Record<string, [number, number]> = {
+const WIDE_ANCHORS: Record<string, [number, number]> = {
   coding: [245, 175],
   agents: [490, 195],
   reasoning: [675, 120],
@@ -78,6 +77,23 @@ const anchors: Record<string, [number, number]> = {
   mathematics: [485, 50],
   creative: [105, 310],
   unresolved: [920, 560],
+};
+const TALL_ANCHORS: Record<string, [number, number]> = {
+  coding: [135, 90],
+  agents: [405, 84],
+  safety: [150, 322],
+  creative: [420, 292],
+  mathematics: [302, 452],
+  professional: [448, 474],
+  knowledge: [120, 530],
+  multimodal: [300, 622],
+  reasoning: [468, 640],
+  science: [104, 702],
+  retrieval: [300, 786],
+  language: [462, 790],
+  unresolved: [104, 852],
+  efficiency: [290, 900],
+  robotics: [462, 900],
 };
 const UNRESOLVED = "unresolved";
 const NO_SAVED: string[] = [];
@@ -103,13 +119,25 @@ const SELECTED_R = 4;
 const RING_R = 8;
 const round2 = (value: number) => Math.round(value * 100) / 100;
 const groupOf = (b: Benchmark) =>
-  anchors[b.classification.primaryDomain]
+  WIDE_ANCHORS[b.classification.primaryDomain]
     ? b.classification.primaryDomain
     : UNRESOLVED;
 
 type Slot = { x: number; y: number; group: string };
 type GroupBox = { size: number; bottom: number; rx: number; ry: number };
-const { SLOTS, GROUPS } = (() => {
+/** One arrangement of the map: its box, its clusters and where the dots are. */
+export type Field = {
+  w: number;
+  h: number;
+  anchors: Record<string, [number, number]>;
+  slots: Map<string, Slot>;
+  groups: Map<string, GroupBox>;
+  /** The dots as a raster (see DOT_CELL), and its size. */
+  mask: Uint16Array;
+  maskW: number;
+  maskH: number;
+};
+function place(anchors: Field["anchors"]) {
   const slots = new Map<string, Slot>();
   const groups = new Map<string, GroupBox>();
   const grouped = new Map<string, Benchmark[]>();
@@ -140,8 +168,8 @@ const { SLOTS, GROUPS } = (() => {
       ry: reach * SQUASH + 12,
     });
   }
-  return { SLOTS: slots, GROUPS: groups };
-})();
+  return { slots, groups };
+}
 
 /* Text in the plot is sized in user units times --map-k, the one type
    factor that keeps every class at 12.5px or more however narrow the plot
@@ -156,8 +184,8 @@ const TYPE = {
 };
 const ASCENT = 0.97;
 const DESCENT = 0.25;
-const mapK = (width: number) =>
-  Math.max(1, 12.5 / ((TYPE.count * width) / VIEW_W));
+const mapK = (width: number, units: number) =>
+  Math.max(1, 12.5 / ((TYPE.count * width) / units));
 
 /** The padding of a label's ring and hit box around its text (user units). */
 const RING_PAD = 5;
@@ -175,9 +203,9 @@ const pxUnits = (k: number) => (k * TYPE.count) / 12.5;
  * and focus rings of the group's lowest dots, with a pixel between the two
  * strokes: two state marks never meet, whichever record is selected.
  */
-const labelBaseline = (group: string, k: number) => {
-  const box = GROUPS.get(group);
-  const bottom = box ? box.bottom : anchors[group][1];
+const labelBaseline = (field: Field, group: string, k: number) => {
+  const box = field.groups.get(group);
+  const bottom = box ? box.bottom : field.anchors[group][1];
   // Half of each 2px stroke, and a pixel between them.
   return bottom + RING_R + 3 * pxUnits(k) + RING_PAD + ASCENT * TYPE.label * k;
 };
@@ -207,27 +235,39 @@ const NEAR_DOT = DOT_R + 4;
    tries a few hundred routes in the time of one click. Each cell holds one
    bit per cluster whose dots lie within NEAR_DOT of its centre. */
 const DOT_CELL = 2;
-const MASK_W = Math.ceil(VIEW_W / DOT_CELL);
-const MASK_H = Math.ceil(VIEW_H / DOT_CELL);
-const GROUP_BIT = new Map(Object.keys(anchors).map((id, i) => [id, 1 << i]));
-const DOT_MASK = (() => {
-  const mask = new Uint16Array(MASK_W * MASK_H);
+const GROUP_BIT = new Map(
+  Object.keys(WIDE_ANCHORS).map((id, i) => [id, 1 << i]),
+);
+function fieldOf(w: number, h: number, anchors: Field["anchors"]): Field {
+  const { slots, groups } = place(anchors);
+  const maskW = Math.ceil(w / DOT_CELL);
+  const maskH = Math.ceil(h / DOT_CELL);
+  const mask = new Uint16Array(maskW * maskH);
   const reach = Math.ceil(NEAR_DOT / DOT_CELL);
-  for (const slot of SLOTS.values()) {
+  for (const slot of slots.values()) {
     const bit = GROUP_BIT.get(slot.group) ?? 0;
     const ci = Math.floor(slot.x / DOT_CELL);
     const cj = Math.floor(slot.y / DOT_CELL);
     for (let i = ci - reach; i <= ci + reach; i += 1)
       for (let j = cj - reach; j <= cj + reach; j += 1) {
-        if (i < 0 || j < 0 || i >= MASK_W || j >= MASK_H) continue;
+        if (i < 0 || j < 0 || i >= maskW || j >= maskH) continue;
         const x = (i + 0.5) * DOT_CELL;
         const y = (j + 0.5) * DOT_CELL;
         if ((slot.x - x) ** 2 + (slot.y - y) ** 2 < NEAR_DOT * NEAR_DOT)
-          mask[j * MASK_W + i] |= bit;
+          mask[j * maskW + i] |= bit;
       }
   }
-  return mask;
-})();
+  return { w, h, anchors, slots, groups, mask, maskW, maskH };
+}
+const WIDE = fieldOf(1000, 630, WIDE_ANCHORS);
+/** The phone's: taller than wide. Made with the first look at it. */
+let tallField: Field | undefined;
+/* Components pass `tall` on, not the field: React's development build
+   compares props in depth, and a field holds a raster of every dot. */
+const fieldFor = (tall: boolean) =>
+  tall ? (tallField ??= fieldOf(560, 960, TALL_ANCHORS)) : WIDE;
+/** The narrowest frame that shows the wide map, in pixels. */
+const WIDE_FROM = 560;
 /** The bits of every cluster but `group`: the dots an edge from it must avoid. */
 const foreignBits = (group: string) => 0xffff & ~(GROUP_BIT.get(group) ?? 0);
 
@@ -238,17 +278,17 @@ const COST = { box: 1000, offPlot: 1000, dot: 100 };
    per set of boxes: a sample tests the boxes themselves only in a marked
    cell, so the test stays exact and most samples skip it. */
 const nearBoxCache = new WeakMap<Box[], Uint8Array>();
-function nearBoxes(boxes: Box[]) {
+function nearBoxes(boxes: Box[], { maskW, maskH }: Field) {
   let mask = nearBoxCache.get(boxes);
   if (mask) return mask;
-  mask = new Uint8Array(MASK_W * MASK_H);
+  mask = new Uint8Array(maskW * maskH);
   for (const b of boxes) {
     const i0 = Math.max(0, Math.floor((b.x0 - 2) / DOT_CELL) - 1);
-    const i1 = Math.min(MASK_W - 1, Math.floor((b.x1 + 2) / DOT_CELL) + 1);
+    const i1 = Math.min(maskW - 1, Math.floor((b.x1 + 2) / DOT_CELL) + 1);
     const j0 = Math.max(0, Math.floor((b.y0 - 2) / DOT_CELL) - 1);
-    const j1 = Math.min(MASK_H - 1, Math.floor((b.y1 + 2) / DOT_CELL) + 1);
+    const j1 = Math.min(maskH - 1, Math.floor((b.y1 + 2) / DOT_CELL) + 1);
     for (let j = j0; j <= j1; j += 1)
-      mask.fill(1, j * MASK_W + i0, j * MASK_W + i1 + 1);
+      mask.fill(1, j * maskW + i0, j * maskW + i1 + 1);
   }
   nearBoxCache.set(boxes, mask);
   return mask;
@@ -268,11 +308,12 @@ function routeCost(
   boxes: Box[],
   foreign: number,
   limit: number,
+  field: Field,
 ) {
   const reach =
     Math.hypot(c.x - from.x, c.y - from.y) + Math.hypot(to.x - c.x, to.y - c.y);
   const steps = Math.min(300, Math.max(30, Math.ceil(reach / 4)));
-  const near = nearBoxes(boxes);
+  const near = nearBoxes(boxes, field);
   let cost = 0;
   for (let i = 1; i < steps && cost < limit; i += 1) {
     const t = i / steps;
@@ -280,18 +321,19 @@ function routeCost(
     const x = u * u * from.x + 2 * u * t * c.x + t * t * to.x;
     const y = u * u * from.y + 2 * u * t * c.y + t * t * to.y;
     // Leaving the plot would crop the line at its edge.
-    if (x < 6 || x > VIEW_W - 6 || y < 6 || y > VIEW_H - 6) {
+    if (x < 6 || x > field.w - 6 || y < 6 || y > field.h - 6) {
       cost += COST.offPlot;
       continue;
     }
-    const cell = Math.floor(y / DOT_CELL) * MASK_W + Math.floor(x / DOT_CELL);
+    const cell =
+      Math.floor(y / DOT_CELL) * field.maskW + Math.floor(x / DOT_CELL);
     if (near[cell])
       for (const b of boxes)
         if (x > b.x0 - 2 && x < b.x1 + 2 && y > b.y0 - 2 && y < b.y1 + 2) {
           cost += COST.box;
           break;
         }
-    if (DOT_MASK[cell] & foreign) cost += COST.dot;
+    if (field.mask[cell] & foreign) cost += COST.dot;
   }
   return cost;
 }
@@ -318,6 +360,7 @@ export function edgePath(
   group: string,
   target: Box,
   boxes: Box[],
+  field: Field = WIDE,
 ): string {
   type Landing = {
     to: Point;
@@ -383,6 +426,7 @@ export function edgePath(
         boxes,
         foreign,
         best.score - r,
+        field,
       );
       if (r + cost < best.score)
         best = { to: landing.to, c, score: r + cost, cost };
@@ -399,8 +443,8 @@ export function edgePath(
   if (best.cost > 0) {
     const grid: Candidate[] = [];
     for (const landing of landings)
-      for (let cx = -200; cx <= VIEW_W + 200; cx += 25)
-        for (let cy = -150; cy <= VIEW_H + 150; cy += 20) {
+      for (let cx = -200; cx <= field.w + 200; cx += 25)
+        for (let cy = -150; cy <= field.h + 150; cy += 20) {
           const c = { x: cx, y: cy };
           if (landing.outside(c))
             grid.push({ landing, c, rank: rank(landing, c) });
@@ -875,6 +919,7 @@ type NodeApi = {
  */
 const MapNode = memo(function MapNode({
   b,
+  tall,
   isSelected,
   isTabStop,
   entering,
@@ -882,13 +927,14 @@ const MapNode = memo(function MapNode({
   api,
 }: {
   b: Benchmark;
+  tall: boolean;
   isSelected: boolean;
   isTabStop: boolean;
   entering: boolean;
   helpId: string;
   api: { current: NodeApi };
 }) {
-  const slot = SLOTS.get(b.id)!;
+  const slot = fieldFor(tall).slots.get(b.id)!;
   const reportOnly = b.verification_status === "report-only";
   const register = useCallback(
     (element: SVGGElement | null) =>
@@ -927,6 +973,7 @@ const MapNode = memo(function MapNode({
 });
 
 type DotGroupProps = {
+  tall: boolean;
   group: string;
   records: Benchmark[];
   /** The selected record and the tab stop, when they are in this group. */
@@ -939,6 +986,7 @@ type DotGroupProps = {
 
 /** One capability's dots, carrying its ink once. */
 const DotGroup = memo(function DotGroup({
+  tall,
   group,
   records,
   selected,
@@ -953,6 +1001,7 @@ const DotGroup = memo(function DotGroup({
         <MapNode
           key={b.id}
           b={b}
+          tall={tall}
           isSelected={selected === b.id}
           isTabStop={tabStop === b.id}
           entering={entering.has(b.id)}
@@ -970,6 +1019,7 @@ const DotGroup = memo(function DotGroup({
  * renders only the one or two groups it leaves and enters.
  */
 const NodeLayer = memo(function NodeLayer({
+  tall,
   items,
   selected,
   tabStop,
@@ -977,6 +1027,7 @@ const NodeLayer = memo(function NodeLayer({
   helpId,
   api,
 }: {
+  tall: boolean;
   items: Benchmark[];
   selected: string;
   tabStop: string | undefined;
@@ -994,13 +1045,16 @@ const NodeLayer = memo(function NodeLayer({
     }
     return [...grouped];
   }, [items]);
-  const selectedGroup = SLOTS.get(selected)?.group;
-  const tabGroup = tabStop ? SLOTS.get(tabStop)?.group : undefined;
+  const selectedGroup = fieldFor(tall).slots.get(selected)?.group;
+  const tabGroup = tabStop
+    ? fieldFor(tall).slots.get(tabStop)?.group
+    : undefined;
   return (
     <g className="map-nodes">
       {byGroup.map(([group, records]) => (
         <DotGroup
           key={group}
+          tall={tall}
           group={group}
           records={records}
           selected={group === selectedGroup ? selected : ""}
@@ -1065,7 +1119,8 @@ function MapFigure({
   const svgRef = useRef<SVGSVGElement>(null);
   const scratchRef = useRef<SVGTextElement>(null);
   const [k, setK] = useState(1);
-  const [scrolls, setScrolls] = useState(false);
+  const [tall, setTall] = useState(false);
+  const field = fieldFor(tall);
   const [hover, setHover] = useState("");
   const [keyboardRecord, setKeyboardRecord] = useState("");
   const [focusRecord, setFocusRecord] = useState("");
@@ -1128,74 +1183,25 @@ function MapFigure({
   );
 
   /* EM-1: the frame reports the plot's drawn width. --map-k follows it, and
-     below a 600px frame (the 760px scroller) the frame fades its edge and
-     the caption says it scrolls, only while there is more to see. */
+     a frame under WIDE_FROM takes the tall arrangement. */
   useLayoutEffect(() => {
     const frame = frameRef.current;
     const svg = svgRef.current;
     if (!frame || !svg) return;
-    const edges = () => {
-      frame.classList.toggle("is-scrolled-start", frame.scrollLeft > 4);
-      frame.classList.toggle(
-        "is-scrolled-end",
-        frame.scrollLeft + frame.clientWidth >= frame.scrollWidth - 4,
-      );
-    };
     const update = () => {
+      if (frame.clientWidth > 0) setTall(frame.clientWidth < WIDE_FROM);
       const width = parseFloat(getComputedStyle(svg).width);
       if (width > 0) {
-        const next = Math.round(mapK(width) * 1000) / 1000;
+        const next = Math.round(mapK(width, field.w) * 1000) / 1000;
         setK((prev) => (Math.abs(prev - next) > 0.002 ? next : prev));
       }
-      const over = frame.scrollWidth > frame.clientWidth + 1;
-      frame.toggleAttribute("data-scrolls", over);
-      frame.classList.toggle("edge-fade-x", over);
-      edges();
-      setScrolls(over);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(frame);
     observer.observe(svg);
-    frame.addEventListener("scroll", edges, { passive: true });
-    return () => {
-      observer.disconnect();
-      frame.removeEventListener("scroll", edges);
-    };
-  }, [mode]);
-
-  /* Phones: the plate under the frame names the selected record, so the
-     scroller brings its dot into view, centred, when the figure opens or
-     starts to scroll, the mode changes, or a selection lands outside the
-     visible part. With no selected record in view, a filter that leaves
-     the visible part empty brings the records that remain into view (all
-     of them centred when they fit, else from the first). A dot the reader
-     can already see never moves it. */
-  useLayoutEffect(() => {
-    const frame = frameRef.current;
-    const svg = svgRef.current;
-    if (!frame || !svg || mode !== "network" || !items.length) return;
-    if (frame.scrollWidth <= frame.clientWidth + 1) return;
-    const scale = svg.getBoundingClientRect().width / VIEW_W;
-    const margin = 32;
-    const seen = (x: number) =>
-      x - margin >= frame.scrollLeft &&
-      x + margin <= frame.scrollLeft + frame.clientWidth;
-    const slot = selectedInView ? SLOTS.get(selected) : undefined;
-    if (slot) {
-      const x = slot.x * scale;
-      if (!seen(x)) frame.scrollLeft = x - frame.clientWidth / 2;
-      return;
-    }
-    const xs = items.map((b) => SLOTS.get(b.id)!.x * scale);
-    if (xs.some(seen)) return;
-    const lo = Math.min(...xs);
-    const hi = Math.max(...xs);
-    frame.scrollLeft =
-      hi - lo + 2 * margin <= frame.clientWidth
-        ? (lo + hi) / 2 - frame.clientWidth / 2
-        : lo - margin;
-  }, [mode, selected, selectedInView, scrolls, items]);
+    return () => observer.disconnect();
+  }, [mode, field]);
 
   /* Labels: measured at the current k, so each one's rule matches its
      text and it is kept inside the plot. */
@@ -1208,13 +1214,13 @@ function MapFigure({
       .filter(
         (id) =>
           id !== selectedItem.classification.primaryDomain &&
-          anchors[id] &&
+          field.anchors[id] &&
           !shown.some((g) => g.id === id),
       )
       .map((id) => groupById.get(id))
       .filter((g): g is Group => Boolean(g));
     return [...shown, ...extra];
-  }, [groups, groupById, mode, selectedItem, selectedInView]);
+  }, [groups, groupById, mode, selectedItem, selectedInView, field]);
   const [labelWidths, setLabelWidths] = useState<Map<string, number>>(
     () => new Map(),
   );
@@ -1268,16 +1274,16 @@ function MapFigure({
     () =>
       labelGroups.map((g) => {
         const width = labelWidths.get(g.id) ?? 0;
-        const [ax] = anchors[g.id];
+        const [ax] = field.anchors[g.id];
         const half = width / 2 + 8;
         return {
           id: g.id,
-          x: round2(Math.min(VIEW_W - half, Math.max(half, ax))),
-          y: round2(labelBaseline(g.id, k)),
+          x: round2(Math.min(field.w - half, Math.max(half, ax))),
+          y: round2(labelBaseline(field, g.id, k)),
           width,
         };
       }),
-    [labelGroups, labelWidths, k],
+    [labelGroups, labelWidths, k, field],
   );
   // Reading order for Home and End.
   const labelTargets = useMemo(
@@ -1294,10 +1300,10 @@ function MapFigure({
   const recordTargets = useMemo(
     () =>
       items.map((b) => {
-        const slot = SLOTS.get(b.id)!;
+        const slot = field.slots.get(b.id)!;
         return { id: b.id, x: slot.x, y: slot.y };
       }),
-    [items],
+    [items, field],
   );
   const recordTabStop = items.some((b) => b.id === rovingRecord)
     ? rovingRecord
@@ -1323,11 +1329,11 @@ function MapFigure({
     () =>
       arrange?.(
         groups.filter((g) => g.count > 0),
-        VIEW_W,
-        VIEW_H,
+        field.w,
+        field.h,
         30 * k,
       ),
-    [arrange, groups, k],
+    [arrange, groups, k, field],
   );
   const tiles = useMemo(
     () =>
@@ -1405,13 +1411,14 @@ function MapFigure({
     register,
   };
 
-  const selectedSlot = selectedInView ? SLOTS.get(selected) : undefined;
-  const focusSlot = focusRecord ? SLOTS.get(focusRecord) : undefined;
+  const selectedSlot = selectedInView ? field.slots.get(selected) : undefined;
+  const focusSlot = focusRecord ? field.slots.get(focusRecord) : undefined;
   const secondary =
     mode === "network" && selectedItem && selectedSlot
       ? selectedItem.classification.domains.filter(
           (id) =>
-            id !== selectedItem.classification.primaryDomain && anchors[id],
+            id !== selectedItem.classification.primaryDomain &&
+            field.anchors[id],
         )
       : [];
   /* Each edge ends 3 units off its target label's box (its side, or its
@@ -1429,11 +1436,11 @@ function MapFigure({
       if (index < 0) continue;
       paths.set(
         id,
-        edgePath(selectedSlot, selectedSlot.group, boxes[index], boxes),
+        edgePath(selectedSlot, selectedSlot.group, boxes[index], boxes, field),
       );
     }
     return paths;
-  }, [selectedSlot, secondaryKey, labels, k]);
+  }, [selectedSlot, secondaryKey, labels, k, field]);
   const kind = selectedItem?.kind ?? "";
   const primaryId = selectedItem?.classification.primaryDomain ?? "";
   const primaryLeaf =
@@ -1475,11 +1482,12 @@ function MapFigure({
         className="ontology-map"
         data-mode-in={modeSwitched || undefined}
         data-empty={empty || undefined}
+        data-tall={tall || undefined}
       >
         <svg
           ref={svgRef}
           className="map-svg"
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          viewBox={`0 0 ${field.w} ${field.h}`}
           role="group"
           aria-describedby={helpId}
           aria-label={
@@ -1496,9 +1504,9 @@ function MapFigure({
                 {groups
                   .filter((g) => g.count > 0)
                   .map((g) => {
-                    const box = GROUPS.get(g.id);
+                    const box = field.groups.get(g.id);
                     if (!box) return null;
-                    const [x, y] = anchors[g.id];
+                    const [x, y] = field.anchors[g.id];
                     return (
                       <ellipse
                         key={g.id}
@@ -1532,8 +1540,8 @@ function MapFigure({
                           maskUnits="userSpaceOnUse"
                           x="0"
                           y="0"
-                          width={VIEW_W}
-                          height={VIEW_H}
+                          width={field.w}
+                          height={field.h}
                         >
                           <path
                             className="relationship-edge-reveal"
@@ -1573,7 +1581,7 @@ function MapFigure({
               {leavingItems.length > 0 && (
                 <g className="map-ghosts" aria-hidden="true">
                   {leavingItems.map((b) => {
-                    const slot = SLOTS.get(b.id)!;
+                    const slot = field.slots.get(b.id)!;
                     return (
                       <circle
                         key={b.id}
@@ -1589,6 +1597,7 @@ function MapFigure({
                 </g>
               )}
               <NodeLayer
+                tall={tall}
                 items={items}
                 selected={selected}
                 tabStop={recordTabStop}
@@ -1764,11 +1773,7 @@ function MapFigure({
                       </>
                     )}
                     {fit === "full" && (
-                      <text
-                        x={x}
-                        y={round2(unitBase)}
-                        className="treemap-unit"
-                      >
+                      <text x={x} y={round2(unitBase)} className="treemap-unit">
                         {g.count === 1 ? "primary record" : "primary records"}
                       </text>
                     )}
@@ -1824,9 +1829,6 @@ function MapFigure({
             ? `Selected: ${selectedItem.name}, ${kind}`
             : ""}
         </p>
-        {scrolls && !empty && (
-          <p className="map-scroll-hint">Scroll the map sideways</p>
-        )}
         {!empty && (
           <div className="map-notes">
             <p className="map-readout" aria-hidden="true">
@@ -1882,10 +1884,10 @@ function MapFigure({
         </p>
         <p id={helpId} className="sr-only">
           Use arrow keys to move between records, capability labels or
-          capabilities. Home and End move to the first and last. Enter or Space opens
-          the focused record or capability. Tab moves from the records to the
-          capability labels and on. Focus previews a record without changing the
-          selection. The dots are small; every record is also a row in the
+          capabilities. Home and End move to the first and last. Enter or Space
+          opens the focused record or capability. Tab moves from the records to
+          the capability labels and on. Focus previews a record without changing
+          the selection. The dots are small; every record is also a row in the
           catalog table below, which is the full-size way to reach it.
         </p>
       </figcaption>

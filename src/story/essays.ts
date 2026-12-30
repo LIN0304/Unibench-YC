@@ -4,7 +4,7 @@
  * when such an essay opens; Essay.tsx shows it. Every count and score below
  * is read from the snapshot, never typed in.
  */
-import pricing from "../../data/pricing/models.json";
+import pricing from "../lib/pricingFile";
 import {
   availabilityRows,
   FIRST_PARTY,
@@ -14,6 +14,7 @@ import { benchmarkReviews, reviewVerdictLabels } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
 import { cellState } from "../lib/cohort";
 import { MISSING } from "../lib/inks";
+import { inkOf, makerOf } from "../lib/makers";
 import { money } from "../lib/liveModels";
 import {
   frontierModelById,
@@ -25,7 +26,7 @@ import type { ScoreObservation } from "../lib/modelScores";
 import { collectionTotals } from "../lib/overview";
 import {
   VERDICT_INK,
-  glow,
+  COMPANIES,
   groupBy,
   num,
   reportGo,
@@ -35,13 +36,17 @@ import {
 } from "./cells";
 import { chain, clouds, heroes, rows, stems } from "./figures";
 import type { Draw, Stem } from "./figures";
-import type { Cell, StoryGo, StoryStep } from "./types";
+import type { Cell, Key, StoryGo, StoryStep } from "./types";
 
 export interface EssayStory {
   cells: Cell[];
   steps: StoryStep[];
-  /** What one mark is, and where it was read. */
-  note: string;
+  /** What one mark stands for, in a word. */
+  unit: string;
+  /** What the marks' own colours say. */
+  keys?: readonly Key[];
+  /** Said under the picture, where the marks need a word more. */
+  note?: string;
 }
 
 const place = new Map(scoreObservations.map((o, i) => [o.id, i]));
@@ -76,12 +81,12 @@ const tracks = (
   options: Parameters<typeof stems>[1],
 ): Draw => middle(stems(items, options), items.length * 74 + 34);
 const PERCENT = [0, 50, 100].map((at) => ({ at, label: `${at}%` }));
-const RESULT = "Each mark is one published result. Tap one to open it.";
 
 const numbers = where((o) => o.value !== null);
 const gaps = where((o) => o.value === null);
 const byReport = groupBy(scoreObservations, (o) => o.sourceId).map((g) => ({
   label: scoreSourceById.get(g.key)!.name,
+  maker: makerOf(g.key),
   members: g.members,
   go: { to: "report", id: g.key } as StoryGo,
 }));
@@ -96,7 +101,8 @@ const setup = (key: string) =>
 
 const startHere = (): EssayStory => ({
   cells: resultCells,
-  note: RESULT,
+  keys: COMPANIES,
+  unit: "result",
   steps: [
     {
       title: "Every score keeps its report.",
@@ -106,13 +112,11 @@ const startHere = (): EssayStory => ({
     {
       title: "Units never mix.",
       line: `Percentages, ratings and dollars: ${byUnit.length} units in all. We never blend them into one rank.`,
-      via: "wave",
       draw: clouds(top(byUnit, 6, "Other units")),
     },
     {
       title: "A gap stays a gap.",
       line: `${num(gaps.length)} results have no number. They stay hollow. None of them counts as zero.`,
-      via: "fly",
       draw: clouds([
         { label: "Has a number", members: numbers },
         { label: "No number", members: gaps },
@@ -137,7 +141,8 @@ const readScore = (): EssayStory => {
     .sort((a, b) => b.at - a.at);
   return {
     cells: resultCells,
-    note: RESULT,
+    keys: COMPANIES,
+    unit: "result",
     steps: [
       {
         title: "Who reported it?",
@@ -147,7 +152,6 @@ const readScore = (): EssayStory => {
       {
         title: "Which test, exactly?",
         line: "Same model, same family name, two versions. Almost sixty points apart.",
-        via: "tunnel",
         draw: tracks(
           [
             stem(
@@ -165,13 +169,11 @@ const readScore = (): EssayStory => {
       {
         title: "Which setup?",
         line: `One model, one test, ${words(setups.length, "tool")} to run it in. The tool alone moves the score.`,
-        via: "fly",
         draw: tracks(setups, { max: 100, ticks: PERCENT }),
       },
       {
         title: "Is higher better?",
         line: "Not always. For some tests, like how often an attack works, less is better.",
-        via: "wave",
         draw: clouds([
           { label: "Higher is better", members: where((o) => !lower(o)) },
           { label: "Lower is better", members: where(lower) },
@@ -180,7 +182,6 @@ const readScore = (): EssayStory => {
       {
         title: "What is missing?",
         line: `${num(gaps.length)} results have no number. A gap tells you about the report, not about the model.`,
-        via: "fly",
         draw: clouds([
           { label: "Has a number", members: numbers },
           { label: "No number", members: gaps },
@@ -223,7 +224,8 @@ const neverAverage = (): EssayStory => {
     .sort((a, b) => b.at - a.at);
   return {
     cells: resultCells,
-    note: RESULT,
+    keys: COMPANIES,
+    unit: "result",
     steps: [
       {
         title: "Add these up?",
@@ -237,13 +239,11 @@ const neverAverage = (): EssayStory => {
       {
         title: `${byUnit.length} units.`,
         line: "Each hive is one unit. No sum turns one into another.",
-        via: "burst",
         draw: clouds(top(byUnit, 7, "Other units")),
       },
       {
         title: "Two scores, two directions.",
         line: "Inkling-Small in one report. Both tests say Brier, and they point opposite ways.",
-        via: "fly",
         draw: heroes([
           {
             ...score,
@@ -260,7 +260,6 @@ const neverAverage = (): EssayStory => {
       {
         title: "One test at a time.",
         line: "Same report, same test, same unit. Now the numbers can stand side by side.",
-        via: "tunnel",
         draw: tracks(same, { max: 100, ticks: PERCENT, mark: share.index }),
       },
     ],
@@ -274,7 +273,9 @@ const missing = (): EssayStory => {
   const kind = (state: string) => where((o) => cellState(o) === state);
   return {
     cells: resultCells,
-    note: "Each cell is one place in a published table. Hollow means no number.",
+    keys: COMPANIES,
+    unit: "place in a published table",
+    note: "A hollow cell means the table has no number there.",
     steps: [
       {
         title: "Launch tables have holes.",
@@ -284,7 +285,6 @@ const missing = (): EssayStory => {
       {
         title: "Most people drop them.",
         line: "Or they write a zero. We keep them, hollow, beside the numbers.",
-        via: "fly",
         draw: clouds([
           { label: "Has a number", members: numbers },
           { label: "No number", members: gaps },
@@ -293,7 +293,6 @@ const missing = (): EssayStory => {
       {
         title: "Three kinds of empty.",
         line: "Left out of the table, drawn in a chart without a number, or a test that does not apply.",
-        via: "wave",
         draw: clouds([
           { label: "Not reported", members: kind("not-reported") },
           { label: "Drawn, no number", members: kind("unlabeled-chart-point") },
@@ -303,7 +302,6 @@ const missing = (): EssayStory => {
       {
         title: "Zero is a number.",
         line: "This zero is real. Here lower is better, so it is the best score there is.",
-        via: "tunnel",
         draw: heroes([
           {
             ...zero,
@@ -319,7 +317,7 @@ const missing = (): EssayStory => {
 const price = (): EssayStory => {
   const astra = pricing.models.find((m) => m.modelId === "gpt-6-astra")!;
   const tiers = astra.tiers.filter((t) => t.input !== null);
-  const color = glow(astra.provider);
+  const color = inkOf(astra.provider);
   const open: StoryGo = {
     to: "everything",
     view: "live",
@@ -335,7 +333,7 @@ const price = (): EssayStory => {
     ...pricing.models.map((m) => ({
       name: m.modelName,
       note: m.conditions,
-      color: m.priceStatus === "verified" ? glow(m.provider) : MISSING,
+      color: m.priceStatus === "verified" ? inkOf(m.provider) : MISSING,
       hollow: m.priceStatus !== "verified",
       go: open,
     })),
@@ -347,6 +345,7 @@ const price = (): EssayStory => {
   const most = Math.max(...tiers.map((t) => t.input!));
   return {
     cells,
+    unit: "listed price",
     note: "Read on each maker's own price page.",
     steps: [
       {
@@ -371,7 +370,6 @@ const price = (): EssayStory => {
       {
         title: "No price is not free.",
         line: "A hollow cell means nobody lists a price for exactly this model.",
-        via: "fly",
         draw: clouds(
           [
             { label: "Checked price", members: of("verified") },
@@ -411,6 +409,7 @@ const review = (): EssayStory => {
   };
   return {
     cells,
+    unit: "reviewed test",
     note: "Verdicts are Epoch AI's own.",
     steps: [
       {
@@ -428,7 +427,6 @@ const review = (): EssayStory => {
       {
         title: "Verified, in name only.",
         line: "Two tests are called Verified. One passed the check. The other did not.",
-        via: "tunnel",
         draw: heroes([
           { ...named("SimpleQA Verified"), value: "Passed" },
           { ...named("SWE-bench Verified"), value: "Flawed" },
@@ -469,7 +467,7 @@ const trace = (): EssayStory => {
   }));
   return {
     cells: [...resultCells, ...stops],
-    note: RESULT,
+    unit: "result",
     steps: [
       {
         title: "Start with the report.",
@@ -481,7 +479,6 @@ const trace = (): EssayStory => {
       {
         title: "Then the model.",
         line: `${words(model.length, "result")} of ${report.length} belong to ${frontierModelById.get(modelId)!.name}.`,
-        via: "fly",
         draw: clouds(
           [{ label: frontierModelById.get(modelId)!.name, members: model }],
           { cap: 74 },
@@ -490,7 +487,6 @@ const trace = (): EssayStory => {
       {
         title: "Then the test.",
         line: `BankerToolBench, as this report ran it, with ${words(test.length, "model")} in it.`,
-        via: "wave",
         draw: tracks(
           test
             .flatMap((index) => {
@@ -518,16 +514,12 @@ const trace = (): EssayStory => {
       {
         title: `One number: ${cell.value}.`,
         line: "Four stops, and you can walk them again tomorrow. It says who claimed it, not that it is true.",
-        via: "tunnel",
-        draw: chain(
-          [
-            step(first, "Report", 0),
-            step(first + 1, "Model", 1),
-            step(first + 2, "Test", 2),
-            { ...step(cell.index, "Number", 3), value: cell.value },
-          ],
-          { grow: true },
-        ),
+        draw: chain([
+          step(first, "Report", 0),
+          step(first + 1, "Model", 1),
+          step(first + 2, "Test", 2),
+          { ...step(cell.index, "Number", 3), value: cell.value },
+        ]),
       },
     ],
   };
@@ -547,7 +539,7 @@ const leaves = (): EssayStory => {
   const cells: Cell[] = tracked.map((row) => ({
     name: name(row),
     note: `${row.provider}. ${isUnavailable(row) ? "No longer served by its maker." : "As its maker's pages last said."}`,
-    color: isUnavailable(row) ? MISSING : glow(row.provider),
+    color: isUnavailable(row) ? MISSING : inkOf(row.provider),
     hollow: isUnavailable(row),
     go,
   }));
@@ -556,7 +548,7 @@ const leaves = (): EssayStory => {
   const gone = of(isUnavailable);
   return {
     cells,
-    note: "Each cell is one entry on its maker's own API.",
+    unit: "entry on its maker's own API",
     steps: [
       {
         title: "Models retire.",
@@ -579,7 +571,6 @@ const leaves = (): EssayStory => {
       {
         title: "Their scores stay.",
         line: "A retired model keeps its page and its results. Nothing is deleted.",
-        via: "wave",
         draw: rows(
           top(
             groupBy(tracked, (row) =>
@@ -618,6 +609,7 @@ const scenario = (): EssayStory => {
     Array.from({ length: many }, (_, i) => i + from);
   return {
     cells,
+    unit: "call",
     note: "A worked example with the studio's own starting numbers.",
     steps: [
       {
@@ -642,7 +634,6 @@ const scenario = (): EssayStory => {
       {
         title: "Count the calls.",
         line: `${tasks} tasks, ${tries} models each, ${checks} check: ${calls} calls.`,
-        via: "burst",
         draw: clouds(
           [{ label: "Calls", members: span(cohort.length, calls) }],
           { cap: 60 },
@@ -651,7 +642,6 @@ const scenario = (): EssayStory => {
       {
         title: "Then count the retries.",
         line: `Try everything twice and it is ${calls * 2}. That is a sum, not a promise that it works.`,
-        via: "wave",
         draw: clouds(
           [
             { label: "Calls", members: span(cohort.length, calls) },

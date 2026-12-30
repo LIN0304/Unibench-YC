@@ -28,6 +28,28 @@ test("fewer pixels that do not help are given back", () => {
   expect(run(() => 33.3)).toBe(2);
 });
 
+test("a page that loads slowly is sharp again once it has loaded", () => {
+  const after = (quick: number) => {
+    let i = 0;
+    return run(() => ((i += 1) < 12 ? 120 : quick), 700);
+  };
+  expect(after(16.7)).toBe(2);
+  // Also on a phone that saves its battery.
+  expect(after(33.3)).toBe(2);
+});
+
+test("a picture that is too much for the phone is not tried for ever", () => {
+  let changes = 0;
+  const pace = pacer();
+  let time = 1000;
+  for (let i = 0; i < 4000; i += 1) {
+    time += 12 * pace.ratio() ** 2;
+    if (pace.frame(time)) changes += 1;
+  }
+  expect(pace.ratio()).toBeLessThan(1.6);
+  expect(changes).toBeLessThan(7);
+});
+
 test("a picture that was at rest is not a slow one", () => {
   expect(run(() => 900)).toBe(2);
 });

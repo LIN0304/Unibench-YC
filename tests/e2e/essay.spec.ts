@@ -27,15 +27,15 @@ async function open(page: Page, slug: string) {
   await expect(page.locator(".essay .story-labels li").first()).toBeAttached();
   return errors;
 }
-const steps = (page: Page) => page.locator(".essay-steps button");
-/** What the reader sees of the stage: every layer of it, on one picture. The
- * line of text over its foot is left out; its edges are never drawn twice alike. */
+/** The list of steps over the picture, and the words that pass it. */
+const steps = (page: Page) => page.locator(".essay .story-chapters ol button");
+const go = (page: Page, i: number) =>
+  steps(page)
+    .nth(i)
+    .evaluate((el: HTMLElement) => el.click());
+/** What the reader sees of the picture. */
 const drawn = async (page: Page) =>
-  (
-    await page
-      .locator(".essay .story-stage")
-      .screenshot({ style: ".essay-note { visibility: hidden }" })
-  ).toString("base64");
+  (await page.locator(".essay .story-plot").screenshot()).toString("base64");
 
 for (const { name, ...viewport } of SCREENS)
   test(`the picture of every essay fits its room on a ${name}`, async ({
@@ -50,19 +50,25 @@ for (const { name, ...viewport } of SCREENS)
       const count = await buttons.count();
       expect(count, slug).toBeGreaterThan(1);
       for (let i = 0; i < count; i += 1) {
-        // On a phone only the current step shows; the scroll is what turns it.
-        await buttons.nth(i).evaluate((el: HTMLElement) => el.click());
+        await go(page, i);
         await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
-        const found = await page.evaluate((i) => {
-          const stage = document
-            .querySelector(".essay .story-stage")!
-            .getBoundingClientRect();
-          const words = document
-            .querySelector(".essay-steps")!
-            .getBoundingClientRect();
+        const found = await page.evaluate(async (i) => {
+          const box = (el: Element) => el.getBoundingClientRect();
+          const card = document.querySelectorAll(".essay .story-card")[i];
+          const own = document.querySelector(".essay .story-stage")!;
+          // On a phone the words pass over the picture, and leave it whole.
+          if (i && box(card).left >= box(own).left - 1)
+            scrollBy({
+              top: box(card).bottom - box(own).top + 2,
+              behavior: "instant",
+            });
+          for (let f = 0; f < 3; f += 1)
+            await new Promise((done) => requestAnimationFrame(done));
+          const stage = box(own);
+          const words = box(card.querySelector(".story-words")!);
           const labels = [
             ...document
-              .querySelectorAll(".essay .story-step")
+              .querySelectorAll(".essay .story-frame")
               [i].querySelectorAll<HTMLElement>(".story-labels li"),
           ].map((el) => {
             // The words themselves: a button keeps room for a finger.
@@ -114,6 +120,7 @@ for (const { name, ...viewport } of SCREENS)
             outside,
             onWords,
             onEachOther,
+            on: card.hasAttribute("data-on"),
             wider: document.documentElement.scrollWidth - innerWidth,
           };
         }, i);
@@ -121,6 +128,7 @@ for (const { name, ...viewport } of SCREENS)
           outside: [],
           onWords: [],
           onEachOther: [],
+          on: true,
           wider: 0,
         });
       }
@@ -156,28 +164,29 @@ test("a step's button goes there, and back, by keyboard", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "never-average-across-benchmarks");
   const buttons = steps(page);
-  await buttons.nth(0).focus();
-  await page.keyboard.press("Enter");
-  await expect(buttons.nth(0)).toHaveAttribute("aria-current", "step");
+  const press = async (i: number) => {
+    await page.locator(".essay .story-chapter").focus();
+    await page.keyboard.press("Enter");
+    await buttons.nth(i).focus();
+    await page.keyboard.press("Enter");
+    await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
+  };
+  await press(0);
   const first = await drawn(page);
-  await buttons.nth(2).focus();
-  await page.keyboard.press("Enter");
-  await expect(buttons.nth(2)).toHaveAttribute("aria-current", "step");
+  await press(2);
   await expect.poll(() => drawn(page)).not.toBe(first);
-  await buttons.nth(0).focus();
-  await page.keyboard.press("Enter");
-  await expect(buttons.nth(0)).toHaveAttribute("aria-current", "step");
+  await press(0);
   await expect.poll(() => drawn(page)).toBe(first);
 });
 
 test("a named result opens the report it was printed in", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "never-average-across-benchmarks");
-  const last = steps(page).last();
-  await last.evaluate((el: HTMLElement) => el.click());
-  await expect(last).toHaveAttribute("aria-current", "step");
+  const last = (await steps(page).count()) - 1;
+  await go(page, last);
+  await expect(steps(page).nth(last)).toHaveAttribute("aria-current", "step");
   await page
-    .locator(".essay .story-step[data-on] .story-labels button")
+    .locator(".essay .story-frame[data-on] .story-labels button")
     .first()
     .click();
   await expect(page.locator(".app-shell")).not.toHaveAttribute(

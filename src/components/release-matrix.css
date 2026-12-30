@@ -26,10 +26,11 @@
    themes, and far from amber (amber means the reader's place and choice).
    A report keeps its series for as long as it stays selected. */
 .release-view {
-  --series-1: #efdac2;
-  --series-2: #b5853f;
-  --series-3: #bb8271;
-  --series-4: #aca4a2;
+  /* Four reports side by side: the first four of PARTS (lib/inks.ts). */
+  --series-1: #f26a1b;
+  --series-2: #00a888;
+  --series-3: #d28e05;
+  --series-4: #e24d8b;
   /* Unselected report bars in the selector's dateline: 4.53:1 dark. */
   --rc-quiet-ink: color-mix(in srgb, var(--text) 50%, transparent);
 }
@@ -994,6 +995,7 @@
   min-height: var(--rc-cell-h);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: transparent;
   color: var(--text);
   font-family: var(--mono);
@@ -1008,17 +1010,18 @@
   z-index: -1;
   inset: 0;
   background: var(--tint, transparent);
-  mask: var(--cell-full) center / contain no-repeat;
+  mask: var(--dot) center / contain no-repeat;
 }
 .design-v2 .release-view .release-matrix td button:hover {
   border-color: var(--rule-hi);
 }
 .design-v2 .release-view .release-cell-zero {
   display: block;
-  width: 3px;
-  height: 14px;
+  width: 2px;
+  height: 12px;
   border-radius: 0;
-  background: var(--ev-zero);
+  /* Quieter than any number: it says that there is none. */
+  background: var(--rival);
 }
 /* Its words wrap to at most two lines in a phone's 72px column, and two
    16px lines fit inside the cell height a count button has: choosing such
@@ -1092,6 +1095,7 @@
   margin: 0 -4px 0 0;
   padding: 0;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--muted);
 }
 .design-v2 .release-view .release-source-heading a:hover {
@@ -1127,6 +1131,7 @@
    its own fill to the pill once it is placed, but never its focus ring. */
 .release-chart-panel .segmented-control.has-sliding-indicator::after {
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }

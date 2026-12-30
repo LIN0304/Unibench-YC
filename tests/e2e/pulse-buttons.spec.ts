@@ -9,10 +9,13 @@ import {
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import {
+  fixtureHeld,
   fixtureModels,
   fixtureObservations,
   fixtureSources,
+  isOpenRelease,
 } from "../score-fixture";
+import { railButton } from "./helpers/rail";
 
 const registry = JSON.parse(
   readFileSync("data/frontier/registry.json", "utf8"),
@@ -24,6 +27,8 @@ const registry = JSON.parse(
     scoreModelIds: string[];
   }[];
 };
+// The story lists what the public can use.
+registry.models = registry.models.filter(isOpenRelease);
 const pageErrors = new Map<Page, string[]>();
 test.beforeEach(({ page }) => {
   const errors: string[] = [];
@@ -71,7 +76,7 @@ const lab = (frame: Frame): Promise<any> =>
 async function boot(page: Page, hash = ""): Promise<Frame> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`/pulse${hash}`);
+  await page.goto(`/pulse/studio${hash}`);
   const iframe = page.locator('iframe[title="Frontier Pulse"]');
   await expect(iframe).toBeVisible();
   const frame = await iframe
@@ -190,8 +195,11 @@ async function inspect(frame: Frame, id: string) {
   await expect(frame.locator("#tool-content")).toContainText(id);
   const row = fixtureObservations.find((item) => item.id === id)!;
   await expect(frame.locator(".inspector-value")).toHaveText(row.displayValue);
+  // A model the public cannot use keeps its number and goes without its name.
   await expect(frame.locator("#tool-title")).toHaveText(
-    fixtureModels.find((model) => model.id === row.modelId)!.name,
+    fixtureHeld.has(row.modelId)
+      ? /^Not public yet \((Anthropic|Google|OpenAI) [A-Z]\)$/
+      : fixtureModels.find((model) => model.id === row.modelId)!.name,
   );
   expect((await state(frame)).cell).toBe(id);
 }
@@ -1054,10 +1062,7 @@ test("homepage to dashboard preserves selected evidence, scanner, scenario assum
     "data-workspace",
     "dashboard",
   );
-  await page
-    .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("button", { name: "Pulse studio", exact: true })
-    .click();
+  await (await railButton(page, "Pulse studio")).click();
   await expect(page.locator(".app-shell")).toHaveAttribute(
     "data-workspace",
     "continuum",
@@ -1097,7 +1102,7 @@ test("original evidence inspector opens exact dashboard evidence and official pr
   );
   expect(new URL(page.url()).searchParams.get("observation")).toBe(selected);
   await expect(page.getByRole("dialog")).toContainText(selected);
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   frame = (await page
     .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
@@ -1126,7 +1131,7 @@ for (const width of [375, 705, 768]) {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 818 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/pulse");
+    await page.goto("/pulse/studio");
     const frame = (await page
       .locator('iframe[title="Frontier Pulse"]')
       .elementHandle()

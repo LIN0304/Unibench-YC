@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { Draw } from "./figures";
-import type { Way } from "./flight";
 
 /** Where a label, a mark or a link on a simple page leads. */
 export type StoryGo =
@@ -27,6 +26,12 @@ export interface Cell {
   go?: StoryGo;
 }
 
+/** One colour of a picture, and what wears it. */
+export interface Key {
+  name: string;
+  ink: string;
+}
+
 export interface StoryLink {
   label: string;
   go: StoryGo;
@@ -38,15 +43,19 @@ export interface StoryStep {
   title: string;
   line: string;
   draw: Draw;
-  /** How the marks travel into this step; "fly" when left out. */
-  via?: Way;
+  /** What a mark stands for here, where that is not the page's own unit. */
+  unit?: string;
   link?: StoryLink;
-  /** A control the picture answers to, under the words. */
+  /** A control the picture answers to; it stands on the picture itself. */
   control?: ReactNode;
 }
 
 export interface Story {
   cells: Cell[];
+  /** What one mark stands for, in a word: "result"; "record" if left out. */
+  unit?: string;
+  /** What the marks' own colours say. */
+  keys?: readonly Key[];
   steps: StoryStep[];
   /** What the marks were read from, and when. */
   asOf: string;

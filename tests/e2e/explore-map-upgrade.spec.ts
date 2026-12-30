@@ -192,7 +192,7 @@ async function selectDot(page: Page, id: string) {
 /** The catalog module the page itself runs, asked in the page. */
 const CATALOG = "/src/lib/catalog.ts";
 
-test("the constellation fits its frame from 768px to 1920px and scrolls with a hint on phones", async ({
+test("the constellation fits its frame from 768px to 1920px, and stands upright on a phone", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -220,8 +220,6 @@ test("the constellation fits its frame from 768px to 1920px and scrolls with a h
             labels: document.querySelectorAll(".cluster-label text").length,
             outside,
             page: document.documentElement.scrollWidth - innerWidth,
-            fades: frame.classList.contains("edge-fade-x"),
-            hint: Boolean(document.querySelector(".map-scroll-hint")),
           };
         },
         [FRAME] as const,
@@ -234,8 +232,6 @@ test("the constellation fits its frame from 768px to 1920px and scrolls with a h
       expect(fit.page, `${theme} ${width}: page scrolls`).toBeLessThanOrEqual(
         1,
       );
-      expect(fit.fades, `${theme} ${width}: fade without a scroll`).toBe(false);
-      expect(fit.hint, `${theme} ${width}: hint without a scroll`).toBe(false);
     }
     expect(errors).toEqual([]);
   }
@@ -280,34 +276,32 @@ test("the constellation fits its frame from 768px to 1920px and scrolls with a h
       );
   }
 
-  // Phones keep a 760px plot in a signalled scroller; the page never scrolls sideways.
+  // A phone gets the same map standing up, whole: nothing scrolls sideways.
   for (const width of [320, 375, 390]) {
     await resize(page, width, 844);
-    const frame = page.locator(FRAME);
-    await expect(frame).toHaveClass(/\bedge-fade-x\b/);
-    await expect(frame).toHaveAttribute("data-scrolls", "");
-    await page.locator(".map-scroll-hint").scrollIntoViewIfNeeded();
-    await expect(page.locator(".map-scroll-hint")).toBeVisible();
-    await expect(page.locator(".map-scroll-hint")).toHaveText(
-      "Scroll the map sideways",
+    await expect(page.locator(`${MAP} .ontology-map`)).toHaveAttribute(
+      "data-tall",
+      "true",
     );
-    const sizes = await frame.evaluate((el) => ({
-      scroll: el.scrollWidth,
-      client: el.clientWidth,
-      page: document.documentElement.scrollWidth - innerWidth,
-      mask: getComputedStyle(el).maskImage,
-    }));
-    expect(sizes.scroll).toBeGreaterThan(sizes.client);
+    const sizes = await page.locator(FRAME).evaluate((el) => {
+      const plot = el.querySelector(".map-svg")!.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return {
+        over: el.scrollWidth - el.clientWidth,
+        page: document.documentElement.scrollWidth - innerWidth,
+        tall: plot.height / plot.width,
+        cut: [...el.querySelectorAll(".cluster-label text")].filter((text) => {
+          const r = text.getBoundingClientRect();
+          return r.left < box.left - 0.5 || r.right > box.right + 0.5;
+        }).length,
+        labels: el.querySelectorAll(".cluster-label text").length,
+      };
+    });
+    expect(sizes.over).toBeLessThanOrEqual(1);
     expect(sizes.page).toBeLessThanOrEqual(1);
-    expect(sizes.mask).toContain("gradient");
-    // At the scroll end the fade lets go of the right edge.
-    await frame.evaluate((el) => {
-      el.scrollLeft = el.scrollWidth;
-    });
-    await expect(frame).toHaveClass(/\bis-scrolled-end\b/);
-    await frame.evaluate((el) => {
-      el.scrollLeft = 0;
-    });
+    expect(sizes.tall).toBeGreaterThan(1.5);
+    expect(sizes.labels).toBe(13);
+    expect(sizes.cut).toBe(0);
     // The three views share one row, inside their control.
     const row = await page
       .locator(`${MAP} .segmented-control`)
@@ -425,11 +419,11 @@ test("every map label and count stays at least 12px at every fitted width", asyn
         [SVG] as const,
       );
       expect(smallest, `${mode} ${width}px`).toBeGreaterThanOrEqual(12.4);
-      if (width < 500) {
-        await expect(page.locator(FRAME)).toHaveClass(/\bedge-fade-x\b/);
-        await page.locator(".map-scroll-hint").scrollIntoViewIfNeeded();
-        await expect(page.locator(".map-scroll-hint")).toBeVisible();
-      }
+      if (width < 500)
+        await expect(page.locator(`${MAP} .ontology-map`)).toHaveAttribute(
+          "data-tall",
+          "true",
+        );
     }
   }
   console.log(plots.join("\n"));
@@ -868,10 +862,28 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
       { part: "fill" },
     );
     expect(tile.min, `${theme}: tile words`).toBeGreaterThanOrEqual(4.5);
-    const tileEdge = await contrastOf(page, `${MAP} .treemap-edge`, {
-      part: "stroke",
-    });
-    expect(tileEdge.min, `${theme}: tile edges`).toBeGreaterThanOrEqual(3);
+    // A tile's edge is a bevel of one metal, lit from above: the lit half
+    // carries it, whichever ground it stands on.
+    const rim = await page
+      .locator("#alloy-rim stop")
+      .evaluateAll((stops) =>
+        stops.map((stop) => getComputedStyle(stop).stopColor),
+      );
+    expect(rim).toHaveLength(3);
+    for (const lit of rim.slice(0, 2)) {
+      const sheet = await page.addStyleTag({
+        content: `:root:root:root:root ${MAP} .treemap-edge { stroke: ${lit} !important; }`,
+      });
+      const tileEdge = await contrastOf(page, `${MAP} .treemap-edge`, {
+        part: "stroke",
+      });
+      await sheet.evaluate((el) => (el as HTMLStyleElement).remove());
+      expect(tileEdge.items.length, `${theme}: tile edges`).toBeGreaterThan(5);
+      expect(
+        tileEdge.min,
+        `${theme}: tile edges in ${lit}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
 
     // The rail's and the table's domain dots (drawn through .ev-ink, §4.1).
     const legend = await dotContrast(".legend-dot.ev-ink");
@@ -1948,7 +1960,7 @@ test("the map count rests above the frame's top rule and swaps without counting 
   );
 });
 
-test("the catalog table fits beside the inspector on desktop and fades only while more columns remain on phones", async ({
+test("the catalog table fits beside the inspector on desktop, and on phones each record is a plate that fits", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -1976,22 +1988,39 @@ test("the catalog table fits beside the inspector on desktop and fades only whil
 
   await resize(page, 375, 812);
   await table.scrollIntoViewIfNeeded();
-  const rest = await table.evaluate((el) => ({
-    scrolls: el.scrollWidth > el.clientWidth,
-    mask: getComputedStyle(el).maskImage,
-  }));
-  expect(rest.scrolls).toBe(true);
-  expect(rest.mask).toContain("gradient");
-  await table.evaluate((el) => {
-    el.scrollLeft = el.scrollWidth;
-  });
-  await expect(table).toHaveClass(/\bis-scrolled-end\b/);
-  const end = await table.evaluate((el) => getComputedStyle(el).maskImage);
-  // Only a left fade (or none) remains: the right edge is drawn in full.
-  expect(
-    end === "none" || /,\s*(rgb\(0, 0, 0\)|#000)( \d+px)?\)$/.test(end),
-    end,
-  ).toBe(true);
+  for (const width of [320, 375, 430]) {
+    await resize(page, width, 812);
+    const plates = await table.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const rows = [...el.querySelectorAll("tbody tr")].slice(0, 12);
+      return {
+        over: el.scrollWidth - el.clientWidth,
+        outside: [...el.querySelectorAll("tbody button, thead button")].filter(
+          (b) => b.getBoundingClientRect().right > box.right + 0.5,
+        ).length,
+        // The words of one plate never run into each other.
+        crossed: rows.filter((row) => {
+          const parts = [
+            ...row.querySelectorAll(
+              ".benchmark-name, .benchmark-description, .domain-badge, .evidence-badge, .report-count, .row-action",
+            ),
+          ].map((part) => part.getBoundingClientRect());
+          return parts.some((a, i) =>
+            parts
+              .slice(i + 1)
+              .some(
+                (b) =>
+                  a.left < b.right - 1 &&
+                  b.left < a.right - 1 &&
+                  a.top < b.bottom - 1 &&
+                  b.top < a.bottom - 1,
+              ),
+          );
+        }).length,
+      };
+    });
+    expect(plates, `${width}px`).toEqual({ over: 0, outside: 0, crossed: 0 });
+  }
   // Read until the panel's own arrival has faded in.
   await expect
     .poll(async () => {

@@ -33,16 +33,17 @@ export interface FrontData {
   numeric: number;
   reports: number;
   through: string;
-  boards: Board[];
   /** When Epoch AI's file and the price pages were read. */
   readAt: string;
-  /** The first day of the last three months. */
+  /** The first of the sixty days that count as current, as of `readAt`. */
   from: number;
+  /** Every maker, the ones with a row of their own first. */
+  makers: string[];
   /** Rows of makers; the last one is shared by the small ones. */
-  makers: number;
+  rows: number;
   tests: FrontTest[];
   /**
-   * One line for each model, oldest first: name, maker's row, release day,
+   * One line for each model, oldest first: name, maker, release day,
    * dollars for a million tokens written, then its percent on each test. An
    * empty place is a number nobody published.
    */

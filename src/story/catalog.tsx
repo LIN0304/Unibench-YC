@@ -1,6 +1,6 @@
 /* Simple pages drawn from the catalog: the tests themselves. */
 import { useMemo, useState } from "react";
-import { atlas, benchmarks, byId, evidenceLabels } from "../lib/catalog";
+import { atlas, benchmarks, byId, namedToday } from "../lib/catalog";
 import { capabilityCount, domains } from "../data/ontology";
 import { collectionTotals, dayDate } from "../lib/overview";
 import {
@@ -9,13 +9,15 @@ import {
   reviewVerdictLabels,
 } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
-import { clouds, columns, helix, list, matrix, rows, skyline } from "./figures";
+import { makerOf } from "../lib/makers";
+import { clouds, list, matrix, rows, skyline, tally } from "./figures";
 import type { Group } from "./figures";
-import { globe, petals, rivers } from "./scenes";
+import { globe, petals } from "./scenes";
 import {
+  SKILLS,
   domainInk,
   domainLabel,
-  glow,
+  inks,
   groupBy,
   num,
   recordCells,
@@ -61,16 +63,17 @@ export function useObservatory(): Story {
   return useMemo(
     () => ({
       cells: recordCells,
+      unit: "test",
+      keys: SKILLS,
       steps: [
         {
           title: "Every AI test we know.",
-          line: `${num(total)} records on one globe, a belt for each skill. Choose a dot to see its name.`,
-          draw: globe(recordsByDomain.flatMap((group) => group.members)),
+          line: `${num(total)} records on one globe, a colour for each of the large skills. Choose a cell to see its name.`,
+          draw: globe(recordsByDomain),
         },
         {
           title: "Not all are benchmarks.",
           line: "Some are copies, tracks or indexes. We keep them apart.",
-          via: "tunnel",
           draw: skyline(
             top(
               grouped((b) => sentence(b.kind)),
@@ -80,10 +83,9 @@ export function useObservatory(): Story {
           ),
         },
         {
-          title: "One strand per skill.",
-          line: `The same ${num(total)} records, coloured by what they test.`,
-          via: "vortex",
-          draw: helix(),
+          title: "Skill by skill.",
+          line: `The same ${num(total)} records, sorted by what they test.`,
+          draw: rows(recordsByDomain),
           link: {
             label: "Browse them by skill",
             go: { to: "page", view: "explore" },
@@ -108,15 +110,10 @@ export function useExplore(): Story {
           a.name.localeCompare(b.name),
       )
       .slice(0, 12);
-    const half = Math.ceil(often.length / 2);
-    const item = (b: (typeof benchmarks)[number]) => ({
-      index: recordIndex.get(b.id)!,
-      label: b.name,
-      value: words(b.release_appearances, "report"),
-      go: { to: "record", id: b.id } as StoryGo,
-    });
     return {
       cells: recordCells,
+      unit: "test",
+      keys: SKILLS,
       steps: [
         {
           title: "What AI gets tested on.",
@@ -126,11 +123,15 @@ export function useExplore(): Story {
         {
           title: "The tests everyone reports.",
           line: "The ones that appear in the most model reports.",
-          via: "gather",
-          draw: list([
-            { label: "Most reported", items: often.slice(0, half).map(item) },
-            { label: "Close behind", items: often.slice(half).map(item) },
-          ]),
+          unit: "One cell is one report",
+          draw: tally(
+            often.map((b) => ({
+              index: recordIndex.get(b.id)!,
+              label: b.name,
+              many: b.release_appearances,
+              go: { to: "record", id: b.id } as StoryGo,
+            })),
+          ),
         },
       ],
       asOf,
@@ -180,6 +181,8 @@ export function useOntology(): Story {
       );
     return {
       cells: recordCells,
+      unit: "test",
+      keys: SKILLS,
       steps: [
         {
           title: "One map of AI skills.",
@@ -196,7 +199,6 @@ export function useOntology(): Story {
         {
           title: `Inside ${chosen.shortLabel.toLowerCase()}.`,
           line: "Each test stands once, under the first ability it checks.",
-          via: "wave",
           draw: rows(leaves.filter((leaf) => leaf.members.length).slice(0, 14)),
           control: (
             <Pick label="Skill" value={domain} onChange={setDomain}>
@@ -226,11 +228,13 @@ export function useSources(): Story {
     );
     return {
       cells: recordCells,
+      unit: "test",
+      keys: SKILLS,
       steps: [
         {
           title: "Everything has an origin.",
           line: `${num(total)} tests, traced back to where each one lives.`,
-          draw: rivers(
+          draw: rows(
             grouped(
               (b) => b.source,
               (name) => ({ to: "hub", name }),
@@ -240,7 +244,6 @@ export function useSources(): Story {
         {
           title: "Follow it to the page.",
           line: "Most tests link to a public page. An empty cell has none.",
-          via: "gather",
           draw: clouds(
             linked.map((g) => ({ label: g.key, members: g.members })),
           ),
@@ -266,59 +269,6 @@ export function useSources(): Story {
   }, []);
 }
 
-const PROOF: Record<string, string> = {
-  "page-retrieved": "We opened the page",
-  "search-indexed-primary": "Found in search",
-  "source-linked": "Linked by a source",
-  "report-only": "Named in a report",
-};
-
-export function useEvidence(): Story {
-  return useMemo(() => {
-    const byProof = groupBy(benchmarks, (b) => b.verification_status);
-    const opened = byProof[0];
-    return {
-      cells: recordCells,
-      steps: [
-        {
-          title: "How sure are we?",
-          line: `We opened the source page for ${num(opened.members.length)} of ${num(total)} tests.`,
-          via: "rain",
-          draw: columns(
-            byProof.map((g) => ({
-              label: PROOF[g.key] ?? evidenceLabels[g.key] ?? g.key,
-              members: g.members,
-            })),
-          ),
-        },
-        {
-          title: "Unsure stays unsure.",
-          line: "Tests we could not place in one skill are kept apart, never guessed.",
-          via: "vortex",
-          draw: clouds(
-            groupBy(benchmarks, (b) =>
-              domains.some((d) => d.id === b.classification.primaryDomain)
-                ? "Placed in a skill"
-                : "Not placed",
-            ).map((g) => ({ label: g.key, members: g.members })),
-          ),
-        },
-      ],
-      asOf,
-      everything: `Our method, ${words(atlas.limitations.length, "stated limit")} and every rule.`,
-      next: [
-        {
-          label: "Sources",
-          line: "Where each test comes from.",
-          go: { to: "page", view: "sources" },
-        },
-        toReviews,
-        toCatalog,
-      ],
-    };
-  }, []);
-}
-
 export function useReviews(): Story {
   return useMemo(() => {
     const cells: Cell[] = benchmarkReviews.map((r) => ({
@@ -335,11 +285,21 @@ export function useReviews(): Story {
       go: { to: "everything", view: "reviews" },
     }));
     const start = cells.length;
+    const topics = top(
+      groupBy(researchRecords, (r) => r.category, start).map((g) => ({
+        label: g.key,
+        members: g.members,
+      })),
+      11,
+      "Other topics",
+    );
+    const topic = inks();
+    for (const { label } of topics) topic(label);
     cells.push(
       ...researchRecords.map((r) => ({
         name: r.name,
         note: r.category,
-        color: glow(r.category),
+        color: topic(r.category),
         go: { to: "everything", view: "reviews" } as StoryGo,
       })),
     );
@@ -348,6 +308,7 @@ export function useReviews(): Story {
     const flawed = of("flawed").length;
     return {
       cells,
+      unit: "review",
       steps: [
         {
           title: "Can you trust the test?",
@@ -363,22 +324,13 @@ export function useReviews(): Story {
                 })),
               }),
             ),
-            "scan",
           ),
         },
         {
           title: "What we look at next.",
-          via: "wave",
           line: `${num(researchRecords.length)} more tests and tools we follow, by topic.`,
           draw: rows(
-            top(
-              groupBy(researchRecords, (r) => r.category, start).map((g) => ({
-                label: g.key,
-                members: g.members,
-              })),
-              11,
-              "Other topics",
-            ),
+            topics.map((group) => ({ ...group, ink: topic(group.label) })),
           ),
         },
       ],
@@ -403,7 +355,7 @@ export function useReleases(): Story {
     const domainOf = (id: string) =>
       byId.get(id)?.classification.primaryDomain ?? "unresolved";
     const cells: Cell[] = mentions.map((m) => ({
-      name: m.reported_benchmark,
+      name: namedToday(m.reported_benchmark),
       note: `In ${m.release}. ${domainLabel(domainOf(m.catalog_id))}`,
       color: domainInk(domainOf(m.catalog_id)),
       go: byId.has(m.catalog_id)
@@ -419,22 +371,29 @@ export function useReleases(): Story {
     const go: StoryGo = { to: "everything", view: "releases" };
     return {
       cells,
+      unit: "mention",
+      keys: SKILLS,
       steps: [
         {
           title: "What each report tests.",
           line: "One cell is one test named in a company's model report.",
           draw: rows(
-            reports.map((g) => ({ label: g.key, members: g.members, go })),
+            reports.map((g) => ({
+              label: g.key,
+              maker: makerOf(g.key),
+              members: g.members,
+              go,
+            })),
           ),
         },
         {
           title: "What they leave out.",
           line: "Reports down, skills across. An empty space is a skill the report never names.",
-          via: "fold",
           draw: matrix(
             wide.map((g) => ({ label: domainLabel(g.key) })),
             reports.map((r) => ({
               label: r.key,
+              maker: makerOf(r.key),
               go,
               cells: wide.map((skill) => {
                 const inside = new Set(skill.members);
@@ -446,7 +405,6 @@ export function useReleases(): Story {
         {
           title: "The tests they share.",
           line: "Named in the most reports, so the easiest to compare.",
-          via: "wave",
           draw: rows(
             often.map((g) => ({
               label: byId.get(g.key)!.name,

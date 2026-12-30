@@ -11,6 +11,7 @@ import {
   shortDate,
   sourceSummaries,
 } from "../src/lib/overview";
+import { isHeldModel, scoreObservations } from "../src/lib/modelScores";
 import {
   fixtureMissing,
   fixtureModels,
@@ -109,7 +110,15 @@ describe("overview data", () => {
   });
 
   it("reports model depth as counts of published numeric results", () => {
-    expect(modelDepth.reduce((n, d) => n + d.numeric, 0)).toBe(fixtureNumeric);
+    // Every number belongs to a model on the list, or to one that is not open
+    // to the public and so stands on none.
+    const held = scoreObservations.filter(
+      (o) => o.value !== null && isHeldModel(o.modelId),
+    ).length;
+    expect(held).toBeGreaterThan(0);
+    expect(modelDepth.reduce((n, d) => n + d.numeric, 0)).toBe(
+      fixtureNumeric - held,
+    );
     for (let i = 1; i < modelDepth.length; i++)
       expect(modelDepth[i - 1].numeric).toBeGreaterThanOrEqual(
         modelDepth[i].numeric,

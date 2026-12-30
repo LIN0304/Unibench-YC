@@ -416,19 +416,19 @@
     {
       "id": "grok-4-3",
       "name": "Grok 4.3",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releasedAt": null
     },
     {
       "id": "grok-4-5",
       "name": "Grok 4.5",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releasedAt": null
     },
     {
       "id": "grok-4-6",
       "name": "Grok 4.6",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releasedAt": "2026-08-12"
     },
     {

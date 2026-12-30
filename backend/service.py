@@ -525,7 +525,7 @@ class SourceService:
         self.scheduler.join(timeout=2)
 
 
-def make_handler(service):
+def make_handler(service, runs=None):
     class Handler(BaseHTTPRequestHandler):
         server_version = "UniBenchLocal/1"
 
@@ -596,9 +596,19 @@ def make_handler(service):
                 return self.json_response(200, advisory_contract())
             if path == "/api/events":
                 return self.events(params)
+            if runs and (path == "/api/router" or path.startswith("/api/runs")):
+                return self.local(path)
             if path.startswith("/api/"):
                 return self.json_response(404, {"error": "Unknown API endpoint"})
             return self.static(path)
+
+        def local(self, path, data=None):
+            """The owner's scores and their runs (router.py, runs.py): this computer only."""
+            from .local import answer
+            try:
+                return self.json_response(*answer(runs, path, data))
+            except (OSError, UnicodeError):
+                return self.json_response(503, {"error": "The files in .unibench cannot be read or written"})
 
         def events(self, params):
             try:
@@ -663,6 +673,8 @@ def make_handler(service):
                 if not isinstance(data, dict):
                     raise ValueError("JSON object required")
                 path = urlsplit(self.path).path
+                if runs and (path == "/api/router" or path.startswith("/api/runs")):
+                    return self.local(path, data)
                 if path == "/api/advisory/review":
                     from .advisory import load_evidence_catalog, semantic_review
                     return self.json_response(200, semantic_review(data, evidence_catalog=load_evidence_catalog(service.root)))
@@ -699,13 +711,17 @@ def main(argv=None):
         service.close()
         print(json.dumps({"output": str(target), "sources": len(service.sources), "benchmarks": len(service.coverage)}))
         return
-    server = LocalHTTPServer(("127.0.0.1", args.port), make_handler(service))
+    from .router import Router
+    from .runs import Runs
+    runs = Runs(Router())
+    server = LocalHTTPServer(("127.0.0.1", args.port), make_handler(service, runs))
     print(json.dumps({"service": "unibench-local-sources/1", "url": f"http://127.0.0.1:{args.port}", "sources": len(service.sources), "monitorEnabled": False}), flush=True)
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:
         pass
     finally:
+        runs.close()
         service.close()
         server.server_close()
 

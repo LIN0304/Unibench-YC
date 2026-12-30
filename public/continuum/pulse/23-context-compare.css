@@ -286,18 +286,12 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
    there, outside the frame) without moving the table itself. */
 .pulse-enhanced .panel.context #matrix {
   --pj-cx-reach: calc(var(--hang-lane) + var(--pj-cc-pad) + 1px);
-  /* The far edge's fade where more columns wait (context-compare.js keeps
-     a focused cell clear of it). */
-  --pj-cx-fade: 40px;
   margin-left: calc(-1 * var(--pj-cx-reach));
   padding-left: var(--pj-cx-reach);
   scrollbar-width: thin;
 }
 .pulse-enhanced .panel.context #matrix table {
   width: 100%;
-  /* Never narrower than the evaluation column and each configuration's
-     column at its values' and its head's width (context-compare.js). */
-  min-width: var(--pj-cx-min, 0px);
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -305,50 +299,24 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
 .pulse-enhanced .panel.context #matrix thead th:first-child {
   width: var(--pj-cx-first, 230px);
 }
-/* A table wider than its frame scrolls sideways, as on a phone: the
-   evaluation column stays put at the left while the values pass under it,
-   and the far edge fades while more columns wait there. Nothing hangs in
-   the lane meanwhile (the units lead their names' second line), so no
-   value ever scrolls past a glyph. */
-.pulse-enhanced .panel.context #matrix[data-pj-wide] {
+/* A phone, and any table wider than its frame (context-compare.js): the
+   evaluation's name takes a line of its own and its values share the whole
+   width under it, so every configuration is on screen at once and nothing is
+   dragged sideways. Nothing hangs in the lane meanwhile (the units lead
+   their names' second line). */
+.pulse-enhanced .panel.context #matrix[data-pj-rows] {
   --pj-cx-reach: 0px;
   margin-left: 0;
   padding-left: 0;
-  /* A cell brought into view by the keyboard lands clear of the sticky
-     column and the far fade, never under them. */
-  scroll-padding-inline: var(--pj-cx-first, 230px) var(--pj-cx-fade);
+  overflow-x: clip;
 }
-.pulse-enhanced .panel.context #matrix[data-pj-wide] :is(thead th, tbody td):first-child {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  background: var(--surface);
-  /* The held column's edge: a hairline the values pass under. */
-  box-shadow: inset -1px 0 0 var(--line);
+.pulse-enhanced .panel.context #matrix[data-pj-rows] :is(table, thead, tbody) {
+  display: block;
+  min-width: 0;
 }
-.pulse-enhanced .panel.context #matrix[data-pj-wide] thead th:first-child {
-  z-index: 3;
-}
-/* The x fade and the core's y fade compose, one mask layer each. */
-.pulse-enhanced .panel.context #matrix[data-pj-wide] {
-  --pj-cx-mask-x: linear-gradient(#000, #000);
-  --pj-cx-mask-y: linear-gradient(#000, #000);
-  -webkit-mask-image: var(--pj-cx-mask-x), var(--pj-cx-mask-y);
-  mask-image: var(--pj-cx-mask-x), var(--pj-cx-mask-y);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.pulse-enhanced .panel.context #matrix[data-pj-wide][data-pj-x] {
-  --pj-cx-mask-x: linear-gradient(90deg, #000 calc(100% - var(--pj-cx-fade)), transparent);
-}
-.pulse-enhanced .panel.context #matrix[data-pj-wide][data-pj-more="end"] {
-  --pj-cx-mask-y: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
-}
-.pulse-enhanced .panel.context #matrix[data-pj-wide][data-pj-more="start"] {
-  --pj-cx-mask-y: linear-gradient(0deg, #000 calc(100% - 36px), transparent);
-}
-.pulse-enhanced .panel.context #matrix[data-pj-wide][data-pj-more="both"] {
-  --pj-cx-mask-y: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+.pulse-enhanced .panel.context #matrix[data-pj-rows] tr {
+  display: grid;
+  grid-template-columns: repeat(var(--pj-cx-count, 4), minmax(0, 1fr));
 }
 .pulse-enhanced .panel.context #matrix thead th {
   position: sticky;
@@ -396,6 +364,54 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
   padding: 3px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
+}
+/* In rows (above): the head is one band, "Evaluation" is said, not shown,
+   and a row is two lines under one rule. */
+.pulse-enhanced .panel.context #matrix[data-pj-rows] thead tr {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-items: end;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.pulse-enhanced .panel.context #matrix[data-pj-rows] thead th {
+  position: static;
+  width: auto;
+  padding-inline: 4px;
+  border-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.context #matrix[data-pj-rows] thead th:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Where the values share the whole width (a phone), a head has the logo over
+   the name, so no word reaches into the next column. */
+.pulse-enhanced .panel.context #matrix[data-pj-rows] thead th {
+  min-width: 0;
+  padding-inline: 1px;
+}
+.pulse-enhanced .panel.context #matrix[data-pj-rows] thead th .pj-cx-run .pj-logo {
+  display: block;
+  margin: 0 auto 5px;
+}
+.pulse-enhanced .panel.context #matrix[data-pj-rows] tbody tr {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.pulse-enhanced .panel.context #matrix[data-pj-rows] tbody td {
+  min-width: 0;
+  border-bottom: 0;
+}
+.pulse-enhanced .panel.context #matrix[data-pj-rows] tbody td:first-child {
+  grid-column: 1 / -1;
+  width: auto;
+  padding: 12px 0 2px;
 }
 /* The evaluation name. Its unit glyph hangs in the lane; a lower-is-better
    row says so in words under the name, and a row without a scale says why.
@@ -2557,7 +2573,7 @@ body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-ent
     padding-top: max(16px, calc(120px - var(--pj-cc-chrome, 0px)));
     padding-bottom: max(16px, calc(76px - var(--pj-cc-floor, 0px)));
     overflow: auto;
-    overflow-x: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
   }
   /* It starts below the chrome and ends above the transport, so its
@@ -2635,36 +2651,6 @@ body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-ent
   .pulse-enhanced .panel.compare .pj-ev-unit {
     display: none;
   }
-  /* Context: the table scrolls sideways under a sticky evaluation column,
-     fading at the edge that has more; every score stays readable. */
-  /* The table runs through the frame's padding to its border, so the
-     band between the held column and the far fade holds a whole value
-     column with its focus ring, even at 320 px. The held column takes the
-     padding back as its own left inset, so the names stay aligned with the
-     kicker and the key, and the far fade is shorter on the narrowest
-     phones. */
-  .pulse-enhanced .panel.context #matrix,
-  .pulse-enhanced .panel.context #matrix[data-pj-wide] {
-    --pj-cx-reach: 0px;
-    margin-inline: calc(-1 * var(--pj-cc-pad));
-    padding-left: 0;
-    scroll-padding-inline: calc(132px + var(--pj-cc-pad)) var(--pj-cx-fade);
-  }
-  .pulse-enhanced .panel.context #matrix table {
-    min-width: max(520px, var(--pj-cx-min, 0px));
-  }
-  .pulse-enhanced .panel.context #matrix :is(thead th, tbody td):first-child {
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    width: calc(132px + var(--pj-cc-pad));
-    padding-left: var(--pj-cc-pad);
-    background: var(--surface);
-    box-shadow: inset -1px 0 0 var(--line);
-  }
-  .pulse-enhanced .panel.context #matrix thead th:first-child {
-    z-index: 3;
-  }
   .pulse-enhanced .panel.context #matrix td > button {
     min-height: 40px;
     font-size: 16px;
@@ -2682,27 +2668,6 @@ body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-ent
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
     mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
   }
-  /* The x fade and the core's y fade compose, one mask layer each. */
-  .pulse-enhanced .panel.context #matrix {
-    --pj-cx-mask-x: linear-gradient(#000, #000);
-    --pj-cx-mask-y: linear-gradient(#000, #000);
-    -webkit-mask-image: var(--pj-cx-mask-x), var(--pj-cx-mask-y);
-    mask-image: var(--pj-cx-mask-x), var(--pj-cx-mask-y);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-  .pulse-enhanced .panel.context #matrix[data-pj-x] {
-    --pj-cx-mask-x: linear-gradient(90deg, #000 calc(100% - var(--pj-cx-fade)), transparent);
-  }
-  .pulse-enhanced .panel.context #matrix[data-pj-more="end"] {
-    --pj-cx-mask-y: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
-  }
-  .pulse-enhanced .panel.context #matrix[data-pj-more="start"] {
-    --pj-cx-mask-y: linear-gradient(0deg, #000 calc(100% - 36px), transparent);
-  }
-  .pulse-enhanced .panel.context #matrix[data-pj-more="both"] {
-    --pj-cx-mask-y: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
-  }
   .pulse-enhanced .panel.context .pj-cx-plane {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2717,8 +2682,8 @@ body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-ent
     align-items: flex-start;
   }
   .pulse-enhanced .panel.context .section-baseline > .pj-cx-key {
-    flex: none;
-    max-width: none;
+    flex: 1 1 100%;
+    min-width: 0;
     gap: 6px 14px;
   }
   .pulse-enhanced .panel.context #matrix-summary {
@@ -2830,13 +2795,6 @@ body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-ent
   .pulse-enhanced .panel.compare #comparison-chart .hist-column small {
     font-size: 12px;
     letter-spacing: -0.02em;
-  }
-}
-/* The narrowest phones keep a shorter far fade, so the band between the
-   held column and the fade still holds a whole value column. */
-@media (max-width: 360px) {
-  .pulse-enhanced .panel.context #matrix {
-    --pj-cx-fade: 24px;
   }
 }
 /* Laptop heights hold the table first (a page of six evaluations shows at

@@ -7,7 +7,7 @@ import { from, pair, readAt, tests } from "../src/front/data.json";
 
 const { cuts, lines } = timeline;
 const [dear, cheap] = [models[pair.old], models[pair.now]];
-const recent = models.filter((m) => m.recent);
+const recent = models.filter((m) => m.day >= from);
 const film = readFileSync("scripts/intro/film.ts", "utf8");
 /** The film's source without the breaks a formatter chooses. */
 const bare = film.replace(/\s+/g, "").replace(/,([)\]}])/g, "$1");
@@ -21,13 +21,14 @@ const winners = (test: number) =>
 
 describe("the intro film tells the truth", () => {
   it("counts the newest models, and drops one name for each", () => {
-    expect(says("38 new models in three months.")).toBe(true);
-    expect(recent).toHaveLength(38);
-    const days = Date.parse(readAt) / 864e5 - from;
-    expect(days).toBeGreaterThan(88);
-    expect(days).toBeLessThan(96);
+    expect(says("23 new models in 60 days.")).toBe(true);
+    expect(recent).toHaveLength(23);
+    // Sixty days, the first and the last of them counted.
+    expect(Date.parse(readAt) / 864e5 - from + 1).toBe(60);
     // The names that fall and the number that counts up are the data's own.
-    expect(bare).toContain("constfresh=models.filter((model)=>model.recent)");
+    expect(bare).toContain(
+      "constfresh=models.filter((model)=>model.day>=from)",
+    );
     expect(bare).toContain("constnames=[...fresh].sort(");
     expect(bare).toContain("String(fresh.length)");
   });
@@ -69,13 +70,13 @@ describe("the intro film tells the truth", () => {
   it("shows two real prices for one score", () => {
     expect(says("Two models. Same score.")).toBe(true);
     expect(percent(cheap.scores[0]!)).toBe(percent(dear.scores[0]!));
-    expect(says("30× the price.")).toBe(true);
-    expect(dear.price! / cheap.price!).toBe(30);
+    expect(says("4× the price.")).toBe(true);
+    expect(dear.price! / cheap.price!).toBe(4);
     expect([dollars(dear.price!), dollars(cheap.price!)]).toEqual([
-      "$15",
-      "$0.50",
+      "$40",
+      "$10",
     ]);
-    // Thirty cells against one, each worth the cheap one's price.
+    // Four cells against one, each worth the cheap one's price.
     expect(bare).toContain("times=Math.round(dear.price!/cheap.price!)");
     expect(bare).toContain("Array.from({length:times}");
     expect(bare).toContain("sum=there*cheap.price!");

@@ -148,24 +148,27 @@ test("the review workspace uses the shared surface tokens", async ({
         ).toEqual([]);
     }
     await page.getByRole("tab", { name: "Review scope", exact: true }).click();
-    // The pressed trail's label is dark ink over the light slab.
+    // The pressed trail's label is the strong ink, on the raised slab of
+    // every chosen control (src/cosmic/kit.css).
     const trail = await page.evaluate(() => {
       const bar = document.querySelector(".rv-featured")!;
       const pressed = bar.querySelector('button[aria-pressed="true"]')!;
       const doc = getComputedStyle(document.documentElement);
       return {
         ink: getComputedStyle(pressed).color,
-        onAccent: doc.getPropertyValue("--on-accent").trim(),
         slab: getComputedStyle(bar, "::after").backgroundColor,
-        light: doc.getPropertyValue("--text-strong").trim(),
+        strong: doc.getPropertyValue("--text-strong").trim(),
       };
     });
     expect(await toSrgb(page, trail.ink)).toEqual(
-      await toSrgb(page, trail.onAccent),
+      await toSrgb(page, trail.strong),
     );
-    expect(await toSrgb(page, trail.slab)).toEqual(
-      await toSrgb(page, trail.light),
-    );
+    expect(await toSrgb(page, trail.slab)).toEqual({
+      r: 52,
+      g: 43,
+      b: 36,
+      a: 1,
+    });
   }
   expect(errors).toEqual([]);
 });
@@ -1029,8 +1032,8 @@ test("selecting a record crossfades without moving text", async ({ page }) => {
     expect(value.moving).toBe(0);
   }
 
-  // The pressed trail's label changes ink only once the slab has arrived
-  // (from one pressed trail to the next, so the slab travels).
+  // From one pressed trail to the next the slab travels; the label is light
+  // on both grounds, so it can be read all the way.
   await page
     .locator(".rv-featured")
     .getByRole("button", { name: "WeirdML v2" })
@@ -1071,12 +1074,12 @@ test("selecting a record crossfades without moving text", async ({ page }) => {
         .find((b) => b.textContent?.includes("WeirdML v3"))!
         .click(),
   });
-  const finalInk = trail.at(-1)!.value.ink;
-  const flip = trail.findIndex((s) => s.value.ink === finalInk);
-  expect(flip).toBeGreaterThan(0);
-  expect(trail[flip].t).toBeGreaterThanOrEqual(250);
+  for (const { value } of trail) {
+    const ink = (await toSrgb(page, value.ink))!;
+    expect(Math.min(ink.r, ink.g, ink.b), value.ink).toBeGreaterThan(170);
+  }
   expect(
-    Math.abs(trail[flip].value.slab - trail[flip].value.target),
+    Math.abs(trail.at(-1)!.value.slab - trail.at(-1)!.value.target),
   ).toBeLessThanOrEqual(2);
   // One dominant moving region: the slab the reader used glides, and the
   // ladder cursor, moved by the same selection, jumps.
@@ -1130,8 +1133,8 @@ test("selecting a record crossfades without moving text", async ({ page }) => {
     });
   });
   const command = page.locator(".rv-primary");
-  const width = () =>
-    command.evaluate((el) => el.getBoundingClientRect().width);
+  // Its width in the layout: a pressed button is drawn a little smaller.
+  const width = () => command.evaluate((el: HTMLElement) => el.offsetWidth);
   const before = await width();
   await command.click();
   await expect(command).toHaveAccessibleName("Checking constraints…");

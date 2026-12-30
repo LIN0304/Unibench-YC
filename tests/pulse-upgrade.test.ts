@@ -151,6 +151,7 @@ describe("Pulse integration.css manifest", () => {
     "96-compose.css",
     "97-scenes.css",
     "98-chapters.css",
+    "99-kit.css",
   ];
 
   it("holds only comments and the §2.2 imports, in order", () => {

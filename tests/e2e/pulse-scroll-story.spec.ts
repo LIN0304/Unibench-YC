@@ -18,26 +18,25 @@ async function open(
   await page.addInitScript(() => {
     const w = window as any;
     const proto = CanvasRenderingContext2D.prototype;
-    const { fillText, fillRect, fill, stroke, arc, clearRect } = proto;
+    const { fillText, fillRect, fill, stroke, clearRect } = proto;
+    const { beginPath, moveTo, lineTo } = proto;
     const is = (c: CanvasRenderingContext2D, name: string) =>
       (c.canvas as HTMLCanvasElement).className.split(" ").includes(name);
-    const spot = (
-      c: CanvasRenderingContext2D,
-      x: number,
-      y: number,
-      radius: number,
-    ) => {
+    const spot = (c: CanvasRenderingContext2D, points: [number, number][]) => {
       const { a, d, e, f } = c.getTransform();
       const s = Math.min(2, devicePixelRatio);
+      const xs = points.map(([x]) => (a * x + e) / s);
+      const ys = points.map(([, y]) => (d * y + f) / s);
       return {
         color: String(c.fillStyle),
         alpha: c.globalAlpha,
-        left: (a * (x - radius) + e) / s,
-        right: (a * (x + radius) + e) / s,
-        top: (d * (y - radius) + f) / s,
-        bottom: (d * (y + radius) + f) / s,
+        left: Math.min(...xs),
+        right: Math.max(...xs),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
       };
     };
+    let path: [number, number][] = [];
     w.__TEXT__ = [];
     w.__DOTS__ = [];
     w.__BEAMS__ = 0; // light and lines: everything drawn as a box
@@ -57,12 +56,23 @@ async function open(
       if (is(this, "scene-canvas")) w.__BEAMS__++;
       return fillRect.apply(this, a);
     };
-    proto.arc = function (x, y, radius, ...rest) {
-      if (is(this, "scene-canvas")) w.__DOTS__.push(spot(this, x, y, radius));
-      return arc.call(this, x, y, radius, ...rest);
+    // A mark is the filled path of a cell; its shade, the lower half, is not one.
+    proto.beginPath = function () {
+      if (is(this, "scene-canvas")) path = [];
+      return beginPath.call(this);
+    };
+    proto.moveTo = function (x, y) {
+      if (is(this, "scene-canvas")) path.push([x, y]);
+      return moveTo.call(this, x, y);
+    };
+    proto.lineTo = function (x, y) {
+      if (is(this, "scene-canvas")) path.push([x, y]);
+      return lineTo.call(this, x, y);
     };
     // A planned call is a filled cell, a retry the outline of one.
     proto.fill = function (...a: any[]) {
+      if (is(this, "scene-canvas") && path.length === 6)
+        w.__DOTS__.push(spot(this, path));
       if (is(this, "pj-sc-calls")) w.__CALLS__.full++;
       return (fill as any).apply(this, a);
     };
@@ -84,7 +94,7 @@ async function open(
       },
     });
   });
-  await page.goto("/pulse");
+  await page.goto("/pulse/studio");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;

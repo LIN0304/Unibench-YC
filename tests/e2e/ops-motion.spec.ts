@@ -107,7 +107,9 @@ for (const reduced of ["none", "media", "switch"] as const) {
     );
     const fetch = page.getByRole("button", { name: "Fetch now", exact: true });
     await expect(fetch).toHaveAttribute("data-state", "idle");
-    const width = (await fetch.boundingBox())!.width;
+    // Its size in the layout: a pressed button is drawn a little smaller.
+    const wide = () => fetch.evaluate((el: HTMLElement) => el.offsetWidth);
+    const width = await wide();
 
     // In flight: busy, same name and size, no invented progress.
     let release!: () => void;
@@ -115,7 +117,7 @@ for (const reduced of ["none", "media", "switch"] as const) {
     await fetch.click();
     await expect(fetch).toHaveAttribute("data-state", "requesting");
     await expect(fetch).toHaveAttribute("aria-busy", "true");
-    expect((await fetch.boundingBox())!.width).toBeCloseTo(width, 0);
+    expect(await wide()).toBe(width);
     await expect(page.locator(".live-fetch-progress")).toHaveCount(0);
     release();
     service.hold = null;
@@ -226,106 +228,72 @@ test("monitoring keeps one control width while its label flips", async ({
     exact: true,
   });
   await expect(start).toBeEnabled();
-  const before = (await start.boundingBox())!.width;
+  // Its size in the layout: a pressed button is drawn a little smaller.
+  const wide = (el: HTMLElement) => el.offsetWidth;
+  const before = await start.evaluate(wide);
   await start.click();
   const stop = page.getByRole("button", {
     name: "Stop monitoring",
     exact: true,
   });
   await expect(stop).toHaveAttribute("aria-pressed", "true");
-  expect((await stop.boundingBox())!.width).toBeCloseTo(before, 0);
+  expect(await stop.evaluate(wide)).toBe(before);
 });
 
 for (const reduced of ["none", "media", "switch"] as const) {
-  test(`selecting a mission step highlights exactly its declared lineage (${reduced} motion)`, async ({
+  test(`a mission step says where its work comes from and goes to (${reduced} motion)`, async ({
     page,
   }) => {
     await prepare(page, reduced);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/?view=monitor");
-    await expect(page.locator(".dag-node")).toHaveCount(8);
-    await page
-      .locator(".dag-node")
-      .filter({ hasText: "Connect evidence" })
-      .click();
-    // Connect evidence waits on data and build, and unblocks verify.
-    const edges = await page.evaluate(() =>
-      [...document.querySelectorAll(".dag-lineage-edge")].map((el) =>
-        [...el.classList].filter((c) => c.startsWith("is-")).join(" "),
-      ),
+    const steps = page.locator(".mission-steps button");
+    await expect(steps).toHaveCount(8);
+    const card = page.locator(".mission-dockside .step-card");
+    await steps.nth(3).click();
+    await expect(card.locator("dl")).toContainText(
+      "Find the facts and Work out the numbers",
     );
-    expect(edges.sort()).toEqual([
-      "is-downstream",
-      "is-upstream",
-      "is-upstream",
-    ]);
-    await expect(page.locator(".dag-edge.is-dimmed")).toHaveCount(
-      (await page.locator(".dag-edge").count()) - 3,
-    );
-    await expect(page.locator(".dag-node.is-upstream")).toHaveCount(2);
-    await expect(page.locator(".dag-node.is-downstream")).toHaveCount(1);
-    // The same lineage in words, for reading without the diagram.
+    await expect(card.locator("dl")).toContainText("Check every claim");
+    // The first waits for nobody, and nothing waits for the last.
+    await steps.nth(0).click();
+    await expect(card.locator("dl")).not.toContainText("Comes from");
+    await steps.nth(7).click();
+    await expect(card.locator("dl")).not.toContainText("Goes to");
+    // Rapid reselection: the last one pressed is the one that is open.
+    for (const i of [1, 5, 2]) await steps.nth(i).click();
+    await expect(card.locator("h3")).toHaveText("Work out the numbers");
     await expect(
-      page.locator(".step-contract > div").filter({ hasText: "Unblocks" }),
-    ).toContainText("Challenge the result");
-    // Drawn once per selection; under reduced motion it is simply present.
-    const draw = await page
-      .locator(".dag-lineage-edge")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName);
-    expect(draw).toBe(reduced === "none" ? "dag-lineage-draw" : "none");
-    // Rapid reselection: the last selection owns the highlight.
-    for (const title of ["Map evidence", "Verify result", "Package handoff"])
-      await page.locator(".dag-node").filter({ hasText: title }).click();
-    await expect(page.locator(".dag-lineage-edge")).toHaveCount(1);
-    await expect(page.locator(".dag-lineage-edge")).toHaveClass(/is-upstream/);
+      page.locator('.mission-steps [aria-current="step"]'),
+    ).toHaveCount(1);
+    // Without motion the job stands done; with it, it runs by itself.
+    if (reduced !== "none")
+      await expect(page.locator(".mission-clock")).toContainText("8 of 8");
   });
 }
 
-test("running dashes and glow stop while the simulation is paused or failed", async ({
+test("what beats while a job runs stands still while it is stopped", async ({
   page,
 }) => {
   await page.goto("/?view=monitor");
-  await expect(page.locator(".dag-node")).toHaveCount(8);
-  await page.clock.install();
-  await page
-    .getByRole("button", { name: "Run simulation", exact: true })
-    .click();
-  await page.clock.runFor(2900);
-  const motion = () =>
-    page.evaluate(() => ({
-      dashes: [...document.querySelectorAll(".dag-edge.running > path")].map(
-        (el) => getComputedStyle(el).animationPlayState,
-      ),
-      glow: [...document.querySelectorAll(".dag-node.running")].map(
-        (el) => getComputedStyle(el).animationName,
-      ),
-    }));
-  const playing = await motion();
-  expect(playing.dashes.length).toBeGreaterThan(0);
-  expect(playing.dashes.every((state) => state === "running")).toBe(true);
-  await page
-    .getByRole("button", { name: "Pause simulation", exact: true })
-    .click();
-  await expect
-    .poll(async () => {
-      const paused = await motion();
-      return (
-        paused.dashes.every((state) => state === "paused") &&
-        paused.glow.every((name) => name === "none")
+  await expect(page.locator(".mission-steps button")).toHaveCount(8);
+  const states = () =>
+    page
+      .locator(".room-busy i, .step-log [data-on] span")
+      .evaluateAll((all) =>
+        all.map((el) => getComputedStyle(el).animationPlayState),
       );
-    })
-    .toBe(true);
-  await page
-    .getByRole("button", { name: "Resume simulation", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Inject failure" }).click();
-  await expect(page.locator(".dag-node.failed")).toHaveCount(1);
+  await expect.poll(async () => (await states()).length).toBeGreaterThan(3);
+  expect(new Set(await states())).toEqual(new Set(["running"]));
+  const clock = page.locator(".mission-clock");
+  await clock.getByRole("button", { name: "Stop", exact: true }).click();
   await expect
-    .poll(async () =>
-      (await motion()).dashes.every((state) => state === "paused"),
-    )
-    .toBe(true);
+    .poll(async () => [...new Set(await states())])
+    .toEqual(["paused"]);
+  await clock.getByRole("button", { name: "Play", exact: true }).click();
+  await expect
+    .poll(async () => (await states()).includes("paused"))
+    .toBe(false);
 });
 
 for (const reduced of ["none", "media", "switch"] as const) {

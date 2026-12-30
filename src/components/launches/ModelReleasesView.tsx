@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { EmptyPanel, LoadingPanel } from "../../cosmic";
 import { downloadFile } from "../../lib/catalog";
 import {
   KIND_WORDS,
+  currentModels,
+  isMainCompany,
   isNew,
   modelsCsv,
   money,
   pick,
   priceWords,
+  sinceDay,
   sinceExact,
   sinceWords,
   tokens,
@@ -18,11 +21,25 @@ import {
   type ModelPrice,
   type SortBy,
 } from "../../lib/liveModels";
+import {
+  PUBLIC_DAYS,
+  modelKey,
+  today,
+  toggleMyModel,
+  useMyModels,
+  windowOn,
+} from "../../lib/publicModels";
 import { CompanyMark } from "../CompanyMark";
+import { HeldStrip } from "../deck/HeldStrip";
+import { ModelBoard } from "../deck/ModelBoard";
+import type { DeckItem, DeckMeasure } from "../deck/ModelBoard";
+import { ModelPicker } from "../deck/ModelPicker";
 import "./launches.css";
 import { onExportAsked } from "../../lib/exportRequest";
 
 const PAGE = 50;
+/** Companies with a button from the start; the rest wait behind "+n". */
+const FIRST_ROW = 6;
 const NO_FILTERS: Filters = {
   query: "",
   company: "",
@@ -34,6 +51,83 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
 });
+
+/** A price from a tenth of a cent to a hundred dollars, each step ten times. */
+const priceShare = (value: number) =>
+  Math.min(1, Math.max(0, (Math.log10(Math.max(value, 0.001)) + 3) / 5));
+const PRICES = [0.01, 0.1, 1, 10, 100];
+const day = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+/** What the models can be put in order by. */
+const measuresOn = (now: number): DeckMeasure[] => [
+  {
+    id: "since",
+    label: "Newest",
+    what: "The day each model reached a public API, the last one first.",
+    say: (at) => day.format(at * 86_400_000),
+    share: (at) => (at - windowOn(now).from) / (PUBLIC_DAYS - 1),
+    marks: [0, 1, 2, 3, 4].map((step) => now - (4 - step) * 14),
+    none: "No date",
+  },
+  {
+    id: "output",
+    label: "Price to write",
+    what: "Dollars for a million tokens the model writes, the lowest first.",
+    say: money,
+    share: priceShare,
+    marks: PRICES,
+    low: true,
+    counts: true,
+    none: "No price",
+  },
+  {
+    id: "input",
+    label: "Price to read",
+    what: "Dollars for a million tokens the model reads, the lowest first.",
+    say: money,
+    share: priceShare,
+    marks: PRICES,
+    low: true,
+    counts: true,
+    none: "No price",
+  },
+  {
+    id: "context",
+    label: "Memory",
+    what: "How many tokens a model can hold in one go, the most first.",
+    say: tokens,
+    share: (value) => Math.min(1, Math.log10(Math.max(value, 1000) / 1000) / 4),
+    marks: [8_000, 32_000, 128_000, 400_000, 1_000_000, 4_000_000, 10_000_000],
+    counts: true,
+    none: "Not stated",
+  },
+];
+const deckItem = (model: LiveModel, mine: boolean): DeckItem => {
+  const per = model.price?.unit === "tokens" ? model.price : null;
+  const free = model.price?.unit === "free";
+  const other =
+    model.price?.unit === "request"
+      ? { words: { input: "Per request", output: "Per request" } }
+      : {};
+  return {
+    key: model.id,
+    name: model.name,
+    maker: model.company,
+    note: `${model.company}, ${KIND_WORDS[model.kind].toLowerCase()}. ${priceWords(model.price)}. ${sinceWords(model.since)}`,
+    mine,
+    url: model.url,
+    values: {
+      since: model.since ? sinceDay(model) : null,
+      output: free ? 0 : (per?.output ?? null),
+      input: free ? 0 : (per?.input ?? null),
+      context: model.context,
+    },
+    ...other,
+  };
+};
 
 /** Whose price it is, when it is not the maker's own. */
 const ViaOpenRouter = () => (
@@ -111,16 +205,56 @@ function Row({ model, arrived }: { model: LiveModel; arrived: boolean }) {
 }
 
 /*
- * Model releases (view=launches): every model on a public API, from every
- * company, newest first, with its price. The list is asked for again every
- * minute; a model that comes while the page is open is lit and announced.
+ * Model releases (view=launches): the models of the main companies from
+ * their first day on a public API to their sixtieth, with their prices.
+ * Smaller companies are one press away, an older model is the reader's to
+ * add. The list is asked for again every minute; a model that comes while
+ * the page is open is lit and announced.
  */
 export default function ModelReleasesView() {
   const { status, feed, arrived } = useLiveModels();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [shown, setShown] = useState(PAGE);
   const [notice, setNotice] = useState("");
-  const models = feed?.models;
+  const [form, setForm] = useState<"chart" | "table">("chart");
+  const [small, setSmall] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [everyone, setEveryone] = useState(false);
+  /** On a phone the search and the types wait behind one button. */
+  const [refining, setRefining] = useState(false);
+  const mine = useMyModels();
+  const now = today();
+  const every = feed?.models;
+  const models = useMemo(() => {
+    if (!every) return undefined;
+    const main = new Set(currentModels(every, mine, now));
+    const { from } = windowOn(now);
+    return every.filter(
+      (model) => main.has(model) || (small && sinceDay(model) >= from),
+    );
+  }, [every, mine, now, small]);
+  /** Current models of the companies that wait behind one button. */
+  const smaller = useMemo(
+    () =>
+      (every ?? []).filter(
+        (model) =>
+          !isMainCompany(model.company) &&
+          sinceDay(model) >= windowOn(now).from &&
+          !mine.includes(modelKey(model.name)),
+      ).length,
+    [every, mine, now],
+  );
+  const listed = useMemo(() => {
+    const current = new Set(currentModels(every ?? [], [], now));
+    return (every ?? []).map((model) => ({
+      key: modelKey(model.name),
+      name: model.name,
+      maker: model.company,
+      date: model.since?.slice(0, 10) ?? "",
+      current: current.has(model),
+    }));
+  }, [every, now]);
+  const measures = useMemo(() => measuresOn(now), [now]);
 
   const set = (change: Partial<Filters>) => {
     setFilters((now) => ({ ...now, ...change }));
@@ -135,9 +269,7 @@ export default function ModelReleasesView() {
     const counts = new Map<string, number>();
     for (const model of models ?? [])
       counts.set(model.company, (counts.get(model.company) ?? 0) + 1);
-    return [...counts].sort(([a], [b]) =>
-      a.localeCompare(b, "en", { sensitivity: "base" }),
-    );
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [models]);
   const kinds = useMemo(
     () =>
@@ -181,6 +313,10 @@ export default function ModelReleasesView() {
       <LoadingPanel words="Reading the live model lists" />
     );
 
+  const row = companies.filter(
+    ([company], i) => everyone || i < FIRST_ROW || filters.company === company,
+  );
+  const hidden = companies.length - row.length + (smaller > 0 ? 1 : 0);
   const checked = clock.format(new Date(feed.checkedAt));
   const down = feed.sources.filter((source) => !source.ok);
   const latest = arrived
@@ -194,7 +330,7 @@ export default function ModelReleasesView() {
       <h2 id="lm-title" className="cs-display cs-h2">
         {recent
           ? `${recent} new in the last 3 days`
-          : "No new models in the last 3 days"}
+          : `${models.length} models from the last ${PUBLIC_DAYS} days`}
       </h2>
       <p className="lm-status" data-state={status}>
         <span aria-hidden="true">{status === "ready" ? "●" : "▲"}</span>{" "}
@@ -217,59 +353,126 @@ export default function ModelReleasesView() {
       </p>
 
       <div className="lm-filters">
-        <label className="lm-search">
-          <span className="sr-only">Search models</span>
-          <Search size={16} aria-hidden="true" />
-          <input
-            className="cs-input"
-            type="search"
-            placeholder="Search model or company"
-            value={filters.query}
-            onChange={(event) => set({ query: event.target.value })}
-          />
-        </label>
-        <label>
-          <span className="cs-label">Company</span>
-          <select
-            className="cs-input"
-            value={filters.company}
-            onChange={(event) => set({ company: event.target.value })}
+        <div className="deck-measures" role="group" aria-label="Company">
+          <button
+            className="cs-hex"
+            aria-pressed={!filters.company}
+            onClick={() => set({ company: "" })}
           >
-            <option value="">All {companies.length}</option>
-            {companies.map(([company, count]) => (
-              <option key={company} value={company}>
-                {company} ({count})
-              </option>
+            All companies
+          </button>
+          {row.map(([company, count]) => (
+            <button
+              key={company}
+              className="cs-hex"
+              aria-pressed={filters.company === company}
+              onClick={() =>
+                set({ company: filters.company === company ? "" : company })
+              }
+            >
+              <span aria-hidden="true">
+                <CompanyMark provider={company} size={16} />
+              </span>
+              {company} <small>{count}</small>
+            </button>
+          ))}
+          {(everyone || small) && (smaller > 0 || small) && (
+            <button
+              className="cs-hex"
+              aria-pressed={small}
+              onClick={() => {
+                setSmall(!small);
+                set({ company: "" });
+              }}
+            >
+              Smaller companies <small>{smaller}</small>
+            </button>
+          )}
+          {(everyone || hidden > 0) && (
+            <button
+              className="cs-hex"
+              aria-expanded={everyone}
+              aria-label={everyone ? "Fewer companies" : "More companies"}
+              onClick={() => setEveryone(!everyone)}
+            >
+              {everyone ? "Fewer" : `+${hidden}`}
+            </button>
+          )}
+          <button
+            className="cs-hex lm-refine"
+            aria-expanded={refining}
+            onClick={() => setRefining(!refining)}
+          >
+            <Search size={15} aria-hidden="true" /> Search
+          </button>
+        </div>
+        <div className="lm-tools" data-open={refining || undefined}>
+          <label className="lm-search">
+            <span className="sr-only">Search models</span>
+            <Search size={16} aria-hidden="true" />
+            <input
+              className="cs-input"
+              type="search"
+              placeholder="Search these models"
+              value={filters.query}
+              onChange={(event) => set({ query: event.target.value })}
+            />
+          </label>
+          {kinds.length > 1 && (
+            <div className="deck-measures" role="group" aria-label="Type">
+              <button
+                className="cs-hex"
+                aria-pressed={!filters.kind}
+                onClick={() => set({ kind: "" })}
+              >
+                Every type
+              </button>
+              {kinds.map((kind) => (
+                <button
+                  key={kind}
+                  className="cs-hex"
+                  aria-pressed={filters.kind === kind}
+                  onClick={() =>
+                    set({ kind: filters.kind === kind ? "" : kind })
+                  }
+                >
+                  {KIND_WORDS[kind]}
+                </button>
+              ))}
+            </div>
+          )}
+          <button className="cs-button" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" /> Add a model
+          </button>
+          <div className="deck-measures" role="group" aria-label="Show as">
+            {(["chart", "table"] as const).map((one) => (
+              <button
+                key={one}
+                className="cs-hex"
+                aria-pressed={form === one}
+                onClick={() => setForm(one)}
+              >
+                {one === "chart" ? "Chart" : "Full table"}
+              </button>
             ))}
-          </select>
-        </label>
-        <label>
-          <span className="cs-label">Type</span>
-          <select
-            className="cs-input"
-            value={filters.kind}
-            onChange={(event) => set({ kind: event.target.value })}
-          >
-            <option value="">All</option>
-            {kinds.map((kind) => (
-              <option key={kind} value={kind}>
-                {KIND_WORDS[kind]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className="cs-label">Order</span>
-          <select
-            className="cs-input"
-            value={filters.sort}
-            onChange={(event) => set({ sort: event.target.value as SortBy })}
-          >
-            <option value="newest">Newest first</option>
-            <option value="cheapest">Lowest input price</option>
-            <option value="name">Name</option>
-          </select>
-        </label>
+          </div>
+          {form === "table" && (
+            <label className="lm-order">
+              <span className="sr-only">Order</span>
+              <select
+                className="cs-input"
+                value={filters.sort}
+                onChange={(event) =>
+                  set({ sort: event.target.value as SortBy })
+                }
+              >
+                <option value="newest">Newest first</option>
+                <option value="cheapest">Lowest input price</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
+          )}
+        </div>
       </div>
       <p className="cs-label lm-count" role="status">
         {notice ||
@@ -278,7 +481,20 @@ export default function ModelReleasesView() {
             : `${rows.length} of ${models.length} models`)}
       </p>
 
-      {rows.length ? (
+      {rows.length && form === "chart" ? (
+        <ModelBoard
+          items={rows.map((model) =>
+            deckItem(model, mine.includes(modelKey(model.name))),
+          )}
+          measures={measures}
+          label="Models on a public API"
+          onAdd={() => setAdding(true)}
+          onDrop={(id) => {
+            const model = rows.find((one) => one.id === id);
+            if (model) toggleMyModel(modelKey(model.name));
+          }}
+        />
+      ) : rows.length ? (
         <table className="cs-table lm-table">
           <caption className="sr-only">
             Models on a public API, with prices in US dollars per 1 million
@@ -323,7 +539,7 @@ export default function ModelReleasesView() {
           action={{ label: "Clear filters", onClick: () => set(NO_FILTERS) }}
         />
       )}
-      {rows.length > shown && (
+      {form === "table" && rows.length > shown && (
         <button
           type="button"
           className="cs-button lm-more"
@@ -333,6 +549,10 @@ export default function ModelReleasesView() {
         </button>
       )}
 
+      <HeldStrip />
+      {adding && (
+        <ModelPicker models={listed} onClose={() => setAdding(false)} />
+      )}
       <div className="lm-notes">
         <p>
           Prices are US dollars per 1 million tokens, at the standard rate. The
@@ -353,8 +573,10 @@ export default function ModelReleasesView() {
           <a href="https://models.dev" target="_blank" rel="noreferrer">
             models.dev
           </a>
-          . A model appears here once one of them lists it. A listing is not a
-          review: scores are added only from published reports.
+          . A model appears once one of them lists it and stays for{" "}
+          {PUBLIC_DAYS} days, its first day included; after that it is yours to
+          add. A listing is not a review: scores come only from published
+          reports.
         </p>
       </div>
     </section>

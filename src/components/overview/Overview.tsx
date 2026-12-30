@@ -5,6 +5,7 @@ import {
   Box,
   BookOpenText,
   CalendarRange,
+  History,
   Library,
   Scan,
   Share2,
@@ -43,7 +44,8 @@ export type OverviewTarget =
   | "sources"
   | "journal"
   | "lineage"
-  | "launches";
+  | "launches"
+  | "since";
 
 interface Props {
   onNavigate: (view: OverviewTarget) => void;
@@ -282,7 +284,13 @@ const shortcuts = [
     view: "launches" as const,
     icon: CalendarRange,
     title: "Model releases",
-    detail: "Every model on an API now, newest first, with its price",
+    detail: "The models of the last 60 days, side by side, with their prices",
+  },
+  {
+    view: "since" as const,
+    icon: History,
+    title: "Every release",
+    detail: "All models since ChatGPT, counted, by company and year",
   },
   {
     view: "observatory" as const,
@@ -313,8 +321,7 @@ const finePointer = () =>
 
 /**
  * The Explore further modules lean toward the pointer and are pulled a few
- * pixels after it, with a spot of light under it: a fine pointer and motion
- * on only, and only while the pointer is over the card. The values are set
+ * pixels after it: a fine pointer and motion on only, and only while the pointer is over the card. The values are set
  * on the card's own style, so the page never re-renders for them.
  */
 function tiltTo(event: ReactPointerEvent<HTMLElement>) {
@@ -328,9 +335,6 @@ function tiltTo(event: ReactPointerEvent<HTMLElement>) {
   card.style.setProperty("--tilt-y", `${(x * 2 * TILT_DEG).toFixed(2)}deg`);
   card.style.setProperty("--pull-x", `${(x * 2 * MAGNET_PX).toFixed(1)}px`);
   card.style.setProperty("--pull-y", `${(y * 2 * MAGNET_PX).toFixed(1)}px`);
-  card.style.setProperty("--spot-x", `${Math.round((x + 0.5) * 100)}%`);
-  card.style.setProperty("--spot-y", `${Math.round((y + 0.5) * 100)}%`);
-  card.style.setProperty("--spot-a", "1");
 }
 function untilt(event: ReactPointerEvent<HTMLElement>) {
   const card = event.currentTarget;
@@ -339,7 +343,6 @@ function untilt(event: ReactPointerEvent<HTMLElement>) {
     "--tilt-y",
     "--pull-x",
     "--pull-y",
-    "--spot-a",
   ])
     card.style.removeProperty(name);
 }

@@ -4,144 +4,159 @@
  * (quiet-shell.css).
  */
 .story {
+  container: story / inline-size;
+  /* The ground the solid cells stand on (pulse/solid.ts), lit. */
+  background: #0d0a06;
   color: var(--text);
   font-family: var(--font-prose);
 }
+/* A phone: the first words, then the picture, and cards that pass over it. */
 .story-scroll {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.story-stage,
-.story-frame {
-  position: sticky;
-  top: var(--story-top);
-  height: var(--story-high);
-}
-/* The picture runs behind every step and leaves with the last one. */
-.story-pin {
-  position: absolute;
-  inset: 0;
+.story-pin,
+.story-cards {
+  grid-area: 2 / 1;
 }
 .story-stage {
+  position: sticky;
+  top: var(--story-top);
+  display: flex;
+  flex-direction: column;
+  height: var(--story-high);
   overflow: clip;
+}
+.story-plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   touch-action: pan-y;
 }
-.story-stage[data-over] {
+.story-plot[data-over] {
   cursor: pointer;
 }
-.story-stage canvas {
+:is(.story-plot, .story-plane) > canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* The rules, the names and the controls: one board, that tips with its cells. */
+.story-plane {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
 }
-/* Each step holds still for a quarter of a screen before the next comes:
-   height, not padding, since a sticky box never enters the padding. */
-.story-step {
-  --before: calc(var(--story-high) * var(--come));
-  --after: calc(var(--story-high) * var(--leave));
-  position: relative;
-  height: calc(var(--story-high) + 26svh + var(--before) + var(--after));
-  margin-top: calc(0px - var(--before) - var(--after));
+/* One frame per step: its names and controls. Only the one on show is seen. */
+.story-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
   pointer-events: none;
 }
-/* The first stands from the start; the last leaves with the picture. */
-.story-step:nth-child(2) {
-  --before: 0px;
-  margin-top: 0;
+.story-frame[data-on] {
+  opacity: 1;
 }
-.story-step:nth-last-child(2) {
-  --after: 0px;
-  margin-top: calc(0px - var(--story-high) * (var(--come) + var(--leave)));
-}
-.story-step:nth-child(2):nth-last-child(2) {
-  margin-top: 0;
-}
-.story-frame {
-  opacity: var(--seen, 1);
-}
-.story-step[data-on] :is(button, a, select, li) {
+.story-frame[data-on] :is(button, a, select, li) {
   pointer-events: auto;
+}
+.story-units {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.story-unit {
+  grid-area: 1 / 1;
+  align-self: start;
+  visibility: hidden;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+  padding: 8px 18px 16px;
+  color: var(--subtle);
+  font-size: 12px;
+  line-height: 1.4;
+}
+/* What the colours of the cells say. */
+.story-unit ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story-unit li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.story-unit li::before {
+  width: 9px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--ink);
+  content: "";
 }
 
 /* ---- Words ---------------------------------------------------------------- */
-.story-words {
-  width: fit-content;
-  max-width: min(860px, 100% - 60px);
-  padding: clamp(20px, 5svh, 56px) 0 0 max(36px, 4.5%);
-}
 .story-words :is(h1, h2) {
   margin: 0;
   color: var(--text-strong);
-  font: 540 clamp(32px, 4.7vw, 68px) / 1.03 var(--font-prose);
-  letter-spacing: -0.047em;
   text-wrap: balance;
 }
-.story-word {
-  display: inline-block;
+.story-words h1 {
+  font-size: clamp(42px, 5.4cqi, 76px);
+  line-height: 1;
 }
-.story-word > span {
-  display: inline-block;
+.story-words h2 {
+  font-size: clamp(27px, 2.9cqi, 40px);
+  line-height: 1.08;
 }
 .story-words :is(h1, h2):focus {
   outline: 0;
 }
 .story-words p {
-  max-width: 56ch;
+  max-width: 44ch;
   margin: 14px 0 0;
-  color: var(--muted);
-  font-size: clamp(16px, 1.4vw, 19px);
-  line-height: 1.45;
-  letter-spacing: -0.012em;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: -0.008em;
   text-wrap: pretty;
+}
+.story-n {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ember-text);
+  font: 400 13px/1 var(--font-mono);
 }
 .story-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 22px;
 }
-.story-link,
-.story-tools .cs-button.cs-button {
+.story-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  border: 0;
-  border-radius: var(--round);
-  background: var(--fill);
-  box-shadow: inset 0 0 0 1px var(--rule-lo);
   color: var(--text-strong);
   font: 520 15px/1 var(--font-prose);
   letter-spacing: -0.012em;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background 160ms ease-out,
-    transform 160ms var(--out);
-}
-.story-link:active,
-.story-tools .cs-button.cs-button:active {
-  transform: scale(0.97);
-}
-.story-link.primary {
-  background: var(--ember);
-  box-shadow: 0 10px 36px -12px rgba(255, 122, 26, 0.55);
-  color: #140700;
 }
 .story-link svg {
   flex: none;
   transition: transform 240ms var(--out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .story-link:hover,
-  .story-tools .cs-button.cs-button:hover {
-    background: var(--fill-hot);
-  }
-  .story-link.primary:hover {
-    background: #ff8d3a;
-  }
   .story-link:hover svg {
     transform: translateX(3px);
   }
@@ -149,22 +164,238 @@
     transform: translateY(3px);
   }
 }
-.story-tools select {
-  max-width: min(360px, 78vw);
-  min-height: 44px;
-  padding: 0 38px 0 18px;
+
+/* The first words stand above the picture. */
+.story-scroll > .story-card {
+  padding: clamp(30px, 6svh, 64px) 18px clamp(26px, 5svh, 48px);
+}
+/* The others pass over it, one at a time, and leave it whole in between. */
+.story-cards {
+  position: relative;
+  z-index: 2;
+  padding: calc(var(--story-high) * 1.18) 14px calc(var(--story-high) * 0.94);
+  pointer-events: none;
+}
+.story-cards .story-card + .story-card {
+  margin-top: calc(var(--story-high) * 1.04);
+}
+.story-cards .story-words {
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 20px 20px 22px;
+  border: 1px solid #3a322b;
+  border-radius: 10px;
+  background: #14100d;
+  box-shadow: 0 18px 40px -20px #000;
+  pointer-events: auto;
+}
+.story-cards .story-words p {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.story-cards .story-tools {
+  margin-top: 18px;
+}
+
+/* Wide: the words run beside it. */
+@container story (min-width: 860px) {
+  .story-scroll {
+    grid-template-columns: minmax(300px, 36cqi) minmax(0, 1fr);
+  }
+  .story-pin {
+    grid-area: 1 / 2 / 3;
+  }
+  .story-scroll > .story-card {
+    display: grid;
+    align-content: center;
+    min-height: var(--story-high);
+    padding: 32px 0 64px max(32px, 4.5cqi);
+  }
+  .story-words p {
+    font-size: clamp(17px, 1.35cqi, 20px);
+  }
+  .story-cards {
+    padding: calc(var(--story-high) * 0.1) 0 calc(var(--story-high) * 0.32)
+      max(32px, 4.5cqi);
+  }
+  .story-cards .story-card {
+    display: grid;
+    align-content: center;
+    min-height: calc(var(--story-high) * 0.7);
+  }
+  .story-cards .story-card + .story-card {
+    margin-top: calc(var(--story-high) * 0.24);
+  }
+  .story-cards .story-words {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 0.34;
+    transition: opacity 320ms ease-out;
+  }
+  .story-cards .story-words p {
+    margin-top: 14px;
+    font-size: clamp(17px, 1.35cqi, 20px);
+  }
+  .story-card[data-on] .story-words,
+  .story-card:focus-within .story-words {
+    opacity: 1;
+  }
+  .story-stage {
+    margin-left: clamp(24px, 4cqi, 64px);
+  }
+  .story-unit {
+    padding: 8px 28px 22px;
+    font-size: 13px;
+  }
+}
+
+.story-unit[data-on] {
+  visibility: visible;
+}
+
+/* ---- The head of the picture ---------------------------------------------- */
+.story-chapters {
+  position: relative;
+  z-index: 3;
+  flex: none;
+}
+.story-chapters i,
+.story-labels i {
+  color: var(--subtle);
+  font: 400 12px/1 var(--font-mono);
+}
+.story-chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
   border: 0;
-  border-radius: var(--round);
-  background: var(--fill) var(--chevron) no-repeat right 15px center;
-  box-shadow: inset 0 0 0 1px var(--rule-lo);
+  background: none;
+  color: var(--text-strong);
+  font: 520 15px/1.2 var(--font-prose);
+  letter-spacing: -0.012em;
+  text-align: left;
+  cursor: pointer;
+}
+.story-chapter i {
+  color: var(--ember-text);
+}
+.story-chapter strong {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-chapter svg {
+  flex: none;
+  color: var(--subtle);
+  transition: transform 220ms var(--out);
+}
+.story-chapter[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.story-chapters ol {
+  position: absolute;
+  top: 100%;
+  left: 10px;
+  min-width: min(320px, 100% - 20px);
+  margin: 6px 0 0;
+  padding: 6px;
+  border: 1px solid #3a322b;
+  border-radius: 14px;
+  background: #14100d;
+  box-shadow: 0 24px 48px -16px #000;
+  list-style: none;
+}
+.story-chapters ol button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: 400 15px/1.3 var(--font-prose);
+  text-align: left;
+  cursor: pointer;
+}
+.story-chapters ol button:is(:hover, [aria-current]) {
+  background: #251e19;
+  color: var(--text-strong);
+}
+.story-chapters ol [aria-current] i {
+  color: var(--ember-text);
+}
+/* One part of the line for each step, lit once the reader has reached it. */
+.story-fuse {
+  display: flex;
+  gap: 4px;
+  margin: 0 18px;
+}
+.story-fuse i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(var(--ember), var(--ember)) 0 0 / 0 100% no-repeat
+    #3a322b;
+  transition: background-size 620ms var(--out);
+}
+.story-fuse i[data-on] {
+  background-size: 100% 100%;
+}
+@container story (min-width: 860px) {
+  .story-chapter,
+  .story-unit {
+    padding-inline: 28px;
+  }
+  .story-fuse {
+    margin-inline: 28px;
+  }
+}
+.story-control {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 18px 0;
+}
+@container story (min-width: 860px) {
+  .story-control {
+    padding: 18px 28px 0;
+  }
+}
+.story-control > * {
+  flex: 0 1 auto;
+}
+.story-control select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 36px 0 16px;
   color: var(--text-strong);
   font: 520 15px/1.2 var(--font-prose);
   letter-spacing: -0.012em;
   text-overflow: ellipsis;
-  appearance: none;
   cursor: pointer;
 }
-.story-tools option {
+/* Two menus share one line. */
+.story-control:has(select ~ select) select {
+  flex: 1 1 0;
+}
+.story-control:has(select + button) select {
+  flex: 0 1 auto;
+  max-width: calc(100% - 52px);
+}
+.story-control option {
   background: var(--surface-raised);
 }
 
@@ -183,38 +414,37 @@
 .story-labels li {
   position: absolute;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--text);
   font: 400 13px/1.35 var(--font-prose);
   text-overflow: ellipsis;
   white-space: nowrap;
   translate: 0 -50%;
-  letter-spacing: -0.006em;
-  /* One after the other, and gone at once. */
-  opacity: clamp(0, var(--seen, 1) * 2 - min(var(--l), 24) * 0.04, 1);
-  transition: opacity 240ms ease-out;
+  letter-spacing: -0.004em;
 }
-/* Its scene has not come this far yet, or the page is only opening. */
-[data-opening] .story-labels li,
-.story-labels li[data-wait] {
-  opacity: 0;
+/* They come once their marks are nearly in place, from the top down. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .story-frame[data-on] .story-labels li {
+    animation: story-say 320ms ease-out both;
+    animation-delay: calc(
+      460ms + var(--l) * 12ms + var(--at, 0) * var(--seconds) * 1s
+    );
+  }
 }
-[data-opening] .story-labels li {
-  transition: none;
-}
-.story-labels li[data-tone="plate"] {
-  margin-left: -4px;
-  padding-inline: 4px 8px;
-  border-radius: 6px;
-  background: var(--bg, #050403);
+@keyframes story-say {
+  from {
+    opacity: 0;
+  }
 }
 .story-labels li[data-tone="score"] {
-  font-size: clamp(38px, 5.4vw, 76px);
-  line-height: 1;
-}
-.story-labels li[data-tone="score"],
-.story-labels li[data-tone="score"] * {
   overflow: visible;
-  letter-spacing: -0.05em;
+  /* One of its figures is at most 0.57 of its size wide. */
+  font: 400 min(clamp(52px, 9cqi, 88px), calc(var(--room, 88px) / 0.57)) / 1
+    var(--font-display);
+}
+.story-labels li[data-tone="score"] strong {
+  color: var(--ember-text);
+  font: inherit;
+  letter-spacing: -0.03em;
 }
 .story-labels li[data-align="middle"] {
   translate: -50% -50%;
@@ -224,6 +454,8 @@
 }
 .story-labels li[data-tone="axis"] {
   color: var(--subtle);
+  font: 400 12px/1.35 var(--font-mono);
+  letter-spacing: -0.02em;
 }
 .story-labels li[data-tone="head"] {
   color: var(--text-strong);
@@ -231,13 +463,17 @@
   font-size: 15px;
 }
 .story-labels li[data-tone="item"] {
-  font: 400 clamp(14px, 1.15vw, 17px) / 1.35 var(--font-prose);
+  font-size: 15px;
 }
 .story-labels li[data-tone="wrap"] {
-  font: 400 15px/1.35 var(--font-prose);
+  font-size: 14px;
   text-align: center;
   white-space: normal;
   translate: -50% 0;
+}
+.story-labels li[data-tone="wrap"][data-align="start"] {
+  text-align: left;
+  translate: none;
 }
 .story-labels li[data-tone="wrap"] button {
   white-space: normal;
@@ -252,22 +488,64 @@
   display: block;
   overflow: hidden;
   color: var(--muted);
-  font: 400 0.82em/1.4 var(--font-prose);
+  font: 400 13px/1.4 var(--font-prose);
   text-align: start;
   text-overflow: ellipsis;
 }
 .story-labels strong {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 520;
   font-variant-numeric: tabular-nums;
+}
+.story-labels i {
+  margin-right: 12px;
+}
+/* What the picture is about wears its colour. */
+.story-labels li[data-lead]:not([data-tone="axis"]) :is(span, strong) {
+  color: var(--ember-text);
+}
+/* A name beside a crossing: two short lines. */
+.story-labels li[data-tone="two"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  white-space: normal;
+}
+.story-labels li[data-tone="two"] button {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  font-size: 13px !important;
+  line-height: 1.2;
+  text-align: left;
+  white-space: normal;
+}
+.story-labels li[data-tone="two"] span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The company's own mark, before its name. */
+.story-maker {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  margin-right: 7px;
+  vertical-align: -3px;
+  color: var(--text-strong);
+}
+.story-labels li:not([data-tone]) .story-maker:has(+ span + strong) {
+  margin-right: 0;
 }
 .story-labels li button {
   overflow: hidden;
   max-width: 100%;
-  padding: 5px 0;
+  padding: 6px 0;
   border: 0;
   background: none;
-  color: var(--text);
+  color: inherit;
   font: inherit;
   /* readability.css sets every button at 14px; a label is as big as its row. */
   font-size: max(14px, 1em) !important;
@@ -291,30 +569,28 @@
 .story-labels li:not([data-tone]) span + strong {
   flex: none;
 }
-.story-labels li button:hover {
-  color: var(--ember-text);
+.story-labels li button:hover span {
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
 }
 .story-labels button:focus-visible {
   outline-offset: -2px;
 }
 .story-tip {
   position: absolute;
+  z-index: 2;
   top: 0;
   left: 0;
   display: grid;
   gap: 3px;
-  max-width: min(320px, 76vw);
-  padding: 11px 16px 12px;
-  border-radius: 14px;
-  background: rgba(26, 22, 19, 0.78);
-  box-shadow:
-    inset 0 0 0 1px var(--rule-hi),
-    0 18px 44px -12px #000;
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
+  max-width: min(320px, 76cqi);
+  padding: 11px 14px 12px;
+  border: 1px solid #4a4038;
+  border-radius: 10px;
+  background: #1a1613;
+  box-shadow: 0 18px 44px -12px #000;
   font-size: 14px;
   line-height: 1.4;
-  letter-spacing: -0.01em;
   pointer-events: none;
 }
 .story-tip[hidden] {
@@ -328,98 +604,45 @@
   color: var(--muted);
 }
 
-/* ---- Steps ---------------------------------------------------------------- */
-.story-dots {
-  position: sticky;
-  bottom: 50svh;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  height: 0;
-  padding-right: 6px;
-  pointer-events: none;
-}
-.story-dots button {
-  flex: none;
-  width: 32px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
-}
-/* A hairline for each step; the one the reader is at is long and lit. */
-.story-dots button::before {
-  content: "";
-  display: block;
-  width: 26px;
-  height: 2px;
-  margin: auto 0 auto auto;
-  border-radius: 2px;
-  background: var(--text-strong);
-  opacity: 0.3;
-  transform: scaleX(0.4);
-  transform-origin: 100% 50%;
-  transition:
-    transform 320ms var(--out),
-    opacity 200ms ease-out;
-}
-.story-dots button:hover::before {
-  opacity: 0.8;
-  transform: scaleX(0.6);
-}
-.story-dots button[aria-current]::before {
-  background: var(--ember);
-  opacity: 1;
-  transform: none;
-}
-
-/* ---- The way on ----------------------------------------------------------- */
+/* ---- The way on: a ruled list ---------------------------------------------- */
 .story-end {
   position: relative;
-  padding: clamp(40px, 9svh, 96px) max(36px, 4.5%) 40px;
+  padding: clamp(40px, 9svh, 96px) max(18px, 4.5cqi) 48px;
 }
 .story-end button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 20px;
+  align-items: center;
+  gap: 4px 24px;
   width: 100%;
-  padding: 24px 26px 26px;
+  padding: 20px 0;
   border: 0;
-  border-radius: 22px;
-  background: rgba(255, 246, 238, 0.045);
+  border-top: 1px solid var(--rule-lo);
+  border-radius: 0;
+  background: none;
   color: var(--muted);
   font: 400 15px/1.45 var(--font-prose);
-  letter-spacing: -0.011em;
   text-align: left;
   cursor: pointer;
-  transition:
-    background 200ms ease-out,
-    transform 200ms var(--out);
 }
-.story-end button:active {
-  transform: scale(0.985);
-}
-.story-end button strong {
+.story-end strong {
   color: var(--text-strong);
-  font: 540 clamp(18px, 1.6vw, 22px) / 1.2 var(--font-prose);
-  letter-spacing: -0.03em;
+  font-size: 24px;
+  line-height: 1.15;
 }
 .story-end button span {
   grid-column: 1;
 }
 .story-end button svg {
   grid-area: 1 / 2 / 3;
-  align-self: start;
   color: var(--subtle);
   transition:
     color 200ms ease-out,
     transform 240ms var(--out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .story-end button:hover {
-    background: rgba(255, 246, 238, 0.085);
+  .story-end button:hover strong {
+    color: var(--ember-text);
   }
   .story-end button:hover svg {
     color: var(--ember-text);
@@ -427,139 +650,42 @@
   }
 }
 .story-end .story-all {
-  padding: clamp(28px, 4vw, 48px) clamp(26px, 3.4vw, 44px);
+  padding: 0 0 clamp(28px, 4cqi, 48px);
+  border-top: 0;
 }
 .story-end .story-all strong {
-  font-size: clamp(30px, 4.2vw, 56px);
-  line-height: 1.05;
-  letter-spacing: -0.047em;
-}
-.story-doors {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  font-size: clamp(40px, 5cqi, 68px);
+  line-height: 1.02;
 }
 .story-end p {
-  margin: 26px 0 0;
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule-lo);
   color: var(--subtle);
   font-size: 13px;
 }
+@container story (min-width: 860px) {
+  .story-end button:not(.story-all) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .story-end button:not(.story-all) span {
+    grid-column: 2;
+  }
+  .story-end button:not(.story-all) svg {
+    grid-area: 1 / 3;
+  }
+}
 
-@media (max-width: 760px) {
-  /* Both ways on in one line, across the lane the dots keep free. */
-  .story-tools:has(.story-cue) {
-    gap: 8px;
-    width: max-content;
-    max-width: calc(100vw - 36px);
-  }
-  /* Two menus share a line: the picture gets the height. */
-  .story-tools:has(select ~ select) select {
-    flex: 1 1 34%;
-    width: 0;
-    min-width: 0;
-    padding-inline: 16px 34px;
-  }
-  .story-tools.story-tools:has(select ~ select) {
-    width: 100%;
-  }
-  .story-link,
-  .story-tools .cs-button.cs-button {
-    padding: 0 16px;
-  }
-  .story-words {
-    max-width: 100%;
-    padding: 22px 18px 0;
-  }
-  .story-words p {
-    margin-top: 10px;
-  }
-  .story-labels li {
-    font-size: 12px;
-  }
-  .story-labels li[data-tone="wrap"] {
-    font-size: 12px;
-  }
-  /* The bar under the top bar already shows how far along the page is. */
-  .story-dots {
-    display: none;
-  }
-  .story-end {
-    padding-inline: 18px;
-  }
-  .story-doors {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* Two menus share one line on the smallest phones too. */
-@media (max-width: 380px) {
-  .story-tools:has(.story-cue) {
-    gap: 8px;
-  }
-  .story-tools select {
-    padding-inline: 14px 32px;
-  }
-}
-/* A phone on its side: the words stand beside the picture. */
-@media (max-height: 580px) and (min-aspect-ratio: 13/10) {
-  .story-words {
-    width: 36%;
-    padding: 20px 0 0 24px;
-  }
-  .story-words :is(h1, h2) {
-    font-size: 26px;
-  }
-  .story-words p {
-    font-size: 15px;
-  }
-}
-/* Going from page to page, the next picture grows out of the last one: the
-   old stage is gone at once and the new one is live from its first frame. */
-.story-stage {
-  view-transition-name: story-stage;
-}
-::view-transition-group(story-stage),
-::view-transition-new(story-stage) {
-  animation: none;
-}
-::view-transition-old(story-stage):not(:only-child) {
-  display: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Word by word they come up out of the dark and into focus. */
-  :root:not([data-motion="reduced"]) .story-word > span {
-    --far: clamp(0, 1.1 + var(--w) * 0.16 - var(--seen, 1) * 2.6, 1);
-    opacity: calc(1 - var(--far));
-    filter: blur(calc(var(--far) * 9px));
-    translate: 0 calc(0.42em * var(--far));
-  }
-  /* The doors rise as they scroll into view. */
-  @supports (animation-timeline: view()) {
-    :root:not([data-motion="reduced"]) .story-end > * {
-      animation: story-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-  }
-}
-@keyframes story-rise {
-  from {
-    opacity: 0;
-    translate: 0 48px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .story-link,
-  .story-link svg,
-  .story-dots button::before,
-  .story-end button,
-  .story-end button *,
-  .story-labels li {
+  .story :is(svg, i, .story-words) {
     transition: none;
   }
 }
+:root[data-motion="reduced"] .story :is(svg, i, .story-words) {
+  transition: none;
+}
 @media print {
-  .story-stage {
+  .story-pin {
     display: none;
   }
 }

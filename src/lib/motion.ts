@@ -736,8 +736,7 @@ export function useScrollProgress(
   }, [line, header, key]);
 }
 
-const EDGE_SELECTOR =
-  ".strata-scroll, .provider-filter-rail, .view-tabs, .table-scroll, .edge-fade-x";
+const EDGE_SELECTOR = ".view-tabs, .table-scroll, .edge-fade-x";
 
 /**
  * Keeps horizontal scrollers' edge fades honest: `is-scrolled-start` once
@@ -839,20 +838,21 @@ export function useSlidingIndicator(
       const sy = root.offsetHeight ? frameBox.height / root.offsetHeight : 1;
       const scaleX = sx > 0 ? sx : 1;
       const scaleY = sy > 0 ? sy : 1;
+      // The item was pressed a moment ago and is still springing back
+      // (src/cosmic/press.ts): the indicator takes its size at rest.
+      const held = parseFloat(getComputedStyle(active).scale) || 1;
+      const [w, h] = [box.width / held, box.height / held];
+      const [left, top] = [
+        box.left - (w - box.width) / 2,
+        box.top - (h - box.height) / 2,
+      ];
       const x =
-        (box.left - frameBox.left) / scaleX - root.clientLeft + root.scrollLeft;
-      const y =
-        (box.top - frameBox.top) / scaleY - root.clientTop + root.scrollTop;
+        (left - frameBox.left) / scaleX - root.clientLeft + root.scrollLeft;
+      const y = (top - frameBox.top) / scaleY - root.clientTop + root.scrollTop;
       root.style.setProperty("--indicator-x", `${x.toFixed(1)}px`);
       root.style.setProperty("--indicator-y", `${y.toFixed(1)}px`);
-      root.style.setProperty(
-        "--indicator-w",
-        `${(box.width / scaleX).toFixed(1)}px`,
-      );
-      root.style.setProperty(
-        "--indicator-h",
-        `${(box.height / scaleY).toFixed(1)}px`,
-      );
+      root.style.setProperty("--indicator-w", `${(w / scaleX).toFixed(1)}px`);
+      root.style.setProperty("--indicator-h", `${(h / scaleY).toFixed(1)}px`);
       if (root.dataset.indicator === "ready") return;
       // First placement lands without travel; later ones glide.
       root.dataset.indicator = "placed";

@@ -188,6 +188,7 @@
 a.mc-ref {
   padding-inline: 1px;
   border-radius: var(--round);
+  corner-shape: round;
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
@@ -329,6 +330,7 @@ a.mc-ref:hover {
   padding: 0 9px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--text);
   font-size: 12px;
   font-weight: 560;
@@ -659,6 +661,7 @@ a.mc-ref:hover {
   padding: 3px 10px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   color: var(--text);
   font-size: 14px;
   line-height: 1.25;
@@ -864,6 +867,7 @@ a.mc-ref:hover {
 .mc .mc-figure .ev-chip {
   max-width: 100%;
   border-radius: var(--round);
+  corner-shape: round;
   text-align: start;
   white-space: normal;
 }
@@ -965,6 +969,7 @@ a.mc-ref:hover {
   padding: 2px 10px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-strong);
   font: 540 14px/20px var(--sans);
@@ -1115,6 +1120,7 @@ a.mc-ref:hover {
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
   cursor: pointer;
@@ -1201,6 +1207,7 @@ a.mc-ref:hover {
   height: 20px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
+  corner-shape: round;
   color: var(--text);
   font-size: 12px;
 }
@@ -1340,6 +1347,7 @@ a.mc-ref:hover {
   padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-strong);
   font: 560 13px/1.35 var(--sans);
@@ -1445,6 +1453,7 @@ a.mc-ref:hover {
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
   cursor: pointer;
@@ -1684,6 +1693,7 @@ a.mc-ref:hover {
   padding: 8px 12px;
   border: 1px solid var(--accent);
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--bg);
   color: var(--text-strong);
   font-size: 14px;

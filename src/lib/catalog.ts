@@ -59,6 +59,7 @@ export type Benchmark = RawBenchmark & {
   classification: Classification;
   source: string;
 };
+/** The capture, as it was that day. */
 export const atlas = raw as unknown as {
   benchmarks: RawBenchmark[];
   crosswalk: Crosswalk[];
@@ -67,8 +68,13 @@ export const atlas = raw as unknown as {
   limitations: string[];
   stats: Record<string, unknown>;
 };
+/** It keeps the name a company had then; the page shows today's. */
+export const namedToday = (name: string) =>
+  name.replace(/\bSpaceXAI\b/g, "SpaceXSI");
 export const benchmarks: Benchmark[] = atlas.benchmarks.map((b) => ({
   ...b,
+  name: namedToday(b.name),
+  family: namedToday(b.family),
   source: b.discovery_platform || "Author / primary source",
   classification: classifyBenchmark(b),
 }));
@@ -153,20 +159,23 @@ export function filterBenchmarks(
       )
     : null;
   return items.filter((b) => {
-    const text = [
-      b.name,
-      b.family,
-      b.category,
-      b.notes,
-      b.source,
-      b.kind,
-      b.id,
-      b.release_names,
-      ...b.classification.leaves.map(leafLabel),
-      ...b.classification.domains.map((d) => domainFor(d)?.label || d),
-    ]
-      .join(" ")
-      .toLowerCase();
+    // Written out only when there is a word to look for.
+    const text = words.length
+      ? [
+          b.name,
+          b.family,
+          b.category,
+          b.notes,
+          b.source,
+          b.kind,
+          b.id,
+          b.release_names,
+          ...b.classification.leaves.map(leafLabel),
+          ...b.classification.domains.map((d) => domainFor(d)?.label || d),
+        ]
+          .join(" ")
+          .toLowerCase()
+      : "";
     return (
       words.every((w) => text.includes(w)) &&
       (!filters.domain ||

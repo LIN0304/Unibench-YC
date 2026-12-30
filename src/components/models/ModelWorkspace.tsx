@@ -32,7 +32,7 @@ import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { useFlip } from "../../lib/flip";
 import type { FlipOptions } from "../../lib/flip";
 import {
-  frontierModels,
+  openModels as frontierModels,
   frontierModelById,
   dateNumber,
   dateString,
@@ -41,7 +41,7 @@ import {
   scoreBenchmarkById,
   scoreBenchmarks,
   scoreCsv,
-  scoreObservations,
+  openObservations as scoreObservations,
   scoreSourceById,
   scoreSources,
   timelineMax,
@@ -72,6 +72,7 @@ import {
 } from "../../lib/modelRange";
 import { Timeline } from "./Timeline";
 import { SourceProfiles } from "./SourceProfiles";
+import { PixelValue } from "../../cosmic/PixelNumber";
 import { CompanyMark } from "../CompanyMark";
 import { VisualPanelBoundary } from "../VisualPanelBoundary";
 import { DimensionHead } from "../evidence/DimensionHead";
@@ -80,6 +81,7 @@ import { ScaleTrack } from "../evidence/ScaleTrack";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import "./models.css";
 import "./profiles.css";
+import { makerWords } from "../../lib/makerNames";
 const ModelRange = lazy(() =>
   import("./ModelRange").then((m) => ({ default: m.ModelRange })),
 );
@@ -325,7 +327,7 @@ export function ModelWorkspace() {
   }, [scoreDetail]);
   const windowRows = useMemo(
     () => [
-      ...observationsInWindow(start, end),
+      ...observationsInWindow(start, end, scoreObservations),
       ...(includeUndated ? scoreObservations.filter((o) => !o.date) : []),
     ],
     [start, end, includeUndated],
@@ -445,7 +447,7 @@ export function ModelWorkspace() {
         : frontierModels.filter(
             (m) =>
               (!provider || m.provider === provider) &&
-              `${m.name} ${m.provider}`
+              `${m.name} ${makerWords(m.provider)}`
                 .toLowerCase()
                 .includes(deferredQuery.toLowerCase()),
           ),
@@ -1202,9 +1204,15 @@ export function ModelWorkspace() {
                     undefined
                   }
                 >
-                  {selectedActiveScore
-                    ? reportedLabel(selectedActiveScore)
-                    : "—"}
+                  {!selectedActiveScore ? (
+                    "—"
+                  ) : cellState(selectedActiveScore) === "numeric" ? (
+                    <PixelValue>
+                      {reportedLabel(selectedActiveScore)}
+                    </PixelValue>
+                  ) : (
+                    reportedLabel(selectedActiveScore)
+                  )}
                 </strong>
                 <small>
                   {selectedActiveScore

@@ -182,9 +182,10 @@ describe("live figures by kind", () => {
 describe("the roundup's releases", () => {
   it("counts three states the way the dateline draws them", () => {
     const { releases } = roundup();
-    expect(releases).toHaveLength(26);
+    // Two more are in the registry and not open to the public yet.
+    expect(releases).toHaveLength(24);
     expect(releaseStateCounts(releases)).toEqual({
-      numeric: 15,
+      numeric: 13,
       "cells-only": 1,
       none: 10,
     });
@@ -227,7 +228,7 @@ describe("the roundup's releases", () => {
 
   it("says the three states in its dek", () => {
     expect(roundup().dek).toMatch(
-      /15 arrive with imported numeric results, HY4 Preview with imported score cells but no numeric results; 10 have none yet/,
+      /13 arrive with imported numeric results, HY4 Preview with imported score cells but no numeric results; 10 have none yet/,
     );
   });
 });
@@ -238,7 +239,9 @@ describe("the report matrix", () => {
       (s) => s.source.id === "openai-gpt-6-astra-2026-09-03",
     )!;
     const models = reportModels(summary);
-    expect(models.map((m) => m.id)).toHaveLength(8);
+    // Two of its eight columns are models not open to the public yet.
+    expect(summary.modelIds).toHaveLength(8);
+    expect(models.map((m) => m.id)).toHaveLength(6);
     expect(models[0].id).toBe("gpt-6-astra");
     const groups = reportMatrixGroups(summary.source.id);
     const columns = groups.flatMap((g) => g.evaluations.map((e) => e.id));

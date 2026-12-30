@@ -17,6 +17,7 @@ const CHECKS = [
   "scripts/import-history.py",
   "scripts/build-release-ledger.py",
   "scripts/build-benchmark-families.py",
+  "scripts/build-lives.py",
   "scripts/check-api-availability.py",
 ];
 

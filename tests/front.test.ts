@@ -1,10 +1,12 @@
+import "./clock";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  EMBER,
   HOT,
   TALL,
+  TILES,
   along,
+  inkFor,
   models,
   percent,
   priceAt,
@@ -13,10 +15,15 @@ import {
 import type { Plan } from "../src/front/blocks";
 import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
-import { frontData } from "../src/front/source";
-import { packDisc } from "../src/lib/disc";
+import { boards, frontData } from "../src/front/source";
 import { scoreObservations } from "../src/lib/modelScores";
-import { RECENT, models as records, tests } from "../src/space/data";
+import { inkOf } from "../src/lib/makers";
+import { inkRgb01 } from "../src/lib/inks";
+import { RECENT, models as every, rowOf, tests } from "../src/space/data";
+import board from "../src/story/boards.json";
+
+/** The blocks stand for the models somebody has run. */
+const records = every.filter(({ scores }) => Object.keys(scores).length > 0);
 
 const at = (href: string) => isFront(new URL(href, "https://example.com"));
 
@@ -40,6 +47,7 @@ describe("the front door's address", () => {
 describe("the front door's figures", () => {
   it("are the records' own", () => {
     expect(data).toEqual(JSON.parse(JSON.stringify(frontData)));
+    expect(board).toEqual(JSON.parse(JSON.stringify(boards)));
     expect(data.numeric).toBe(
       scoreObservations.filter((o) => o.value !== null).length,
     );
@@ -50,6 +58,10 @@ describe("the front door's figures", () => {
     models.forEach((model, i) => {
       const record = records[i];
       expect(model.name).toBe(record.name);
+      // Whose it is says where it stands, and what colour it has everywhere.
+      expect(model.maker).toBe(record.maker);
+      expect(model.row).toBe(rowOf(record));
+      expect(inkFor(i)).toEqual(inkRgb01(inkOf(record.maker)));
       expect(model.price).toBe(record.price?.[0] ?? null);
       expect(model.recent).toBe(record.day >= RECENT.from);
       // A number nobody published stays missing; it is never a zero.
@@ -68,16 +80,17 @@ describe("the front door's figures", () => {
 
   it("set two models with the same score at the furthest prices", () => {
     const [old, now] = [models[data.pair.old], models[data.pair.now]];
-    expect(old.recent).toBe(false);
+    // Both came out in the last sixty days: nobody has to look up an old one.
+    expect(old.recent).toBe(true);
     expect(now.recent).toBe(true);
     expect(percent(now.scores[0]!)).toBe(percent(old.scores[0]!));
-    // "30 times the price", whole and not rounded up.
+    // "4 times the price", whole and not rounded up.
     const times = old.price! / now.price!;
     expect(times).toBe(Math.round(times));
     for (const a of models)
       for (const b of models)
         if (
-          !a.recent &&
+          a.recent &&
           b.recent &&
           a.price &&
           b.price &&
@@ -114,6 +127,7 @@ describe("the blocks", () => {
         ? { x: 20, y: 250, w: 400, h: 340 }
         : { x: 620, y: 140, w: 760, h: 660 },
     ),
+    words: [],
   });
   const pair = [data.pair.old, data.pair.now];
   for (const phone of [false, true]) {
@@ -141,6 +155,18 @@ describe("the blocks", () => {
         );
         expect(shown.length).toBeGreaterThan(40);
         expect(new Set(shown).size).toBe(shown.length);
+        // The stout ones as well: no column stands in another.
+        const solid = models.flatMap((_, i) =>
+          size[i * 3] && size === scores.size
+            ? [[at[i * 3], at[i * 3 + 2], size[i * 3]]]
+            : [],
+        );
+        solid.forEach(([u, v, wide], k) => {
+          for (const [u2, v2, wide2] of solid.slice(k + 1))
+            expect(Math.hypot(u - u2, v - v2)).toBeGreaterThan(
+              (wide + wide2) * 0.43,
+            );
+        });
       }
     });
 
@@ -169,23 +195,32 @@ describe("the blocks", () => {
     });
 
     it(`close up into the company mark, on ${name}`, () => {
-      expect(mark.tiles).toHaveLength(7);
-      expect(mark.tiles!.map((tile) => tile.ink)).toEqual([
-        ...Array(6).fill(EMBER),
-        HOT,
-      ]);
-      // Every block lies inside the tile it helps to build, in its ink.
+      const { x, y } = mark.part;
+      const count = TILES.map(() => 0);
       models.forEach((_, i) => {
         if (!mark.size[i * 3]) return;
-        const at = [...mark.at.subarray(i * 3, i * 3 + 3)];
-        const home = mark.tiles!.filter((tile) =>
-          [0, 1].every((d) => Math.abs(tile.at[d] - at[d]) < tile.side / 2),
+        const [u, v] = mark.at.subarray(i * 3, i * 3 + 2);
+        // Every plate lies inside one of the seven tiles.
+        const home = TILES.flatMap(([col, row], k) =>
+          Math.abs(u - (x[0] + col * 5 + 2)) < 2 &&
+          Math.abs(v - (y[1] - row * 5 - 2)) < 2
+            ? [k]
+            : [],
         );
         expect(home).toHaveLength(1);
-        [...mark.ink.subarray(i * 3, i * 3 + 3)].forEach((part, d) =>
-          expect(part).toBeCloseTo(home[0].ink[d], 5),
-        );
+        count[home[0]] += 1;
+        // Six are orange metal, and the one at the top right is light.
+        const [r, g, b] = mark.ink.subarray(i * 3, i * 3 + 3);
+        if (home[0] === TILES.length - 1) {
+          for (const [d, part] of [r, g, b].entries())
+            expect(Math.abs(part - HOT[d])).toBeLessThan(0.13);
+        } else {
+          expect(r).toBeGreaterThan(g * 1.2);
+          expect(g).toBeGreaterThan(b * 1.2);
+        }
       });
+      expect(new Set(count).size).toBe(1);
+      expect(count[0]).toBeGreaterThan(20);
     });
 
     it(`step up to the newer one, the only one lit, on ${name}`, () => {
@@ -195,7 +230,7 @@ describe("the blocks", () => {
       expect(source.look.zoom).toBeGreaterThan(price.look.zoom * 2);
       const lit = models.flatMap((_, i) =>
         source.size[i * 3] &&
-        EMBER.every(
+        inkFor(i).every(
           (part, d) => Math.abs(source.ink[i * 3 + d] - part) < 1e-5,
         )
           ? [i]
@@ -204,14 +239,4 @@ describe("the blocks", () => {
       expect(lit).toEqual([now]);
     });
   }
-});
-
-describe("the disc", () => {
-  it("takes any number of groups", () => {
-    for (const groups of [[1], [3, 1], [400], [0, 5]]) {
-      const { seats: all } = packDisc(groups);
-      expect(all).toHaveLength(groups.reduce((a, b) => a + b, 0));
-      expect(all.every((seat) => seat.far < 1)).toBe(true);
-    }
-  });
 });

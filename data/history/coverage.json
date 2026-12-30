@@ -187,7 +187,7 @@
         "Several historical dates rest on secondary sources only (GPT-4 launch day, GPT-4 Turbo GA, GPT-4.5, GPT-5.2, GPT-5.4, GPT-5.4 mini/nano, GPT-6.1 Sol). The primary openai.com posts exist but did not surface with readable dated text."
       ]
     },
-    "SpaceXAI": {
+    "SpaceXSI": {
       "surveyedFrom": "2023-01-01",
       "surveyedThrough": "2026-10-21",
       "batch": "releases-meta-xai",

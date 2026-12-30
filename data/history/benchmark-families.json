@@ -13128,7 +13128,7 @@
       "familyId": "internal-sycophancy",
       "label": "Internal sycophancy",
       "domain": "safety",
-      "maintainer": "xAI (internal; Grok 4.6 model card)",
+      "maintainer": "SpaceXSI (internal; Grok 4.6 model card)",
       "homepage": null,
       "catalogIds": [],
       "related": [],
@@ -23455,7 +23455,7 @@
       "batch": "bench-unresolved-and-scores-only",
       "ref": "bench-unresolved-and-scores-only#3",
       "familyId": "spacexai-mts-eval-internal",
-      "label": "SpaceXAI MTS Eval (Internal)",
+      "label": "SpaceXSI MTS Eval (Internal)",
       "domain": "unresolved",
       "maintainer": "xAI / SpaceXAI (internal; per the Grok 4.6 model card in the repo)",
       "homepage": null,
@@ -23468,8 +23468,8 @@
       "notes": "Internal evaluation: there is no public release date to find. Show only as a report-scoped node under the Grok 4.6 report hub (benchmarks-data.md §5.2 recommendation for report-only evaluations).",
       "versions": [
         {
-          "label": "SpaceXAI MTS Eval (Internal)",
-          "fullLabel": "SpaceXAI MTS Eval (Internal)",
+          "label": "SpaceXSI MTS Eval (Internal)",
+          "fullLabel": "SpaceXSI MTS Eval (Internal)",
           "catalogIds": [],
           "relation": null,
           "implementation": null,

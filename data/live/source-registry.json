@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryVersion": "2b32c333cfe491d8455b5550f1d9bae33a9395e6f69bacdb3596c91b2309809e",
+  "registryVersion": "2aacd061c263a62372d7a9f3b5291b87df1ef47a70b7858af0492116c41ba99b",
   "benchmarkCount": 527,
   "sources": [
     {
@@ -5232,8 +5232,8 @@
     {
       "id": "benchmark-c547143f66230f16accf",
       "kind": "benchmark",
-      "name": "SpaceXAI MTS Eval (Internal)",
-      "title": "SpaceXAI MTS Eval (Internal)",
+      "name": "SpaceXSI MTS Eval (Internal)",
+      "title": "SpaceXSI MTS Eval (Internal)",
       "url": "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf",
       "host": "media.x.ai",
       "relatedIds": [
@@ -6494,8 +6494,8 @@
     {
       "id": "pricing-66321e57ae7a50676743",
       "kind": "pricing",
-      "name": "SpaceXAI official API pricing / availability",
-      "title": "SpaceXAI official API pricing / availability",
+      "name": "SpaceXSI official API pricing / availability",
+      "title": "SpaceXSI official API pricing / availability",
       "url": "https://x.ai/news/grok-4-6",
       "host": "x.ai",
       "relatedIds": [
@@ -6505,8 +6505,8 @@
       "notes": "Official source. Public model availability and token price availability are separate. Do not treat absent prices as zero, and do not assign third-party hosting prices to the model developer.",
       "pricingSource": {
         "id": "spacexai-api-pricing",
-        "name": "SpaceXAI official API pricing / availability",
-        "provider": "SpaceXAI",
+        "name": "SpaceXSI official API pricing / availability",
+        "provider": "SpaceXSI",
         "url": "https://x.ai/news/grok-4-6",
         "modelIds": [
           "grok-4-3",
@@ -13028,7 +13028,7 @@
     },
     {
       "benchmarkId": "B0511",
-      "name": "SpaceXAI MTS Eval (Internal)",
+      "name": "SpaceXSI MTS Eval (Internal)",
       "primaryUrl": "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf",
       "historicalPrimaryUrl": "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf",
       "verificationStatus": "report-only",
@@ -14109,7 +14109,7 @@
     {
       "modelId": "grok-4-3",
       "name": "Grok 4.3",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releaseSourceUrl": null,
       "reports": [
         {
@@ -14123,7 +14123,7 @@
     {
       "modelId": "grok-4-5",
       "name": "Grok 4.5",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releaseSourceUrl": null,
       "reports": [
         {
@@ -14137,7 +14137,7 @@
     {
       "modelId": "grok-4-6",
       "name": "Grok 4.6",
-      "provider": "SpaceXAI",
+      "provider": "SpaceXSI",
       "releaseSourceUrl": "https://x.ai/news/grok-4-6",
       "reports": [
         {

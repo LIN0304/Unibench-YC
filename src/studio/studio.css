@@ -1,0 +1,57 @@
+/* Pulse studio: the stage is src/pulse/tale.css; this is what is its own. */
+.studio-tale .tale-key {
+  min-height: 30px;
+}
+/* One capsule holds the choice, as on the Agent Monitor. */
+.studio [role="group"] {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--round);
+  corner-shape: round;
+  background: var(--fill);
+}
+.studio [role="group"] button {
+  flex: 1 1 auto;
+  border-radius: var(--round);
+  corner-shape: round;
+  color: var(--muted);
+  font: 400 15px/1 var(--font-prose);
+  white-space: nowrap;
+  transition:
+    background-color 220ms var(--out),
+    color 160ms linear;
+}
+.studio [role="group"] button[aria-pressed="true"] {
+  background: var(--text-strong);
+  color: var(--lock-ink);
+  font-weight: 560;
+}
+@media (hover: hover) {
+  .studio [role="group"] button:not([aria-pressed="true"]):hover {
+    color: var(--text-strong);
+  }
+}
+.studio .studio-duel {
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  background: none;
+}
+.studio .studio-duel button {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 0 12px;
+  background: var(--fill);
+  color: var(--text-strong);
+  font-weight: 560;
+}
+@media (max-width: 559.9px), (max-width: 899.9px) and (orientation: portrait) {
+  .studio .tale-words [role="group"] {
+    width: 100%;
+  }
+  .studio .tale-words [role="group"] button {
+    padding: 0 8px;
+  }
+}

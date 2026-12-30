@@ -1,25 +1,52 @@
+import "./clock";
 import { describe, expect, it } from "vitest";
+import { readAt } from "../src/front/data.json";
+import { PUBLIC_DAYS } from "../src/lib/sixtyDays";
 import {
   FIRST,
   LAST,
+  NONE,
   RECENT,
   bestBuys,
   makers,
   models,
-  outdone,
+  CAMPS,
+  IN_OTHERS,
+  OTHERS,
+  behind,
+  campInk,
+  campOf,
+  cheaper,
+  countOf,
+  makerWord,
   recent,
   records,
+  recordsOf,
+  streetOf,
+  streets,
   tests,
   valueOn,
   valueWords,
   within,
 } from "../src/space/data";
 import type { AxisId, Range } from "../src/space/data";
-import { acts, story } from "../src/space/acts";
+import {
+  LEVELS,
+  acts,
+  cheaperWords,
+  minds,
+  raceWords,
+  rooms,
+  story,
+  winners,
+  winnersWords,
+} from "../src/space/acts";
 import {
   FLAT_FOV,
-  LOOM,
+  cityCell,
   fovAt,
+  laneZ,
+  lanes,
   layoutOf,
   priceScale,
   shelf,
@@ -27,7 +54,7 @@ import {
   timeScale,
 } from "../src/space/layout";
 import type { Axes, Room } from "../src/space/layout";
-import { seenAt } from "../src/space/world";
+import { COLUMN_FORM } from "../src/space/gl";
 
 const wide: Room = { w: 620, h: 560, d: 620, phone: false };
 const phone: Room = { w: 360, h: 300, d: 360, phone: true };
@@ -46,11 +73,12 @@ describe("the numbers", () => {
     expect(valueWords(unpriced, "price")).toBe("No price found");
   });
 
-  it("opens on the last three months", () => {
-    expect(RECENT.to).toBe(LAST);
-    expect(RECENT.to - RECENT.from).toBeGreaterThanOrEqual(89);
-    expect(RECENT.to - RECENT.from).toBeLessThanOrEqual(92);
-    expect(recent.length).toBeGreaterThan(20);
+  it("opens on the last sixty days, counted from today", () => {
+    // The day a model comes out is the first of its sixty.
+    const day = Date.parse(readAt) / 864e5;
+    expect(RECENT.from).toBe(day - PUBLIC_DAYS + 1);
+    expect(day - RECENT.to).toBeLessThan(10);
+    expect(recent.length).toBeGreaterThan(15);
     expect(recent.every((model) => within(model, RECENT))).toBe(true);
   });
 
@@ -74,64 +102,121 @@ describe("the numbers", () => {
   });
 });
 
-describe("what the page says", () => {
-  it("is short, and true today", () => {
-    for (const { title, line } of acts) {
-      expect(title.split(" ").length, title).toBeLessThanOrEqual(7);
-      expect(line.split(" ").length, line).toBeLessThanOrEqual(30);
+describe("the two camps", () => {
+  it("counts every model once", () => {
+    expect(countOf("closed") + countOf("open")).toBe(models.length);
+    expect(CAMPS.every((camp) => countOf(camp) > 90)).toBe(true);
+    expect(campInk.closed).not.toBe(campInk.open);
+  });
+
+  it("has a street for Kimi, GLM and MiniMax, none for Mistral AI or ByteDance", () => {
+    const names = lanes.map(({ maker }) => maker && makerWord(maker));
+    for (const name of ["Kimi", "GLM", "MiniMax", "SpaceXSI", "Anthropic"])
+      expect(names).toContain(name);
+    for (const maker of IN_OTHERS) {
+      expect(makers).not.toContain(maker);
+      expect(names).not.toContain(maker);
+      // They are counted, under "Others".
+      for (const model of models.filter((one) => one.maker === maker))
+        expect(streets[streetOf(model)]).toMatchObject({
+          camp: campOf(model),
+          maker: OTHERS,
+        });
     }
+  });
+
+  it("puts every model in a street of its own camp", () => {
+    for (const model of models)
+      expect(streets[streetOf(model)].camp, model.name).toBe(campOf(model));
+    // A camp's streets lie together, one after the other.
+    const order = streets.map(({ camp }) => camp).join();
+    expect(order).toMatch(/^(closed,?)+(open,?)+$/);
+  });
+
+  it("counts how far the open camp is behind, for each test", () => {
+    for (const { id } of tests) {
+      const { open, first, months } = behind(id);
+      const score = open.scores[id]![0];
+      expect(campOf(open)).toBe("open");
+      expect(score).toBe(
+        Math.max(
+          ...models
+            .filter((model) => campOf(model) === "open")
+            .map((model) => model.scores[id]?.[0] ?? -1),
+        ),
+      );
+      if (months === 0) continue;
+      // The first closed model that did as well, and none before it.
+      expect(campOf(first)).toBe("closed");
+      expect(first.scores[id]![0]).toBeGreaterThanOrEqual(score);
+      for (const model of models)
+        if (campOf(model) === "closed" && model.day < first.day)
+          expect(model.scores[id]?.[0] ?? -1, model.name).toBeLessThan(score);
+    }
+  });
+
+  it("follows a price down, never up", () => {
+    for (const level of LEVELS) {
+      const steps = cheaper("maths", level);
+      expect(steps.length).toBeGreaterThan(1);
+      steps.forEach((model, i) => {
+        expect(model.scores.maths![0]).toBeGreaterThanOrEqual(level);
+        if (!i) return;
+        expect(model.day).toBeGreaterThanOrEqual(steps[i - 1].day);
+        expect(model.price![0]).toBeLessThan(steps[i - 1].price![0]);
+      });
+    }
+  });
+});
+
+describe("what the page says", () => {
+  const short = ({ title, line }: { title: string; line: string }) => {
+    expect(title.split(" ").length, title).toBeLessThanOrEqual(7);
+    expect(line.split(" ").length, line).toBeLessThanOrEqual(30);
+  };
+  it("is short, whatever the reader chooses", () => {
+    acts.forEach(short);
+    for (const { id } of tests) short(raceWords(id));
+    LEVELS.map(cheaperWords).forEach(short);
+    (["all", ...CAMPS] as const).map(winnersWords).forEach(short);
+    expect(rooms.map(({ shape }) => shape)).toEqual(["city", "room"]);
+  });
+
+  it("is true today", () => {
     const said = (id: string) => {
       const { title, line } = acts.find((act) => act.id === id)!;
       return `${title} ${line}`;
     };
     expect(said("all")).toContain(`${models.length} AI models`);
-    const [first, last] = [story.first, story.last];
-    expect(said("scores")).toContain(
-      `from ${Math.round(first.scores.maths![0])}% to ${Math.round(last.scores.maths![0])}%`,
+    const maths = recordsOf("maths", "closed");
+    const at = (i: number) => Math.round(maths.at(i)!.scores.maths![0]);
+    expect(said("race")).toContain(`from ${at(0)}% to ${at(-1)}%`);
+    // "Months behind": the middle one of the ten.
+    const lags = tests.map(({ id }) => behind(id).months).sort((a, b) => a - b);
+    expect(story.usual).toBe(lags[5]);
+    expect(said("behind")).toContain(`${story.usual} months behind`);
+    const steps = cheaper("maths", LEVELS[0]);
+    expect(said("cheaper")).toContain(
+      `${Math.round(steps[0].price![0] / steps.at(-1)!.price![0])} times cheaper`,
     );
-    // "Under three years".
-    expect((last.day - first.day) / 365.25).toBeLessThan(3);
-    // "Old models cost more for less": most of them, counted here again.
-    const old = models.filter(
-      (model) => model.day < RECENT.from && model.price && model.scores.maths,
-    );
-    const beaten = old.filter((model) =>
-      recent.some(
-        (other) =>
-          other.price &&
-          other.scores.maths &&
-          other.price[0] <= model.price![0] &&
-          other.scores.maths[0] >= model.scores.maths![0],
-      ),
-    );
-    expect(outdone("maths")).toEqual({
-      older: old.length,
-      beaten: beaten.length,
-    });
-    expect(said("price")).toContain(`${beaten.length} of ${old.length} older`);
-    expect(beaten.length / old.length).toBeGreaterThan(0.8);
-    // "Some can reason but know little."
+    // "Reasoning is not knowing."
     expect(story.gap.scores.maths![0]).toBeGreaterThan(70);
-    expect(story.gap.scores.facts![0]).toBeLessThan(25);
-    // "No model wins all ten tests", in any of the ranges on offer.
+    expect(story.gap.scores.facts![0]).toBeLessThan(35);
+    expect(said("know")).toContain(story.gap.name);
+    expect(new Set(minds.map(({ maker }) => maker)).size).toBe(minds.length);
+    // "No model wins all ten tests."
     expect(tests).toHaveLength(10);
-    for (const range of [RECENT, half, all]) {
-      const among = models.filter((model) => within(model, range));
-      const sweeps = among.filter((model) =>
-        tests.every(({ id }) => {
-          const top = Math.max(
-            ...among.map((other) => other.scores[id]?.[0] ?? -1),
-          );
-          return model.scores[id]?.[0] === top;
-        }),
-      );
-      expect(sweeps.map(({ name }) => name)).toEqual([]);
-    }
+    const best = winners("all").map(({ best }) => best);
+    for (const model of recent)
+      expect(best.every((ones) => ones.includes(model))).toBe(false);
+    for (const camp of CAMPS)
+      for (const { best } of winners(camp))
+        expect(best.every((model) => campOf(model) === camp)).toBe(true);
   });
 });
 
 describe("the room", () => {
-  const rooms: [string, Room][] = [
+  const sizes: [string, Room][] = [
     ["wide", wide],
     ["phone", phone],
   ];
@@ -143,9 +228,9 @@ describe("the room", () => {
     ...tests.map(({ id }) => id),
   ];
 
-  it.each(rooms)("holds every block in the %s room", (_, room) => {
+  it.each(sizes)("holds every block in the %s room", (_, room) => {
     const looks: [Parameters<typeof layoutOf>[0], Axes][] = [
-      ...acts.map(
+      ...rooms.map(
         ({ shape, axes }) =>
           [shape, axes] as [Parameters<typeof layoutOf>[0], Axes],
       ),
@@ -216,6 +301,46 @@ describe("the room", () => {
     );
   });
 
+  it.each(sizes)(
+    "gives every model a plate of its own, large enough to see, in the %s room",
+    (_, room) => {
+      const { at, size, form } = layoutOf(
+        "city",
+        rooms[0].axes,
+        RECENT,
+        room,
+        NONE,
+      );
+      expect(form).toBe(COLUMN_FORM);
+      const { quarters, wide } = cityCell(room);
+      const spots = new Set<string>();
+      for (const model of models) {
+        const [x, y, z] = at.subarray(model.index * 3, model.index * 3 + 3);
+        // On the phone a month was 7 px wide, and nobody could see it.
+        expect(size[model.index], model.name).toBeGreaterThan(
+          room.phone ? 18 : 30,
+        );
+        expect(size[model.index]).toBeLessThan(wide);
+        // The first day of its quarter is not after it, the next one is.
+        const quarter = Math.floor((x + room.w / 2 - 10) / wide);
+        const date = new Date(model.day * 864e5);
+        const first = new Date(FIRST * 864e5);
+        expect(quarter, model.name).toBe(
+          (date.getUTCFullYear() - first.getUTCFullYear()) * 4 +
+            Math.floor(date.getUTCMonth() / 3) -
+            Math.floor(first.getUTCMonth() / 3),
+        );
+        expect(quarter).toBeLessThan(quarters);
+        spots.add([x, y, z].map((n) => n.toFixed(2)).join());
+      }
+      expect(spots.size).toBe(models.length);
+      // Every lane is inside the city, one before the other.
+      const z = lanes.map((_, lane) => laneZ(lane, room));
+      expect(z).toEqual([...z].sort((a, b) => a - b));
+      expect(Math.max(...z.map(Math.abs))).toBeLessThan(room.d / 2);
+    },
+  );
+
   it("names every tick once", () => {
     for (const axis of choices)
       for (const range of [RECENT, half, all]) {
@@ -229,21 +354,12 @@ describe("the room", () => {
       [0, 0],
       [90, 0],
       [0, 90],
+      // Whichever way round, and however often.
+      [180, 0],
+      [-90, 0],
+      [450, 0],
     ])
       expect(fovAt({ yaw, pitch, fov: 26 })).toBeCloseTo(FLAT_FOV);
     expect(fovAt({ yaw: 38, pitch: 20, fov: 26 })).toBeCloseTo(26);
-  });
-
-  it("has a thread stop for each test and a row for each large maker", () => {
-    expect([...LOOM].sort()).toEqual(tests.map(({ id }) => id).sort());
-    expect(makers).toHaveLength(10);
-  });
-
-  it("shows one stop's words at a time", () => {
-    for (let p = 0; p <= acts.length - 1; p += 0.05) {
-      const plain = acts.filter((_, i) => seenAt(p, i) > 0.02);
-      expect(plain.length, `at ${p.toFixed(2)}`).toBeLessThanOrEqual(1);
-    }
-    acts.forEach((_, i) => expect(seenAt(i, i)).toBe(1));
   });
 });

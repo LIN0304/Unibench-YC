@@ -15,7 +15,11 @@ import {
   scoreObservations,
 } from "../../lib/modelScores";
 import { evidenceDay } from "../../lib/journalFigures";
-import { evaluationsForSource, resultsFor } from "../../lib/overview";
+import {
+  evaluationsForSource,
+  heldWords,
+  resultsFor,
+} from "../../lib/overview";
 import type { SourceSummary } from "../../lib/overview";
 
 interface Props {
@@ -150,6 +154,12 @@ export function ReportDigest({ summary, onOpenSource }: Props) {
               </li>
             ))}
           </ul>
+
+          {models.length < summary.modelIds.length && (
+            <p className="jr-held">
+              {heldWords(summary.modelIds.length - models.length)}
+            </p>
+          )}
 
           <h2 id="best-reported-results" tabIndex={-1}>
             Best reported result per evaluation

@@ -17,7 +17,6 @@ import {
   useOverview,
 } from "./results";
 import {
-  useEvidence,
   useExplore,
   useObservatory,
   useOntology,
@@ -26,7 +25,7 @@ import {
   useSources,
 } from "./catalog";
 import { useLineage } from "./graph";
-import { useJournal, useLaunches, useLive, useMonitor } from "./operations";
+import { useJournal, useLaunches, useLive } from "./operations";
 import { Stage } from "./Stage";
 import type { Story, StoryGo } from "./types";
 import "../quiet-shell.css";
@@ -66,9 +65,7 @@ const pages: Record<string, (props: Props) => Story> = {
   ontology: useOntology,
   releases: useReleases,
   live: useLive,
-  monitor: useMonitor,
   sources: useSources,
-  evidence: useEvidence,
   journal: useJournal,
 };
 

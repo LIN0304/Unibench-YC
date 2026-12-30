@@ -132,12 +132,6 @@
   function step(now) { const d = (now - was) / 220; was = now; glow = goal > glow ? Math.min(goal, glow + d) : Math.max(goal, glow - d); raf = glow === goal ? 0 : requestAnimationFrame(step); redraw(); }
 
   /* ---- The painting -------------------------------------------------------- */
-  const [near, wide] = [document.createElement("canvas"), document.createElement("canvas")].map((c) => c.getContext("2d"));
-  function bloom(ctx, strong = 1) {
-    const from = ctx.canvas, layer = (pen, src, n) => { const c = pen.canvas, w = Math.max(1, Math.round(from.width / n)), h = Math.max(1, Math.round(from.height / n)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else pen.clearRect(0, 0, w, h); pen.imageSmoothingQuality = "medium"; pen.drawImage(src, 0, 0, w, h); };
-    layer(near, from, 6); near.globalCompositeOperation = "source-atop"; near.fillStyle = "rgb(230 60 0 / .55)"; near.fillRect(0, 0, near.canvas.width, near.canvas.height); near.globalCompositeOperation = "source-over"; layer(wide, near.canvas, 26);
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = 0.42 * strong; ctx.drawImage(near.canvas, 0, 0, from.width, from.height); ctx.globalAlpha = 0.7 * strong; ctx.drawImage(wide.canvas, 0, 0, from.width, from.height); ctx.restore();
-  }
   // Its name stands at the foot of the ground, on the side the picture is.
   function name(ctx) {
     const g = ground(), end = g.x + g.w / 2 - (narrow() ? 20 : 32), y = g.y + g.h / 2 - hero.scrollTop - 34;
@@ -155,14 +149,14 @@
       if (p.missing) ctx.lineWidth = Math.min(1, r / 4.5); ctx.beginPath(); for (let n = 0; n < 6; n++) { const px = p.x + six[n][0] * r, py = p.y + six[n][1] * r; n ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.globalAlpha = Math.min(1, p.a * 1.15);
       if (p.missing) { ctx.strokeStyle = `rgb(${ink.missingFor?.(p.id) ?? ink.missing ?? "168,105,61"})`; ctx.stroke(); } else { ctx.fillStyle = `rgb(${ink.markFor?.(p.id) ?? "255,122,26"})`; ctx.fill(); }
     }
-    ctx.globalAlpha = 1; bloom(ctx, 0.8); return true;
+    ctx.globalAlpha = 1; return true;
   }
   globalThis.__PULSE_PAINT__ = (ctx, points, s) => {
     if (s.act === 1 || s.act === 2) return document.body.classList.contains("read-mode") ? false : upright(ctx, points);
     if (s.act || !core) return false;
-    const lens = s.lens, disc = lens !== "sphere" && lens !== "helix", heart = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), { x, y, R } = core;
-    // The light in the middle, lying in the same plane; it is brightest as the picture opens.
-    if (disc) { heart.addColorStop(0, `rgb(255 150 60 / ${mix(0.95, 0.55, lit)})`); heart.addColorStop(0.35, "rgb(255 96 10 / .2)"); heart.addColorStop(1, "rgb(160 40 0 / 0)"); ctx.save(); ctx.translate(x, y); ctx.rotate(0.2); ctx.scale(R * 0.62 * mix(0.2, 1, lit), R * 0.62 * squash * mix(0.2, 1, lit)); ctx.fillStyle = heart; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
+    const lens = s.lens, disc = lens !== "sphere" && lens !== "helix", { x, y, R } = core;
+    // The middle: three rings of the honeycomb, lying in the same plane, drawn as lines. They open with the picture.
+    if (disc) for (let n = 0; n < 3; n++) { const r = R * (0.075 + n * 0.055) * mix(0.2, 1, lit); ctx.beginPath(); for (let q = 0; q < 6; q++) { const px = x + six[q][0] * r, py = y + six[q][1] * r * squash; q ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.globalAlpha = (0.9 - n * 0.3) * lit; ctx.lineWidth = n ? 1 : 1.5; ctx.strokeStyle = n ? "#a5501c" : HOT; ctx.stroke(); }
     ctx.lineWidth = 1;
     const paint = (p) => {
       if (p.a < 0.015) return; const i = p.index, mine = glow && slot[i] === asked, o = flat[i], back = disc ? clamp(0.62 + o.z * 0.45, 0.3, 1) : clamp(0.42 + o.z * 0.62, 0.16, 1);
@@ -171,7 +165,7 @@
       if (kind[i]) { ctx.strokeStyle = mine ? "#ffe0c4" : "#a8693d"; ctx.stroke(); } else { ctx.fillStyle = mine && glow > 0.5 ? HOT : RAMP[Math.max(6, tint[i])]; ctx.fill(); }
     };
     if (disc) points.forEach(paint); else { for (const p of points) if (flat[p.index].z < 0) paint(p); for (const p of points) if (flat[p.index].z >= 0) paint(p); }
-    ctx.globalAlpha = 1; bloom(ctx);
+    ctx.globalAlpha = 1;
     ask(points.reduce((arm, p) => (p.hover ? slot[p.index] : arm), -1)); if (glow) name(ctx);
     return true;
   };

@@ -275,7 +275,7 @@ test("guide motion runs only when motion is allowed", async ({ page }) => {
   await expect(numeric).toHaveCSS("animation-name", "pj-guided");
 });
 
-for (const route of ["/pulse", "/dashboard?view=continuum"]) {
+for (const route of ["/pulse/studio", "/dashboard?view=continuum"]) {
   test(`the story at ${route} ends with the Journal's Inside Frontier Pulse series`, async ({
     page,
   }) => {
@@ -292,7 +292,7 @@ for (const route of ["/pulse", "/dashboard?view=continuum"]) {
       "/dashboard?view=journal&post=a-guided-tour-of-frontier-pulse",
     );
     await expect(cards.first()).toHaveAttribute("target", "_top");
-    if (route !== "/pulse") return;
+    if (route !== "/pulse/studio") return;
     // From the home page, a part opens in the Journal.
     await chapter(frame, 7);
     await cards.nth(1).scrollIntoViewIfNeeded();

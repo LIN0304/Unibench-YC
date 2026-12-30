@@ -2,8 +2,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { ReleaseRegistry } from "../../src/lib/frontierLab";
 import {
+  fixtureHeld,
   fixtureModels,
   fixtureObservations,
+  fixtureOpenObservations,
   fixtureSources,
 } from "../score-fixture";
 
@@ -132,7 +134,7 @@ const representative = [
   "hy4-preview",
   "qwen3-8-flash",
   "gemini-3-8-live",
-  "claude-mythos-fable-5-1-fewer-safeguards",
+  "deepseek-v4-1-flash-harness-dsh-standard",
 ];
 const widths = [320, 390, 768, 1024, 1440, 1920];
 
@@ -575,7 +577,7 @@ test("the snapshot has a card route for 75 score identities and 6 registry-only 
 
 test.describe("every card route", () => {
   test.describe.configure({ mode: "parallel" });
-  for (const identity of identities) {
+  for (const identity of identities.filter((i) => !fixtureHeld.has(i.id))) {
     test(`the ${identity.name} card opens on its own name, title and counts`, async ({
       page,
     }) => {
@@ -684,6 +686,22 @@ test("an unknown id says so and substitutes no other model", async ({
   ).toHaveCount(0);
   await expect(page).toHaveURL(/view=model&model=nope/);
   expect(errors).toEqual([]);
+});
+
+test("a model nobody outside can use has no card, and the page says why", async ({
+  page,
+}) => {
+  expect(fixtureHeld.size).toBe(8);
+  for (const id of fixtureHeld) {
+    await page.goto(cardUrl(id));
+    await expect(page.getByRole("alert")).toContainText(
+      "announced, but not open to the public yet",
+    );
+    await expect(page.locator("main")).not.toContainText(nameOf(id));
+    await expect(
+      page.locator(".mc-numeral, .mc-row, .mc-figure, .mc-rate"),
+    ).toHaveCount(0);
+  }
 });
 
 test.describe("every width, with motion on and off", () => {
@@ -1001,17 +1019,17 @@ test.describe("truth checks", () => {
     await expect(caption).toContainText("4 plotted without a number");
   });
 
-  test("Sol's GPQA Diamond figure names its tie as =1 of 9", async ({
+  test("Claude Fable 5.1's GPQA Diamond figure names its tie as =4 of 6", async ({
     page,
   }) => {
-    await openCard(page, "gpt-5-6-sol");
+    await openCard(page, "claude-fable-5-1");
     const gpqa = page
       .locator("#mc-glance .mc-figure")
       .filter({ hasText: "GPQA Diamond" });
     await expect(gpqa).toHaveCount(1);
-    await expect(gpqa).toContainText("=1 of 9");
-    await expect(gpqa).toContainText("94.6%");
-    await expect(gpqa).toHaveAccessibleName(/tied, 1 of 9/);
+    await expect(gpqa).toContainText("=4 of 6");
+    await expect(gpqa).toContainText("93.7%");
+    await expect(gpqa).toHaveAccessibleName(/tied, 4 of 6/);
   });
 
   test("a harness card has no API price of its own and inherits no digits", async ({
@@ -1075,7 +1093,7 @@ test.describe("truth checks", () => {
     await expect(row).toContainText("lower is better");
     await expect(row).toHaveAccessibleName(/lower is better/);
     await expect(row).toContainText("27.0%");
-    await expect(row).toContainText("9 of 16");
+    await expect(row).toContainText("8 of 15");
   });
 
   test("DeepSeek V4.1 Flash's switcher lists its nine configurations and marks itself", async ({
@@ -1146,7 +1164,7 @@ test.describe("truth checks", () => {
         expect(o, `${row.id} is an observation of ${id}`).toBeTruthy();
         expect(o!.modelId).toBe(id);
         const benchmark = benchmarks.get(o!.benchmarkId)!;
-        const cohort = fixtureObservations
+        const cohort = fixtureOpenObservations
           .filter(
             (x) =>
               x.sourceId === o!.sourceId && x.benchmarkId === o!.benchmarkId,

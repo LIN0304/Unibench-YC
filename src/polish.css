@@ -157,11 +157,9 @@ html {
   }
 }
 
-/* Top bar: a quiet frosted surface so content scrolls under it legibly. */
+/* Top bar: solid ground, so nothing shows through it. */
 .design-v2 .topbar {
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  background: var(--bg);
 }
 /* The status dot is still: the catalog is a dated snapshot, and a view that
    is live says so in words. */
@@ -173,8 +171,6 @@ html {
 
 /* Horizontal scrollers get an edge fade so clipped content reads as
    "scroll for more", not as a rendering bug. */
-.strata-scroll,
-.provider-filter-rail,
 .view-tabs {
   --fade: 36px;
   mask-image: linear-gradient(
@@ -183,8 +179,6 @@ html {
     transparent
   );
 }
-.strata-scroll.is-scrolled-end,
-.provider-filter-rail.is-scrolled-end,
 .view-tabs.is-scrolled-end {
   mask-image: none;
 }
@@ -213,14 +207,6 @@ html {
 }
 .edge-fade-x.is-scrolled-start.is-scrolled-end {
   mask-image: linear-gradient(to right, transparent, #000 var(--fade));
-}
-.provider-filter-rail {
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  padding-right: 36px;
-}
-.provider-filter-rail > button {
-  scroll-snap-align: start;
 }
 /* Publication notes were clamped in a hidden 110px scroll box and appeared
    to stop mid-sentence. Let them flow. */
@@ -287,8 +273,7 @@ html {
   box-shadow: var(--focus-ring);
   border-radius: var(--control-radius);
 }
-.design-v2 .obs-canvas:focus-visible,
-.design-v2 .strata-scroll:focus-visible {
+.design-v2 .obs-canvas:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
   box-shadow: none;
@@ -306,10 +291,6 @@ html {
     color var(--dur-fast) ease,
     transform var(--dur-fast) var(--ease-out);
 }
-.design-v2 .button:active:not(:disabled),
-.design-v2 .icon-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
 .design-v2 .button.primary:hover:not(:disabled),
 .strata-inspector .button.primary:hover {
   transition:
@@ -318,7 +299,7 @@ html {
     color var(--dur-fast) ease,
     box-shadow var(--dur-base) ease,
     transform var(--dur-fast) var(--ease-out);
-  box-shadow: 0 6px 22px -6px var(--accent-glow);
+  box-shadow: none;
 }
 .design-v2 .button svg {
   transition: transform var(--dur-base) var(--ease-spring);
@@ -354,10 +335,7 @@ html {
 }
 
 /* Dialog and toast entrances live in midnight.css and the cosmic shell
-   sheet (a CRT power-on and a dither-in); the backdrop keeps its blur. */
-.design-v2 dialog[open]::backdrop {
-  backdrop-filter: blur(3px) saturate(0.85);
-}
+   sheet (a CRT power-on and a dither-in). */
 @keyframes fade-in {
   from {
     opacity: 0;

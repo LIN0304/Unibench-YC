@@ -70,7 +70,7 @@ test("no light-theme rule is left in the dashboard's theme sheet or shell", asyn
 });
 
 for (const view of VIEWS)
-  test(`${view.split("&")[0]}: near-black ground, round corners, one typeface`, async ({
+  test(`${view.split("&")[0]}: near-black ground, cut corners, one typeface`, async ({
     page,
   }) => {
     await open(page, view);
@@ -88,13 +88,21 @@ for (const view of VIEWS)
         { timeout: 8000 },
       )
       .toBe(true);
-    const faces = await page
-      .locator("body, h1, .button")
-      .evaluateAll((els) =>
-        els.map((el) => getComputedStyle(el).fontFamily.split(",")[0]),
-      );
-    expect(new Set(faces)).toEqual(new Set(['"Inter Variable"']));
-    // A button is a pill and a panel or a field is round; none is square.
+    const faces = (selector: string) =>
+      page
+        .locator(selector)
+        .evaluateAll((els) => [
+          ...new Set(
+            els.map((el) => getComputedStyle(el).fontFamily.split(",")[0]),
+          ),
+        ]);
+    // A page that loads by itself may still be on its way.
+    await expect(page.locator("h1").first()).toBeAttached();
+    // Two voices: the serif says what is large, the sans the rest.
+    expect(await faces("body, .button")).toEqual(['"Inter Variable"']);
+    expect(await faces("h1")).toEqual(['"Newsreader Display"']);
+    // A button is a capsule, and a panel or a field has round corners; none
+    // is square, and none is a hexagon.
     const square = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
@@ -102,14 +110,19 @@ for (const view of VIEWS)
         ),
       ]
         .filter((el) => el.getClientRects().length > 0)
-        .map((el) => ({
-          el: `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")}`,
-          radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
-          least: el.matches(".button")
-            ? el.getBoundingClientRect().height / 2
-            : 1,
-        }))
-        .filter(({ radius, least }) => radius < least),
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          const round = parseFloat(cs.borderTopLeftRadius);
+          const button = el.matches(".button");
+          return (
+            cs.clipPath !== "none" ||
+            round < (button ? el.getBoundingClientRect().height / 2 - 1 : 4)
+          );
+        })
+        .map(
+          (el) =>
+            `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")}`,
+        ),
     );
     expect(square).toEqual([]);
   });
@@ -139,24 +152,30 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
     name: "Workspace navigation",
     exact: true,
   });
-  const groups = await rail.locator(".rail-group").evaluateAll((els) =>
-    els.map((el) => ({
-      label: el.querySelector(".rail-section-label")?.textContent,
-      items: [...el.querySelectorAll("button.rail-button .rail-label")].map(
-        (s) => s.textContent,
-      ),
-    })),
-  );
-  expect(groups.find((g) => g.label === "Discover")!.items).toEqual([
+  /** What a topic holds: a folder that is opened where it is closed. */
+  const inTopic = async (label: string) => {
+    const folder = rail.getByRole("button", { name: label, exact: true });
+    if ((await folder.getAttribute("aria-expanded")) !== "true")
+      await folder.click();
+    await expect(folder).toHaveAttribute("aria-expanded", "true");
+    return rail
+      .locator(".rail-group[data-open]")
+      .filter({ has: page.getByRole("button", { name: label, exact: true }) })
+      .locator("button.rail-button .rail-label")
+      .allTextContents();
+  };
+  expect(await inTopic("Discover")).toEqual([
     "Overview",
     "Pulse studio",
+    "Leaderboard",
     "Frontier lab",
     "Model releases",
+    "Every release",
     "Observatory",
     "Model space",
     "Model scores",
   ]);
-  expect(groups.find((g) => g.label === "Research")!.items).toEqual([
+  expect(await inTopic("Research")).toEqual([
     "Benchmark intelligence",
     "Benchmark catalog",
     "Benchmark graph",

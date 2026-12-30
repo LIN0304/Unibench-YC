@@ -32,6 +32,7 @@
   color: var(--accent-dark);
   padding: 2px 3px;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .version-tag {
   font: 12px var(--mono);
@@ -39,6 +40,7 @@
   border: 1px solid transparent;
   padding: 3px 5px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 .brand-name {
@@ -55,6 +57,7 @@
   border: 1px solid transparent;
   padding: 6px 9px;
   border-radius: var(--round);
+  corner-shape: round;
   background: var(--fill);
 }
 kbd {
@@ -75,6 +78,7 @@ kbd {
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  corner-shape: round;
 }
 .domain-nav {
   padding-top: 8px;
@@ -286,6 +290,7 @@ kbd {
   height: 4px;
   margin-left: 3px;
   border-radius: 50%;
+  corner-shape: round;
 }
 .ontology-map {
   background-color: var(--surface-muted);
@@ -407,6 +412,7 @@ kbd {
 }
 .map-footer .legend-dot {
   border-radius: 50%;
+  corner-shape: round;
   width: 4px;
   height: 4px;
 }
@@ -457,6 +463,7 @@ kbd {
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .button.is-selected {
   color: var(--accent-dark);
@@ -541,11 +548,13 @@ kbd {
   padding: 4px 5px;
   background: var(--fill);
   border-radius: var(--round);
+  corner-shape: round;
   border: 1px solid transparent;
   white-space: nowrap;
 }
 .domain-badge .legend-dot {
   border-radius: 50%;
+  corner-shape: round;
   width: 4px;
   height: 4px;
 }
@@ -567,6 +576,7 @@ kbd {
   width: 4px;
   height: 4px;
   border-radius: 50%;
+  corner-shape: round;
   background: currentColor;
 }
 .evidence-badge.verified {
@@ -678,6 +688,7 @@ kbd {
   border: 1px solid transparent;
   margin-bottom: 18px;
   border-radius: var(--round);
+  corner-shape: round;
 }
 .entity-id {
   display: block;
@@ -755,6 +766,7 @@ kbd {
   width: 4px;
   height: 4px;
   border-radius: 50%;
+  corner-shape: round;
 }
 .small-note {
   font-size: 12px;
@@ -945,7 +957,6 @@ kbd {
 }
 .native-dialog::backdrop {
   background: #221d1966;
-  backdrop-filter: blur(4px);
 }
 .native-dialog:not([open]) {
   display: none;
@@ -1163,6 +1174,7 @@ kbd {
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  corner-shape: round;
 }
 .ontology-domain header > .mono {
   font-size: 12px;

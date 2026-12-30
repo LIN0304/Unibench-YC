@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FigureDestination } from "../../lib/journalFigures";
+import { pressable } from "../../cosmic/press";
 import { useReducedMotion } from "../../lib/motion";
 import { pulseHashState } from "../../lib/pulse";
 import type { PulseAction } from "../../lib/pulseGuide";
@@ -91,6 +92,8 @@ export function ContinuumFrame({
         // (the frame never lifts before it is complete, and lifts on its own
         // at most a second later if this message never reaches it).
         setReady(true);
+        const story = frameElement()?.contentDocument;
+        if (story) pressable(story);
         window.requestAnimationFrame(() =>
           tellFrame({ type: "unibench:intro-lift" }),
         );

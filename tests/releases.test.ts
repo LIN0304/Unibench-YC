@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import indexFile from "../data/releases/ledger-index.json";
+import ledgerFile from "../data/releases/ledger.json";
+import { isHeld } from "../src/lib/publicModels";
 import * as releases from "../src/lib/releases";
 import {
   cadence,
@@ -368,8 +371,17 @@ describe("truth rules", () => {
     expect(source).not.toMatch(/from\s+["'][^"']*availability/);
   });
   it("loads the committed ledger and index the same way the views will", async () => {
-    const [full, index] = await Promise.all([releases.loadLedger(), releases.loadLedgerIndex()]);
+    const [open, openIndex] = await Promise.all([releases.loadLedger(), releases.loadLedgerIndex()]);
+    // What the views get leaves out the models nobody outside can use...
+    expect(openIndex.entries).toHaveLength(open.models.length);
+    expect(open.models.filter((m) => isHeld(m.name))).toEqual([]);
+    // ...and the files keep them: the counts below are the whole ledger's.
+    const full = releases.decodeLedger(ledgerFile as unknown as Parameters<typeof releases.decodeLedger>[0]);
+    const index = releases.decodeLedgerIndex(
+      indexFile as unknown as Parameters<typeof releases.decodeLedgerIndex>[0],
+    );
     expect(index.entries).toHaveLength(full.models.length);
+    expect(full.models.length).toBeGreaterThan(open.models.length);
     const haiku = full.models.find((m) => m.id === "ledger:anthropic:claude-3-haiku-20240307")!;
     expect(haiku.catalog.modelCard).toBeNull();
     for (const model of full.models) {

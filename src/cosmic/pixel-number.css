@@ -1,0 +1,31 @@
+/* A number in pixel alloy (PixelNumber.tsx): the canvas stands on the line
+   its text would have stood on. */
+.px-number {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.px-number > canvas {
+  display: inline-block;
+  max-width: none;
+  vertical-align: baseline;
+}
+.px-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.px-value {
+  color: var(--ember-text);
+  font: 400 1em/1 var(--font-display);
+  letter-spacing: 0;
+}
+.px-value small {
+  margin-left: 0.18em;
+  color: inherit;
+  font: inherit;
+  font-size: 0.5em;
+}

@@ -12,7 +12,9 @@ export interface Word {
   y: number;
   /** -1 ends at x, -0.5 is centred on it, 0 starts there. */
   shift: number;
-  tone: "tick" | "title" | "name" | "pick" | "tall" | "big";
+  tone: "tick" | "title" | "name" | "pick" | "big" | "mark" | "closed" | "open";
+  /** A company's mark: before the text, or alone where there is none. */
+  mark?: string;
   /** The size of its letters; 12 px unless it says so. */
   px?: number;
   alpha: number;
@@ -54,20 +56,16 @@ export function createWriter(host: HTMLElement) {
       const boxes: number[][] = [];
       for (const word of words.sort((a, b) => a.rank - b.rank)) {
         const px = word.px ?? 12;
-        const w =
-          word.tone === "tall"
-            ? 16
-            : Math.max(
-                wide(word.text, px),
-                word.over ? wide(word.over, px * OVER) : 0,
-              );
-        const h =
-          word.tone === "tall"
-            ? wide(word.text)
-            : 4 + px * (word.over ? 1.2 + OVER : 1);
+        const w = word.text
+          ? Math.max(
+              wide(word.text, px) + (word.mark ? px * 1.6 : 0),
+              word.over ? wide(word.over, px * OVER) : 0,
+            )
+          : px;
+        const h = word.text ? 4 + px * (word.over ? 1.2 + OVER : 1) : px;
         // A word that would leave the stage stops at its edge.
         const x = Math.min(width - w - 6, Math.max(4, word.x + word.shift * w));
-        const y = word.tone === "tall" ? word.y : word.y - h / 2;
+        const y = word.y - h / 2;
         let { alpha } = word;
         if (
           alpha < 0.05 ||
@@ -90,17 +88,25 @@ export function createWriter(host: HTMLElement) {
         }
         used.add(word.key);
         const all = `${word.over ?? ""}${word.text}`;
-        if (span.textContent !== all) {
+        const { mark = "" } = word;
+        if (span.textContent !== all || (span.dataset.mark ?? "") !== mark) {
           span.textContent = word.text;
-          if (word.over) {
-            const over = document.createElement("b");
-            over.textContent = word.over;
-            span.prepend(over);
+          const before = (tag: string, text = "") => {
+            const own = document.createElement(tag);
+            own.textContent = text;
+            span!.prepend(own);
+          };
+          if (mark) {
+            before("i");
+            span.dataset.mark = mark;
+            span.style.setProperty("--mark-url", `url(${mark})`);
           }
+          if (word.over) before("b", word.over);
         }
+        if (!word.text) span.style.fontSize = `${px}px`;
         if (span.dataset.tone !== word.tone) span.dataset.tone = word.tone;
         span.style.opacity = alpha.toFixed(2);
-        span.style.transform = `translate(${(x - word.shift * w).toFixed(1)}px, ${word.y.toFixed(1)}px) translate(${word.shift * 100}%, ${word.tone === "tall" ? 0 : -50}%)`;
+        span.style.transform = `translate(${(x - word.shift * w).toFixed(1)}px, ${word.y.toFixed(1)}px) translate(${word.shift * 100}%, -50%)`;
       }
       for (const [key, span] of spans)
         if (!used.has(key)) {

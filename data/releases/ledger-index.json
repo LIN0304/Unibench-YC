@@ -3,7 +3,7 @@
   "counts": {"confirmed":308,"unverified":22,"rejected":10,"unplaced":28,"undated":47},
   "countsAllUnits": {"confirmed":336,"unverified":27,"rejected":10,"unplaced":73,"undated":56},
   "fields": ["id","name","provider","apiIds","placementDate","placementCheck","modelCard"],
-  "providers": ["Alibaba","Anthropic","DeepSeek","Google","Meta","MiniMax","Mistral AI","Moonshot AI","NVIDIA","OpenAI","SpaceXAI","Tencent","Thinking Machines Lab","Xiaomi","Z.ai"],
+  "providers": ["Alibaba","Anthropic","DeepSeek","Google","Meta","MiniMax","Mistral AI","Moonshot AI","NVIDIA","OpenAI","SpaceXSI","Tencent","Thinking Machines Lab","Xiaomi","Z.ai"],
   "providerSlugs": ["alibaba","anthropic","deepseek","google","meta","minimax","mistral-ai","moonshot-ai","nvidia","openai","spacexai","tencent","thinking-machines-lab","xiaomi","z-ai"],
   "entries": [
 ["~gpt-3.5-turbo","GPT-3.5 Turbo (ChatGPT API)",9,["gpt-3.5-turbo","gpt-3.5-turbo-0301"],"2023-03-01",1,0],
@@ -85,7 +85,7 @@
 ["~claude-3-5-haiku-20241022","Claude 3.5 Haiku",1,1,"2024-10-22",1,0],
 ["~claude-3-5-sonnet-20241022","Claude 3.5 Sonnet (upgraded, Oct 2024)",1,1,"2024-10-22",1,0],
 ["~llama-3.2-quantized-1b-and-3b","Llama 3.2 quantized 1B and 3B (QLoRA, SpinQuant)",4,[],"2024-10-24",0,0],
-["~grok-beta","xAI API public beta (grok-beta)",10,1,"2024-11-04",1,0],
+["~grok-beta","Grok API public beta (grok-beta)",10,1,"2024-11-04",1,0],
 ["~abab7-preview","abab7-preview",5,1,"2024-11-06",0,0],
 ["~mistral-moderation-2411","Mistral Moderation",6,1,"2024-11-06",1,0],
 ["~mistral-large-2411","Mistral Large 2.1",6,1,"2024-11-18",1,0],

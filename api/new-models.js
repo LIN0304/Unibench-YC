@@ -9,6 +9,7 @@
  * words, for Frontier Pulse (public/continuum/pulse/field.js).
  */
 import {
+  isMainCompany,
   loadFeed,
   priceWords,
   sinceWords,
@@ -26,6 +27,18 @@ const reply = (body, status, cache) =>
     },
   });
 
+/**
+ * The newest language model of a main company that anyone can call. A model
+ * on its maker's own list alone can still be for chosen partners only.
+ */
+const newestOf = (models) => {
+  const text = models.filter((model) => model.kind === "text");
+  return (
+    text.find(
+      (m) => isMainCompany(m.company) && m.from.includes("openrouter"),
+    ) ?? text[0]
+  );
+};
 const inWords = ({ name, company, price, since }) => ({
   name,
   company,
@@ -39,7 +52,7 @@ export async function GET(request) {
     const newest = new URL(request.url).searchParams.has("newest");
     return reply(
       newest
-        ? inWords(models.find((model) => model.kind === "text"))
+        ? inWords(newestOf(models))
         : {
             checkedAt,
             sources,
