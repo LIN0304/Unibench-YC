@@ -235,48 +235,35 @@ test("the evidence field draws one cell per record in four labelled groups that 
     for (const size of sizes.slice(1))
       expect(sizes[0]).toBeGreaterThanOrEqual(size);
     if (width >= 1024) expect(sizes[0]).toBeGreaterThan(sizes[1] * 1.2);
-    // The rule is seen on both sides of the numeral: it bleeds through the
-    // cover's padding to its borders, and the plate interrupts it.
+    // The rule is as wide as the fold the figure stands in, no wider.
     const rule = await page.evaluate(() => {
       const frame = document.querySelector(".ev-status-frame")!;
       const line = getComputedStyle(frame, "::before");
       const box = frame.getBoundingClientRect();
-      const cover = document.querySelector(".ref-cover")!;
-      const coverBox = cover.getBoundingClientRect();
-      const border = parseFloat(getComputedStyle(cover).borderLeftWidth);
-      const plate = document
-        .querySelector(".ev-status-total")!
-        .getBoundingClientRect();
+      const fold = frame.closest("details")!.getBoundingClientRect();
       return {
-        left: box.left + parseFloat(line.left),
-        right: box.right - parseFloat(line.right),
-        coverLeft: coverBox.left + border,
-        coverRight: coverBox.right - border,
-        plateLeft: plate.left,
+        left: box.left + parseFloat(line.left) - fold.left,
+        right: box.right - parseFloat(line.right) - fold.right,
         height: parseFloat(line.height),
       };
     });
     expect(rule.height).toBe(1);
-    expect(Math.abs(rule.left - rule.coverLeft)).toBeLessThanOrEqual(1);
-    expect(Math.abs(rule.right - rule.coverRight)).toBeLessThanOrEqual(1);
-    expect(rule.plateLeft - rule.left).toBeGreaterThanOrEqual(8);
+    expect(Math.abs(rule.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(rule.right)).toBeLessThanOrEqual(1);
     expect(cross.text).toContain(
       "catalog records by evidence status · a record is counted once",
     );
 
-    // The cells stand on one line, clear of the cover's cut corners.
-    const baseline = await page.evaluate(() => {
-      const cover = document.querySelector(".ref-cover")!;
-      const box = cover.getBoundingClientRect();
-      const border = parseFloat(getComputedStyle(cover).borderBottomWidth);
-      const lowest = Math.max(
-        ...[...document.querySelectorAll(".ev-status-cells > i")].map(
-          (cell) => cell.getBoundingClientRect().bottom,
-        ),
+    // The cells keep clear of the fold's lower edge.
+    const room = await page.evaluate(() => {
+      const cells = [...document.querySelectorAll(".ev-status-cells > i")];
+      const fold = cells[0].closest("details")!.getBoundingClientRect();
+      return (
+        fold.bottom -
+        Math.max(...cells.map((cell) => cell.getBoundingClientRect().bottom))
       );
-      return { inner: box.bottom - border, lowest };
     });
-    expect(baseline.inner - baseline.lowest).toBeGreaterThanOrEqual(16);
+    expect(room).toBeGreaterThanOrEqual(16);
 
     // The table lists the four counts.
     await page.getByText("Show as table").click();

@@ -162,19 +162,6 @@
 }
 
 /* ---- 2. Evidence status field ------------------------------------------ */
-/* The cover: a panel, and the figure is its last child. */
-.design-v2 .ref-workspace .ref-cover {
-  position: relative;
-  margin-top: 8px;
-  padding: var(--ref-pad);
-  border-color: var(--line);
-  border-radius: 0;
-  background: var(--surface);
-}
-.design-v2 .ref-workspace .ref-cover .ref-section-title {
-  max-width: 24ch;
-}
-
 .design-v2 .ref-workspace .ev-status-field {
   margin: 32px 0 0;
 }
@@ -212,8 +199,8 @@
   font: 13px / 1.4 var(--sans);
   letter-spacing: 0;
 }
-/* The frame: its top rule, then the groups. The rule runs through the
-   cover's padding to its borders. */
+/* The frame: its top rule, then the groups. The rule is as wide as the fold
+   the figure stands in. */
 .design-v2 .ref-workspace .ev-status-frame {
   position: relative;
   display: grid;
@@ -226,9 +213,7 @@
 .design-v2 .ref-workspace .ev-status-frame::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: calc(-1 * var(--ref-pad));
-  right: calc(-1 * var(--ref-pad));
+  inset: 0 0 auto;
   height: 1px;
   background: var(--line-strong);
 }

@@ -1133,8 +1133,8 @@ test("selecting a record crossfades without moving text", async ({ page }) => {
     });
   });
   const command = page.locator(".rv-primary");
-  const width = () =>
-    command.evaluate((el) => el.getBoundingClientRect().width);
+  // Its width in the layout: a pressed button is drawn a little smaller.
+  const width = () => command.evaluate((el: HTMLElement) => el.offsetWidth);
   const before = await width();
   await command.click();
   await expect(command).toHaveAccessibleName("Checking constraints…");

@@ -26,6 +26,16 @@
 .evidence-workspace > details[open] {
   padding-bottom: 26px;
 }
+/* What a fold holds stands on the fold's own edge, close under its name. */
+.evidence .evidence-workspace > details > .prose-panel {
+  padding: 0;
+}
+.evidence-workspace .prose-panel dt:first-child {
+  margin-top: 4px;
+}
+.evidence .evidence-workspace > details > .ev-status-field {
+  margin-top: 10px;
+}
 .evidence-workspace ol {
   padding-left: 24px;
 }
