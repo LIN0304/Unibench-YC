@@ -228,14 +228,16 @@ test("monitoring keeps one control width while its label flips", async ({
     exact: true,
   });
   await expect(start).toBeEnabled();
-  const before = (await start.boundingBox())!.width;
+  // Its size in the layout: a pressed button is drawn a little smaller.
+  const wide = (el: HTMLElement) => el.offsetWidth;
+  const before = await start.evaluate(wide);
   await start.click();
   const stop = page.getByRole("button", {
     name: "Stop monitoring",
     exact: true,
   });
   await expect(stop).toHaveAttribute("aria-pressed", "true");
-  expect((await stop.boundingBox())!.width).toBeCloseTo(before, 0);
+  expect(await stop.evaluate(wide)).toBe(before);
 });
 
 for (const reduced of ["none", "media", "switch"] as const) {
