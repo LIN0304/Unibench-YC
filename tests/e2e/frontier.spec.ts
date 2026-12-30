@@ -246,6 +246,8 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
         animations: "disabled",
       });
       await page.goto("/?view=frontier");
+      // The page itself, not the moment before it.
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.screenshot({
         path: `artifacts/frontier/home-${width}.png`,
         animations: "disabled",
