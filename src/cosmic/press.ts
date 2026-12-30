@@ -5,7 +5,7 @@
  * nothing. The press moves `scale` alone, so whatever else moves the control
  * (its place, a reveal) is left to it.
  */
-import { prefersReducedMotion } from "../lib/motion";
+import { prefersReducedMotion, reducedMotionQuery } from "../lib/motion";
 
 const PRESSED = "button, a[href], summary, [role=button]";
 const IN = "cubic-bezier(0.2, 0, 0, 1)";
@@ -56,6 +56,7 @@ function lightAt(el: HTMLElement, x: number, y: number): HTMLElement {
 /** Gives every control in `doc` its press. Returns how to take it back. */
 export function pressable(doc: Document = document) {
   let held: Held | null = null;
+  const springs = new Set<Animation>();
 
   const press = (el: HTMLElement, x: number, y: number) => {
     release();
@@ -82,14 +83,27 @@ export function pressable(doc: Document = document) {
     // From wherever a quick tap left it.
     const now = Number(doc.defaultView!.getComputedStyle(el).scale) || small;
     down.cancel();
-    el.animate(
+    const back = el.animate(
       { scale: [`${Math.min(now, 1 - (1 - small) * 0.6)}`, "1"] },
       { duration: 460, easing: SPRING },
     );
-    light.animate(
+    const fade = light.animate(
       { scale: "1", opacity: "0" },
       { duration: 340, easing: "ease-out", fill: "forwards" },
-    ).onfinish = () => light.remove();
+    );
+    springs.add(back).add(fade);
+    back.onfinish = back.oncancel = () => springs.delete(back);
+    fade.onfinish = () => {
+      springs.delete(fade);
+      light.remove();
+    };
+  };
+  // Motion was turned off, perhaps by this very press: it is still at once.
+  const query = reducedMotionQuery();
+  const settle = () => {
+    if (!prefersReducedMotion()) return;
+    release();
+    for (const spring of springs) spring.finish();
   };
 
   const down = (event: PointerEvent) => {
@@ -117,8 +131,10 @@ export function pressable(doc: Document = document) {
   const how = { capture: true, passive: true };
   for (const [name, act] of on)
     doc.addEventListener(name, act as EventListener, how);
+  query.addEventListener("change", settle);
   return () => {
     release();
+    query.removeEventListener("change", settle);
     for (const [name, act] of on)
       doc.removeEventListener(name, act as EventListener, how);
   };

@@ -72,3 +72,30 @@ test("the plate that slides under a chosen tab has the tab's own size", async ({
       expect(Math.abs(value - own[k])).toBeLessThan(0.6);
   }
 });
+
+test("motion turned off during a press stops it at once", async ({ page }) => {
+  await full(page, "reviews");
+  const tab = page.getByRole("tab", { name: "Identity & sources" });
+  await tab.click();
+  const moving = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (one) =>
+              one.playState === "running" &&
+              (one.effect as KeyframeEffect)
+                .getKeyframes()
+                .some((frame) => "scale" in frame),
+          ).length,
+    );
+  expect(await moving()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  expect(await moving()).toBe(0);
+  // And none begins from here on.
+  await page.getByRole("tab", { name: "Review scope", exact: true }).click();
+  expect(await moving()).toBe(0);
+  await expect(page.locator("[data-press]")).toHaveCount(0);
+});
