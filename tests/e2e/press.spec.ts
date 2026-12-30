@@ -99,3 +99,33 @@ test("motion turned off during a press stops it at once", async ({ page }) => {
   expect(await moving()).toBe(0);
   await expect(page.locator("[data-press]")).toHaveCount(0);
 });
+
+test("the light of a press has round corners on a row that has none", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 440, height: 900 });
+  await page.goto("/dashboard?view=space&depth=simple");
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  const light = page.locator("[data-press]");
+  const corner = async (name: string) => {
+    const row = page
+      .getByRole("navigation", { name: "Mobile workspaces" })
+      .getByRole("button", { name, exact: true });
+    await row.scrollIntoViewIfNeeded();
+    const own = await row.evaluate((el) => getComputedStyle(el).borderRadius);
+    const box = (await row.boundingBox())!;
+    await expect(light).toHaveCount(0);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const lit = await light.evaluate((el) => getComputedStyle(el).borderRadius);
+    await page.mouse.up();
+    return [own, lit];
+  };
+  const [folder, itsLight] = await corner("Research");
+  expect(folder).toBe("0px");
+  expect(parseFloat(itsLight)).toBeGreaterThanOrEqual(12);
+  // What has corners keeps them.
+  const [page1, same] = await corner("Model space");
+  expect(same).toBe(page1);
+  expect(parseFloat(same)).toBeGreaterThan(0);
+});

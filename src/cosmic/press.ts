@@ -29,25 +29,38 @@ function lightAt(el: HTMLElement, x: number, y: number): HTMLElement {
   const doc = el.ownerDocument;
   const box = el.getBoundingClientRect();
   const look = doc.defaultView!.getComputedStyle(el);
+  // A row has no corners of its own. Its light is round all the same.
+  const round =
+    look.borderRadius === "0px"
+      ? `${Math.min(14, box.height / 2)}px`
+      : look.borderRadius;
   const light = doc.createElement("i");
   light.setAttribute("aria-hidden", "true");
   light.dataset.press = "";
-  light.style.cssText = `position:fixed;left:0;top:0;z-index:2147483000;width:${box.width}px;height:${box.height}px;border-radius:${look.borderRadius};corner-shape:${look.getPropertyValue("corner-shape") || "round"};overflow:hidden;pointer-events:none;contain:strict`;
+  light.style.cssText = `position:fixed;left:0;top:0;z-index:2147483000;width:${box.width}px;height:${box.height}px;border-radius:${round};corner-shape:${look.getPropertyValue("corner-shape") || "round"};overflow:hidden;pointer-events:none;contain:strict`;
   // Something modal covers everything outside it.
   (el.closest("dialog[open]") ?? doc.body).append(light);
   const at = light.getBoundingClientRect();
   light.style.left = `${box.left - at.left}px`;
   light.style.top = `${box.top - at.top}px`;
   const [px, py] = [x - box.left, y - box.top];
-  const reach = Math.hypot(
-    Math.max(px, box.width - px),
-    Math.max(py, box.height - py),
+  // A drop at the finger, then a capsule, then the control's own shape: a
+  // circle wide enough for a row would cross it as a block with square ends.
+  const low = Math.min(box.width, box.height) / 2;
+  const drop = low * 0.4;
+  const from = [py, box.width - px, box.height - py, px].map(
+    (side) => `${Math.max(0, side - drop)}px`,
   );
-  const disc = doc.createElement("i");
-  disc.style.cssText = `position:absolute;left:${px - reach}px;top:${py - reach}px;width:${reach * 2}px;height:${reach * 2}px;border-radius:50%;background:${INK}`;
-  light.append(disc);
-  disc.animate(
-    { scale: ["0.12", "1"] },
+  const shape = doc.createElement("i");
+  shape.style.cssText = `position:absolute;inset:0;background:${INK}`;
+  light.append(shape);
+  shape.animate(
+    {
+      clipPath: [
+        `inset(${from.join(" ")} round ${low}px)`,
+        `inset(0px round ${round})`,
+      ],
+    },
     { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
   );
   return light;
