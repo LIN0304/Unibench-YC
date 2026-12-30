@@ -10,7 +10,9 @@ export function readDepth(params: URLSearchParams): Depth {
   const asked = params.get("depth");
   if (asked === "simple" || asked === "full") return asked;
   // A link to one exact report, record or filter needs the page that shows it.
-  const plain = params.get("view") === "model" ? ["view", "model"] : ["view"];
+  // `3d` only says how the pictures are painted (pulse/carries.ts).
+  const plain =
+    params.get("view") === "model" ? ["view", "3d", "model"] : ["view", "3d"];
   if ([...params.keys()].some((key) => !plain.includes(key))) return "full";
   try {
     return localStorage.getItem(KEY) === "full" ? "full" : "simple";

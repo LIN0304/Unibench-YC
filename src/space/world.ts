@@ -476,7 +476,7 @@ export function createWorld(
     ink: Ink,
     filled: number,
     form = DOT_FORM,
-    metal = 0,
+    lamp = 0,
     spin = 0,
     to = scene.blocks,
   ) => {
@@ -492,7 +492,7 @@ export function createWorld(
     to.data[at + 7] = ink[1];
     to.data[at + 8] = ink[2];
     to.data[at + 9] = filled;
-    to.data[at + 10] = metal;
+    to.data[at + 10] = lamp;
     to.data[at + 11] = spin;
     to.data[at + 12] = form;
     to.data[at + 13] = 0;
@@ -1150,7 +1150,7 @@ export function createWorld(
       const high = s * lerp(cityThick(room), 1, clamp(form - COLUMN_FORM));
       // One that anyone can download is a ring.
       const look = filled || -1;
-      block(x, y, z, s, high, s, ink, look, form, 1 - bright);
+      block(x, y, z, s, high, s, ink, look, form);
       for (let d = 0; d < 3; d += 1)
         now.tail[k + d] = lerp(now.tail[k + d], now.at[k + d], ease(7));
       const [tx, ty, tz] = [now.tail[k], now.tail[k + 1], now.tail[k + 2]];

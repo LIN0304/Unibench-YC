@@ -24,7 +24,6 @@ import {
   models as every,
   pricePages,
   readAt,
-  rowOf,
   sixtyDays,
   testById,
   within,
@@ -115,6 +114,8 @@ const [STORY] = TESTS;
 
 /** The blocks are as tall as a score: a model nobody has run has none here. */
 const models = every.filter(({ scores }) => Object.keys(scores).length > 0);
+const named = makers.slice(0, -1);
+const companies = [...new Set([...named, ...models.map((m) => m.maker)])];
 /** The sixty days up to the day the numbers were read. */
 const window = sixtyDays(dayOf(readAt));
 const current = models.filter((m) => within(m, window));
@@ -145,7 +146,8 @@ export const frontData: FrontData = {
   through: snapshotThrough,
   readAt,
   from: window.from,
-  makers: makers.length,
+  makers: companies,
+  rows: makers.length,
   tests: TESTS.map((id) => {
     const { label, name, url } = testById.get(id)!;
     return { label, name, url };
@@ -153,7 +155,7 @@ export const frontData: FrontData = {
   models: models.map((m) =>
     [
       m.name,
-      rowOf(m),
+      companies.indexOf(m.maker),
       m.day,
       m.price?.[0] ?? "",
       ...TESTS.map((id) => m.scores[id]?.[0] ?? ""),

@@ -1,9 +1,8 @@
 /*
- * The simple pages draw with one mark per real record: a dot where its place
- * says a number or a day, a honeycomb cell where records are counted. Every
- * figure here only decides where the same marks stand, so one picture can
- * turn into the next. What a picture is about is orange, everything beside it
- * is grey. Pure functions of the data and the room they get.
+ * The simple pages draw with one cell per real record. Every figure here only
+ * decides where the same cells stand, so one picture can turn into the next,
+ * and a cell keeps its colour on the way. Cells stand on a corner, as in the
+ * Pulse film. Pure functions of the data and the room they get.
  */
 import { REST } from "../lib/inks";
 import { placeNames } from "../lib/placeNames";
@@ -34,12 +33,14 @@ export interface Label {
   value?: string;
   /** A quieter line below. */
   more?: string;
+  /** The company whose mark stands before the words. */
+  maker?: string;
   align?: "start" | "middle" | "end";
   /** The widest the words may run before they are cut with an ellipsis. */
   max?: number;
   /** "item" reads as a line of its own, "wrap" may take two, "tall" runs
    * down, "score" is a number set large. */
-  tone?: "head" | "axis" | "item" | "wrap" | "tall" | "score";
+  tone?: "head" | "axis" | "item" | "wrap" | "two" | "tall" | "score";
   go?: StoryGo;
   /** The marks this label speaks for; pointing at it lights them. */
   members?: readonly number[];
@@ -57,17 +58,22 @@ export interface View {
   color: (index: number) => string;
   /** Sets the ink's strength, less while the picture comes or goes. */
   fade: (alpha: number) => void;
-  /** A cell of the picture's own, that stands for no record. */
-  cell: (
-    x: number,
-    y: number,
-    side: number,
-    color: string,
-    look?: { alpha?: number; hollow?: boolean },
-  ) => void;
-  /** Where the light stands that passes over pixel alloy, and one hair. */
-  glint: number;
-  hair: number;
+}
+/** A cell of the picture's own: it measures, and stands for no record. */
+export interface Extra {
+  x: number;
+  y: number;
+  side: number;
+  ink: string;
+  alpha?: number;
+  hollow?: boolean;
+  /** Full this far, from below. */
+  level?: number;
+  square?: boolean;
+  /** It belongs to this record. */
+  of?: number;
+  /** It looks just like it, not a shade darker. */
+  same?: boolean;
 }
 
 export interface Figure {
@@ -76,24 +82,43 @@ export interface Figure {
   labels: Label[];
   /** x1, y1, x2, y2: rules, axes and stems, one hair wide, under the marks. */
   lines: [number, number, number, number][];
-  /** The marks this picture is about; left out, each keeps its own ink. */
+  /** The marks this picture is about: their names stand out. */
   lead?: ReadonlySet<number>;
-  /** The mark the step is about, ringed. */
+  /** Colours the marks wear in this picture only. */
+  inks?: ReadonlyMap<number, string>;
+  /** The mark the step is about, framed. */
   mark?: number;
   /** Moves the marks with time (seconds); left out, the figure rests. */
   live?: (seconds: number, out: Float32Array) => void;
+  /** The marks lie on a ball, and face away from its middle. */
+  ball?: { x: number; y: number; r: number };
   /** Drawn under the marks, and how many seconds that takes. */
   under?: (view: View) => void;
   seconds?: number;
-  /** Marks are honeycomb cells here; left out, they are dots. */
-  cells?: boolean;
-  /** A number in pixel alloy stands here; its marks may be the plates. */
-  alloy?: { x: number; y: number; w: number; h: number; marks: boolean };
+  /** Marks that are full only this far. */
+  levels?: Map<number, number>;
+  /** Cells beside the marks, and where they go on to once they stand. */
+  extra?: Extra[];
+  next?: Extra[];
+  /** Written on the cells. */
+  words?: { x: number; y: number; text: string; size: number; ink: string }[];
+  /** The marks are square plates here: the pixels of a number. */
+  square?: boolean;
   /** The mark a place belongs to, where that is more than the mark itself. */
   hit?: (x: number, y: number) => number | undefined;
 }
 
-export type Draw = (area: Area, n: number) => Figure;
+/** Which cells of a group stand first: those of one colour stand together. */
+export type Order = (index: number) => number;
+export type Draw = (area: Area, n: number, order?: Order) => Figure;
+/** The groups with their cells in that order. */
+export const sorted = (groups: readonly Group[], order?: Order): Group[] =>
+  groups.map((group) => ({
+    ...group,
+    members: order
+      ? [...group.members].sort((a, b) => order(a) - order(b))
+      : group.members,
+  }));
 
 export interface Group {
   label: string;
@@ -101,27 +126,34 @@ export interface Group {
   /** Said beside the label in place of the count. */
   value?: string;
   go?: StoryGo;
-}
-/** Which group a picture is about, by its place; false for none. */
-interface About {
-  lead?: number | false;
+  /** The company it is. */
+  maker?: string;
+  /** Its cells' colour in this picture; left out, each keeps its own. */
+  ink?: string;
 }
 
-/** A cell's height as a share of its place: a hairline stays between two. */
-const FILL = 0.88;
-/** From one honeycomb column to the next, for a cell one high. */
-const STEP = Math.sqrt(3) / 2;
-/** Every other column of a honeycomb stands half a cell lower. */
-const shift = (column: number) => (Math.abs(column) % 2 ? 0.25 : -0.25);
+/** A cell's width as a share of its place: a hairline stays between two. */
+export const FILL = 0.92;
+/** From one honeycomb row to the next, for a cell one wide. */
+export const STEP = Math.sqrt(3) / 2;
+/** The height of a cell one wide, corner to corner. */
+export const TALL = 2 / Math.sqrt(3);
+/** So wide is a company's mark before a name, with its gap. */
+const MARK = 23;
+/** The place a scale has not reached. */
+export const EMPTY = "#4a3f36";
+/** Every group's own colour, where it has one. */
+const wear = (figure: Figure, groups: readonly Group[]) => {
+  if (groups.some((group) => group.ink))
+    figure.inks = new Map(
+      groups.flatMap(({ ink, members }) =>
+        ink ? members.map((index) => [index, ink] as const) : [],
+      ),
+    );
+};
 export const count = (n: number) => n.toLocaleString("en-US");
 const sum = (groups: readonly Group[]) =>
   groups.reduce((most, group) => Math.max(most, group.members.length), 0);
-const largest = (groups: readonly Group[]) =>
-  groups.reduce(
-    (best, g, i) =>
-      g.members.length > groups[best].members.length ? i : best,
-    0,
-  );
 export const blank = (n: number): Figure => ({
   spots: new Float32Array(n * 4),
   labels: [],
@@ -129,6 +161,9 @@ export const blank = (n: number): Figure => ({
 });
 /** Rough width of a label at 13px. */
 export const textWidth = (text: string) => text.length * 7.4;
+/** The same for a name with its company's mark before it. */
+const nameWidth = ({ label, maker }: { label: string; maker?: string }) =>
+  textWidth(label) + (maker ? MARK : 0);
 
 /** The lines a name takes in a column this wide, broken between words. */
 function wrapped(text: string, room: number) {
@@ -147,12 +182,12 @@ function wrapped(text: string, room: number) {
  * drawing: there a name and its number take the line above it.
  */
 function ledger(
-  names: readonly string[],
+  names: readonly { label: string; maker?: string }[],
   values: readonly string[],
   area: Area,
   high: number,
 ) {
-  const longest = Math.max(...names.map(textWidth));
+  const longest = Math.max(...names.map(nameWidth));
   const last = Math.max(26, ...values.map(textWidth)) + 14;
   const above = area.phone && longest > 104 && high >= 30 ? 20 : 0;
   const first = above
@@ -210,65 +245,86 @@ function ruled(figure: Figure, area: Area, high: number, many: number) {
     ]);
 }
 
+/** How high `many` cells stand, so many side by side; in cells' widths. */
+const tall = (many: number, across: number) =>
+  across > 1
+    ? (Math.ceil(many / across) - 1) * STEP + TALL
+    : Math.max(1, many) * TALL;
+/** The place of one of them, from the foot of the middle of its column. */
+export const stacked = (i: number, across: number) => {
+  const row = Math.floor(i / across);
+  return across > 1
+    ? {
+        x: (i % across) + (row % 2) / 2 - across / 2 + 0.25,
+        y: row * STEP + TALL / 2,
+      }
+    : { x: 0, y: (row + 0.5) * TALL };
+};
+
 /** Upright columns on one baseline: change over time, or a few states. */
 export const columns =
   (
-    groups: readonly Group[],
+    all: readonly Group[],
     {
       cap = 34,
       every = 1,
       mark,
-      lead = largest(groups),
-    }: About & {
+      lead,
+    }: {
       cap?: number;
       /** Name every nth column when they stand too close for all of them. */
       every?: number;
       mark?: number;
+      /** The column whose name stands out. */
+      lead?: number;
     } = {},
   ): Draw =>
-  (area, n) => {
+  (area, n, order) => {
     const figure = blank(n);
-    figure.cells = true;
+    const groups = sorted(all, order);
     const slot = area.w / groups.length;
     const most = sum(groups);
     // Names too long for their column all wrap, and get the lines they need.
     const wraps = groups.some(
-      (g) => textWidth(g.label) > slot * every + 4 && slot * every > 40,
+      (g) =>
+        textWidth(g.label) > slot * every + 4 &&
+        slot * every > 40 &&
+        g.label.includes(" ") &&
+        !/^\d/.test(g.label),
     );
+    // Too close for all of them: every second one, counted from the last.
+    const skip = wraps
+      ? every
+      : Math.max(
+          every,
+          Math.ceil(
+            (Math.max(...groups.map((g) => textWidth(g.label))) + 4) / slot,
+          ),
+        );
     const lines = wraps
       ? Math.max(...groups.map((g) => wrapped(g.label, slot * every - 2)))
       : 1;
     const room = area.h - 56 - lines * 20;
     let pitch = cap;
     let across = 1;
-    // Side by side, every other column stands half a cell higher.
-    const tall = (many: number, pitch: number) =>
-      (Math.ceil(many / across) + (Math.min(many, across) > 1 ? 0.5 : 0)) *
-      pitch;
     for (; pitch > 2.6; pitch -= 0.2) {
-      across = Math.floor((slot * 0.8) / (pitch * STEP));
-      if (across >= 1 && tall(most, pitch) <= room) break;
+      const fit = (slot * 0.84) / pitch;
+      across = fit < 2.5 ? Math.floor(Math.min(1, fit)) : Math.floor(fit - 0.5);
+      if (across >= 1 && tall(most, across) * pitch <= room) break;
     }
     across = Math.max(1, across);
     // A low skyline stands in the middle of its room, not at its foot.
-    const base = area.y + 42 + room - (room - tall(most, pitch)) * 0.4;
+    const base = area.y + 42 + room - (room - tall(most, across) * pitch) * 0.4;
     figure.lines.push([area.x, base + 6, area.x + area.w, base + 6]);
     groups.forEach((group, g) => {
       const wide = Math.min(across, Math.max(1, group.members.length));
       const centre = area.x + slot * (g + 0.5);
-      const left = centre - ((wide - 1) * pitch * STEP) / 2;
-      group.members.forEach((index, i) =>
-        put(
-          figure,
-          index,
-          left + (i % across) * pitch * STEP,
-          base -
-            (Math.floor(i / across) + 0.5 + ((i % across) % 2) / 2) * pitch,
-          pitch * FILL,
-        ),
-      );
-      const high = tall(group.members.length, pitch);
-      const named = g % every === 0 || g === groups.length - 1;
+      group.members.forEach((index, i) => {
+        const { x, y } = stacked(i, wide);
+        put(figure, index, centre + x * pitch, base - y * pitch, pitch * FILL);
+      });
+      const high = tall(group.members.length, wide) * pitch;
+      const named = (groups.length - 1 - g) % skip === 0;
       const shared = { members: group.members, align: "middle" } as const;
       if (slot >= 34 || named)
         figure.labels.push({
@@ -282,26 +338,31 @@ export const columns =
         figure.labels.push({
           ...shared,
           go: group.go,
+          maker: wraps ? undefined : group.maker,
           x: centre,
           y: wraps ? base + 12 : base + 24,
           text: group.label,
-          max: slot * every - 2,
+          max: slot * skip - 2,
           tone: wraps ? "wrap" : undefined,
         });
     });
     figure.mark = mark;
-    if (lead !== false) figure.lead = new Set(groups[lead]?.members);
+    if (lead !== undefined) figure.lead = new Set(groups[lead]?.members);
+    wear(figure, groups);
     return rest(figure, area);
   };
 
 /** Columns like a skyline; a narrow screen reads them as rows. */
 export const skyline =
-  (groups: readonly Group[], options: About & { cap?: number } = {}): Draw =>
-  (area, n) =>
+  (groups: readonly Group[], options: { cap?: number } = {}): Draw =>
+  (area, n, order) =>
     (area.phone || area.h < 380
       ? rows(groups, options)
-      : columns(groups, options))(area, n);
+      : columns(groups, options))(area, n, order);
 
+/** How wide a lying strip is, in cells. */
+const long = (many: number, deep: number) =>
+  Math.ceil(many / deep) + (deep > 1 && many > 1 ? 0.5 : 0);
 /** A lying strip of honeycomb, filled column by column from its left end. */
 function strip(
   figure: Figure,
@@ -311,15 +372,13 @@ function strip(
   deep: number,
   pitch: number,
 ) {
-  // One column alone needs no step down.
-  const flat = members.length <= deep;
   members.forEach((index, i) => {
-    const column = Math.floor(i / deep);
+    const row = i % deep;
     put(
       figure,
       index,
-      left + (column + 0.62) * pitch * STEP,
-      y + ((i % deep) - (deep - 1) / 2 + (flat ? 0 : shift(column))) * pitch,
+      left + (Math.floor(i / deep) + 0.5 + (row % 2) / 2) * pitch,
+      y + (row - (deep - 1) / 2) * STEP * pitch,
       pitch * FILL,
     );
   });
@@ -327,29 +386,21 @@ function strip(
 
 /** A ruled list, a strip of cells for each name: comparing sizes. */
 export const rows =
-  (
-    groups: readonly Group[],
-    { cap = 26, lead = 0 }: About & { cap?: number } = {},
-  ): Draw =>
-  (area, n) => {
+  (all: readonly Group[], { cap = 26 }: { cap?: number } = {}): Draw =>
+  (area, n, order) => {
     const figure = blank(n);
-    figure.cells = true;
+    const groups = sorted(all, order);
     const high = Math.min(area.phone ? 92 : 76, area.h / groups.length);
     const said = groups.map((g) => g.value ?? count(g.members.length));
-    const { above, left, room, name, value } = ledger(
-      groups.map((g) => g.label),
-      said,
-      area,
-      high,
-    );
+    const { above, left, room, name, value } = ledger(groups, said, area, high);
     const most = sum(groups);
     let deep = 1;
     let pitch = 0;
     for (let d = 1; d <= 8; d += 1) {
       const p = Math.min(
         cap,
-        ((high - above) * (above ? 0.9 : 0.72)) / (d + 0.5),
-        room / (Math.ceil(most / d) * STEP + 0.3),
+        ((high - above) * (above ? 0.9 : 0.78)) / ((d - 1) * STEP + TALL),
+        room / long(most, d),
       );
       if (p > pitch) [pitch, deep] = [p, d];
     }
@@ -362,26 +413,23 @@ export const rows =
         {
           ...name(middle),
           text: group.label,
+          maker: group.maker,
           go: group.go,
           members: group.members,
         },
         { ...value(middle), value: said[g], members: group.members },
       );
     });
-    if (lead !== false) figure.lead = new Set(groups[lead]?.members);
+    wear(figure, groups);
     return rest(figure, area);
   };
 
 /** Hives, one per group, the largest in the middle. */
 export const clouds =
-  (
-    groups: readonly Group[],
-    { cap = 26, lead = largest(groups) }: About & { cap?: number } = {},
-  ): Draw =>
-  (area, n) => {
+  (all: readonly Group[], { cap = 26 }: { cap?: number } = {}): Draw =>
+  (area, n, order) => {
     const figure = blank(n);
-    figure.cells = true;
-    const order = [...groups].sort(
+    const groups = sorted(all, order).sort(
       (a, b) => b.members.length - a.members.length,
     );
     const stretch = Math.sqrt(area.w / area.h);
@@ -413,9 +461,10 @@ export const clouds =
         );
       };
       placed = [];
-      for (const group of order) {
+      for (const group of groups) {
         const r = 0.6 * Math.sqrt(group.members.length) + 0.4;
-        const w = (textWidth(`${group.label} ${said(group)}`) + 16) / 2 / pitch;
+        const w =
+          (nameWidth(group) + textWidth(` ${said(group)}`) + 16) / 2 / pitch;
         for (let k = 0; ; k += 1) {
           const spot = {
             x: 0.14 * k * Math.cos(k * 0.38) * stretch,
@@ -462,20 +511,26 @@ export const clouds =
     for (const { x, y, r, group } of placed) {
       const X = cx + x * pitch;
       const Y = cy + y * pitch;
-      hive(group.members.length, pitch / 2).forEach(({ u, v }, i) =>
-        put(figure, group.members[i], X + v, Y + u, pitch * FILL),
-      );
+      // Filled round like a clock: those of one colour stand in one sector.
+      const turn = ({ u, v }: { u: number; v: number }) =>
+        (Math.atan2(u, -v) + Math.PI * 2) % (Math.PI * 2);
+      hive(group.members.length, pitch / 2)
+        .sort((a, b) => turn(a) - turn(b))
+        .forEach(({ u, v }, i) =>
+          put(figure, group.members[i], X + u, Y + v, pitch * FILL),
+        );
       figure.labels.push({
         x: X,
         y: Y + r * pitch + 12,
         align: "middle",
         text: group.label,
+        maker: group.maker,
         value: said(group),
         go: group.go,
         members: group.members,
       });
     }
-    if (lead !== false) figure.lead = new Set(groups[lead]?.members);
+    wear(figure, groups);
     return rest(figure, area);
   };
 
@@ -484,96 +539,131 @@ export interface Item {
   label: string;
   /** A second, quieter line under the name. */
   more?: string;
+  maker?: string;
   value?: string;
   go?: StoryGo;
 }
 
-/** A few cells with their names written out, under a heading each. */
+/**
+ * Names under a heading each. The heading carries the group's own cells, so
+ * the lines below stay plain text.
+ */
 export const list =
-  (
-    groups: readonly { label: string; items: readonly Item[] }[],
-    { lead = 0 }: About = {},
-  ): Draw =>
+  (groups: readonly { label: string; items: readonly Item[] }[]): Draw =>
   (area, n) => {
     const figure = blank(n);
-    figure.cells = true;
-    if (lead !== false)
-      figure.lead = new Set(groups[lead]?.items.map((item) => item.index));
     const more = groups.some((g) => g.items.some((item) => item.more));
-    const add = (
-      item: Item,
+    const most = Math.max(1, ...groups.map((g) => g.items.length));
+    const slot = (area.w + 44) / groups.length;
+    const wide = area.phone ? area.w : slot - 44;
+    const side = area.phone ? 21 : 24;
+    // At the heading's far end, or on a line of their own under it.
+    const beside = groups.every(
+      ({ label, items }) =>
+        items.length * side + textWidth(label) * 1.2 + 24 <= wide,
+    );
+    const pitch = Math.min(side, wide / most);
+    const under = beside || area.phone ? 0 : 34;
+    const head = (
+      label: string,
+      items: readonly Item[],
       x: number,
       y: number,
-      side: number,
-      wide: number,
     ) => {
-      const inset = side * 1.16 + 12;
+      figure.labels.push({ x, y, text: label, tone: "head" });
+      const own = under
+        ? pitch
+        : Math.min(side, (wide - textWidth(label) * 1.2 - 24) / items.length);
+      const left = under ? x : x + wide - items.length * own;
+      items.forEach((item, i) =>
+        put(figure, item.index, left + (i + 0.5) * own, y + under, own * FILL),
+      );
+    };
+    const add = (item: Item, x: number, y: number) => {
       const members = [item.index];
-      put(figure, item.index, x + side * 0.58, y, side);
+      const value = item.value && !item.more ? textWidth(item.value) + 14 : 0;
       figure.labels.push({
-        x: x + inset,
-        y,
-        text: item.label,
-        more: item.more,
-        max:
-          wide -
-          inset -
-          (item.value && !item.more ? textWidth(item.value) + 14 : 0),
-        tone: "item",
-        go: item.go,
-        members,
+        ...{ x, y, text: item.label, more: item.more, maker: item.maker },
+        ...{ max: wide - value, tone: "item", go: item.go, members },
         quiet: true,
       });
       if (item.value)
         figure.labels.push({
-          x: x + wide,
-          y,
-          align: "end",
-          text: "",
-          value: item.value,
-          members,
-          quiet: true,
+          ...{ x: x + wide, y, align: "end", text: "", value: item.value },
+          ...{ members, quiet: true },
         });
     };
     if (area.phone) {
-      const lines = groups.reduce((all, g) => all + g.items.length + 1.3, 0);
+      const lines = groups.reduce((all, g) => all + g.items.length + 1.4, 0);
       const step = Math.min(more ? 62 : 44, area.h / lines);
       let y = area.y + step / 2;
-      for (const group of groups) {
-        figure.labels.push({ x: area.x, y, text: group.label, tone: "head" });
-        y += step;
-        for (const item of group.items) {
+      for (const { label, items } of groups) {
+        head(label, items, area.x, y);
+        for (const item of items) {
+          y += step;
           const rule = y - step / 2;
           figure.lines.push([area.x, rule, area.x + area.w, rule]);
-          add(item, area.x, y, Math.min(18, step * 0.5), area.w);
-          y += step;
+          add(item, area.x, y);
         }
-        y += step * 0.3;
+        y += step * 1.4;
       }
       return rest(figure, area);
     }
-    const slot = (area.w + 44) / groups.length;
-    const most = Math.max(...groups.map((g) => g.items.length));
-    const step = Math.min(more ? 84 : 54, (area.h - 40) / Math.max(1, most));
-    const side = Math.min(more ? 26 : 20, step * 0.5);
-    groups.forEach((group, g) => {
+    const step = Math.min(more ? 84 : 54, (area.h - 40 - under) / most);
+    groups.forEach(({ label, items }, g) => {
       const x = area.x + slot * g;
-      const wide = slot - 44;
-      figure.labels.push({ x, y: area.y + 12, text: group.label, tone: "head" });
-      for (let r = 0; r <= group.items.length; r += 1)
-        figure.lines.push([
-          x,
-          area.y + 40 + step * r,
-          x + wide,
-          area.y + 40 + step * r,
-        ]);
-      group.items.forEach((item, i) =>
-        add(item, x, area.y + 40 + step * (i + 0.5), side, wide),
+      const top = area.y + 40 + under;
+      head(label, items, x, area.y + 12);
+      for (let r = 0; r <= items.length; r += 1)
+        figure.lines.push([x, top + step * r, x + wide, top + step * r]);
+      items.forEach((item, i) => add(item, x, top + step * (i + 0.5)));
+    });
+    return rest(figure, area);
+  };
+
+/**
+ * A ranked list of counts: for every one a cell. The first is the record
+ * itself; the others are its own too, and open the same page.
+ */
+export const tally =
+  (items: readonly (Item & { many: number })[]): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const high = Math.min(area.phone ? 78 : 64, area.h / items.length);
+    const most = Math.max(...items.map((item) => item.many));
+    const said = items.map((item) => item.value ?? count(item.many));
+    const { above, left, room, name, value } = ledger(items, said, area, high);
+    const pitch = Math.min(
+      34,
+      ((high - above) * 0.86) / TALL,
+      room / Math.max(most, 1),
+    );
+    ruled(figure, area, high, items.length);
+    figure.extra = [];
+    items.forEach((item, i) => {
+      const middle = area.y + high * (i + 0.5);
+      const y = middle + (above ? above / 2 + 1 : 0);
+      const members = [item.index];
+      const place = (k: number) => left + (k + 0.5) * pitch;
+      put(figure, item.index, place(0), y, pitch * FILL);
+      for (let k = 1; k < item.many; k += 1)
+        figure.extra!.push({
+          ...{ x: place(k), y, side: pitch * FILL },
+          ...{ ink: "", of: item.index, same: true },
+        });
+      figure.labels.push(
+        {
+          ...{ ...name(middle), text: item.label, maker: item.maker },
+          ...{ go: item.go, members },
+        },
+        { ...value(middle), value: said[i], members },
       );
     });
     return rest(figure, area);
   };
 
+/** The line of the best so far, whoever holds it. */
+const BEST = "#ffe0c4";
 /** Where a value stands between the ends of its scale. */
 const portion = (value: number, min: number, max: number) =>
   (value - min) / (max - min);
@@ -581,14 +671,17 @@ const portion = (value: number, min: number, max: number) =>
 export interface Stem {
   index: number;
   label: string;
+  maker?: string;
   at: number;
   value: string;
   go?: StoryGo;
 }
 
+/** The painters have room for this many cells. */
+const MOST = 2080;
 /**
- * A ranked list whose rules are its bars: the line under each name runs as
- * far as its value, and the mark stands where it ends.
+ * A ranked list of bars, each laid from cells along one scale. The large cell
+ * at a bar's end is the result itself; it stands exactly at its value.
  */
 export const stems =
   (
@@ -610,10 +703,21 @@ export const stems =
   ): Draw =>
   (area, n) => {
     const figure = blank(n);
-    const high = Math.min(78, (area.h - 34) / items.length);
-    const side = area.phone ? 11 : 12;
+    const high = Math.min(area.phone ? 92 : 84, (area.h - 34) / items.length);
+    // Three rows of honeycomb to a bar, or fewer where they would be dust.
+    const thick = Math.min(30, high * 0.38);
+    const spare = MOST - items.length;
+    let [deep, pitch] = [1, Math.max(8, (area.w * items.length) / spare)];
+    for (let d = 3; d > 1; d -= 1) {
+      const p = thick / ((d - 1) * STEP + TALL);
+      if (p < 7.6 || (area.w / p) * d * items.length > spare) continue;
+      [deep, pitch] = [d, p];
+      break;
+    }
+    const side = Math.min(thick, 26);
     const room = area.w - side;
-    const at = (value: number) => area.x + portion(value, min, max) * room;
+    const at = (value: number) =>
+      area.x + side / 2 + portion(value, min, max) * room;
     const foot = area.y + high * items.length;
     for (const tick of ticks) {
       const x = at(tick.at);
@@ -626,37 +730,38 @@ export const stems =
         tone: "axis",
       });
     }
-    const start = at(Math.max(min, 0));
-    const runs = items.map((item, i) => ({
-      index: item.index,
-      x: at(item.at),
-      y: area.y + high * (i + 1) - side / 2,
-    }));
-    figure.seconds = 0.7;
-    figure.under = ({ ink, fade, t, color }) => {
-      for (const run of runs) {
-        ink.fillStyle = REST;
-        fade(0.4);
-        ink.fillRect(area.x, run.y - 0.5, area.w, 1);
-        ink.fillStyle = color(run.index);
-        fade(1);
-        const now = start + (run.x - start) * settle(t);
-        ink.fillRect(Math.min(start, now), run.y - 1, Math.abs(now - start), 2);
-      }
-    };
+    // The whole scale lies there, and a bar fills its share of it.
+    const across = Math.floor(area.w / pitch - (deep > 1 ? 0.5 : 0));
+    const step = area.w / (across + (deep > 1 ? 0.5 : 0));
+    const start = min < 0 ? at(0) : -Infinity;
+    figure.extra = [];
     items.forEach((item, i) => {
-      const { x, y } = runs[i];
+      const x = at(item.at);
+      const y = area.y + high * (i + 1) - thick * 0.62;
+      for (let k = 0; k < across * deep; k += 1) {
+        const row = k % deep;
+        const place =
+          area.x + (Math.floor(k / deep) + 0.5 + (row % 2) / 2) * step;
+        if (Math.abs(place - x) < (side + step * 0.7) / 2) continue;
+        const full = place < x === place >= start;
+        figure.extra!.push({
+          ...{ x: place, y: y + (row - (deep - 1) / 2) * STEP * step },
+          ...{ side: step * FILL, of: item.index },
+          ...{ ink: full ? "" : EMPTY, hollow: !full },
+        });
+      }
       const place = items.findIndex((other) => other.at === item.at) + 1;
-      const above = y - Math.min(20, high * 0.36);
+      const above = y - Math.max(thick * 0.5 + 13, high * 0.42);
       const members = [item.index];
       const value = textWidth(item.value) + 16;
-      put(figure, item.index, x, y, side);
+      put(figure, item.index, x, y, side * 1.12);
       figure.labels.push(
         {
           x: area.x,
           y: above,
           rank: ranked ? String(place).padStart(2, "0") : undefined,
           text: item.label,
+          maker: item.maker,
           max: area.w - value,
           go: item.go,
           members,
@@ -671,7 +776,8 @@ export const stems =
         },
       );
     });
-    figure.mark = mark;
+    // Its name tells it apart where a frame would lie across the words.
+    if (high >= 84) figure.mark = mark;
     figure.lead = new Set([mark ?? items[0]?.index]);
     return rest(figure, area);
   };
@@ -679,6 +785,7 @@ export const stems =
 export interface Moment {
   index: number;
   label: string;
+  maker?: string;
   value: string;
   /** Its day, and its score on the axis below. */
   day: number;
@@ -717,7 +824,7 @@ export const overTime =
   ): Draw =>
   (area, n) => {
     const figure = blank(n);
-    const side = area.phone ? 11 : 13;
+    const side = area.phone ? 18 : 22;
     const names = Math.max(...ticks.map((t) => textWidth(t.label)), 0) + 12;
     const left = area.x + names;
     const room = area.w - names - side;
@@ -769,7 +876,9 @@ export const overTime =
       order.map((s) => ({
         x: s.x,
         y: s.y,
-        widths: [`${s.label} ${s.value}`, s.label].map((w) => textWidth(w) + 8),
+        widths: [textWidth(` ${s.value}`), 0].map(
+          (more) => nameWidth(s) + more + 8,
+        ),
       })),
       {
         inside: {
@@ -778,7 +887,17 @@ export const overTime =
           y1: area.y - 14,
           y2: foot + 6,
         },
-        lines: runs.map((r): Box => ({ x1: r.x1, x2: r.x2, y1: r.y, y2: r.y })),
+        // The way along each best so far, and up to the next.
+        lines: runs.flatMap((r, i): Box[] => {
+          const next = runs[i + 1]?.y ?? r.y;
+          return [
+            { x1: r.x1, x2: r.x2, y1: r.y, y2: r.y },
+            {
+              ...{ x1: r.x2, x2: r.x2 },
+              ...{ y1: Math.min(r.y, next), y2: Math.max(r.y, next) },
+            },
+          ];
+        }),
         reach: side / 2 + 5,
         high: 20,
       },
@@ -792,13 +911,14 @@ export const overTime =
         y: place.y,
         align: place.align,
         text: s.label,
+        maker: s.maker,
         value: place.fit ? undefined : s.value,
         go: s.go,
         members: [s.index],
       });
     });
     figure.seconds = 0.9;
-    figure.under = ({ ink, fade, t, color }) => {
+    figure.under = ({ ink, fade, t }) => {
       const front = left + settle(t) * (end - left);
       ink.strokeStyle = REST;
       ink.lineWidth = 1;
@@ -813,8 +933,8 @@ export const overTime =
       }
       ink.stroke();
       if (!runs.length) return;
-      ink.strokeStyle = color(order[0].index);
-      ink.lineWidth = 1.5;
+      ink.strokeStyle = BEST;
+      ink.lineWidth = 2;
       fade(1);
       ink.beginPath();
       runs.forEach((run, i) => {
@@ -831,6 +951,7 @@ export const overTime =
 
 export interface Lane {
   label: string;
+  maker?: string;
   items: readonly { index: number; label: string; at: number; go?: StoryGo }[];
 }
 
@@ -851,13 +972,13 @@ export const lanes =
   (area, n) => {
     const figure = blank(n);
     const names = Math.min(
-      Math.max(...all.map((l) => textWidth(l.label))) + 18,
-      area.phone ? 128 : 220,
+      Math.max(...all.map(nameWidth)) + 18,
+      area.phone ? 168 : 230,
     );
     const left = area.x + names;
     const high = Math.min(46, (area.h - 30) / all.length);
-    const side = Math.min(area.phone ? 11 : 13, high * 0.6);
-    const room = area.w - names - side * 5;
+    const side = Math.min(area.phone ? 18 : 22, high * 0.66);
+    const room = area.w - names - side;
     const at = (day: number) => left + portion(day, min, max) * room;
     const foot = area.y + high * all.length;
     for (const tick of ticks) {
@@ -884,15 +1005,24 @@ export const lanes =
         x: area.x,
         y,
         text: lane.label,
+        maker: lane.maker,
         max: names - 12,
         members: lane.items.map((item) => item.index),
       });
-      let end = -Infinity;
-      for (const item of [...lane.items].sort((a, b) => a.at - b.at)) {
-        const x = Math.max(at(item.at), end + side * 1.24);
-        end = x;
-        put(figure, item.index, x, y, side);
-      }
+      // Those of one day stand side by side, and never past the edge.
+      const days = [...lane.items].sort((a, b) => a.at - b.at);
+      const places = days.map((item) => at(item.at));
+      const apart = side * 1.12;
+      places.forEach((x, i) => {
+        if (i) places[i] = Math.max(x, places[i - 1] + apart);
+      });
+      for (
+        let i = places.length - 1, edge = area.x + area.w - side / 2;
+        i >= 0;
+        i -= 1, edge -= apart
+      )
+        places[i] = Math.min(places[i], edge);
+      days.forEach((item, i) => put(figure, item.index, places[i], y, side));
       // One release alone on its lane has the room to say its name.
       if (!area.phone && lane.items.length === 1) {
         const [only] = lane.items;
@@ -946,7 +1076,7 @@ export const chain =
     });
     // On a phone every name starts right of the last lane, clear of the links.
     const edge = area.x + 14 + (Math.max(...steps.map((s) => s.lane)) + 1) * 26;
-    const size = down ? 15 : 18;
+    const size = down ? 24 : 30;
     const links: { from: number; to: number; path: number[][] }[] = [];
     steps.forEach((step, i) => {
       const { x, y } = spot[i];
@@ -1019,67 +1149,62 @@ export const chain =
     return rest(figure, area);
   };
 
-/** Two questions at once: rows down, columns across, cells where they meet. */
+/**
+ * Two questions at once: rows down, columns across, cells where they meet.
+ * Where there is no room for a cell each, those of a meeting place lie down
+ * as one: the number says how many, and a hollow cell that there are none.
+ */
 export const matrix =
   (
     across: readonly { label: string }[],
     down: readonly {
       label: string;
+      maker?: string;
       go?: StoryGo;
       cells: readonly (readonly number[])[];
     }[],
   ): Draw =>
   (area, n) => {
     const figure = blank(n);
-    figure.cells = true;
     // Columns too narrow for their names carry them upright, or on a low
     // screen in two rows.
     const widest = Math.max(...across.map((c) => textWidth(c.label)));
     const narrow =
-      widest > (area.w * (area.phone ? 1 : 0.58) - 10) / across.length;
+      widest > (area.w * (area.phone ? 0.9 : 0.58) - 10) / across.length;
     const two = narrow && !area.phone && area.h < 320;
-    const tall = narrow && !two;
+    const upright = narrow && !two;
     const high = Math.min(
       92,
-      (area.h - (tall ? widest + 10 : two ? 34 : 30)) / down.length,
+      (area.h - (upright ? widest + 10 : two ? 34 : 30)) / down.length,
     );
-    const { above, left, name } = ledger(
-      down.map((d) => d.label),
-      [],
-      area,
-      high,
-    );
+    const { above, left, name } = ledger(down, [], area, high);
     const slot = (area.x + area.w - left) / across.length;
     const most = Math.max(...down.flatMap((d) => d.cells.map((c) => c.length)));
     let deep = 1;
     let pitch = 0;
     for (let d = 1; d <= 6; d += 1) {
       const p = Math.min(
-        18,
-        ((high - above) * 0.8) / (d + 0.5),
-        (slot * 0.88) / (Math.ceil(most / d) * STEP + 0.3),
+        20,
+        ((high - above) * 0.84) / ((d - 1) * STEP + TALL),
+        (slot * 0.9) / long(most, d),
       );
       if (p > pitch) [pitch, deep] = [p, d];
     }
+    if (pitch < 9) return crossed(figure, across, down, area, widest);
     ruled(figure, area, high, down.length);
     down.forEach((row, r) => {
       const middle = area.y + high * (r + 0.5);
+      const y = middle + (above ? above / 2 + 1 : 0);
       figure.labels.push({
         ...name(middle),
         text: row.label,
+        maker: row.maker,
         go: row.go,
         members: row.cells.flat(),
         quiet: true,
       });
       row.cells.forEach((members, c) =>
-        strip(
-          figure,
-          members,
-          left + slot * c,
-          middle + (above ? above / 2 + 1 : 0),
-          deep,
-          pitch,
-        ),
+        strip(figure, members, left + slot * c, y, deep, pitch),
       );
     });
     across.forEach((column, c) =>
@@ -1088,16 +1213,68 @@ export const matrix =
         y:
           area.y +
           high * down.length +
-          (tall ? 8 : two ? 12 + (c % 2) * 13 : 18),
+          (upright ? 8 : two ? 12 + (c % 2) * 13 : 18),
         text: column.label,
-        tone: tall ? "tall" : "axis",
-        max: tall ? undefined : (two ? 2 : 1) * slot - 2,
+        tone: upright ? "tall" : "axis",
+        max: upright ? undefined : (two ? 2 : 1) * slot - 2,
         members: down.flatMap((row) => row.cells[c] ?? []),
       }),
     );
-    figure.lead = new Set(down.flatMap((row) => row.cells[0] ?? []));
     return rest(figure, area);
   };
+
+/**
+ * The same where a crossing has no room for a cell each: one large cell with
+ * their number on it, and an empty one where there are none.
+ */
+function crossed(
+  figure: Figure,
+  across: readonly { label: string }[],
+  down: Parameters<typeof matrix>[1],
+  area: Area,
+  widest: number,
+) {
+  const names = Math.min(area.w * 0.32, 250);
+  const slot = (area.w - names) / across.length;
+  const upright = widest > slot;
+  const foot = upright ? widest + 12 : 30;
+  const high = Math.min(slot * 1.12, (area.h - foot) / down.length);
+  const side = Math.min(slot * FILL, (high * 0.95) / TALL);
+  figure.extra = [];
+  figure.words = [];
+  down.forEach((row, r) => {
+    const y = area.y + high * (r + 0.5);
+    const all = row.cells.flat();
+    figure.labels.push({
+      ...{ x: area.x, y, text: row.label, maker: row.maker, go: row.go },
+      ...{ max: names - 10, members: all, quiet: true, tone: "two" },
+    });
+    row.cells.forEach((members, c) => {
+      const x = area.x + names + slot * (c + 0.5);
+      if (!members.length)
+        return figure.extra!.push({ x, y, side, ink: EMPTY, hollow: true });
+      figure.words!.push({
+        ...{ x, y, text: count(members.length), ink: "#140a04" },
+        size: Math.min(17, side * 0.5),
+      });
+      members.forEach((index, i) =>
+        put(figure, index, x, y, i ? 0 : side, i ? 0 : 1),
+      );
+    });
+  });
+  across.forEach((column, c) =>
+    figure.labels.push({
+      x: area.x + names + slot * (c + 0.5),
+      y: area.y + high * down.length + (upright ? 8 : 18),
+      text: column.label,
+      align: "middle",
+      tone: upright ? "tall" : "axis",
+      max: upright ? undefined : slot - 2,
+      members: down.flatMap((row) => row.cells[c] ?? []),
+    }),
+  );
+  return rest(figure, area);
+}
 
 /** Prices on a log axis: each cell stands in the column of its price. */
 export const swarm =
@@ -1114,33 +1291,32 @@ export const swarm =
   ): Draw =>
   (area, n) => {
     const figure = blank(n);
-    figure.cells = true;
     const values = items.map((item) => item.at);
     const low = Math.log10(Math.min(...values, ticks[0].at));
     const high = Math.log10(Math.max(...values, ticks[ticks.length - 1].at));
     const room = area.h - 34 - named.length * 30;
-    let pitch = area.phone ? 22 : 34;
+    let pitch = area.phone ? 31 : 38;
     let bins = new Map<number, number[]>();
+    let last = 1;
+    const highest = () =>
+      Math.max(...[...bins.values()].map((b) => b.length)) * TALL * pitch;
     for (; pitch > 2.6; pitch -= 0.4) {
       bins = new Map();
-      const across = Math.max(1, Math.floor(area.w / (pitch * STEP)) - 1);
+      last = Math.max(1, Math.floor(area.w / pitch) - 1);
       for (const item of items) {
         const share = (Math.log10(item.at) - low) / (high - low || 1);
-        const bin = Math.round(share * across);
+        const bin = Math.round(share * last);
         bins.set(bin, [...(bins.get(bin) ?? []), item.index]);
       }
-      const most = Math.max(...[...bins.values()].map((b) => b.length));
-      if ((most + 0.5) * pitch <= room) break;
+      if (highest() <= room) break;
     }
     // A small crowd stands in the middle of its room, not at its foot.
-    const tall =
-      (Math.max(...[...bins.values()].map((b) => b.length)) + 0.5) * pitch;
-    const foot = area.y + area.h - 34 - (room - tall) * 0.4;
+    const top = highest();
+    const foot = area.y + area.h - 34 - (room - top) * 0.4;
     const at = (value: number) =>
       area.x +
       pitch / 2 +
-      ((Math.log10(value) - low) / (high - low || 1)) *
-        (Math.max(1, Math.floor(area.w / (pitch * STEP)) - 1) * pitch * STEP);
+      ((Math.log10(value) - low) / (high - low || 1)) * last * pitch;
     figure.lines.push([area.x, foot + 4, area.x + area.w, foot + 4]);
     for (const tick of ticks) {
       const x = at(tick.at);
@@ -1158,15 +1334,15 @@ export const swarm =
         put(
           figure,
           index,
-          area.x + pitch / 2 + bin * pitch * STEP,
-          foot - (i + 0.5 + (bin % 2) / 2) * pitch,
+          area.x + pitch / 2 + bin * pitch,
+          foot - (i + 0.5) * TALL * pitch,
           pitch * FILL,
         ),
       );
     // Names stand on their own lines above the crowd, each on a stem.
     named.forEach((item, i) => {
       const x = figure.spots[item.index * 4];
-      const y = foot - tall - (named.length - i) * 30 + 8;
+      const y = foot - top - (named.length - i) * 30 + 8;
       const flip = x > area.x + area.w * 0.6;
       figure.lines.push([x, y, x, figure.spots[item.index * 4 + 1]]);
       figure.labels.push({
@@ -1174,6 +1350,7 @@ export const swarm =
         y,
         align: flip ? "end" : "start",
         text: item.label,
+        maker: item.maker,
         value: item.value,
         go: item.go,
         max: flip ? x - area.x : area.x + area.w - x,
@@ -1189,6 +1366,7 @@ export interface Call {
   index: number;
   text: string;
   value?: string;
+  maker?: string;
   go?: StoryGo;
 }
 
@@ -1203,7 +1381,7 @@ export const heroes =
       const y = top + high * i;
       const said = { go: item.go, members: [item.index] };
       figure.lines.push([area.x, y, area.x + area.w, y]);
-      put(figure, item.index, area.x + 6, y + high * 0.76, 11);
+      put(figure, item.index, area.x + 9, y + high * 0.76, 18);
       figure.labels.push(
         {
           ...said,
@@ -1215,10 +1393,10 @@ export const heroes =
         },
         {
           ...said,
-          x: area.x + 24,
+          x: area.x + 30,
           y: y + high * 0.76,
           text: item.label,
-          max: area.w - 24,
+          max: area.w - 30,
           tone: "item",
         },
       );
@@ -1234,7 +1412,6 @@ export const alone =
   (label: string): Draw =>
   (area, n) => {
     const figure = blank(n);
-    figure.cells = true;
     const side = area.phone ? 72 : 96;
     const [x, y] = [area.x + area.w / 2, area.y + area.h * 0.42];
     put(figure, 0, x, y, side);

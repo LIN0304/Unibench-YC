@@ -16,10 +16,10 @@ export function Stage({
   titleRef: RefObject<HTMLHeadingElement | null>;
   open: (go: StoryGo) => void;
 }) {
-  const { cells, steps, unit = "record", everything, next, asOf } = story;
+  const { cells, steps, unit = "record", keys, everything, next, asOf } = story;
   return (
     <div className="story">
-      <Scrolly {...{ cells, steps, unit, titleRef, open }} />
+      <Scrolly {...{ cells, steps, unit, keys, titleRef, open }} />
       <section className="story-end" aria-label="Where to go next">
         <button
           className="story-all"

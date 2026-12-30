@@ -26,6 +26,12 @@ export interface Cell {
   go?: StoryGo;
 }
 
+/** One colour of a picture, and what wears it. */
+export interface Key {
+  name: string;
+  ink: string;
+}
+
 export interface StoryLink {
   label: string;
   go: StoryGo;
@@ -48,6 +54,8 @@ export interface Story {
   cells: Cell[];
   /** What one mark stands for, in a word: "result"; "record" if left out. */
   unit?: string;
+  /** What the marks' own colours say. */
+  keys?: readonly Key[];
   steps: StoryStep[];
   /** What the marks were read from, and when. */
   asOf: string;

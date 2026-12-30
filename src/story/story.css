@@ -5,6 +5,8 @@
  */
 .story {
   container: story / inline-size;
+  /* The ground the solid cells stand on (pulse/solid.ts), lit. */
+  background: #0d0a06;
   color: var(--text);
   font-family: var(--font-prose);
 }
@@ -34,11 +36,15 @@
 .story-plot[data-over] {
   cursor: pointer;
 }
-.story-plot > canvas {
+:is(.story-plot, .story-plane) > canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* The rules, the names and the controls: one board, that tips with its cells. */
+.story-plane {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
 }
 /* One frame per step: its names and controls. Only the one on show is seen. */
 .story-frame {
@@ -53,14 +59,46 @@
 .story-frame[data-on] :is(button, a, select, li) {
   pointer-events: auto;
 }
-.story-unit {
+.story-units {
   position: relative;
+  display: grid;
   flex: none;
+}
+.story-unit {
+  grid-area: 1 / 1;
+  align-self: start;
+  visibility: hidden;
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
   padding: 8px 18px 16px;
   color: var(--subtle);
   font-size: 12px;
   line-height: 1.4;
+}
+/* What the colours of the cells say. */
+.story-unit ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story-unit li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.story-unit li::before {
+  width: 9px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--ink);
+  content: "";
 }
 
 /* ---- Words ---------------------------------------------------------------- */
@@ -213,6 +251,10 @@
     padding: 8px 28px 22px;
     font-size: 13px;
   }
+}
+
+.story-unit[data-on] {
+  visibility: visible;
 }
 
 /* ---- The head of the picture ---------------------------------------------- */
@@ -395,7 +437,9 @@
 }
 .story-labels li[data-tone="score"] {
   overflow: visible;
-  font: 400 clamp(52px, 9cqi, 88px) / 1 var(--font-display);
+  /* One of its figures is at most 0.57 of its size wide. */
+  font: 400 min(clamp(52px, 9cqi, 88px), calc(var(--room, 88px) / 0.57)) / 1
+    var(--font-display);
 }
 .story-labels li[data-tone="score"] strong {
   color: var(--ember-text);
@@ -459,6 +503,41 @@
 /* What the picture is about wears its colour. */
 .story-labels li[data-lead]:not([data-tone="axis"]) :is(span, strong) {
   color: var(--ember-text);
+}
+/* A name beside a crossing: two short lines. */
+.story-labels li[data-tone="two"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  white-space: normal;
+}
+.story-labels li[data-tone="two"] button {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  font-size: 13px !important;
+  line-height: 1.2;
+  text-align: left;
+  white-space: normal;
+}
+.story-labels li[data-tone="two"] span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The company's own mark, before its name. */
+.story-maker {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  margin-right: 7px;
+  vertical-align: -3px;
+  color: var(--text-strong);
+}
+.story-labels li:not([data-tone]) .story-maker:has(+ span + strong) {
+  margin-right: 0;
 }
 .story-labels li button {
   overflow: hidden;

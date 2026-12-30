@@ -28,6 +28,8 @@ export interface Mark {
   /** Filled this far with small cells, and how many stand side by side. */
   level?: number;
   cells?: number;
+  /** A square plate in place of a hexagon; on its way it turns into one. */
+  square?: boolean;
   /** 0 leaves for this scene first, 1 last. */
   lag?: number;
   on: Rgb;
@@ -82,7 +84,8 @@ export class Sheet {
       [
         ...[mark.x, mark.y, mark.r, mark.high ?? 0],
         ...[to?.x ?? 0, to?.y ?? 0, to?.phase ?? -1, mark.alpha ?? 1],
-        ...[mark.when ?? -1, mark.level ?? 1, mark.cells ?? 0, mark.lag ?? 0.5],
+        ...[mark.when ?? -1, mark.level ?? 1],
+        ...[mark.square ? -1 : (mark.cells ?? 0), mark.lag ?? 0.5],
       ],
       at,
     );

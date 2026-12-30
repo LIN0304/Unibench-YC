@@ -27,7 +27,7 @@ uniform float t, phase, lean, dive, dpr, rise, time, spin;
 uniform vec4 clock;
 out vec2 at;
 out vec2 place;
-flat out float r, high, squash, level, cells, alpha, flip;
+flat out float r, high, squash, level, cells, alpha, flip, square;
 flat out vec4 front, back;
 float luck(float i){ return fract(sin(i * 127.1 + 11.7) * 43758.5453); }
 float ease(float v){ return v * v * v * (v * (v * 6. - 15.) + 10.); }
@@ -61,6 +61,7 @@ void main(){
   front = mix(A, B, own);
   back = mix(aOff, bOff, own);
   cells = own < .5 ? a2.z : b2.z;
+  square = mix(step(a2.z, -.5), step(b2.z, -.5), own);
   alpha = mix(a1.w, b1.w, own);
   float tilt = lean * 1.02;
   squash = max(cos(tilt), .2);
@@ -86,7 +87,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 at;
 in vec2 place;
-flat in float r, high, squash, level, cells, alpha, flip;
+flat in float r, high, squash, level, cells, alpha, flip, square;
 flat in vec4 front, back;
 uniform vec2 size;
 uniform float dpr, light, glint;
@@ -95,9 +96,10 @@ ${CUT_GLSL}
 // A whole cell: p from its middle, r to the middle of a side, corners up.
 vec3 crystal(vec2 p, float r, vec3 tone, vec2 lamp){
   vec2 a = abs(p), side = a.x > a.x * .5 + a.y * .8660254 ? vec2(sign(p.x), 0.) : sign(p) * vec2(.5, .8660254);
+  if (square > .5) side = a.x > a.y ? vec2(sign(p.x), 0.) : vec2(0., sign(p.y));
   return glass(tone, dot(p, lamp) / r, dot(side, lamp), .5 - dot(p, side) * .5 / r);
 }
-float hex(vec2 p, float s){ p = abs(p); return max(p.x, p.x * .5 + p.y * .8660254) - s; }
+float hex(vec2 p, float s){ p = abs(p); return max(p.x, mix(p.x * .5 + p.y * .8660254, p.y, square)) - s; }
 float luck(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main(){
   float thin = 1. / dpr;
@@ -157,6 +159,11 @@ export interface Look extends Moment {
   spin: number;
   /** The board turns and steps back with the camera (solid.ts only). */
   swing?: { x: number; y: number; z: number };
+  /**
+   * A ball the marks lie on, in the first picture (`from`) and the second
+   * (`to`), 0 to 1: each stands up from it where it is (solid.ts only).
+   */
+  ball?: { x: number; y: number; r: number; from: number; to: number };
   /** The mark that is held, and how far it has been lifted. */
   held?: number;
   up?: number;
@@ -337,11 +344,14 @@ function flatPainter(canvas: HTMLCanvasElement): Painter {
         const k = i * STRIDE * 4 + 48 + (on < 0.5 ? 4 : 0);
         ink.globalAlpha = alpha;
         ink.beginPath();
-        for (let c = 0; c < 6; c += 1) {
-          const angle = (c * Math.PI) / 3 + Math.PI / 6;
-          const far = r / Math.cos(Math.PI / 6);
-          ink.lineTo(x + Math.cos(angle) * far, y + Math.sin(angle) * far);
-        }
+        if (ends[look.t < 0.5 ? 0 : 1][i * STRIDE + 10] < 0)
+          ink.rect(x - r, y - r, r * 2, r * 2);
+        else
+          for (let c = 0; c < 6; c += 1) {
+            const angle = (c * Math.PI) / 3 + Math.PI / 6;
+            const far = r / Math.cos(Math.PI / 6);
+            ink.lineTo(x + Math.cos(angle) * far, y + Math.sin(angle) * far);
+          }
         ink.closePath();
         const color = `rgb(${from[k]} ${from[k + 1]} ${from[k + 2]})`;
         if (from[k + 3] > 127) {

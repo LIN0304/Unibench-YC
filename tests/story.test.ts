@@ -220,7 +220,6 @@ describe("the simple pages", () => {
       ["dashboard", 0],
       ["dashboard", 2],
       ["dashboard", 3],
-      ["observatory", 0],
       ["observatory", 1],
       ["observatory", 2],
       ["explore", 0],
@@ -237,6 +236,32 @@ describe("the simple pages", () => {
           placed(story.steps[step].draw(stage, story.cells.length)),
           `${page}, step ${step + 1}, ${stage.W}px`,
         ).toBe(story.cells.length);
+    }
+  });
+});
+
+describe("the ball of tests", () => {
+  it("shows its near half, and every record as it turns", () => {
+    const { cells, steps } = stories.observatory;
+    for (const stage of stages) {
+      const { live, spots, ball } = steps[0].draw(stage, cells.length);
+      const out = spots.slice();
+      const seen = new Set<number>();
+      for (let seconds = 0; seconds < 72; seconds += 3) {
+        live!(seconds, out);
+        let near = 0;
+        for (let i = 0; i < cells.length; i += 1) {
+          if (out[i * 4 + 3] <= 0) continue;
+          near += 1;
+          seen.add(i);
+          expect(
+            Math.hypot(out[i * 4] - ball!.x, out[i * 4 + 1] - ball!.y),
+          ).toBeLessThanOrEqual(ball!.r + 0.01);
+        }
+        expect(near / cells.length).toBeGreaterThan(0.4);
+        expect(near / cells.length).toBeLessThan(0.6);
+      }
+      expect(seen.size).toBe(cells.length);
     }
   });
 });

@@ -17,11 +17,14 @@ export default function Essay({
   slug: string;
   open: (go: StoryGo) => void;
 }) {
-  const { cells, steps, unit, note } = useMemo(() => essays[slug](), [slug]);
+  const { cells, steps, unit, keys, note } = useMemo(
+    () => essays[slug](),
+    [slug],
+  );
   return (
     <section className="essay" aria-label="This essay in pictures">
       <div className="story">
-        <Scrolly {...{ cells, steps, unit, open }} essay />
+        <Scrolly {...{ cells, steps, unit, keys, open }} essay />
         {note && <p className="essay-note">{note}</p>}
       </div>
     </section>

@@ -17,7 +17,7 @@ One product, five surfaces, and one name for each:
 | Name | What it is | Where |
 | --- | --- | --- |
 | **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
-| **Front door** | What the site does in one look, then the same 255 models from score to price to source. | `/` |
+| **Front door** | What the site does in one look, then the same 254 models from score to price to source. | `/` |
 | **Frontier Pulse** | How AI got better and how we know, in one scroll. | `/pulse` |
 | **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
@@ -56,7 +56,7 @@ The recurring shape is the **evidence cell** — a small honeycomb cell that sta
 
 Every dashboard page has two depths. **Simple** comes first: up to five steps, each one headline, one line and one picture. **Everything** is the whole workspace described below, with nothing removed. The top bar's *Simple / Everything* switch changes between them.
 
-- **One mark is one real record.** Scrolling moves the same marks from chart to chart: a cell in a hive or a table, a dot on a scale. Filled is a number, hollow is a gap.
+- **One mark is one real record.** Scrolling flies the same solid cells from chart to chart, on the stage of the Pulse film. Filled is a number, hollow is a gap. A cell has its company's colour (`src/lib/makers.ts`) and a name has its company's mark.
 - **A mark answers.** Point at it to read it, press it to open its source. Names are real buttons, in reading order.
 - **The number is made of its marks.** The Overview writes *1,664* with 1,664 results, Model releases writes the number of its models: count the cells and you get the figure (`src/story/numerals.ts`).
 - **One look, one answer.** Prices are towers with one cell for each dollar. Two tests are two scales with a line for each model that took both in one report, so a crossing is a disagreement (`towers` and `slopes` in `src/story/scenes.ts`).
@@ -78,7 +78,7 @@ This is each page at **Everything**. The **Overview** is the home page. It reads
 
 The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Pulse studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
 
-The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (columns of light as tall as their score, the last 60 days lit, four tests to choose from), what it costs (the same columns along a line of prices, and two with one score at four times the price), where a number comes from (one column comes close, with its number, its tester and its link), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (the lights close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. A 34-second film, tall or wide as the screen is, loads only on a tap. It has music and no voice: one short line of large type at a time carries it, on whole grounds of orange, black and cream. The names of the newest models fall and pile up; every model becomes one block, as tall as its score, and the winner changes with the test; one score is priced in honeycomb cells, four against one; and score cards say who tested them.
+The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 254 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (columns as tall as their score in their company's colour, the last 60 days stout and lit, four tests to choose from), what it costs (the same columns along a line of prices, and two with one score at four times the price), where a number comes from (one column comes close, with its number, its tester and its link), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (every model becomes one small metal plate of the company mark). The words of one scene give way to the next in the same place, so no part of the scroll is empty. Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. A 34-second film, tall or wide as the screen is, loads only on a tap. It has music and no voice: one short line of large type at a time carries it, on whole grounds of orange, black and cream. The names of the newest models fall and pile up; every model becomes one block, as tall as its score, and the winner changes with the test; one score is priced in honeycomb cells, four against one; and score cards say who tested them.
 
 **Pulse studio**, the story at `/pulse/studio`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a nearly black ground, ember light, the dashboard's type and controls, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
@@ -322,7 +322,7 @@ Model scores opens on one question: what can the models of a given time do? (`sr
 
 ### The Leaderboard
 
-Six pictures made of the same cells (`?view=board`, `src/board/`), on the stage of the Pulse film. `facts.ts` counts, `pictures.ts` says where each cell stands, `player.ts` flies them from one picture into the next.
+Six pictures made of the same cells (`?view=board`, `src/board/`), on the stage of the Pulse film. `facts.ts` counts, `pictures.ts` says where each cell stands, `src/pulse/player.ts` flies them from one picture into the next.
 
 | Picture | What it answers |
 | --- | --- |
@@ -479,7 +479,7 @@ src/
     evidence/                     Shared evidence primitives: scale heads, scale tracks, cohort charts, evidence marks, unit glyphs, rank marks
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
-  story/                          The simple pages and essays: one pinned picture (Picture.tsx, player.ts), its figures, and a hook per page
+  story/                          The simple pages and essays: one pinned picture (Picture.tsx, flown by pulse/player.ts), its figures, and a hook per page
   space/                          The model space: data, stops, layouts, the WebGL2 painter and the world that moves
   lib/
     depth.ts                      Simple or Everything: the address, then the reader's last choice

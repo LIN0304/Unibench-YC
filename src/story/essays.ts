@@ -14,6 +14,7 @@ import { benchmarkReviews, reviewVerdictLabels } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
 import { cellState } from "../lib/cohort";
 import { MISSING } from "../lib/inks";
+import { inkOf, makerOf } from "../lib/makers";
 import { money } from "../lib/liveModels";
 import {
   frontierModelById,
@@ -25,7 +26,7 @@ import type { ScoreObservation } from "../lib/modelScores";
 import { collectionTotals } from "../lib/overview";
 import {
   VERDICT_INK,
-  glow,
+  COMPANIES,
   groupBy,
   num,
   reportGo,
@@ -35,13 +36,15 @@ import {
 } from "./cells";
 import { chain, clouds, heroes, rows, stems } from "./figures";
 import type { Draw, Stem } from "./figures";
-import type { Cell, StoryGo, StoryStep } from "./types";
+import type { Cell, Key, StoryGo, StoryStep } from "./types";
 
 export interface EssayStory {
   cells: Cell[];
   steps: StoryStep[];
   /** What one mark stands for, in a word. */
   unit: string;
+  /** What the marks' own colours say. */
+  keys?: readonly Key[];
   /** Said under the picture, where the marks need a word more. */
   note?: string;
 }
@@ -83,6 +86,7 @@ const numbers = where((o) => o.value !== null);
 const gaps = where((o) => o.value === null);
 const byReport = groupBy(scoreObservations, (o) => o.sourceId).map((g) => ({
   label: scoreSourceById.get(g.key)!.name,
+  maker: makerOf(g.key),
   members: g.members,
   go: { to: "report", id: g.key } as StoryGo,
 }));
@@ -97,6 +101,7 @@ const setup = (key: string) =>
 
 const startHere = (): EssayStory => ({
   cells: resultCells,
+  keys: COMPANIES,
   unit: "result",
   steps: [
     {
@@ -136,6 +141,7 @@ const readScore = (): EssayStory => {
     .sort((a, b) => b.at - a.at);
   return {
     cells: resultCells,
+    keys: COMPANIES,
     unit: "result",
     steps: [
       {
@@ -218,6 +224,7 @@ const neverAverage = (): EssayStory => {
     .sort((a, b) => b.at - a.at);
   return {
     cells: resultCells,
+    keys: COMPANIES,
     unit: "result",
     steps: [
       {
@@ -266,6 +273,7 @@ const missing = (): EssayStory => {
   const kind = (state: string) => where((o) => cellState(o) === state);
   return {
     cells: resultCells,
+    keys: COMPANIES,
     unit: "place in a published table",
     note: "A hollow cell means the table has no number there.",
     steps: [
@@ -309,7 +317,7 @@ const missing = (): EssayStory => {
 const price = (): EssayStory => {
   const astra = pricing.models.find((m) => m.modelId === "gpt-6-astra")!;
   const tiers = astra.tiers.filter((t) => t.input !== null);
-  const color = glow(astra.provider);
+  const color = inkOf(astra.provider);
   const open: StoryGo = {
     to: "everything",
     view: "live",
@@ -325,7 +333,7 @@ const price = (): EssayStory => {
     ...pricing.models.map((m) => ({
       name: m.modelName,
       note: m.conditions,
-      color: m.priceStatus === "verified" ? glow(m.provider) : MISSING,
+      color: m.priceStatus === "verified" ? inkOf(m.provider) : MISSING,
       hollow: m.priceStatus !== "verified",
       go: open,
     })),
@@ -506,14 +514,12 @@ const trace = (): EssayStory => {
       {
         title: `One number: ${cell.value}.`,
         line: "Four stops, and you can walk them again tomorrow. It says who claimed it, not that it is true.",
-        draw: chain(
-          [
-            step(first, "Report", 0),
-            step(first + 1, "Model", 1),
-            step(first + 2, "Test", 2),
-            { ...step(cell.index, "Number", 3), value: cell.value },
-          ],
-        ),
+        draw: chain([
+          step(first, "Report", 0),
+          step(first + 1, "Model", 1),
+          step(first + 2, "Test", 2),
+          { ...step(cell.index, "Number", 3), value: cell.value },
+        ]),
       },
     ],
   };
@@ -533,7 +539,7 @@ const leaves = (): EssayStory => {
   const cells: Cell[] = tracked.map((row) => ({
     name: name(row),
     note: `${row.provider}. ${isUnavailable(row) ? "No longer served by its maker." : "As its maker's pages last said."}`,
-    color: isUnavailable(row) ? MISSING : glow(row.provider),
+    color: isUnavailable(row) ? MISSING : inkOf(row.provider),
     hollow: isUnavailable(row),
     go,
   }));

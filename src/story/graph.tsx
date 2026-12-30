@@ -6,7 +6,14 @@ import { useEffect, useMemo, useState } from "react";
 import { benchmarks } from "../lib/catalog";
 import recordFamilies from "../../data/benchmarks/record-families.json";
 import { asOf, toCatalog, toReviews, toScores, total } from "./catalog";
-import { domainInk, groupBy, num, recordCells, recordIndex } from "./cells";
+import {
+  SKILLS,
+  domainInk,
+  groupBy,
+  num,
+  recordCells,
+  recordIndex,
+} from "./cells";
 import { chain, rows } from "./figures";
 import { Pick } from "./results";
 import type { Story, StoryGo } from "./types";
@@ -126,6 +133,7 @@ export function useLineage(): Story {
     return {
       cells,
       unit: "test",
+      keys: SKILLS,
       steps,
       asOf,
       everything: "The full graph view.",

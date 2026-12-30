@@ -1187,6 +1187,12 @@
   for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
     window.addEventListener(type, () => { clearTimeout(anchorTimer); anchor = null; }, { capture: true, passive: true });
   }
+  // So does one who picks a chapter outside this page, in the studio's guide.
+  const go = app.go;
+  app.go = (act, ...rest) => {
+    if (anchor && act !== anchor.act) { clearTimeout(anchorTimer); anchor = null; }
+    return go(act, ...rest);
+  };
   for (const chapter of chapters) {
     chapter.button.append(make("span", "pulse-index-name", chapter.name));
   }

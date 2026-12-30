@@ -5,7 +5,7 @@
  * over them, and what a cell is when it is touched.
  */
 import { heat } from "../lib/crystal";
-import { PARTS } from "../lib/inks";
+import { HOMES, inkOf } from "../lib/makers";
 import { AXIS, CREAM, MUTED, RULE, STRONG, TEXT } from "../pulse/pen";
 import type { Pen } from "../pulse/pen";
 import { MARKS, Sheet, clamp, rgbOf, span } from "../pulse/sheet";
@@ -65,14 +65,6 @@ export interface Ask extends Asked {
   maker: string;
 }
 
-/** Three companies have a colour of their own on every page. */
-export const HOMES: Record<string, string> = {
-  Anthropic: PARTS[0],
-  OpenAI: PARTS[1],
-  Google: PARTS[4],
-};
-export const ELSE = "#8d8177";
-export const inkOf = (maker: string) => HOMES[maker] ?? ELSE;
 const EMPTY: Rgb = [58, 49, 42];
 const ALLOY: Rgb = [104, 90, 79];
 const DIM = 0.16;

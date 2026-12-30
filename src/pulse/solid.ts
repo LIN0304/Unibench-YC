@@ -37,6 +37,7 @@ import {
   SRGBColorSpace,
   Scene,
   Vector2,
+  Vector3,
   Vector4,
   WebGLRenderer,
 } from "three";
@@ -168,6 +169,8 @@ attribute vec4 a0, a1, a2, aOn, aOff, b0, b1, b2, bOn, bOff;
 uniform vec2 size;
 uniform float t, phase, dive, rise, time, lean, glint, far, held, up;
 uniform vec4 clock;
+uniform vec3 ball;
+uniform vec2 laid;
 varying vec4 vTone, vBack;
 varying vec4 vCell;
 varying vec3 vAt;
@@ -190,8 +193,16 @@ mat3 about(vec3 u, float a) {
     d*u.z*u.x + u.y*s, d*u.y*u.z - u.x*s, d*u.z*u.z + c);
 }
 vec3 middle;
-float r, deep, top;
+float r, deep, top, square;
 mat3 turn;
+// Two corners go to the middle of a side, the others out to four corners.
+vec2 cornered(vec2 p) {
+  float f = max(abs(p.x), abs(p.y) * .8660254);
+  return mix(p, abs(p.x) < f * .5 ? vec2(0., sign(p.y) * f) : sign(p) * f, square);
+}
+vec3 facing(vec3 n) {
+  return abs(n.y) > abs(n.x) * 1.01 ? mix(n, vec3(0., sign(n.y) * length(n.xy), n.z), square) : n;
+}
 void pose() {
   float i = float(gl_InstanceID);
   float own = ease(dive > .5 ? t : clamp(t * ${(1 + SPREAD).toFixed(2)} - (b2.w * .72 + luck(i) * .28) * ${SPREAD.toFixed(2)}, 0., 1.));
@@ -205,6 +216,7 @@ void pose() {
   float level = mix(a2.z > 0. ? a2.y * ease(onA) : 1., b2.z > 0. ? b2.y * ease(onB) : 1., own);
   float on = mix(a2.z > 0. ? 1. : onA, b2.z > 0. ? 1. : onB, own);
   float cells = own < .5 ? a2.z : b2.z;
+  square = mix(step(a2.z, -.5), step(b2.z, -.5), own);
   float alpha = mix(a1.w, b1.w, own);
   bool behind = kind.x > 1.5;
   vTone = mix(aOn, bOn, own);
@@ -225,6 +237,14 @@ void pose() {
   turn = about(vec3(over, 0.), roll) * about(vec3(1., 0., 0.), flip + .5 * wave * sign(band) * step(4., r));
   float keep = float(gl_InstanceID == int(held)) * up;
   top = high + sin(flip) * r + arc * gone * (70. + 90. * luck(i + 5.)) + wave * min(r, 12.) * .8 + keep * (8. + r * .35);
+  // On a ball it faces outwards, and stands as high as the ball does there.
+  float lies = mix(laid.x, laid.y, own);
+  if (lies > 0.) {
+    vec2 out2 = (c - ball.xy) * vec2(1., -1.) / ball.z;
+    float up2 = sqrt(max(1. - dot(out2, out2), .02));
+    turn = about(vec3(normalize(vec2(-out2.y, out2.x) + 1e-5), 0.), acos(min(up2, 1.)) * lies) * turn;
+    top += up2 * ball.z * lies;
+  }
   // A raised face would look wider apart than it is: seen from the front it
   // stands over its own place.
   middle = vec3((c - size * .5) * vec2(1., -1.), 0.);
@@ -236,6 +256,7 @@ void pose() {
 vec3 placed(vec3 p) {
   float cut = r * ${CUT.toFixed(2)};
   float z = kind.x < .5 ? 0. : kind.x < 1.5 ? -cut : kind.x < 2.5 ? cut - deep : -deep;
+  p.xy = cornered(p.xy);
   vAt = vec3(p.xy * r, kind.y);
   vDown = -z;
   vec3 q = vec3(p.xy * r, z);
@@ -355,16 +376,20 @@ export function createSolid(canvas: HTMLCanvasElement): Painter {
   const uniforms = {
     size: { value: new Vector2(1, 1) },
     clock: { value: new Vector4() },
+    ball: { value: new Vector3(0, 0, 1) },
+    laid: { value: new Vector2() },
     ...Object.fromEntries(
       [
         ...["t", "phase", "dive", "rise", "time", "lean", "glint"],
         ...["far", "held", "up", "dpr"],
       ].map((name) => [name, { value: 0 }]),
     ),
-  } as { size: IUniform<Vector2>; clock: IUniform<Vector4> } & Record<
-    string,
-    IUniform
-  >;
+  } as {
+    size: IUniform<Vector2>;
+    clock: IUniform<Vector4>;
+    ball: IUniform<Vector3>;
+    laid: IUniform<Vector2>;
+  } & Record<string, IUniform>;
   const geometry = cellGeometry();
   const ends = [0, 1].map((side) => {
     const bytes = new ArrayBuffer(MARKS * STRIDE * 4);
@@ -392,7 +417,7 @@ export function createSolid(canvas: HTMLCanvasElement): Painter {
       .replace("void main() {", `${POSE}\nvoid main() {\npose();`)
       .replace(
         "#include <beginnormal_vertex>",
-        `vec3 objectNormal = normalize(turn * vec3(normal.xy * (kind.y < .5 ? smoothstep(3., 9., r) : 1.), normal.z));`,
+        `vec3 n = facing(normal), objectNormal = normalize(turn * vec3(n.xy * (kind.y < .5 ? smoothstep(3., 9., r) : 1.), n.z));`,
       )
       .replace(
         "#include <begin_vertex>",
@@ -476,6 +501,9 @@ export function createSolid(canvas: HTMLCanvasElement): Painter {
     u.dpr.value = size.ratio;
     u.held.value = look.held ?? -1;
     u.up.value = look.up ?? 0;
+    const { ball } = look;
+    if (ball) u.ball.value.set(ball.x, ball.y, ball.r);
+    u.laid.value.set(ball?.from ?? 0, ball?.to ?? 0);
     // Leaning back, the board turns about its own middle.
     const [px, py] = [look.pivot.x - w / 2, h / 2 - look.pivot.y];
     board.position.set(px, py, 0);

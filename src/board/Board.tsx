@@ -32,21 +32,24 @@ import { HeldStrip } from "../components/deck/HeldStrip";
 import { ModelPicker } from "../components/deck/ModelPicker";
 import { PixelNumber } from "../cosmic/PixelNumber";
 import { css, heat } from "../lib/crystal";
+import { ELSE, HOMES } from "../lib/makers";
 import { useReducedMotion } from "../lib/motion";
 import { useMyModels } from "../lib/publicModels";
-import { useSeen } from "../since/Speed";
+import { useSeen } from "../lib/useSeen";
+import { createPlayer } from "../pulse/player";
+import type { Hit, Player } from "../pulse/player";
 import { RECENT, dayWords, keyOf, models, readAt, within } from "../space/data";
 import { fighters, finding, nameOf, tableOf, tested, tests } from "./facts";
 import type { PictureId, SpaceModel, TestId } from "./facts";
-import { ELSE, HOMES, duelInks, pictureOf } from "./pictures";
+import { duelInks, pictureOf } from "./pictures";
 import type { Label, Told } from "./pictures";
-import { PAD, createPlayer } from "./player";
-import type { Hit, Player } from "./player";
 import "../quiet-shell.css";
 import "../components/deck/deck.css";
 import "../cosmic/tag.css";
 import "./board.css";
 
+/** Ground round the picture, for shadows and for a board that turns. */
+const PAD = { x: 16, y: 14 };
 const PICTURES: { id: PictureId; label: string; icon: LucideIcon }[] = [
   { id: "rank", label: "Ranking", icon: ListOrdered },
   { id: "exams", label: "All exams", icon: Grid3x3 },
@@ -169,7 +172,7 @@ export default function Board({
     [id, asked, room, own],
   );
   useEffect(() => {
-    const made = createPlayer(frame.current!, plane.current!);
+    const made = createPlayer(frame.current!, plane.current!, PAD);
     player.current = made;
     return () => {
       made.stop();

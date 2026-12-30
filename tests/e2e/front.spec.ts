@@ -30,7 +30,7 @@ const rest = (page: Page, scene: number) =>
     const el = document.querySelectorAll<HTMLElement>(".scene")[i];
     const frame = el.firstElementChild as HTMLElement;
     window.scrollTo({
-      top: i ? el.offsetTop + frame.offsetHeight / 2 : 0,
+      top: i ? el.offsetTop + frame.offsetHeight * 0.9 : 0,
       behavior: "instant",
     });
   }, scene);

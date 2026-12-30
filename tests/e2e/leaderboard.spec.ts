@@ -19,7 +19,7 @@ async function open(page: Page, query = "") {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(NOW);
   await page.goto(`/dashboard?view=board${query}`);
-  await expect(page.locator(".board-ink")).toBeAttached();
+  await expect(page.locator(".board-plane > canvas")).toBeAttached();
   await expect(finding(page)).toHaveText(/\.$/);
   return errors;
 }
@@ -50,7 +50,9 @@ const press = async (page: Page, x: number, y: number) => {
 /** How many pixels of the lines' canvas are drawn on. */
 const inked = (page: Page) =>
   page.evaluate(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>(".board-ink")!;
+    const canvas = document.querySelector<HTMLCanvasElement>(
+      ".board-plane > canvas",
+    )!;
     const { width, height } = canvas;
     const { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
     let seen = 0;
@@ -205,7 +207,7 @@ test("where the chip can carry it the cells are solid", async ({ page }) => {
   await expect
     .poll(() => inked(page), { timeout: 20_000 })
     .toBeGreaterThan(500);
-  await expect(page.locator(".board-marks")).toHaveCount(1);
+  await expect(page.locator(".board-picture > canvas")).toHaveCount(1);
   await show(page, "Battles");
   await expect(finding(page)).toContainText("of its battles");
   expect(errors).toEqual([]);

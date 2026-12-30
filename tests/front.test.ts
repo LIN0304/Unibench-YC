@@ -2,10 +2,11 @@ import "./clock";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  EMBER,
   HOT,
   TALL,
+  TILES,
   along,
+  inkFor,
   models,
   percent,
   priceAt,
@@ -16,7 +17,9 @@ import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
 import { boards, frontData } from "../src/front/source";
 import { scoreObservations } from "../src/lib/modelScores";
-import { RECENT, models as every, tests } from "../src/space/data";
+import { inkOf } from "../src/lib/makers";
+import { inkRgb01 } from "../src/lib/inks";
+import { RECENT, models as every, rowOf, tests } from "../src/space/data";
 import board from "../src/story/boards.json";
 
 /** The blocks stand for the models somebody has run. */
@@ -55,6 +58,10 @@ describe("the front door's figures", () => {
     models.forEach((model, i) => {
       const record = records[i];
       expect(model.name).toBe(record.name);
+      // Whose it is says where it stands, and what colour it has everywhere.
+      expect(model.maker).toBe(record.maker);
+      expect(model.row).toBe(rowOf(record));
+      expect(inkFor(i)).toEqual(inkRgb01(inkOf(record.maker)));
       expect(model.price).toBe(record.price?.[0] ?? null);
       expect(model.recent).toBe(record.day >= RECENT.from);
       // A number nobody published stays missing; it is never a zero.
@@ -147,6 +154,18 @@ describe("the blocks", () => {
         );
         expect(shown.length).toBeGreaterThan(40);
         expect(new Set(shown).size).toBe(shown.length);
+        // The stout ones as well: no column stands in another.
+        const solid = models.flatMap((_, i) =>
+          size[i * 3] && size === scores.size
+            ? [[at[i * 3], at[i * 3 + 2], size[i * 3]]]
+            : [],
+        );
+        solid.forEach(([u, v, wide], k) => {
+          for (const [u2, v2, wide2] of solid.slice(k + 1))
+            expect(Math.hypot(u - u2, v - v2)).toBeGreaterThan(
+              (wide + wide2) * 0.43,
+            );
+        });
       }
     });
 
@@ -175,23 +194,32 @@ describe("the blocks", () => {
     });
 
     it(`close up into the company mark, on ${name}`, () => {
-      expect(mark.tiles).toHaveLength(7);
-      expect(mark.tiles!.map((tile) => tile.ink)).toEqual([
-        ...Array(6).fill(EMBER),
-        HOT,
-      ]);
-      // Every block lies inside the tile it helps to build, in its ink.
+      const { x, y } = mark.part;
+      const count = TILES.map(() => 0);
       models.forEach((_, i) => {
         if (!mark.size[i * 3]) return;
-        const at = [...mark.at.subarray(i * 3, i * 3 + 3)];
-        const home = mark.tiles!.filter((tile) =>
-          [0, 1].every((d) => Math.abs(tile.at[d] - at[d]) < tile.side / 2),
+        const [u, v] = mark.at.subarray(i * 3, i * 3 + 2);
+        // Every plate lies inside one of the seven tiles.
+        const home = TILES.flatMap(([col, row], k) =>
+          Math.abs(u - (x[0] + col * 5 + 2)) < 2 &&
+          Math.abs(v - (y[1] - row * 5 - 2)) < 2
+            ? [k]
+            : [],
         );
         expect(home).toHaveLength(1);
-        [...mark.ink.subarray(i * 3, i * 3 + 3)].forEach((part, d) =>
-          expect(part).toBeCloseTo(home[0].ink[d], 5),
-        );
+        count[home[0]] += 1;
+        // Six are orange metal, and the one at the top right is light.
+        const [r, g, b] = mark.ink.subarray(i * 3, i * 3 + 3);
+        if (home[0] === TILES.length - 1) {
+          for (const [d, part] of [r, g, b].entries())
+            expect(Math.abs(part - HOT[d])).toBeLessThan(0.13);
+        } else {
+          expect(r).toBeGreaterThan(g * 1.2);
+          expect(g).toBeGreaterThan(b * 1.2);
+        }
       });
+      expect(new Set(count).size).toBe(1);
+      expect(count[0]).toBeGreaterThan(20);
     });
 
     it(`step up to the newer one, the only one lit, on ${name}`, () => {
@@ -201,7 +229,9 @@ describe("the blocks", () => {
       expect(source.look.zoom).toBeGreaterThan(price.look.zoom * 2);
       const lit = models.flatMap((_, i) =>
         source.size[i * 3] &&
-        EMBER.every((part, d) => Math.abs(source.ink[i * 3 + d] - part) < 1e-5)
+        inkFor(i).every(
+          (part, d) => Math.abs(source.ink[i * 3 + d] - part) < 1e-5,
+        )
           ? [i]
           : [],
       );

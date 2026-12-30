@@ -23,3 +23,9 @@
   margin: 0;
   padding: 0;
 }
+/* The switch needs the room of the way back: the menu has it too. */
+@media (max-width: 760px) {
+  .app-shell.design-v2[data-depth="simple"] .topbar .brand-subtitle {
+    display: none;
+  }
+}

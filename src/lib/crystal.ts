@@ -202,17 +202,18 @@ export function setting(
 /**
  * The frame that closes on a chosen cell: six corners, and a stroke out from
  * the middle of each side along the lattice. `shut` goes from 0 to 1 while it
- * turns in; `hot` is the corner that has the light, -1 for none.
+ * turns in; `hot` is the corner that has the light, -1 for none, and `up` a
+ * frame for cells that stand on a corner.
  */
 export function lockFrame(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   far: number,
-  { shut = 1, hot = -1, tilt = 1 } = {},
+  { shut = 1, hot = -1, tilt = 1, up = false } = {},
 ) {
   const reach = far * (2.4 - 1.4 * shut);
-  const turn = ((1 - shut) * Math.PI) / 2;
+  const turn = ((1 - shut) * Math.PI) / 2 + (up ? Math.PI / 6 : 0);
   const at = (k: number, out = reach) =>
     [
       x + Math.cos((k * Math.PI) / 3 + turn) * out,

@@ -1,12 +1,13 @@
 /*
  * A number written with the very things it counts: 1,664 results stand as
- * the digits 1,664, one plate of pixel alloy each (cosmic/pixelAlloy.ts). The
+ * the digits 1,664, one solid plate of pixel alloy each, coloured as in
+ * cosmic/pixelAlloy.ts. On their way they turn into the site's hexagon. The
  * digits are round strokes filled from a square grid of places, so any count
  * finds its room. Too few to write with stand in a row under their number,
  * which is then laid from plates of its own. Pure functions, like the other
  * figures.
  */
-import { ROWS, grain, plate, plates } from "../cosmic/pixelAlloy";
+import { alloyAt, plates } from "../cosmic/pixelAlloy";
 import { blank, put, rest, textWidth } from "./figures";
 import { clamp } from "./flight";
 import type { Area, Call, Draw, Group } from "./figures";
@@ -256,7 +257,7 @@ export const numeral =
     );
     const left = area.x + (area.phone ? (area.w - w) / 2 : 0);
     const top = area.y + above + (area.h - above - below - h) * 0.4;
-    figure.alloy = { x: left, y: top, w, h, marks: true };
+    figure.square = true;
     // The mark with a name stands on top, where its line reaches it.
     const group = call && groups.find((g) => g.members.includes(call.index));
     if (call && group) {
@@ -266,15 +267,13 @@ export const numeral =
       const [a, b] = [members.indexOf(call.index), from + own.indexOf(best)];
       [members[a], members[b]] = [members[b], members[a]];
     }
-    members.forEach((index, i) =>
-      put(
-        figure,
-        index,
-        left + seats[i].x,
-        top + seats[i].y,
-        pitch * 0.88,
-      ),
-    );
+    const inks = new Map<number, string>();
+    members.forEach((index, i) => {
+      const { x, y } = seats[i];
+      put(figure, index, left + x, top + y, pitch * PLATE);
+      inks.set(index, alloyAt(x / w, y / h, i));
+    });
+    figure.inks = inks;
     if (without?.members.length)
       strip(figure, without, area, top + h + (text.includes(",") ? 44 : 30));
     if (call) lead(figure, call, area, top - 30);
@@ -299,7 +298,7 @@ export const numeral =
           [
             left + ((i % across) + 0.5) * step,
             y + (Math.floor(i / across) + 0.5) * step,
-            step * 0.62,
+            step * 0.86,
             1,
           ],
           index * 4,
@@ -317,6 +316,8 @@ export const numeral =
     }
   };
 
+/** A plate's share of its place. */
+const PLATE = 0.92;
 /** This many marks a digit write a number that can be read. */
 const ENOUGH = 60;
 
@@ -337,45 +338,39 @@ function few(
     Math.min(320, area.h - foot - 40) / set.h,
   );
   // A large plate is cut again, so it stays a pixel.
-  const cut = Math.max(1, Math.round(unit / 9));
+  const cut = Math.max(1, Math.round(unit / 13));
   const side = unit / cut;
   const [w, h] = [set.w * unit, set.h * unit];
   const [x, y] = [area.x, area.y + (area.h - h - 40 - foot) * 0.4];
-  figure.alloy = { x, y, w, h, marks: false };
-  figure.seconds = 0.8;
-  figure.under = ({ ink, t, fade, glint, hair }) =>
-    set.at.forEach(([c, r], i) => {
-      for (let k = 0; k < cut * cut; k += 1) {
-        const [px, py] = [
-          c * cut + (k % cut) + 0.5,
-          r * cut + Math.floor(k / cut) + 0.5,
-        ];
-        const [u, v] = [px / cut / set.w, py / cut / ROWS];
-        const seed = i * cut * cut + k;
-        const own = clamp((t * 1.6 - u * 0.35 - grain(seed) * 0.25) / 0.6);
-        if (own <= 0) continue;
-        fade(0.35 + 0.65 * own);
-        const size = side * 0.88 * (0.3 + 0.7 * own);
-        plate(ink, x + px * side, y + py * side, size, hair, u, v, seed, glint);
-      }
-    });
+  figure.extra = set.at.flatMap(([c, r], i) =>
+    Array.from({ length: cut * cut }, (_, k) => {
+      const [px, py] = [
+        (c * cut + (k % cut) + 0.5) * side,
+        (r * cut + Math.floor(k / cut) + 0.5) * side,
+      ];
+      return {
+        ...{ x: x + px, y: y + py, side: side * PLATE, square: true },
+        ink: alloyAt(px / w, py / h, i * cut * cut + k),
+      };
+    }),
+  );
   const line = y + h + 40 + step / 2;
   members.forEach((index, i) =>
-    put(figure, index, area.x + (i + 0.5) * step, line, step * 0.62),
+    put(figure, index, area.x + (i + 0.5) * step, line, step * 0.9),
   );
   if (call) {
     const at = area.x + (members.indexOf(call.index) + 0.5) * step;
-    const end = at > area.x + area.w / 2;
-    figure.lines.push([at, line + step * 0.31 + 5, at, line + step / 2 + 20]);
+    const wide = textWidth(`${call.text} ${call.value ?? ""}`) + 35;
+    figure.lines.push([at, line + step * 0.5 + 5, at, line + step / 2 + 20]);
     figure.labels.push({
-      x: at,
+      x: Math.max(area.x, Math.min(at - 8, area.x + area.w - wide)),
       y: line + step / 2 + 32,
       text: call.text,
       value: call.value,
+      maker: call.maker,
       go: call.go,
       members: [call.index],
-      align: end ? "end" : "start",
-      max: end ? at - area.x : area.x + area.w - at,
+      max: area.w,
     });
     figure.mark = call.index;
   }
@@ -385,13 +380,13 @@ function few(
 /** A name, and a line from it down to its mark. */
 function lead(
   figure: ReturnType<typeof blank>,
-  { index, text, value, go }: Call,
+  { index, text, value, maker, go }: Call,
   area: Area,
   y: number,
 ) {
   const [x, foot, side] = figure.spots.subarray(index * 4);
-  const wide = textWidth(`${text} ${value ?? ""}`) + 12;
-  const label = { y, text, value, go, members: [index] };
+  const wide = textWidth(`${text} ${value ?? ""}`) + (maker ? 35 : 12);
+  const label = { y, text, value, maker, go, members: [index] };
   const room = [area.x + area.w - x, x - area.x];
   if (Math.max(...room) < wide) {
     // Too long for either side of its line: it lies across the top of it.

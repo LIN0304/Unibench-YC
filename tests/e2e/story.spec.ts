@@ -621,9 +621,11 @@ test("a finger reads a mark first and opens it with a second tap", async ({
   });
   const page = await context.newPage();
   await open(page, "/dashboard?view=reviews");
-  const name = current(page).locator(".story-labels button").first();
+  // A group's cells stand at the end of the line with its name.
+  const name = current(page).getByText(/^Verified \(\d+\)$/);
   const box = (await name.boundingBox())!;
-  const spot = [box.x - 20, box.y + box.height / 2] as const;
+  const plot = (await page.locator(".story-plot").first().boundingBox())!;
+  const spot = [plot.x + plot.width - 30, box.y + box.height / 2] as const;
   await page.touchscreen.tap(...spot);
   await expect(page.locator(".story-tip")).toBeVisible();
   await expect(shell(page)).toHaveAttribute("data-depth", "simple");
@@ -631,6 +633,36 @@ test("a finger reads a mark first and opens it with a second tap", async ({
   await expect(shell(page)).toHaveAttribute("data-depth", "full");
   await context.close();
 });
+
+// Its plates are whole pixels of the screen, so a sharper screen rounds them.
+for (const [width, deviceScaleFactor] of [
+  [390, 3],
+  [440, 3],
+  [360, 2.625],
+])
+  test(`a large number stays on a screen of ${width}px at ${deviceScaleFactor}`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      deviceScaleFactor,
+      isMobile: true,
+      viewport: { width, height: 830 },
+      reducedMotion: "reduce",
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await context.newPage();
+    await open(page, "/dashboard?view=dashboard");
+    await page.locator(".story-chapter").click();
+    await page.locator(".story-chapters ol button").nth(1).click();
+    const score = page.locator('.story-labels [data-tone="score"] canvas');
+    await expect(score).toBeVisible();
+    const box = (await score.boundingBox())!;
+    expect(box.width).toBeGreaterThan(80);
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 14);
+    await context.close();
+  });
 
 test("the newest models say so when the list does not answer", async ({
   page,

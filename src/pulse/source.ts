@@ -4,6 +4,7 @@
  * page loads those few kilobytes. tests/pulse-film.test.ts fails when
  * data.json no longer says what this file says.
  */
+import { makerOf as reportMaker } from "../lib/makers";
 import {
   frontierModelById,
   openObservations,
@@ -16,23 +17,8 @@ import { models, readAt, tests } from "../space/data";
 /*
  * The second half: the companies' own reports, every result in them once.
  */
-const BY: [RegExp, string][] = [
-  [/^mistral/, "Mistral AI"],
-  [/^claude/, "Anthropic"],
-  [/^openai/, "OpenAI"],
-  [/^gemini/, "Google"],
-  [/^kimi/, "Moonshot AI"],
-  [/^qwen/, "Alibaba"],
-  [/^glm/, "Z.ai"],
-  [/^minimax/, "MiniMax"],
-  [/^nvidia/, "NVIDIA"],
-  [/^inkling/, "Thinking Machines Lab"],
-  [/^grok/, "SpaceXSI"],
-  [/^deepseek/, "DeepSeek"],
-  [/^muse/, "Meta"],
-];
 const makerOf = (id: string) => {
-  const maker = BY.find(([like]) => like.test(id))?.[1];
+  const maker = reportMaker(id);
   if (!maker) throw new Error(`whose report is ${id}?`);
   return maker;
 };

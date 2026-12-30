@@ -64,10 +64,10 @@ const WAVES = 3;
 /**
  * Numbers per copy in each batch. `filled`: 1 a solid, 0 nothing but an
  * outline, -1 a ring: open on top, and its sides let the dark through.
- * `metal`: 1 gives no light and still shows its own ink on every face, -1 is
- * lit without a rim.
+ * `lamp`: how much light it lays on the floor, 0 to 1, where its ink alone
+ * would not be bright enough to give any.
  */
-export const BLOCK = 14; // x y z, w h d, r g b, filled, metal, turn, form, lay
+export const BLOCK = 14; // x y z, w h d, r g b, filled, lamp, turn, form, lay
 export const [TILE_FORM, COLUMN_FORM, DOT_FORM] = [0, 1, 2];
 /** `facing`: 0 lies on the floor, 1 stands across the x axis, 2 across z. */
 export const CELL = 10; // x y z, half width, r g b, fill, rim, facing
@@ -94,7 +94,7 @@ float haze(float w) {
 }
 float lightAt(vec2 xz) {
   // Many lights together are brighter than one, but never blinding.
-  return 1. - exp(-textureLod(uLight, (xz - uLit.xy) / (uLit.zw - uLit.xy), 0.).r * 1.15);
+  return 1. - exp(-textureLod(uLight, (xz - uLit.xy) / (uLit.zw - uLit.xy), 0.).a * 1.15);
 }
 ${LIGHT_GLSL}
 // The light that prints as this very ink; an ink above one is brighter still.
@@ -106,6 +106,11 @@ vec3 asInk(vec3 ink) {
 }
 const vec3 EMBER = vec3(1., .185, .014);
 const vec3 HOT = vec3(1., .3, .055);
+// The colour of that light: of the marks that give it.
+vec3 tintAt(vec2 xz) {
+  vec4 all = textureLod(uLight, (xz - uLit.xy) / (uLit.zw - uLit.xy), 0.);
+  return mix(EMBER, all.rgb / max(all.a, 1e-4), smoothstep(0., .02, all.a));
+}
 // What the glass mirrors: a dark room with one long warm window, low on a side.
 vec3 room(vec3 d) {
   float low = exp(-pow(max(d.y - .02, 0.) * 5.5, 1.3));
@@ -120,7 +125,7 @@ layout(location=1) in vec2 ball; // the same place on a dot: out, up
 layout(location=2) in vec3 iAt;
 layout(location=3) in vec3 iSize;
 layout(location=4) in vec3 iInk;
-layout(location=5) in vec3 iLook; // filled, metal, turn
+layout(location=5) in vec3 iLook; // filled, lamp, turn
 layout(location=6) in vec2 iForm; // form, lay (1: the column lies along x)
 uniform mat4 uView;
 uniform vec3 uEye;
@@ -287,9 +292,10 @@ void main() {
   float beat = pow(.5 + .5 * sin(uSize.z * .5 + luck * 40.), 14.);
   float fresnel = .04 + .96 * pow(1. - clamp(dot(n, to), 0., 1.), 5.);
   vec3 light = room(reflect(-to, n)) * fresnel * .3;
-  light += EMBER * max(dot(n.xz, fall), 0.) * 1.6;
-  light += EMBER * (C * .01 * (.4 + 1.2 * luck) + (held * .035 + crest * .05) * (.5 + luck) + beat * .012 * (.2 + C));
-  light += mix(EMBER, HOT, clamp(L - .5, 0., 1.)) * seam * (L * L * .85 + L * .06 + .005 + held * .4 + crest * .8);
+  vec3 tint = tintAt(g);
+  light += tint * max(dot(n.xz, fall), 0.) * 1.6;
+  light += tint * C * .01 * (.4 + 1.2 * luck) + EMBER * ((held * .035 + crest * .05) * (.5 + luck) + beat * .012 * (.2 + C));
+  light += mix(tint, tint * .84 + HOT * .16, clamp(L - .5, 0., 1.)) * seam * (L * L * .85 + L * .06 + .005 + held * .4 + crest * .8);
   float gloss = clamp(.18 + fresnel * 2.4, 0., .95) * (.75 + .5 * luck) * uFloor.w;
   vec3 seen = textureLod(uGlass, gl_FragCoord.xy / uSize.xy + n.xz * .012, 0.).rgb;
   light += seen / (1.02 - min(max(seen.r, max(seen.g, seen.b)), .9)) * gloss * .5 * (1. - seam);
@@ -307,22 +313,26 @@ layout(location=5) in vec3 iLook;
 uniform float uSpread;
 out vec2 vCorner;
 flat out float vPower;
+flat out vec3 vTint;
 void main() {
   vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
   vCorner = q;
   vec3 light = linear(iInk);
   float lifted = max(iAt.y - iSize.y * .5 - uFloor.x, 0.) / uSpread;
-  vPower = smoothstep(.62, .95, max(light.r, max(light.g, light.b))) * abs(iLook.x) * exp(-lifted * 2.)
+  float most = max(light.r, max(light.g, light.b));
+  vTint = light / max(most, 1e-4);
+  vPower = max(smoothstep(.62, .95, most), iLook.y) * abs(iLook.x) * exp(-lifted * 2.)
     * smoothstep(0., .02, iSize.y / uSpread);
   gl_Position = vec4((iAt.xz + q * uSpread - uLit.xy) / (uLit.zw - uLit.xy) * 2. - 1., 0., 1.);
 }`;
 const SPOT_FRAG = `${HEAD}
 in vec2 vCorner;
 flat in float vPower;
+flat in vec3 vTint;
 out vec4 ink;
 void main() {
   float far = dot(vCorner, vCorner) * 6.5;
-  ink = vec4(vPower * (exp(-far) * .5 + exp(-far * 5.2) * .35) * step(far, 6.5));
+  ink = vec4(vTint, 1.) * vPower * (exp(-far) * .5 + exp(-far * 5.2) * .35) * step(far, 6.5);
 }`;
 
 const CELL_VERT = `${HEAD}

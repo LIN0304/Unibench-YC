@@ -27,7 +27,7 @@ import {
 import type { ScoreObservation } from "../lib/modelScores";
 import { cohortPeers, heldBack, openCard } from "../lib/modelCardData";
 import { valueWithUnit } from "../lib/frontierLab";
-import { MISSING } from "../lib/inks";
+import { inkOf, makerOf } from "../lib/makers";
 import { useReducedMotion } from "../lib/motion";
 import { niceTicks } from "../lib/cohort";
 import { marksIn, modelsIn, recordsOf, skillsIn } from "../lib/capability";
@@ -55,8 +55,8 @@ import type { Group } from "./figures";
 import { numeral } from "./numerals";
 import { run, slopes } from "./scenes";
 import {
+  COMPANIES,
   domainLabel,
-  glow,
   groupBy,
   num,
   reportGo,
@@ -124,6 +124,7 @@ function standings(
       shown.map((r) => ({
         index: index(r.observation.id)!,
         label: r.model?.name ?? r.observation.modelId,
+        maker: r.model?.provider,
         at: r.value,
         value: withUnit(r.observation),
         go: reportGo(r.observation),
@@ -154,6 +155,7 @@ const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
 const byReport: Group[] = groupBy(scoreObservations, (o) => o.sourceId).map(
   ({ key, members }) => ({
     label: scoreSourceById.get(key)?.name ?? key,
+    maker: makerOf(key),
     members: members.filter((i) => scoreObservations[i].value !== null),
   }),
 );
@@ -174,6 +176,7 @@ const example = (() => {
     o && {
       index: position.get(o.id)!,
       text: `${row.model}, ${board.test}`,
+      maker: frontierModelById.get(row.modelId)?.provider,
       value: row.value,
       go: reportGo(o),
     }
@@ -194,6 +197,7 @@ export function useOverview(): Story {
     return {
       cells: resultCells,
       unit: "result",
+      keys: COMPANIES,
       steps: [
         {
           title: "AI test scores, with their sources.",
@@ -217,12 +221,13 @@ export function useOverview(): Story {
               {
                 title: "How a score is made.",
                 unit: "One cell is one point in a hundred",
-                line: "A hundred cells go in. Those that come out orange add up to the published score.",
+                line: "A hundred cells go in. Those that come out full add up to the published score.",
                 draw: run({
                   index: position.get(model.observation.id)!,
                   score: model.value,
                   value: valueWithUnit(model.observation.displayValue, "%"),
                   model: model.model?.name ?? model.observation.modelId,
+                  maker: model.model?.provider,
                   test: exam.test,
                 }),
                 control: (
@@ -259,6 +264,7 @@ export function useOverview(): Story {
           draw: rows(
             sourceSummaries.map((s) => ({
               label: s.source.name,
+              maker: makerOf(s.source.id),
               value: num(s.numeric),
               members: scoreObservations.flatMap((o, i) =>
                 o.sourceId === s.source.id ? [i] : [],
@@ -400,6 +406,7 @@ function skillOverTime(preset: Preset, wanted: string) {
       marks.map((m) => ({
         index: position.get(m.observation.id)!,
         label: m.name,
+        maker: frontierModelById.get(m.observation.modelId)?.provider,
         value: unit ? valueWithUnit(m.text, unit) : m.text,
         day: m.day,
         at: m.value,
@@ -438,6 +445,7 @@ export function useModels(): Story {
       (o) => frontierModels.find((m) => m.id === o.modelId)?.provider,
     ).map(({ key: label, members }) => ({
       label,
+      maker: label,
       members,
       value: filled(members),
     }));
@@ -446,6 +454,7 @@ export function useModels(): Story {
     return {
       cells: resultCells,
       unit: "result",
+      keys: COMPANIES,
       steps: [
         {
           title: `What ${preset === "recent" ? "new" : "these"} models can do.`,
@@ -509,6 +518,7 @@ export function useModels(): Story {
           draw: rows(
             modelDepth.slice(0, 14).map(({ model, numeric }) => ({
               label: model.name,
+              maker: model.provider,
               value: num(numeric),
               members: rowsOf(model.id),
               go: { to: "model", id: model.id },
@@ -584,7 +594,7 @@ export function useFrontier(): Story {
     const cells: Cell[] = releases.map((release, i) => ({
       name: release.name,
       note: `${release.provider}. ${release.releasedAt ? dayDate(release.releasedAt) : "No day given"}. ${words(results[i].length, "result")}`,
-      color: glow(release.provider),
+      color: inkOf(release.provider),
       hollow: !results[i].length,
       go: go(release),
     }));
@@ -594,6 +604,7 @@ export function useFrontier(): Story {
     const proven = releases
       .map((release, i) => ({
         label: release.name,
+        maker: release.provider,
         members: members[i],
         go: go(release),
       }))
@@ -603,14 +614,16 @@ export function useFrontier(): Story {
     return {
       cells,
       unit: "release",
+      keys: COMPANIES,
       steps: [
         {
           title: "The latest releases.",
-          line: `${words(releases.length, "release")} we checked at the source. A solid dot came with published results.`,
+          line: `${words(releases.length, "release")} we checked at the source. A full cell came with published results.`,
           draw: lanes(
             groupBy(releases, (r) => (r.releasedAt ? r.provider : null)).map(
               ({ key, members: own }) => ({
                 label: key,
+                maker: key,
                 items: own.map((index) => ({
                   index,
                   label: releases[index].name,
@@ -625,6 +638,7 @@ export function useFrontier(): Story {
         {
           title: "Launched with proof.",
           line: `${words(proven.length, "release")} have numbers you can check. One cell is one result.`,
+          unit: "One cell is one result",
           draw: skyline(proven, { cap: 20 }),
         },
         {
@@ -636,6 +650,7 @@ export function useFrontier(): Story {
               items: bare.map((release) => ({
                 index: releases.indexOf(release),
                 label: release.name,
+                maker: release.provider,
                 value: release.provider,
                 go: go(release),
               })),
@@ -738,13 +753,21 @@ export function useModelCard(id: string): Story {
     const waiting = "No published results yet";
     const cells: Story["cells"] = own.length
       ? [...own, ...peers.map((r) => r.observation)].map((o) => resultCell(o))
-      : [{ name, note: waiting, color: MISSING, hollow: true }];
+      : [
+          {
+            name,
+            note: waiting,
+            color: inkOf(open.card.identity.provider),
+            hollow: true,
+          },
+        ];
     const index = new Map(own.map((o, i) => [o.id, i]));
     peers.forEach((r, i) => index.set(r.observation.id, own.length + i));
     const numeric = own.filter((o) => o.value !== null).length;
     const byTheirReport: Group[] = groupBy(own, (o) => o.sourceId).map(
       ({ key, members }) => ({
         label: scoreSourceById.get(key)?.name ?? key,
+        maker: makerOf(key),
         members,
         go: { to: "report", id: key },
       }),
@@ -755,14 +778,14 @@ export function useModelCard(id: string): Story {
         line: own.length
           ? `${words(numeric, "result")} from ${words(reports.size, "report")}.${cost}`
           : "Out now. We add its first results as soon as a report has them.",
-        draw: own.length ? clouds(byTheirReport) : alone(waiting),
+        draw: own.length ? rows(byTheirReport) : alone(waiting),
       },
     ];
     if (own.length)
       steps.push({
         title: "Where it was tested.",
         line: "Results by skill. An empty cell is a gap in the report.",
-        draw: rows(
+        draw: clouds(
           groupBy(own, resultDomain).map(({ key, members }) => ({
             label: domainLabel(key),
             members,
@@ -886,6 +909,7 @@ export function useCompare(chosen: readonly string[]): Story {
         pairs.map((ends, i) => ({
           label:
             frontierModelById.get(ends[0].modelId)?.name ?? ends[0].modelId,
+          maker: frontierModelById.get(ends[0].modelId)?.provider,
           go: reportGo(ends[1]),
           ends: ends.map((o, s) => ({
             index: starts[s] + two[s].results.indexOf(o),
@@ -928,6 +952,7 @@ export function useCompare(chosen: readonly string[]): Story {
     return {
       cells,
       unit: "result",
+      keys: COMPANIES,
       steps: [
         {
           title: "Two tests, side by side.",
@@ -945,6 +970,7 @@ export function useCompare(chosen: readonly string[]): Story {
             groups.map((g) => ({ label: g.label })),
             shared.map(({ key }) => ({
               label: scoreSourceById.get(key)?.name ?? key,
+              maker: makerOf(key),
               go: { to: "report", id: key } as StoryGo,
               cells: groups.map((g) =>
                 g.members.filter((_, k) => g.results[k].sourceId === key),

@@ -96,6 +96,8 @@ for (const view of VIEWS)
             els.map((el) => getComputedStyle(el).fontFamily.split(",")[0]),
           ),
         ]);
+    // A page that loads by itself may still be on its way.
+    await expect(page.locator("h1").first()).toBeAttached();
     // Two voices: the serif says what is large, the sans the rest.
     expect(await faces("body, .button")).toEqual(['"Inter Variable"']);
     expect(await faces("h1")).toEqual(['"Newsreader Display"']);

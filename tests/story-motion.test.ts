@@ -2,18 +2,22 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  useExplore,
   useObservatory,
   useOntology,
+  useReleases,
   useReviews,
   useSources,
 } from "../src/story/catalog";
-import type { Area, Figure, View } from "../src/story/figures";
-import { glide } from "../src/story/flight";
-import type { Spot, Spots } from "../src/story/flight";
-import { useMonitor } from "../src/story/operations";
+import type { Area, Extra } from "../src/story/figures";
+import { orderOf } from "../src/story/cells";
+import { sceneOf } from "../src/story/sheets";
+import { useLive, useMonitor } from "../src/story/operations";
 import { useFrontier, useModels, useOverview } from "../src/story/results";
-import { PART, run } from "../src/story/scenes";
-import type { Story } from "../src/story/types";
+import { run } from "../src/story/scenes";
+import type { Cell, Story } from "../src/story/types";
+import { MARKS, STRIDE, between, poseOf } from "../src/pulse/sheet";
+import type { Moment } from "../src/pulse/sheet";
 
 const desktop: Area = {
   x: 54,
@@ -38,50 +42,6 @@ const phone: Area = {
 const exam = (score: number, area = desktop) =>
   run({ index: 3, score, value: `${score}%`, model: "A", test: "B" })(area, 8);
 
-/** One filled cell: how high it is, and how much of that is filled. */
-interface Filled {
-  fill: string;
-  side: number;
-  share: number;
-  alpha: number;
-}
-
-/** Draws a figure on a stage that only remembers which cells were set there. */
-function painted(figure: Figure, t: number, color = "#abcdef") {
-  const cells: Filled[] = [];
-  const outlines: string[] = [];
-  const places: number[][] = [];
-  const view: View = {
-    ink: new Proxy(
-      {},
-      { get: () => () => undefined, set: () => true },
-    ) as unknown as CanvasRenderingContext2D,
-    t,
-    color: () => color,
-    fade: () => undefined,
-    glint: -1,
-    hair: 1,
-    cell: (x, y, side, fill, { alpha = 1, hollow } = {}) => {
-      if (hollow) {
-        outlines.push(fill);
-        places.push([x, y, side]);
-        return;
-      }
-      // A cell inside an outline is a part: as much of it as its ground.
-      const round = places.at(-1);
-      const part = round?.[0] === x && round[1] === y;
-      cells.push({
-        fill,
-        side: part ? round[2] : side,
-        share: part ? (side / (round[2] * PART)) ** 2 : 1,
-        alpha,
-      });
-    },
-  };
-  figure.under?.(view);
-  return { cells, outlines };
-}
-
 function tell(hook: () => Story): Story {
   let story: Story | undefined;
   const Page = () => {
@@ -92,110 +52,162 @@ function tell(hook: () => Story): Story {
   return story!;
 }
 
-describe("how marks travel", () => {
-  const n = 90;
-  const a: Spots = new Float32Array(n * 4);
-  const b: Spots = new Float32Array(n * 4);
-  for (let i = 0; i < n; i += 1) {
-    a.set([40 + i * 11, 60 + (i % 9) * 70, 4 + (i % 5), 1], i * 4);
-    b.set([1180 - i * 9, 700 - (i % 7) * 60, 9, i % 6 ? 1 : 0], i * 4);
-  }
-  // Two that have no way to go.
-  b.set(a.subarray(0, 8), 0);
-  const at = (i: number, p: number, from: Spots | null = a) => {
-    const q: Spot = { x: 0, y: 0, side: 0, alpha: 0, done: 0 };
-    glide(q, i, n, p, from, b);
-    return q;
+/** What the painters are told of a step's picture. */
+const sceneFor = (
+  { cells, steps }: Pick<Story, "cells" | "steps">,
+  step: number,
+  area = phone,
+  lit: ReadonlySet<number> | null = null,
+) => {
+  const figure = steps[step].draw(area, cells.length, orderOf(cells));
+  return {
+    figure,
+    scene: sceneOf(figure, cells, { h: area.H, lit, first: false }),
   };
+};
+const moment = (t: number): Moment => ({
+  ...{ t, clockA: 1, clockB: 1, turnA: 0.01, turnB: 0.01, phase: 0 },
+  ...{ lean: 0, dive: false },
+});
 
-  it("starts and ends exactly in place", () => {
+describe("how cells travel from step to step", () => {
+  const story = tell(useOverview);
+  const n = story.cells.length;
+  const [a, b] = [2, 3].map((step) => sceneFor(story, step));
+  const ends = between(a.scene.sheet, b.scene.sheet);
+  const at = (i: number, t: number) => poseOf(i, ...ends, moment(t));
+
+  it("starts and ends exactly where the two pictures have them", () => {
     for (let i = 0; i < n; i += 1)
-      for (const [p, there] of [
+      for (const [t, { figure }] of [
         [0, a],
         [1, b],
       ] as const) {
-        const [x, y, side, alpha] = there.subarray(i * 4, i * 4 + 4);
-        expect(at(i, p)).toEqual({ x, y, side, alpha, done: p });
+        const [x, y, side, alpha] = figure.spots.subarray(i * 4, i * 4 + 4);
+        const pose = at(i, t);
+        expect(pose.x).toBeCloseTo(x, 2);
+        expect(pose.y).toBeCloseTo(y, 2);
+        expect(pose.r).toBeCloseTo(side / 2, 3);
+        expect(pose.alpha).toBe(alpha);
       }
   });
 
-  it("goes straight there, without turning back or jumping", () => {
-    for (let i = 2; i < n; i += 1) {
+  it("goes there in one easy bend, without jumping or turning back", () => {
+    for (let i = 0; i < n; i += 7) {
       const [from, to] = [at(i, 0), at(i, 1)];
       const far = Math.hypot(to.x - from.x, to.y - from.y);
       let last = from;
-      for (let p = 0.01; p <= 1.001; p += 0.01) {
-        const s = at(i, p);
-        // On the line between the two places.
-        const off =
-          (s.x - from.x) * (to.y - from.y) - (s.y - from.y) * (to.x - from.x);
-        expect(Math.abs(off) / far, `${i} at ${p}`).toBeLessThan(0.01);
-        expect(s.done).toBeGreaterThanOrEqual(last.done);
-        expect(Math.hypot(s.x - last.x, s.y - last.y)).toBeLessThan(far * 0.06);
-        expect(s.alpha).toBeGreaterThanOrEqual(0);
-        expect(s.alpha).toBeLessThanOrEqual(1);
-        last = s;
+      for (let t = 0.01; t <= 1.001; t += 0.01) {
+        const here = at(i, Math.min(1, t));
+        // Never far off the line between the two places, and always onwards.
+        const off = Math.hypot(here.x - from.x, here.y - from.y);
+        const left = Math.hypot(to.x - here.x, to.y - here.y);
+        expect(off + left, `${i} at ${t}`).toBeLessThanOrEqual(far * 1.2 + 0.1);
+        expect(left).toBeLessThanOrEqual(
+          Math.hypot(to.x - last.x, to.y - last.y) + 0.1,
+        );
+        expect(Math.hypot(here.x - last.x, here.y - last.y)).toBeLessThan(
+          far * 0.08 + 0.1,
+        );
+        last = here;
       }
     }
   });
 
-  it("leaves a mark alone that has nowhere to go", () => {
-    for (let p = 0; p <= 1; p += 0.1) {
-      const { done, ...s } = at(0, p);
-      const { done: _, ...rest } = at(0, 0);
-      expect(done).toBeLessThanOrEqual(1);
-      expect(s).toEqual(rest);
-    }
+  it("keeps a result's colour on the way", () => {
+    const ink = (data: Float32Array, i: number) => [
+      ...new Uint8Array(data.buffer, (i * STRIDE + 12) * 4, 3),
+    ];
+    for (let i = 0; i < n; i += 1)
+      expect(ink(a.scene.sheet.data, i)).toEqual(ink(b.scene.sheet.data, i));
   });
+});
 
-  it("grows a new mark in its own place", () => {
-    for (const p of [0, 0.4, 0.8, 1]) {
-      const s = at(7, p, null);
-      expect([s.x, s.y]).toEqual([b[28], b[29]]);
-      expect(s.side).toBeCloseTo(b[30] * s.done, 5);
+describe("the cells a picture adds to the records", () => {
+  const pages = {
+    ...{ dashboard: useOverview, models: useModels, explore: useExplore },
+    ...{ live: useLive, releases: useReleases },
+  };
+  it.each(Object.entries(pages))(
+    "of %s never take the place of a record on stage",
+    (_, hook) => {
+      const story = tell(hook);
+      const n = story.cells.length;
+      story.steps.forEach((step, k) => {
+        for (const area of [desktop, phone]) {
+          const { figure, scene } = sceneFor(story, k, area);
+          const own = (figure.next ?? figure.extra ?? []) as Extra[];
+          let added = 0;
+          for (let i = 0; i < MARKS; i += 1) {
+            const on = i < n && figure.spots[i * 4 + 3] > 0;
+            if (on && figure.spots[i * 4 + 2] > 0)
+              expect(scene.whose(i), step.title).toBe(i);
+            else if ((scene.then ?? scene).sheet.has(i)) added += 1;
+          }
+          // The painters have room for all of them.
+          expect(added, `${step.title} at ${area.W}px`).toBe(own.length);
+          // One that belongs to a record can be pointed at in its place.
+          const of = own.filter((cell) => cell.of !== undefined).length;
+          let told = 0;
+          for (let i = 0; i < MARKS; i += 1)
+            if (scene.whose(i) !== undefined && scene.whose(i) !== i) told += 1;
+          expect(told, step.title).toBeLessThanOrEqual(of);
+          expect(told, step.title).toBeGreaterThanOrEqual(of - 100);
+        }
+      });
+    },
+  );
+
+  it("step back with the others when a name is pointed at", () => {
+    const story = tell(useModels);
+    const step = story.steps.findIndex(({ title }) => title.startsWith("One"));
+    const { figure } = sceneFor(story, step);
+    const [only] = figure.labels.find((label) => label.rank)!.members!;
+    const { scene } = sceneFor(story, step, phone, new Set([only]));
+    for (let i = 0; i < MARKS; i += 1) {
+      if (!scene.sheet.has(i)) continue;
+      const alpha = scene.sheet.data[i * STRIDE + 7];
+      if (scene.whose(i) === only) expect(alpha).toBe(1);
+      else expect(alpha).toBeLessThan(0.5);
     }
-    expect(at(7, 0, null).alpha).toBe(0);
-  });
-
-  it("sets off in the order of the story", () => {
-    const order = Array.from({ length: n }, (_, i) => at(i, 0.45).done);
-    expect(order).toEqual([...order].sort((x, y) => y - x));
-    expect(order[0]).toBeGreaterThan(order[n - 1]);
   });
 });
 
 describe("the test run on the front page", () => {
-  const INK = "#abcdef";
+  /** What landed: how much of the hundred is filled, and how many are not. */
+  const landed = (cells: readonly Extra[]) => {
+    // The empty seats at the test belong to nobody.
+    const own = cells.filter((cell) => cell.of !== undefined);
+    const won = own.filter((cell) => !cell.hollow);
+    return {
+      won,
+      share: won.reduce((sum, { level = 1 }) => sum + level, 0),
+      lost: own.length - won.length,
+    };
+  };
 
   it.each([0, 12.5, 57.9, 59.3, 74, 100])(
     "ends with exactly %s of 100 cells filled",
     (score) => {
       for (const area of [desktop, phone]) {
-        const { cells, outlines } = painted(exam(score, area), 1, INK);
-        const won = cells.filter((c) => c.fill === INK);
+        const { won, share, lost } = landed(exam(score, area).next!);
         // All of one size, so their shares add up to the score.
-        for (const c of won) expect(c.side).toBeCloseTo(won[0].side, 6);
-        expect(won.reduce((sum, c) => sum + c.share, 0)).toBeCloseTo(score, 6);
-        // Every point not won in full is an outline: nothing is left out.
-        const whole = won.filter((c) => c.share === 1).length;
-        expect(whole + outlines.length).toBe(100);
+        for (const cell of won) expect(cell.side).toBeCloseTo(won[0].side, 6);
+        expect(share).toBeCloseTo(score, 6);
+        expect(won.length + lost).toBe(100);
       }
     },
   );
 
   it("asks every question before it shows a score", () => {
     const figure = exam(57.9);
+    // All hundred stand at the test first, and none has been answered.
+    expect(figure.extra).toHaveLength(100);
+    expect(figure.extra!.some((cell) => cell.hollow)).toBe(false);
+    expect(new Set(figure.extra!.map((cell) => cell.ink)).size).toBe(1);
     const score = figure.labels.find((label) => label.tone === "score")!;
     expect(score.value).toBe("57.9%");
-    for (let t = 0; t < 1; t += 0.05) {
-      const { cells, outlines } = painted(figure, t, INK);
-      // The faint marks are the places the questions left.
-      const waiting = cells.filter(
-        (c) => c.fill !== INK && c.alpha === 1,
-      ).length;
-      if (waiting) expect(t).toBeLessThan(score.at!);
-      expect(outlines.length).toBeLessThanOrEqual(43);
-    }
+    expect(score.at).toBeGreaterThan(0.9);
   });
 
   it("replays a published result of a named report", () => {
@@ -203,12 +215,22 @@ describe("the test run on the front page", () => {
     const figure = step.draw(desktop, 5000);
     const shown = figure.labels.map((label) => label.value ?? label.text);
     expect(shown.at(-1)).toMatch(/^\d+(\.\d+)?%$/);
-    const { cells } = painted(figure, 1, INK);
-    const won = cells.filter((c) => c.fill === INK);
-    expect(won.reduce((sum, c) => sum + c.share, 0)).toBeCloseTo(
+    expect(landed(figure.next!).share).toBeCloseTo(
       Number.parseFloat(shown.at(-1)!),
       6,
     );
+  });
+});
+
+describe("a picture of parts", () => {
+  it("stands cells of one colour together, the empty ones last", () => {
+    const cells: Cell[] = ["#8d8177", "#ff6f1a", "#8d8177", "#ff6f1a"].map(
+      (color, i) => ({ name: "", note: "", color, hollow: i === 1 }),
+    );
+    const order = orderOf(cells);
+    expect([0, 1, 2, 3].sort((a, b) => order(a) - order(b))).toEqual([
+      3, 0, 2, 1,
+    ]);
   });
 });
 
@@ -235,7 +257,8 @@ describe("scenes", () => {
           // A drawing of its own is short, and nothing is moved by it.
           if (figure.under && figure.seconds)
             expect(figure.seconds, step.title).toBeLessThanOrEqual(4);
-          if (figure.seconds) expect(figure.under, step.title).toBeDefined();
+          if (figure.seconds)
+            expect(figure.under ?? figure.next, step.title).toBeDefined();
           // Nothing waits for a moment that never comes.
           for (const label of figure.labels)
             if (label.at !== undefined) {

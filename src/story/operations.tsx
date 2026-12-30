@@ -26,8 +26,9 @@ import { chain, columns, list, rows, swarm } from "./figures";
 import type { Draw, Group } from "./figures";
 import { numeral } from "./numerals";
 import { towers } from "./scenes";
-import { EMBER_RAMP, REST } from "../lib/inks";
-import { glow, groupBy, num, top, words } from "./cells";
+import { PARTS } from "../lib/inks";
+import { inkOf } from "../lib/makers";
+import { COMPANIES, groupBy, inks, num, parted, top, words } from "./cells";
 import type { Cell, Story, StoryGo } from "./types";
 
 const toScores = {
@@ -159,7 +160,7 @@ export function useLaunches(): Story {
     const cells: Cell[] = models.map((m) => ({
       name: m.name,
       note: m.note,
-      color: glow(m.company),
+      color: inkOf(m.company),
       go: m.go,
     }));
     const newest = models[0];
@@ -180,6 +181,7 @@ export function useLaunches(): Story {
     });
     const makers: Group[] = groupBy(models, (m) => m.company).map((g) => ({
       label: g.key,
+      maker: g.key,
       members: g.members,
     }));
     const priced = models.flatMap((m, index) =>
@@ -190,6 +192,7 @@ export function useLaunches(): Story {
     const name = ({ index, at }: { index: number; at: number }) => ({
       index,
       label: models[index].name,
+      maker: models[index].company,
       value: money(at),
       go: models[index].go,
     });
@@ -203,6 +206,7 @@ export function useLaunches(): Story {
           call: {
             index: 0,
             text: newest.name,
+            maker: newest.company,
             value: newest.since
               ? dayDate(newest.since.slice(0, 10))
               : undefined,
@@ -236,6 +240,7 @@ export function useLaunches(): Story {
     return {
       cells,
       unit: "model",
+      keys: COMPANIES,
       steps,
       asOf: feed
         ? `Last checked ${feed.checkedAt.slice(11, 16)} UTC. This page checks again every minute.`
@@ -257,13 +262,14 @@ const SOURCE_WORDS: Record<string, string> = {
 
 export function useLive(): Story {
   return useMemo(() => {
+    const kind = inks();
     const priced = pricing.models.filter(
       (p) => p.priceStatus === "verified" && p.currency === "USD" && p.output,
     );
     const cells: Cell[] = priced.map((p) => ({
       name: `${p.modelName}: ${money(p.output)}`,
       note: `${p.provider}. ${money(p.input)} in, ${money(p.output)} out, per million tokens`,
-      color: glow(p.provider),
+      color: inkOf(p.provider),
       go: {
         to: "everything",
         view: "live",
@@ -275,13 +281,14 @@ export function useLive(): Story {
       ...sourceRegistry.sources.map((s) => ({
         name: s.name,
         note: s.host,
-        color: glow(s.kind),
+        color: kind(s.kind),
         go: { to: "link", url: s.url } as StoryGo,
       })),
     );
     return {
       cells,
       unit: "price",
+      keys: COMPANIES,
       steps: [
         {
           title: "What AI costs.",
@@ -291,6 +298,7 @@ export function useLive(): Story {
             priced.map((p, index) => ({
               index,
               label: p.modelName,
+              maker: p.provider,
               value: money(p.output),
               at: p.output!,
               go: cells[index].go,
@@ -306,10 +314,14 @@ export function useLive(): Story {
           unit: "One cell is one page",
           line: `${num(sourceRegistry.sources.length)} pages our tests, scores and prices link back to.`,
           draw: rows(
-            groupBy(sourceRegistry.sources, (s) => s.kind, start).map((g) => ({
-              label: SOURCE_WORDS[g.key] ?? g.key,
-              members: g.members,
-            })),
+            parted(
+              groupBy(sourceRegistry.sources, (s) => s.kind, start).map(
+                (g) => ({
+                  label: SOURCE_WORDS[g.key] ?? g.key,
+                  members: g.members,
+                }),
+              ),
+            ),
           ),
         },
       ],
@@ -353,7 +365,7 @@ export function useMonitor(): Story {
     const cells: Cell[] = plan.map((step, i) => ({
       name: step.title,
       note: step.output,
-      color: i <= at ? EMBER_RAMP[2] : REST,
+      color: PARTS[0],
       hollow: i > at,
       go,
     }));
@@ -437,6 +449,12 @@ export function useMonitor(): Story {
 export function useJournal(): Story {
   return useMemo(() => {
     const front = journalFront();
+    const kind = inks();
+    const kinds = groupBy(journalPosts, (p) => p.category).map((g) => ({
+      label: categoryLabels[g.key as keyof typeof categoryLabels],
+      ink: kind(g.key),
+      members: g.members,
+    }));
     const go = (post: JournalPost): StoryGo => ({
       to: "post",
       slug: post.slug,
@@ -444,7 +462,7 @@ export function useJournal(): Story {
     const cells: Cell[] = journalPosts.map((post) => ({
       name: post.title,
       note: `${categoryLabels[post.category]}. ${postDate(post)}`,
-      color: glow(post.category),
+      color: kind(post.category),
       go: go(post),
     }));
     const item = (post: JournalPost) => ({
@@ -456,6 +474,7 @@ export function useJournal(): Story {
     return {
       cells,
       unit: "article",
+      keys: kinds.map(({ label, ink }) => ({ name: label, ink })),
       steps: [
         {
           title: "Read the thinking.",
@@ -468,12 +487,7 @@ export function useJournal(): Story {
         {
           title: `${words(journalPosts.length, "post")}, by kind.`,
           line: "Every report we collect gets its own short digest.",
-          draw: rows(
-            groupBy(journalPosts, (p) => p.category).map((g) => ({
-              label: categoryLabels[g.key as keyof typeof categoryLabels],
-              members: g.members,
-            })),
-          ),
+          draw: rows(kinds),
         },
       ],
       asOf: "Written from the same records the site shows.",

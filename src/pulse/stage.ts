@@ -289,6 +289,7 @@ export function createStage(parts: Parts, heard: Heard): Stage {
       lockFrame(g, pose.x, pose.y, Math.max(pose.r * 1.5, 19), {
         shut: 1 - (1 - shut) ** 3,
         hot: still ? -1 : Math.floor(now / 170) % 6,
+        up: true,
       });
     }
   };

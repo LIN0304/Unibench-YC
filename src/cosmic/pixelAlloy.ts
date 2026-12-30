@@ -9,7 +9,13 @@
 /** Twelve rows a digit, two plates a stroke, the corners stepped. */
 const O = "######";
 const FACES: Record<string, readonly string[]> = {
-  "0": [` ${O} `, "########", ...Array(8).fill("##    ##"), "########", ` ${O} `],
+  "0": [
+    ` ${O} `,
+    "########",
+    ...Array(8).fill("##    ##"),
+    "########",
+    ` ${O} `,
+  ],
   "1": ["  ##", " ###", "####", ...Array(9).fill("  ##")],
   "2": [
     ` ${O} `,
@@ -216,6 +222,14 @@ const metal = (v: number): Rgb => {
   if (i <= 0) return METAL[i ? METAL.length - 1 : 0][1];
   const [[from, a], [to, b]] = [METAL[i - 1], METAL[i]];
   return mix(a, b, (v - from) / (to - from));
+};
+/** The colour of a plate `u` across and `v` down its number. */
+export const alloyAt = (u: number, v: number, seed: number) => {
+  const own = metal(
+    Math.min(1, Math.max(0, v + 0.05 * Math.sin(u * 7))) +
+      (grain(seed) - 0.5) * 0.07,
+  );
+  return `#${own.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 };
 const SHADES = 64;
 const GLINTS = 8;

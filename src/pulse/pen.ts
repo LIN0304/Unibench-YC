@@ -30,6 +30,8 @@ export class Pen {
   seen = 1;
   /** The colour of the ground under the words. */
   ground = "#050403";
+  /** Points of the screen to one of its own px. */
+  ratio = 1;
   constructor(readonly g: CanvasRenderingContext2D) {}
 
   font({ size = 13, weight = 450, serif }: Words) {

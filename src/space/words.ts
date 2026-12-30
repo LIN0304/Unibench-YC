@@ -96,12 +96,12 @@ export function createWriter(host: HTMLElement) {
             own.textContent = text;
             span!.prepend(own);
           };
-          if (word.over) before("b", word.over);
           if (mark) {
             before("i");
             span.dataset.mark = mark;
             span.style.setProperty("--mark-url", `url(${mark})`);
           }
+          if (word.over) before("b", word.over);
         }
         if (!word.text) span.style.fontSize = `${px}px`;
         if (span.dataset.tone !== word.tone) span.dataset.tone = word.tone;

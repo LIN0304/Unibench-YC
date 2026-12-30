@@ -36,7 +36,8 @@ import {
   withLive,
 } from "../lib/sinceChatGPT";
 import type { Release } from "../lib/sinceChatGPT";
-import { Speed, useSeen } from "./Speed";
+import { useSeen } from "../lib/useSeen";
+import { Speed } from "./Speed";
 import { DIAL, arrange, createHive, frameOf, paperOf, riseOf } from "./hive";
 import type { Hive, Rgb } from "./hive";
 import "../quiet-shell.css";

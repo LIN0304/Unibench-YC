@@ -17,6 +17,7 @@ import { CompanyMark } from "../components/CompanyMark";
 import { PixelNumber } from "../cosmic/PixelNumber";
 import type { Rgb } from "../lib/crystal";
 import type { Release } from "../lib/sinceChatGPT";
+import { useSeen } from "../lib/useSeen";
 import { createSkyline } from "./skyline";
 import type { Skyline, StandId } from "./skyline";
 import { daysWord, monthsOf, pacesOf, yearsOf } from "./speed";
@@ -39,45 +40,6 @@ const daysOf = (every: number) => {
   const word = daysWord(every);
   return `${word} ${word === "1" ? "day" : "days"}`;
 };
-
-/** Pictures rest when nobody has touched the page for this long. */
-const AWAKE_MS = 30_000;
-/** True while it is on the screen, the page in front and the reader there. */
-export function useSeen(on: (seen: boolean) => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  const tell = useRef(on);
-  tell.current = on;
-  useEffect(() => {
-    let [inside, here, rest] = [false, true, 0];
-    const say = () => tell.current(inside && here && !document.hidden);
-    const stir = () => {
-      clearTimeout(rest);
-      rest = window.setTimeout(() => {
-        here = false;
-        say();
-      }, AWAKE_MS);
-      if (here) return;
-      here = true;
-      say();
-    };
-    const signs = ["scroll", "pointermove", "pointerdown", "keydown"] as const;
-    for (const sign of signs) addEventListener(sign, stir, { passive: true });
-    stir();
-    const eye = new IntersectionObserver(([part]) => {
-      inside = part.isIntersecting;
-      say();
-    });
-    eye.observe(ref.current!);
-    document.addEventListener("visibilitychange", say);
-    return () => {
-      eye.disconnect();
-      clearTimeout(rest);
-      for (const sign of signs) removeEventListener(sign, stir);
-      document.removeEventListener("visibilitychange", say);
-    };
-  }, []);
-  return ref;
-}
 
 export function Speed({
   list,

@@ -2,9 +2,9 @@
  * One pinned picture and the words that pass it, shared by the simple pages
  * (Stage.tsx) and the Journal's essays (Essay.tsx). The picture stays where
  * it is while the reader scrolls. On a wide screen the words run beside it,
- * on a phone they pass over it as cards; as each comes up, the marks go to
- * the places it speaks of (player.ts). Names and controls are plain HTML and
- * belong to the picture, so they stay put as well.
+ * on a phone they pass over it as cards; as each comes up, the cells fly to
+ * the places it speaks of (pulse/player.ts). Names and controls are plain HTML
+ * and belong to the picture, so they stay put as well.
  */
 import {
   Fragment,
@@ -16,12 +16,17 @@ import {
 } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
 import { ArrowDown, ArrowRight, ChevronDown } from "lucide-react";
-import { prefersReducedMotion, useReducedMotion } from "../lib/motion";
-import type { Area, Figure, Label } from "./figures";
+import { CompanyMark } from "../components/CompanyMark";
 import { PixelNumber } from "../cosmic/PixelNumber";
-import { play } from "./player";
-import type { Film } from "./player";
-import type { Cell, StoryGo, StoryStep } from "./types";
+import { prefersReducedMotion, useReducedMotion } from "../lib/motion";
+import { useSeen } from "../lib/useSeen";
+import { createPlayer } from "../pulse/player";
+import type { Player } from "../pulse/player";
+import type { Area, Figure, Label } from "./figures";
+import { orderOf } from "./cells";
+import { sceneOf } from "./sheets";
+import type { Told } from "./sheets";
+import type { Cell, Key, StoryGo, StoryStep } from "./types";
 
 const two = (n: number) => String(n).padStart(2, "0");
 const short = (title: string) => title.replace(/\.$/, "");
@@ -43,46 +48,69 @@ function room(frame: HTMLElement, zoom: number): Area {
     (tools ? (tools.offsetTop + tools.offsetHeight) / zoom : 0) +
     (phone ? 22 : 30);
   const pad = phone ? 18 : 28;
-  return { x: pad, y, w: W - pad * 2, h: Math.max(120, H - y - 10), W, H, phone };
+  return {
+    x: pad,
+    y,
+    w: W - pad * 2,
+    h: Math.max(120, H - y - 10),
+    W,
+    H,
+    phone,
+  };
 }
 
 /** A card has its say once its top is this far up the picture. */
 const TURN = 0.72;
 
+interface Drawn {
+  figures: Figure[];
+  /** How much larger than its own px a figure is drawn. */
+  zoom: number;
+  /** The plot, in a figure's own px. */
+  w: number;
+  h: number;
+  /** The steps they were drawn for, and the room each had. */
+  of: StoryStep[] | null;
+  rooms: string;
+}
+
 function usePicture({ cells, steps }: { cells: Cell[]; steps: StoryStep[] }) {
   const root = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const plane = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const [{ figures, zoom }, setDrawn] = useState<
-    Pick<Film, "figures" | "zoom">
-  >({ figures: [], zoom: 1 });
-  const [current, setCurrent] = useState(0);
-  const film = useRef<Film>({
-    figures,
-    zoom,
-    cells,
-    at: 0,
-    told: steps,
-    lit: null,
-    over: -1,
+  const [drawn, setDrawn] = useState<Drawn>({
+    ...{ figures: [], zoom: 1, w: 0, h: 0, of: null, rooms: "" },
   });
-  Object.assign(film.current, { figures, zoom, cells, at: current });
-  const player = useRef<ReturnType<typeof play>>(null);
+  const { figures, zoom } = drawn;
+  const [current, setCurrent] = useState(0);
+  /** The marks a pointed-at name speaks for; the others step back. */
+  const [lit, setLit] = useState<readonly number[] | null>(null);
+  const player = useRef<Player>(null);
+  const scene = useRef<Told>(null);
+  const plot = useSeen((seen) => player.current?.awake(seen && !reduced));
 
   // Each step's picture gets the room its controls leave.
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
+    const order = orderOf(cells);
     const measure = () => {
       const frames = [...el.querySelectorAll<HTMLElement>(".story-frame")];
-      const zoom = zoomOf(frames[0].offsetWidth, frames[0].offsetHeight);
-      film.current.told = steps;
-      setDrawn({
-        zoom,
-        figures: steps.map((step, i) =>
-          step.draw(room(frames[i], zoom), cells.length),
-        ),
-      });
+      const [wide, high] = [frames[0].offsetWidth, frames[0].offsetHeight];
+      const zoom = zoomOf(wide, high);
+      const areas = frames.map((frame) => room(frame, zoom));
+      const rooms = JSON.stringify([zoom, areas]);
+      // The same room again would only stop the cells on their way.
+      setDrawn((last) =>
+        last.of === steps && last.rooms === rooms
+          ? last
+          : {
+              ...{ zoom, w: wide / zoom, h: high / zoom, of: steps, rooms },
+              figures: steps.map((step, i) =>
+                step.draw(areas[i], cells.length, order),
+              ),
+            },
+      );
     };
     measure();
     const watch = new ResizeObserver(measure);
@@ -92,12 +120,32 @@ function usePicture({ cells, steps }: { cells: Cell[]; steps: StoryStep[] }) {
     return () => watch.disconnect();
   }, [steps, cells]);
 
+  /** What the player was last given. */
+  const shown = useRef<{ at: number; drawn: Drawn; lit: typeof lit }>(null);
   useEffect(() => {
-    if (!canvas.current) return;
-    const running = play(canvas.current, film);
+    const running = createPlayer(plot.current!, plane.current!);
     player.current = running;
-    return () => running.stop();
-  }, []);
+    return () => {
+      running.stop();
+      shown.current = null;
+    };
+  }, [plot]);
+  useEffect(() => player.current?.still(reduced), [reduced]);
+
+  useEffect(() => {
+    const at = Math.min(current, drawn.figures.length - 1);
+    const figure = drawn.figures[at];
+    if (!figure || !drawn.w || drawn.of !== steps) return;
+    const was = shown.current;
+    shown.current = { at, drawn, lit };
+    // New room for the same picture is no reason to move.
+    const same = was && was.at === at && was.drawn.of === drawn.of;
+    const how = !same ? "fly" : was.drawn === drawn ? "tint" : "stand";
+    scene.current = sceneOf(figure, cells, {
+      ...{ h: drawn.h, first: !was, lit: lit && new Set(lit) },
+    });
+    player.current?.show(scene.current, drawn.w, how, drawn.zoom);
+  }, [drawn, current, cells, steps, lit]);
 
   // The last card that has come up far enough is the one being read.
   useEffect(() => {
@@ -127,12 +175,6 @@ function usePicture({ cells, steps }: { cells: Cell[]; steps: StoryStep[] }) {
     };
   }, [steps.length]);
 
-  useEffect(() => player.current?.wake(), [figures, zoom, cells, current, reduced]);
-
-  const set = (change: Partial<Film>) => {
-    Object.assign(film.current, change);
-    player.current?.wake();
-  };
   const toStep = (index: number) => {
     const el = root.current;
     const card = el?.querySelectorAll<HTMLElement>(".story-card")[index];
@@ -155,7 +197,16 @@ function usePicture({ cells, steps }: { cells: Cell[]; steps: StoryStep[] }) {
     });
   };
 
-  return { root, canvas, player, figures, zoom, current, set, toStep };
+  /** The record at a place of the picture, within so many px. */
+  const find = (x: number, y: number, reach: number) => {
+    const mark = player.current?.find(x, y, reach)?.mark;
+    return mark === undefined ? undefined : scene.current?.whose(mark);
+  };
+
+  return {
+    ...{ root, plot, plane, player, find },
+    ...{ figures, zoom, current, setLit, toStep },
+  };
 }
 
 /** Where the reader is, and the way to every other step. */
@@ -230,6 +281,7 @@ export function Scrolly({
   cells,
   steps,
   unit,
+  keys,
   open,
   titleRef,
   essay = false,
@@ -238,18 +290,17 @@ export function Scrolly({
   steps: StoryStep[];
   /** What one mark stands for: "result". */
   unit: string;
+  keys?: readonly Key[];
   open: (go: StoryGo) => void;
   titleRef?: RefObject<HTMLHeadingElement | null>;
   /** Its page has a title of its own. */
   essay?: boolean;
 }) {
   const id = useId();
-  const { root, canvas, player, figures, zoom, current, set, toStep } =
-    usePicture({ cells, steps });
-  const now = figures[current];
-  const said =
-    steps[current]?.unit ??
-    (now && `One ${now.alloy?.marks ? "pixel" : now.cells ? "cell" : "dot"} is one ${unit}`);
+  const { root, plot, plane, player, find, ...picture } = usePicture({
+    ...{ cells, steps },
+  });
+  const { figures, zoom, current, setLit, toStep } = picture;
 
   const card = (step: StoryStep, i: number) => {
     const Title = i || essay ? "h2" : "h1";
@@ -313,13 +364,8 @@ export function Scrolly({
             <Chapters steps={steps} current={current} toStep={toStep} />
           )}
           <Plot
-            canvas={canvas}
-            zoom={zoom}
-            player={player}
-            cells={cells}
-            hit={now?.hit}
-            open={open}
-            onOver={(over) => set({ over })}
+            {...{ plot, plane, zoom, player, find, cells, open }}
+            hit={figures[current]?.hit}
           >
             {steps.map((step, i) => (
               <div
@@ -338,15 +384,43 @@ export function Scrolly({
                   title={step.title}
                   figure={figures[i]}
                   zoom={zoom}
-                  light={(members) =>
-                    set({ lit: members?.length ? new Set(members) : null })
-                  }
+                  light={(members) => setLit(members?.length ? members : null)}
                   open={open}
                 />
               </div>
             ))}
           </Plot>
-          <p className="story-unit">{said}</p>
+          {/* All of them lie here, so that no step changes the room above. */}
+          <div className="story-units">
+            {steps.map((step, i) => {
+              const { square, inks } = figures[i] ?? {};
+              return (
+                <div
+                  className="story-unit"
+                  key={i}
+                  data-on={current === i || undefined}
+                >
+                  <span>
+                    {step.unit ??
+                      `One ${square ? "pixel" : "cell"} is one ${unit}`}
+                  </span>
+                  {/* What the colours say, where the names do not. */}
+                  {keys && !inks && (
+                    <ul>
+                      {keys.map(({ name, ink }) => (
+                        <li
+                          key={name}
+                          style={{ "--ink": ink } as CSSProperties}
+                        >
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
       {steps.length > 1 && (
@@ -358,24 +432,26 @@ export function Scrolly({
   );
 }
 
-/** The canvas, and the note beside the mark under the pointer. */
+/** The picture, and the note beside the mark under the pointer. */
 function Plot({
-  canvas,
+  plot,
+  plane,
   zoom,
   player,
+  find,
   cells,
   hit,
   open,
-  onOver,
   children,
 }: {
-  canvas: RefObject<HTMLCanvasElement | null>;
+  plot: RefObject<HTMLDivElement | null>;
+  plane: RefObject<HTMLDivElement | null>;
   zoom: number;
-  player: RefObject<ReturnType<typeof play> | null>;
+  player: RefObject<Player | null>;
+  find: (x: number, y: number, reach: number) => number | undefined;
   cells: Cell[];
   hit?: Figure["hit"];
   open: (go: StoryGo) => void;
-  onOver: (index: number) => void;
   children: React.ReactNode;
 }) {
   const tip = useRef<HTMLDivElement>(null);
@@ -384,27 +460,18 @@ function Plot({
   const again = useRef(-1);
   const point = (index: number) => {
     setOver(index);
-    onOver(index);
+    player.current?.hold(index < 0 ? null : index);
   };
   const own = (event: { target: EventTarget }) =>
     !(event.target as Element).closest("button, select, a");
 
   /** The mark nearest the pointer, with room for a finger. */
   const nearest = (event: PointerEvent) => {
-    const box = canvas.current!.getBoundingClientRect();
+    const box = plot.current!.getBoundingClientRect();
     const px = (event.clientX - box.left) / zoom;
     const py = (event.clientY - box.top) / zoom;
-    const all = player.current?.spots() ?? [];
     const slack = event.pointerType === "mouse" ? 4 : 14;
-    let best = -1;
-    let closest = Infinity;
-    for (let i = 0; i < all.length; i += 4) {
-      if (all[i + 3] < 0.3 || all[i + 2] < 1) continue;
-      const far = Math.max(Math.abs(all[i] - px), Math.abs(all[i + 1] - py));
-      const reach = all[i + 2] / 2 + slack;
-      if (far < reach && far < closest) [closest, best] = [far, i / 4];
-    }
-    if (best < 0) best = hit?.(px, py) ?? -1;
+    const best = find(px, py, slack) ?? hit?.(px, py) ?? -1;
     const note = tip.current;
     if (best >= 0 && note) {
       const [x, y] = [px * zoom, py * zoom];
@@ -418,14 +485,22 @@ function Plot({
   return (
     <div
       className="story-plot"
+      ref={plot}
       data-over={cell?.go ? "" : undefined}
       onPointerMove={(event) => {
-        if (event.pointerType === "mouse")
-          point(own(event) ? nearest(event) : -1);
+        if (event.pointerType !== "mouse") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        player.current?.tip(
+          ((event.clientX - box.left) / box.width) * 2 - 1,
+          ((event.clientY - box.top) / box.height) * 2 - 1,
+        );
+        point(own(event) ? nearest(event) : -1);
       }}
       // A lifted finger leaves too, but its note stays to be read.
       onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") point(-1);
+        if (event.pointerType !== "mouse") return;
+        player.current?.tip(0, 0);
+        point(-1);
       }}
       onPointerCancel={() => point(-1)}
       onPointerDown={(event) => {
@@ -440,8 +515,9 @@ function Plot({
         if (go) open(go);
       }}
     >
-      <canvas ref={canvas} aria-hidden="true" />
-      {children}
+      <div className="story-plane" ref={plane}>
+        {children}
+      </div>
       <div className="story-tip" ref={tip} hidden={!cell} aria-hidden="true">
         {cell && (
           <>
@@ -458,6 +534,11 @@ function Words({ label }: { label: Label }) {
   return (
     <>
       {label.rank && <i>{label.rank}</i>}
+      {label.maker && (
+        <span className="story-maker" aria-hidden="true">
+          <CompanyMark provider={label.maker} size={16} />
+        </span>
+      )}
       {label.text && <span>{label.text}</span>}
       {label.text && label.value && " "}
       {label.value && (
@@ -513,6 +594,9 @@ function Labels({
             left: label.x,
             top: label.y,
             maxWidth: label.max,
+            // A large number is never wider than its room.
+            "--room":
+              label.max && `${label.max / (label.value?.length || 1)}px`,
             "--l": Math.min(l, 24),
             ...(label.at !== undefined && { "--at": label.at }),
           } as CSSProperties,

@@ -23,6 +23,7 @@ import {
   setMotionSetting,
   useMotionSetting,
 } from "../lib/motion";
+import { ELSE, HOMES } from "../lib/makers";
 import { dollars, leaders, models, percent } from "./blocks";
 import type { Box, Plan } from "./blocks";
 import { numeric, pair, reports, tests, through } from "./data.json";
@@ -72,12 +73,25 @@ function measure(root: HTMLElement): Plan {
 
 /** What each scene is about, in the row of steps under them. */
 const SCENES = ["Scores", "Price", "Source", "Gaps", "Next"];
+/** A scene has stood still for this much of the screen when it is read. */
+const REST = 0.9;
 /** Where the page rests on each scene, in px from the top. */
 const rests = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>(".scene")].map((scene, i) => {
     const frame = scene.firstElementChild as HTMLElement;
-    return i ? scene.offsetTop + frame.offsetHeight / 2 : 0;
+    return i ? scene.offsetTop + frame.offsetHeight * REST : 0;
   });
+/** What the colours of the columns say. */
+const KEYS = [...Object.entries(HOMES), ["Others", ELSE]];
+const Keys = () => (
+  <span className="front-keys">
+    {KEYS.map(([name, ink]) => (
+      <span key={name} style={{ "--ink": ink } as CSSProperties}>
+        {name}
+      </span>
+    ))}
+  </span>
+);
 
 function Go({
   href,
@@ -195,6 +209,8 @@ export default function Front() {
     el.querySelectorAll<HTMLElement>(".scene").forEach((scene, i) => {
       const seen = Math.min(seenAt(at - i), seenAt(page - i));
       scene.style.setProperty("--seen", seen.toFixed(3));
+      // They rise into place, and leave upward, away from the picture.
+      scene.style.setProperty("--way", page > i ? "-1" : "1");
       scene.toggleAttribute("data-on", seen > 0.5);
     });
     const here = Math.round(page);
@@ -448,6 +464,7 @@ export default function Front() {
                 ))}
               </ol>
               <p className="scene-note">
+                <Keys />
                 <span className="front-hint">Higher is better. </span>
                 Tested by <Away href={tests[test].url}>Epoch AI</Away>
               </p>
@@ -481,6 +498,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
+                <Keys />
                 <span className="front-hint">Each column is a model. </span>
                 Prices from <Away href={pair.page.url}>{pair.page.name}</Away>,
                 read {day(pair.page.readAt)}
@@ -537,6 +555,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
+                <Keys />
                 One cell for each model. Taller is better.
               </p>
             </div>
