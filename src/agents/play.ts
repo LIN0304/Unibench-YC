@@ -3,8 +3,8 @@
  * and every single thing they did on the way. The pictures (pictures.ts) are
  * drawn from this alone, so a rehearsal and a real run look the same.
  */
-import { route, tasks } from "./routing";
-import type { RouterModel, Settings, Task } from "./routing";
+import { route, tasks, teamOf } from "./routing";
+import type { Route, RouterModel, Settings, Task } from "./routing";
 
 export const actKinds = [
   "think",
@@ -54,6 +54,10 @@ export interface Step {
   kind?: string;
   /** The one that does it, or that took it over last. */
   model?: { name: string; maker: string };
+  /** Why it went to whom, and who is next. */
+  route?: Route;
+  /** Those that would have had it, but cannot run on this computer. */
+  skipped?: { name: string; why: string }[];
   tries: Try[];
   /** What came out of it, in a few words. */
   result?: string;
@@ -91,13 +95,13 @@ export interface Changes {
   given?: Record<string, string>;
 }
 /** The models for a step, the one that gets it first. */
-export function orderOf(settings: Settings, kind: string, given?: string) {
-  const ranked = route(settings, kind).models.flatMap(({ id }) => {
+export function orderOf(settings: Settings, ranked: Route, given?: string) {
+  const models = ranked.models.flatMap(({ id }) => {
     const model = settings.models.find((one) => one.id === id);
     return model ? [model] : [];
   });
   const first = settings.models.find((model) => model.on && model.id === given);
-  return first ? [first, ...ranked.filter((model) => model !== first)] : ranked;
+  return first ? [first, ...models.filter((model) => model !== first)] : models;
 }
 /** The job with nobody at work: every step as long as its list of acts. */
 export function rehearse(
@@ -108,6 +112,7 @@ export function rehearse(
   const steps: Step[] = [];
   const place = new Map(task.steps.map(({ id }, i) => [id, i]));
   const free = new Map<number, number>();
+  const team = teamOf(settings, task);
   for (const step of task.steps) {
     const agent =
       step.agent === "you"
@@ -121,8 +126,9 @@ export function rehearse(
     const whole = [...(step.acts ?? "")].map((letter, i) => ({
       ...{ kind: letters[letter], text: step.says?.[i] },
     }));
-    const order: RouterModel[] = step.kind
-      ? orderOf(settings, step.kind, given[step.id])
+    const ranked = step.kind ? team[step.kind] : undefined;
+    const order: RouterModel[] = ranked
+      ? orderOf(settings, ranked, given[step.id])
       : [];
     const acts: Act[] = [];
     const tries: Try[] = [];
@@ -143,7 +149,7 @@ export function rehearse(
     steps.push({
       ...{ id: step.id, title: step.title, agent, after, start, end, acts },
       ...{ model: order[tries.length], tries, state: "done" },
-      ...{ kind: step.kind, result: step.result },
+      ...{ kind: step.kind, result: step.result, route: ranked },
       ...(agent === YOU ? { asks: start + GATE / 2 } : {}),
     });
   }
@@ -174,6 +180,8 @@ export interface Run {
     status: StepState;
     kind?: string | null;
     model: string | null;
+    route?: Route | null;
+    skipped?: { model: string; why: string }[];
     began?: number;
     ended?: number;
     acts: { at: number; kind: string; text: string }[];
@@ -183,7 +191,8 @@ export interface Run {
     output: string;
   }[];
 }
-export function playOf(run: Run, models: readonly RouterModel[]): Play {
+export function playOf(run: Run, settings: Settings): Play {
+  const { models } = settings;
   const place = new Map(run.steps.map(({ id }, i) => [id, i]));
   const now = Math.max(1, run.seconds);
   // The reader may be away for an hour: their time is not the agents' time.
@@ -216,6 +225,15 @@ export function playOf(run: Run, models: readonly RouterModel[]): Play {
             : run.agents.findIndex(({ id }) => id === step.agent),
         model: models.find(({ id }) => id === step.model),
         kind: step.kind ?? undefined,
+        // A run from before it was kept tells what the scores say now.
+        route:
+          step.route ?? (step.kind ? route(settings, step.kind) : undefined),
+        skipped: step.skipped?.map(({ model, why }) => ({
+          ...{
+            why,
+            name: models.find(({ id }) => id === model)?.name ?? model,
+          },
+        })),
         tries: step.tries.map(({ model, why, at: when }) => ({
           ...{ why, model: models.find(({ id }) => id === model) },
           end: when === undefined ? undefined : at(when),

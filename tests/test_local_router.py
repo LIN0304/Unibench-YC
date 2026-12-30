@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -119,10 +121,10 @@ class SameAsThePage(Home):
             settings = self.settings(**{key: case[key] for key in ("scores", "rule", "lead") if key in case})
             for model in settings["models"]:
                 model["on"] = model["id"] not in case.get("off", [])
-            ranked = route(clean(settings, self.start), case["kind"], self.start, self.router.public)
+            ranked = route(clean(settings, self.start), case["kind"], self.start, self.router.public, self.router.errors)
             with self.subTest(case=case["name"]):
-                self.assertEqual((ranked["source"], [one["id"] for one in ranked["models"]][:len(case["order"])]),
-                                 (case["source"], case["order"]))
+                self.assertEqual((ranked["source"], ranked["why"], [one["id"] for one in ranked["models"]][:len(case["order"])]),
+                                 (case["source"], case["why"], case["order"]))
 
 
 class Runners(Home):
@@ -329,6 +331,29 @@ class Job(Home):
         # The page's time lanes show when the next model took over.
         self.assertLessEqual(step["began"], step["tries"][0]["at"])
         self.assertLessEqual(step["tries"][0]["at"], step["ended"])
+
+    def test_the_team_is_made_of_those_that_can_run_here(self):
+        """Claude Code and Codex are here, the APIs have no key."""
+        ready = lambda model, api: {"ready": model["runner"] in ("claude", "codex"), "why": "No key"}
+        runs = self.runs(lambda *_, **__: ("ok", 1, None), ready)
+        run = runs.start({"task": "report", "goal": "x", "approve": True})
+        by_id = {step["id"]: step for step in run["steps"]}
+        maker = {model["id"]: model["maker"] for model in self.start["models"]}
+        self.assertEqual({maker[step["model"]] for step in run["steps"] if step["model"]}, {"Anthropic", "OpenAI"})
+        # Still nobody checks their own work.
+        self.assertEqual(by_id["check"]["route"]["why"], "eyes")
+        self.assertNotEqual(maker[by_id["check"]["model"]], maker[by_id["draft"]["model"]])
+        # It would have been Google's, and the run says why it is not.
+        self.assertEqual(by_id["numbers"]["skipped"][0], {"model": "gemini-4-neon", "why": "No key"})
+        self.until(runs, run["id"], "done")
+
+    def test_the_rule_is_set_from_a_terminal(self):
+        with mock.patch.dict(os.environ, {"UNIBENCH_HOME": str(self.router.home)}):
+            told = subprocess.run([sys.executable, str(ROOT / "unibench"), "rule", "value", "--within", "9"], capture_output=True, text=True)
+            self.assertIn("at most 9 points", told.stdout + told.stderr)
+            told = subprocess.run([sys.executable, str(ROOT / "unibench"), "scores"], capture_output=True, text=True)
+        self.assertIn("cheapest good one", told.stdout + told.stderr)
+        self.assertEqual(self.router.settings()["rule"], {"mode": "value", "within": 9})
 
     def test_nobody_can_do_it(self):
         def never(*_, **__):

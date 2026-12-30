@@ -39,7 +39,9 @@
     {
       "id": "check",
       "name": "Check",
-      "what": "Find what is wrong before you do."
+      "what": "Find what is wrong before you do.",
+      "test": "furniture",
+      "checks": ["build", "write"]
     }
   ],
   "models": [
@@ -81,6 +83,13 @@
     {
       "id": "gemini-4-neon",
       "name": "Gemini 4 Neon",
+      "maker": "Google",
+      "runner": "api",
+      "model": ""
+    },
+    {
+      "id": "gemini-helium",
+      "name": "Gemini Helium",
       "maker": "Google",
       "runner": "api",
       "model": ""

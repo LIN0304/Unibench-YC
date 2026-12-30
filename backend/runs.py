@@ -123,13 +123,17 @@ class Runs:
         else:
             place = self.home / run_id / "work"
         settings = self.router.settings()
+        states = {model["id"]: self.state(model, self.router.api_of(model)) for model in settings["models"]}
+        # Who would have it, and who has it with what can run here now.
+        wished = self.router.team(task=task)
+        team = self.router.team(ready=lambda model: states[model["id"]]["ready"], task=task)
         steps = []
         for step in task["steps"]:
             made = {key: step.get(key) for key in ("id", "title", "agent", "kind", "after", "do")}
-            made |= {"status": "queued", "model": None, "source": None, "skipped": [], "tries": [], "acts": [],
+            made |= {"status": "queued", "model": None, "route": None, "skipped": [], "tries": [], "acts": [],
                      "startedAt": None, "endedAt": None, "tokens": 0, "cost": None, "output": ""}
             if step["agent"] != "you":
-                self.assign(made, settings)
+                self.assign(made, settings, states, wished[step["kind"]], team[step["kind"]])
             steps.append(made)
         run = {"version": 1, "id": run_id, "task": task["id"], "name": task["name"], "goal": goal.strip(),
                "agents": task["agents"], "steps": steps, "folder": str(place), "write": data.get("write") is True,
@@ -171,23 +175,19 @@ class Runs:
             self.thread.join(8)
 
     # ---- The work ------------------------------------------------------------
-    def assign(self, step, settings):
-        """The best model for the step that can run here, and who was passed over."""
-        by_id = {model["id"]: model for model in settings["models"]}
-        ranked = self.router.route(step["kind"])
-        step["source"] = ranked["source"]
-        step["order"] = []
-        for one in ranked["models"]:
-            model = by_id[one["id"]]
-            state = self.state(model, self.router.api_of(model))
-            if state["ready"]:
-                step["order"].append(one["id"])
-            elif not step["order"]:
-                step["skipped"].append({"model": one["id"], "why": state["why"]})
+    @staticmethod
+    def assign(step, settings, states, wished, team):
+        """The model for the step that can run here, and who was passed over."""
+        step["route"] = team
+        step["order"] = [one["id"] for one in team["models"]]
+        for one in wished["models"]:
+            if states[one["id"]]["ready"]:
+                break
+            step["skipped"].append({"model": one["id"], "why": states[one["id"]]["why"]})
         if not step["order"]:
             # Everyone with a score is missing here: anyone who can run takes it.
             step["order"] = [model["id"] for model in settings["models"]
-                             if model["on"] and self.state(model, self.router.api_of(model))["ready"]]
+                             if model["on"] and states[model["id"]]["ready"]]
         if not step["order"]:
             raise ValueError("No model on your list can run on this computer yet. "
                              "Install Claude Code or Codex, or set an API key, and look at the Score router page")

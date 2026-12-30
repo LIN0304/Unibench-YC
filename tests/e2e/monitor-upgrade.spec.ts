@@ -46,6 +46,41 @@ const painted = (page: Page, picture: string) =>
     });
 
 for (const { name, ...size } of SCREENS)
+  test(`the names beside the cost can all be read on a ${name}`, async ({
+    page,
+  }) => {
+    await open(page, size);
+    await page.locator(".mission-cost").scrollIntoViewIfNeeded();
+    const good = page.getByRole("group", { name: /^Good enough/ });
+    for (const job of ["Write a report", "Build a page", "Fix a bug"])
+      for (const within of ["5", "20"]) {
+        await page.getByRole("button", { name: job }).click();
+        await good.getByRole("button", { name: within, exact: true }).click();
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const bad: string[] = [];
+              for (const list of document.querySelectorAll(
+                ".cost-picture ul",
+              )) {
+                let last = -Infinity;
+                for (const li of list.children) {
+                  const { top, bottom } = li.getBoundingClientRect();
+                  const name = li.querySelector("b")!;
+                  if (top < last - 1) bad.push(`over: ${li.textContent}`);
+                  if (name.scrollWidth > name.clientWidth + 1)
+                    bad.push(`cut: ${li.textContent}`);
+                  last = bottom;
+                }
+              }
+              return bad;
+            }),
+          )
+          .toEqual([]);
+      }
+  });
+
+for (const { name, ...size } of SCREENS)
   test(`everything fits on a ${name}`, async ({ page }) => {
     const errors = watch(page);
     await open(page, size);

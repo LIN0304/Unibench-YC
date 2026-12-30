@@ -39,6 +39,23 @@
   color: var(--muted);
   font-size: 16px;
 }
+/* How the models are chosen, and whose they are. */
+.mission-way {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+}
+.mission-way p {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+.mission-way .company-mark {
+  color: var(--text-strong);
+}
 /* Always one line of one height, whatever it says: the page under it stands
    still while the job runs. A longer line is a little smaller. */
 .mission-command {
@@ -298,7 +315,7 @@
 .step-card section li button {
   position: relative;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto 30px;
+  grid-template-columns: 22px minmax(0, 1fr) auto 36px;
   gap: 10px;
   align-items: center;
   width: calc(100% + 16px);
@@ -313,6 +330,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.step-card section li small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .step-card section li em {
   color: var(--muted);
@@ -335,6 +357,10 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 23' preserveAspectRatio='none'%3E%3Cpath d='M10 1l8.6 5v11L10 22l-8.6-5V6z'/%3E%3C/svg%3E")
     0 50% / 2.5% 100% repeat-x;
   transition: background 300ms linear;
+}
+/* Good enough to have had it: lighter than those that are not. */
+.step-card [data-good] {
+  --lit: #b8a797;
 }
 .step-card [data-has] {
   --lit: var(--ink);
@@ -389,6 +415,147 @@
 .agent-monitor .step-card footer span .cs-hex {
   width: 46px;
   padding: 0;
+}
+
+/* ---- What it costs, both ways -------------------------------------------------------- */
+.mission-cost {
+  --col: clamp(44px, 11cqi, 104px);
+  --between: clamp(52px, 15cqi, 180px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  justify-items: center;
+  container-type: inline-size;
+  margin-top: var(--mission-gap);
+}
+.mission-cost h2 {
+  width: 100%;
+}
+.cost-picture {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) var(--col) var(--between)
+    var(--col) minmax(0, 1fr);
+  width: min(100%, 900px);
+  margin-top: 10px;
+  border-bottom: 1px solid var(--rule-hi);
+}
+.agent-monitor .cost-column {
+  position: relative;
+  height: 100%;
+}
+.cost-column > span {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 7px;
+  background: linear-gradient(
+    158deg,
+    color-mix(in oklab, var(--ink), #fff 22%) 32%,
+    var(--ink) 32.6%
+  );
+}
+.cost-column .company-mark {
+  color: #fff;
+}
+/* The team that is not at work stands back a little. */
+.cost-column[aria-pressed="false"] > span {
+  background: color-mix(in oklab, var(--ink), #0a0705 34%);
+}
+.cost-between {
+  position: relative;
+  min-width: 0;
+}
+.cost-between svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cost-between path {
+  opacity: 0.26;
+}
+.agent-monitor .cost-picture ul {
+  position: relative;
+}
+.cost-picture li {
+  position: absolute;
+  inset-inline: 0 12px;
+  color: var(--text-strong);
+  line-height: 1.15;
+  text-align: right;
+  transform: translateY(-50%);
+}
+.cost-picture [data-side="right"] li {
+  inset-inline: 12px 0;
+  text-align: left;
+}
+.cost-picture li b {
+  display: block;
+  overflow: hidden;
+  font-size: clamp(13px, 1.7cqi, 17px);
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cost-picture li small {
+  color: var(--muted);
+  font-size: 13px;
+}
+@container (min-width: 760px) {
+  .cost-picture li {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .cost-picture [data-side="right"] li {
+    flex-direction: row;
+  }
+}
+/* What is saved: the room over the lower column. */
+.agent-monitor .cost-less {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  align-content: center;
+  width: 42%;
+  font-size: clamp(46px, 7vw, 84px);
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+/* Each word stands under its column. */
+.agent-monitor .cost-ways {
+  width: calc(2 * (var(--col) + var(--between)));
+  margin-top: -4px;
+}
+.agent-monitor .cost-ways button {
+  flex: 1 1 0;
+  padding: 0 4px;
+}
+.cost-good {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  text-align: center;
+}
+.agent-monitor .cost-good [role="group"] button {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+.cost-note {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
 }
 
 /* ---- Who does what, and what they say --------------------------------------------- */
@@ -869,11 +1036,43 @@
   .agent-monitor .mission-command [role="group"] button {
     padding: 0 8px;
   }
+  .agent-monitor .mission-way [role="group"] {
+    width: auto;
+  }
+  .agent-monitor .mission-way [role="group"] button {
+    padding: 0 12px;
+  }
+  .mission-way {
+    gap: 10px 14px;
+  }
+  .mission-way p {
+    gap: 9px;
+    font-size: 14px;
+  }
   .mission-lanes li {
     grid-template-columns: 70px minmax(0, 1fr);
   }
   .mission-lanes > p {
     margin-left: 70px;
+  }
+}
+@media (max-width: 400px) {
+  .mission-way p > span:last-child {
+    display: none;
+  }
+  /* The colour says which agent; the name needs the room. */
+  .cost-picture li small {
+    display: none;
+  }
+  .cost-picture li b {
+    font-size: 12.5px;
+    white-space: normal;
+  }
+  .cost-picture li {
+    inset-inline: 0 8px;
+  }
+  .cost-picture [data-side="right"] li {
+    inset-inline: 8px 0;
   }
 }
 @media (max-width: 360px) {

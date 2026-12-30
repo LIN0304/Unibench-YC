@@ -5,6 +5,7 @@
   ./unibench score "Claude Opus 5.6" build 95   set one (a number, or - to clear it)
   ./unibench load scores.json                take the scores of the page
   ./unibench route build                     which model gets building
+  ./unibench rule value --within 5           the cheapest one within 5 points; or: rule best
   ./unibench ask build "Fix the login bug"   have that model do one thing
   ./unibench run report "Compare ..."        a whole job: report, build or fix
 """
@@ -23,6 +24,9 @@ from backend.router import Router  # noqa: E402
 from backend.runners import runner_state  # noqa: E402
 from backend.runs import Runs  # noqa: E402
 
+WHY = {"best": "the best score", "close": "too close to call, and its company has the least to do",
+       "eyes": "too close to call, and it did not make what it checks", "cheap": "the cheapest good one",
+       "lead": "nobody has a score, so it goes to the lead"}
 HOW = {"claude": "Claude Code", "codex": "Codex", "api": "API", "command": "command"}
 
 
@@ -49,11 +53,15 @@ def scores(router, _):
         print(f"{model['name']:<{wide}}", *cells, " ", HOW[model["runner"]] + ("" if state["ready"] else f": {state['why']}")
               if model["on"] else "off")
     print("\nIn brackets: a public test score that stands in until you set your own.")
+    rule = settings["rule"]
+    print("By value: the cheapest one, at most " + f"{rule['within']} points below the best." if rule["mode"] == "value"
+          else "By score: the best one; too close to call, companies share it.")
+    team = router.team()
     for kind in kinds:
-        ranked = router.route(kind["id"])
+        ranked = team[kind["id"]]
         if ranked["models"]:
             first = find(settings, ranked["models"][0]["id"])
-            print(f"{kind['name']:<6} goes to {first['name']}")
+            print(f"{kind['name']:<6} goes to {first['name']}, {WHY[ranked['why']]}")
 
 
 def score(router, args):
@@ -78,12 +86,20 @@ def route(router, args):
         return
     if not models:
         raise ValueError("No model is switched on")
-    said = {"yours": "your scores", "public": "a public test, you have no score yet", "lead": "nobody has a score, so it goes to the lead"}
-    print(f"{models[0]['name']} ({said[ranked['source']]})")
+    said = {"yours": "; by your scores", "public": "; by a public test, you have no score yet", "lead": ""}
+    print(f"{models[0]['name']} ({WHY[ranked['why']]}{said[ranked['source']]})")
     for one in models[1:4]:
         print(f"  then {one['name']}" + ("" if one["score"] is None else f", {one['score']}"))
     if not models[0]["ready"]:
         print(f"  {models[0]['name']} cannot run here now: {models[0]['why']}")
+
+
+def rule(router, args):
+    settings = router.settings()
+    within = settings["rule"]["within"] if args.within is None else args.within
+    settings["rule"] = {"mode": args.mode, "within": within}
+    router.save(settings, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    print(f"By value, at most {within} points below the best." if args.mode == "value" else "By score.")
 
 
 def load(router, args):
@@ -146,6 +162,9 @@ def main():
     one = commands.add_parser("route", help="which model gets a kind of work")
     one.add_argument("kind")
     one.add_argument("--json", action="store_true")
+    one = commands.add_parser("rule", help="by score, or by value")
+    one.add_argument("mode", choices=("best", "value"))
+    one.add_argument("--within", type=int, help="by value: how many points below the best are good enough")
     for name, first, what in (("ask", "kind", "have the best model do one thing"), ("run", "task", "a whole job")):
         one = commands.add_parser(name, help=what)
         one.add_argument(first)
@@ -163,7 +182,7 @@ def main():
                     "folder": os.path.abspath(os.path.expanduser(args.folder)) if args.folder else ""}
             data |= {"kind": args.kind} if args.command == "ask" else {"task": args.task, "approve": args.yes}
             return follow(Runs(router), data)
-        {"scores": scores, "score": score, "route": route, "load": load}[args.command](router, args)
+        {"scores": scores, "score": score, "route": route, "rule": rule, "load": load}[args.command](router, args)
         return 0
     except (ValueError, RuntimeError, OSError) as error:
         print(error, file=sys.stderr)

@@ -178,11 +178,11 @@ describe("A real run", () => {
   });
 
   it("says what goes on, and that it failed where it failed", () => {
-    const live = playOf(run("running"), startSettings().models);
+    const live = playOf(run("running"), startSettings());
     expect(headlineOf(live, momentOf(live, live.total))).toBe(
       "Lead: write it.",
     );
-    const over = playOf(run("failed"), startSettings().models);
+    const over = playOf(run("failed"), startSettings());
     expect(headlineOf(over, momentOf(over, over.total))).toBe(
       "It failed: write it.",
     );
@@ -192,7 +192,7 @@ describe("A real run", () => {
   });
 
   it("tells who gave up and what came out, in the first line of it", () => {
-    const live = playOf(run("running"), startSettings().models);
+    const live = playOf(run("running"), startSettings());
     const words = saidIn(live).map(({ is, text }) => [is, text]);
     expect(words).toContainEqual(["word", "Two parts."]);
     expect(words.find(([is]) => is === "broke")?.[1]).toContain(

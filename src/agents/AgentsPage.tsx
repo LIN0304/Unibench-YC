@@ -92,8 +92,7 @@ export default function AgentsPage({
     });
   }, []);
   const play = useMemo(
-    () =>
-      run ? playOf(run, settings.models) : rehearse(taskOf(task), settings),
+    () => (run ? playOf(run, settings) : rehearse(taskOf(task), settings)),
     [run, settings, task],
   );
 
@@ -270,7 +269,7 @@ export default function AgentsPage({
         <button className="tale-next" onClick={() => onNavigate("router")}>
           <strong>Change who gets what.</strong>
           <span>
-            You set the scores; the best one gets the job.
+            By the best score, or by the best value.
             <ArrowRight size={20} aria-hidden="true" />
           </span>
         </button>

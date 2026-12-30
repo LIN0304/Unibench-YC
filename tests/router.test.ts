@@ -23,6 +23,7 @@ import {
   route,
   startSettings,
   tasks,
+  teamOf,
   winnerOf,
 } from "../src/agents/routing";
 import type { Settings } from "../src/agents/routing";
@@ -34,6 +35,7 @@ interface Case {
   name: string;
   kind: string;
   source: string;
+  why: string;
   order: string[];
   scores?: Settings["scores"];
   rule?: Settings["rule"];
@@ -58,8 +60,8 @@ describe("who gets a job", () => {
   // tests/test_local_router.py reads the same cases: the page and the
   // computer must never send a job to two different models.
   it.each(cases as unknown as Case[])("$name", (one) => {
-    const { source, models } = route(settingsOf(one), one.kind);
-    expect(source).toBe(one.source);
+    const { source, why, models } = route(settingsOf(one), one.kind);
+    expect([source, why]).toEqual([one.source, one.why]);
     expect(models.map(({ id }) => id).slice(0, one.order.length)).toEqual(
       one.order,
     );
@@ -133,8 +135,13 @@ describe.each(tasks.map((task) => ({ name: task.name, task })))(
       for (const [i, step] of play.steps.entries()) {
         const { kind } = task.steps[i];
         if (kind) expect(kindOf(kind).name).toBeTruthy();
-        expect(step.model?.id).toBe(
-          kind ? winnerOf(startSettings(), kind)!.id : undefined,
+        expect(step.model?.name).toBe(
+          kind
+            ? startSettings().models.find(
+                ({ id }) =>
+                  id === teamOf(startSettings(), task)[kind].models[0].id,
+              )!.name
+            : undefined,
         );
       }
       const { alone, together } = savedBy(play);
@@ -156,7 +163,7 @@ describe.each(tasks.map((task) => ({ name: task.name, task })))(
     it("goes to the next best model where one breaks, wherever it breaks", () => {
       for (const step of play.steps) {
         if (step.agent === YOU) continue;
-        const order = orderOf(startSettings(), step.kind!);
+        const order = orderOf(startSettings(), step.route!);
         for (const after of [0, 1, step.acts.length]) {
           const other = rehearse(task, startSettings(), {
             breaks: { [step.id]: after },
@@ -248,7 +255,7 @@ describe("a real run", () => {
     ],
   };
   it("does not count the hour the reader was away as work", () => {
-    const play = playOf(run, startSettings().models);
+    const play = playOf(run, startSettings());
     expect(play.waits).toBe(true);
     expect(play.total).toBeLessThan(400);
     expect(play.steps[0]).toMatchObject({ agent: 0, start: 0, end: 20 });
@@ -265,7 +272,7 @@ describe("a real run", () => {
         acts: step.acts.map((act) => ({ ...act, kind: "juggle" })),
       })),
     };
-    const play = playOf(odd, startSettings().models);
+    const play = playOf(odd, startSettings());
     expect(play.steps[0].acts[0].kind).toBe("run");
     for (const room of ROOMS)
       for (const view of ["map", "done", "time"] as ViewId[]) {

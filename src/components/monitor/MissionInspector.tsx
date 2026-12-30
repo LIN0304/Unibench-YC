@@ -21,8 +21,9 @@ import { CompanyMark } from "../CompanyMark";
 import { inkOf } from "../../agents/pictures";
 import { YOU, actWords, orderOf } from "../../agents/play";
 import type { ActKind, Play } from "../../agents/play";
-import { kindOf, route } from "../../agents/routing";
+import { kindOf } from "../../agents/routing";
 import type { Settings } from "../../agents/routing";
+import { whyOf } from "../../agents/why";
 import { listOf, nameOf } from "../../lib/taskPlan";
 import type { Moment, StepIs } from "../../lib/taskPlan";
 import { AgentCell } from "./MissionRoom";
@@ -89,10 +90,12 @@ export function MissionInspector({
   /* ---- Why this model ------------------------------------------------------ */
   const kind = step.kind ? kindOf(step.kind) : undefined;
   const given = steering?.given[step.id];
-  const ranked = kind ? route(settings, kind.id) : null;
+  const ranked = step.route;
+  /** In a rehearsal the way to choose is the one that is set now. */
+  const value = Boolean(steering) && settings.rule.mode === "value";
   const score = (id: string) =>
     ranked?.models.find((model) => model.id === id)?.score ?? null;
-  const rows = kind ? orderOf(settings, kind.id).slice(0, SHOWN) : [];
+  const rows = ranked ? orderOf(settings, ranked).slice(0, SHOWN) : [];
   const broken = steering ? steering.breaks[step.id] !== undefined : false;
   return (
     <article
@@ -152,7 +155,7 @@ export function MissionInspector({
           )}
         </>
       )}
-      {kind && rows.length > 0 && (
+      {kind && ranked && rows.length > 0 && (
         <section>
           <h4>
             {now.broke
@@ -166,16 +169,21 @@ export function MissionInspector({
               ? `The next best at “${kind.name}” took over by itself.`
               : given
                 ? "Only here. Your scores stay as they are."
-                : ranked!.source === "lead"
-                  ? `Nobody has a score for “${kind.name}” yet, so the planner gets it.`
-                  : `Best at “${kind.name}”, by ${ranked!.source === "yours" ? "your own scores" : "a public test"}.`}
+                : whyOf(ranked, kind, value, Boolean(settings.lead))}
+            {step.skipped?.length
+              ? ` Not on this computer: ${listOf(step.skipped.map(({ name }) => name))}.`
+              : ""}
           </p>
           <ul>
             {rows.map((model) => {
-              const value = score(model.id);
+              const points = score(model.id);
               const has = now.model?.name === model.name;
               return (
-                <li key={model.id} data-has={has || undefined}>
+                <li
+                  key={model.id}
+                  data-has={has || undefined}
+                  data-good={ranked.good.includes(model.id) || undefined}
+                >
                   <button
                     disabled={!steering || has}
                     aria-label={
@@ -191,10 +199,15 @@ export function MissionInspector({
                     }
                   >
                     <CompanyMark provider={model.maker} size={20} />
-                    <span>{model.name}</span>
+                    <span>
+                      {model.name}
+                      {value && model.price !== null && (
+                        <small>${model.price}</small>
+                      )}
+                    </span>
                     <em>{has ? "has it" : steering ? "give" : ""}</em>
-                    <output>{value ?? "–"}</output>
-                    <i style={{ "--v": `${value ?? 0}%` } as CSSProperties} />
+                    <output>{points ?? "–"}</output>
+                    <i style={{ "--v": `${points ?? 0}%` } as CSSProperties} />
                   </button>
                 </li>
               );

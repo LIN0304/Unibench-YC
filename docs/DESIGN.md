@@ -388,11 +388,12 @@ Eight questions (`src/studio/`), each with facts of its own (`facts.ts`) and a f
 
 - **It waits for the reader.** One station is theirs; nothing passes it without *Approve*. In a real run too.
 - **A failure stays in the picture**, as a red cell with a cross.
-- `?view=router` is the back office: the owner's scores decide who gets which kind of work, and the streams at the top move as they are set. How it runs is in [Run UniBench on your own computer](LOCAL.md).
+- `?view=router` is the back office: the owner's scores decide who gets which kind of work, by the best score or by the best value ([the rule](LOCAL.md#two-ways-to-choose)), and the streams at the top move as they are set. How it runs is in [Run UniBench on your own computer](LOCAL.md).
 
 Under *Everything* (`src/components/monitor/`) the same job is one page, live. One line says what goes on now, and every part tells of the same moment:
 
 - **The map opens where someone works.** What is done folds up to one line with its result; the company's mark rides the lines.
+- **What the team costs, both ways.** Two columns, one by the best score and one by the best value, each as high as its cost and cut by agent. The room above the lower one is what it saves; a press on a column takes that team. Where a price is not known, no saving is named.
 - **Who uses what.** Each thing done leaves its agent as a cell and lands on Search, Read, Run or Write, and the count goes up.
 - **What they hand over**, as words in a room, with *Approve* inside it.
 - **When each was at work**, in lanes. A try that failed keeps its place in front of the model that took over.

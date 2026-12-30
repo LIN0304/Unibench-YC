@@ -68,9 +68,9 @@ const BUDGET = {
     TaleStage: 6,
     StudioPage: 13,
     AgentsPage: 12,
-    // The same job with everything on it. What both show is a chunk of its
-    // own, fetched once.
-    AgentMonitor: 15,
+    // The same job with everything on it, and what it costs with each of the
+    // two teams. What both pages show is a chunk of its own, fetched once.
+    AgentMonitor: 17,
     RouterPage: 8,
     EvidencePage: 8,
     "cosmic-field": 14,

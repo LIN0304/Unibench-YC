@@ -19,8 +19,16 @@ import { useRunClock } from "../../agents/clock";
 import { inkOf } from "../../agents/pictures";
 import { actWords, playOf, rehearse, savedBy, taskOf } from "../../agents/play";
 import type { Changes, Run } from "../../agents/play";
-import { ask, keptSettings, readLocal, tasks } from "../../agents/routing";
-import type { Local } from "../../agents/routing";
+import {
+  ask,
+  keepRule,
+  keptSettings,
+  readLocal,
+  tasks,
+} from "../../agents/routing";
+import type { Local, Rule } from "../../agents/routing";
+import { ruleWords } from "../../agents/why";
+import { CompanyMark } from "../CompanyMark";
 import { downloadFile } from "../../lib/catalog";
 import { headlineOf, momentOf, mostDone, planFile } from "../../lib/taskPlan";
 import type { View } from "../../lib/views";
@@ -28,6 +36,7 @@ import "../../pulse/cell-stage.css";
 import "../../agents/agents.css";
 import { MissionMap, TeamGraph } from "./MissionGraph";
 import type { StageHandle } from "./MissionGraph";
+import { MissionCost } from "./MissionCost";
 import { MissionInspector } from "./MissionInspector";
 import { MissionRoom } from "./MissionRoom";
 import { MissionSetup } from "./MissionSetup";
@@ -68,11 +77,20 @@ export default function AgentMonitor({
   }, []);
   const play = useMemo(
     () =>
-      run
-        ? playOf(run, settings.models)
-        : rehearse(taskOf(task), settings, changes),
+      run ? playOf(run, settings) : rehearse(taskOf(task), settings, changes),
     [run, settings, task, changes],
   );
+
+  /** One rule for every page and for real runs: kept where the scores are. */
+  const choose = (rule: Rule) => {
+    const next = { ...settings, rule };
+    setSettings(next);
+    if (!local) keepRule(rule);
+    else ask<Local>("/api/router", next).then(setLocal).catch(readScores);
+  };
+  const companies = [
+    ...new Set(play.steps.flatMap(({ model }) => model?.maker || [])),
+  ];
 
   /* ---- The clock ---------------------------------------------------------- */
   const root = useRef<HTMLDivElement>(null);
@@ -242,6 +260,30 @@ export default function AgentMonitor({
             ))}
           </div>
         )}
+        <div className="mission-way">
+          {!run && (
+            <div role="group" aria-label="How to choose the models">
+              {(["best", "value"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  aria-pressed={settings.rule.mode === mode}
+                  onClick={() => choose({ ...settings.rule, mode })}
+                >
+                  {ruleWords[mode]}
+                </button>
+              ))}
+            </div>
+          )}
+          <p>
+            {companies.map((maker) => (
+              <CompanyMark key={maker} provider={maker} size={22} />
+            ))}
+            <span>
+              {companies.length}{" "}
+              {companies.length === 1 ? "company" : "companies"}
+            </span>
+          </p>
+        </div>
         <p
           className="mission-headline"
           aria-live="polite"
@@ -298,6 +340,14 @@ export default function AgentMonitor({
           </aside>
         )}
       </section>
+
+      {!run && (
+        <MissionCost
+          {...{ task, settings }}
+          agents={play.agents}
+          onRule={choose}
+        />
+      )}
 
       <div className="mission-pair">
         <section className="mission-team" aria-label="Who does what">

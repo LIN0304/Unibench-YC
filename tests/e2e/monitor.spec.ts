@@ -275,6 +275,161 @@ test("the plan can be taken along as a file that says what it is", async ({
   }
 });
 
+const way = (page: Page, name: string) =>
+  page
+    .getByRole("group", { name: "How to choose the models" })
+    .getByRole("button", { name });
+const marks = (page: Page) =>
+  page.locator(".mission-way p .company-mark").evaluateAll((all) => all.length);
+/** How high the two teams stand, as the page draws them. */
+const highs = (page: Page) =>
+  page.locator(".cost-column").evaluateAll((all) =>
+    all.map((column) => {
+      const { bottom } = column.getBoundingClientRect();
+      return bottom - column.firstElementChild!.getBoundingClientRect().top;
+    }),
+  );
+
+test("companies share the work by score, and by value it is another team", async ({
+  page,
+}) => {
+  await away(page);
+  await open(page, PHONE);
+  await expect(way(page, "Best score")).toHaveAttribute("aria-pressed", "true");
+  for (const job of ["Fix a bug", "Build a page", "Write a report"]) {
+    await page.getByRole("button", { name: job }).click();
+    expect(await marks(page), job).toBeGreaterThanOrEqual(3);
+  }
+  const plan = page.locator(".mission-take li");
+  const models = () =>
+    plan.evaluateAll((all) =>
+      all.map((li) => li.textContent!.match(/, ([^,]+?)(, after|$)/)?.[1]),
+    );
+  const byScore = await models();
+  // Nobody checks their own work where another one is as good.
+  await stand(page, 0.2);
+  await steps(page).nth(4).click();
+  await expect(card(page)).toContainText(
+    "This one did not make what it checks.",
+  );
+  await page.keyboard.press("Escape");
+
+  const moment = await dock(page).innerText();
+  await way(page, "Best value").click();
+  const byValue = await models();
+  expect(byValue).not.toEqual(byScore);
+  await steps(page).nth(1).click();
+  await expect(card(page)).toContainText("the cheapest that is good enough");
+  await expect(card(page).locator("[data-has]")).toContainText("$");
+  await page.keyboard.press("Escape");
+  // The moment is the same: only who does it has changed.
+  expect(await dock(page).innerText()).toBe(moment);
+
+  // It is one rule for every page, and is there again the next time.
+  await page.reload();
+  await expect(way(page, "Best value")).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/dashboard?view=router");
+  await expect(
+    page
+      .getByRole("group", { name: "Rule" })
+      .getByRole("button", { name: "Best value" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".router")).toContainText(
+    "The cheapest good one gets the job.",
+  );
+  // Any number set there can be read and pressed here.
+  await page.getByRole("slider", { name: /^Good is up to/ }).fill("7");
+  await expect(page.locator(".router")).toContainText("Saved in this browser.");
+  await page.goto("/dashboard?view=monitor&depth=full");
+  await expect(
+    page
+      .getByRole("group", { name: /^Good enough/ })
+      .getByRole("button", { name: "7" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("what each team costs is drawn to scale, and what is good enough moves it", async ({
+  page,
+}) => {
+  await away(page);
+  await open(page, WIDE);
+  const cost = page.locator(".mission-cost");
+  await cost.scrollIntoViewIfNeeded();
+  const title = cost.getByRole("heading");
+  await expect(title).toHaveText(/^Best value: \d+% cheaper, /);
+  const less = async () => Number(/\d+/.exec(await title.innerText())![0]);
+  const drawn = async () => {
+    const [best, value] = await highs(page);
+    return Math.round((1 - value / best) * 100);
+  };
+  const first = await less();
+  expect(first).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Math.abs((await drawn()) - first))
+    .toBeLessThanOrEqual(1);
+  const good = cost.getByRole("group", { name: /^Good enough/ });
+  await good.getByRole("button", { name: "20" }).click();
+  await expect.poll(less).toBeGreaterThan(first);
+  const more = await less();
+  await expect
+    .poll(async () => Math.abs((await drawn()) - more))
+    .toBeLessThanOrEqual(1);
+  // It says what the picture leaves open.
+  await expect(cost).toContainText("List prices, for the same amount of work.");
+  await expect(cost).toContainText("Nobody has a score for “Write”");
+  // A press on a column takes that team for the job above.
+  await cost.getByRole("button", { name: /^Best value: Lead, / }).click();
+  await expect(way(page, "Best value")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a team with a model without a price shows no saving", async ({
+  page,
+}) => {
+  await away(page);
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("unibench-router-v1"))
+      localStorage.setItem(
+        "unibench-router-v1",
+        JSON.stringify({
+          version: 1,
+          models: ["Kimi K3.1 Pro", "GLM-5.4"].map((name, i) => ({
+            ...{ id: `m${i}`, name, maker: "Z.ai", runner: "api", model: "" },
+            ...{ price: i ? 4.4 : null, on: true },
+          })),
+          scores: { m0: { find: 90 }, m1: { find: 60, plan: 80 } },
+        }),
+      );
+  });
+  await open(page, WIDE);
+  const cost = page.locator(".mission-cost");
+  await cost.scrollIntoViewIfNeeded();
+  await expect(cost).toContainText("No price is known for Kimi K3.1 Pro");
+  await expect(cost.locator(".cost-less")).toHaveCount(0);
+  await expect(cost.getByRole("heading")).not.toContainText("%");
+});
+
+test("on the owner's computer the way to choose goes to its server", async ({
+  page,
+}) => {
+  const kept = await home(page);
+  await page.route("**/api/runs", (route) =>
+    route.fulfill({ json: { runs: [] } }),
+  );
+  await open(page, WIDE);
+  await expect(page.locator(".mission-end")).toContainText("Start");
+  await way(page, "Best value").click();
+  await expect.poll(() => kept.saved).toBe(1);
+  expect(kept.settings).toMatchObject({
+    version: 1,
+    rule: { mode: "value", within: 5 },
+  });
+  expect(
+    await page.evaluate(() =>
+      Object.keys(localStorage).filter((key) => key.includes("router")),
+    ),
+  ).toEqual([]);
+});
+
 test("a real run is followed, approved, and cannot be steered", async ({
   page,
 }) => {
@@ -296,6 +451,9 @@ test("a real run is followed, approved, and cannot be steered", async ({
   await expect(headline(page)).toHaveText("Your word is next.");
   await expect(page.locator(".mission-asked")).toHaveText("Why?");
   await expect(steps(page)).toHaveCount(3);
+  // Its team was chosen when it began.
+  await expect(way(page, "Best value")).toHaveCount(0);
+  await expect(page.locator(".mission-cost")).toHaveCount(0);
   await steps(page).nth(0).click();
   await expect(card(page)).toContainText("Two parts");
   await expect(

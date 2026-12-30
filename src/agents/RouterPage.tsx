@@ -23,10 +23,11 @@ import {
   publicNumbers,
   readLocal,
   readSettings,
-  route,
   startSettings,
+  teamOf,
 } from "./routing";
 import type { Local, RouterModel, RunnerId, Settings } from "./routing";
+import { ruleWords, whyOf } from "./why";
 import "../pulse/tale.css";
 import "../quiet-shell.css";
 import "./agents.css";
@@ -104,7 +105,9 @@ export default function RouterPage({
     [settings, room],
   );
   const now = kindOf(kind);
-  const ranked = route(settings, kind);
+  const team = useMemo(() => teamOf(settings), [settings]);
+  const ranked = team[kind];
+  const byValue = settings.rule.mode === "value";
   const winner = settings.models.find(({ id }) => id === ranked.models[0]?.id);
   const on = settings.models.filter((model) => model.on);
   const mine = ranked.source === "yours";
@@ -119,7 +122,7 @@ export default function RouterPage({
           <h1 ref={titleRef} tabIndex={-1}>
             You set the scores.
           </h1>
-          <p>The model with the best one gets the job.</p>
+          <p>The {byValue ? "cheapest good" : "best"} one gets the job.</p>
         </div>
         <CellStage
           fits
@@ -127,7 +130,7 @@ export default function RouterPage({
           w={room.w}
           label={kinds
             .map(({ id, name }) => {
-              const best = route(settings, id).models[0]?.id;
+              const best = team[id].models[0]?.id;
               return `${name} goes to ${settings.models.find((model) => model.id === best)?.name ?? "nobody"}`;
             })
             .join(". ")}
@@ -138,7 +141,7 @@ export default function RouterPage({
       <section className="router-part">
         <div className="router-kinds" role="group" aria-label="Kind of work">
           {kinds.map(({ id, name }) => {
-            const best = route(settings, id).models[0]?.id;
+            const best = team[id].models[0]?.id;
             const maker = settings.models.find((one) => one.id === best)?.maker;
             return (
               <button
@@ -159,11 +162,11 @@ export default function RouterPage({
         </h2>
         <p>
           {now.what}{" "}
+          {winner && whyOf(ranked, now, byValue, Boolean(settings.lead))}
           {mine
-            ? "Only your scores count here."
-            : ranked.source === "public"
-              ? "Until you set one, a public test stands in."
-              : "No public test measures this, so it goes to the lead."}
+            ? " Only your scores count here."
+            : ranked.source === "public" &&
+              " Until you set a score, a public test stands in."}
         </p>
         <ul className="router-scores">
           {on.map((model) => {
@@ -257,7 +260,7 @@ export default function RouterPage({
       </section>
 
       <section className="router-part">
-        <h2>Who gets it when two are close?</h2>
+        <h2>Two ways to choose.</h2>
         <div role="group" aria-label="Rule">
           {(["best", "value"] as const).map((mode) => (
             <button
@@ -267,10 +270,15 @@ export default function RouterPage({
                 change({ ...settings, rule: { ...settings.rule, mode } })
               }
             >
-              {mode === "best" ? "Always the best" : "The cheapest good one"}
+              {ruleWords[mode]}
             </button>
           ))}
         </div>
+        <p>
+          {byValue
+            ? "First all that are good enough, then the cheapest of them."
+            : "Too close to call? Then companies share the work, and one that did not make it checks it."}
+        </p>
         {settings.rule.mode === "value" && (
           <label className="router-line">
             <span>

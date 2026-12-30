@@ -8,7 +8,7 @@ import { STRIDE, Sheet, clamp, rgbOf } from "../pulse/sheet";
 import { PAD } from "../pulse/CellStage";
 import type { Label, Picture, Told } from "../pulse/CellStage";
 import type { Room } from "./pictures";
-import { kinds, route } from "./routing";
+import { kinds, teamOf } from "./routing";
 import type { Settings, Source } from "./routing";
 
 const STREAM = 11;
@@ -29,8 +29,9 @@ export function flowOf(settings: Settings, { w, h, wide }: Room): Picture {
   const sheet = new Sheet();
   const said = new Map<number, Told>();
   const labels: Label[] = [];
+  const team = teamOf(settings);
   const jobs = kinds.map((kind) => {
-    const ranked = route(settings, kind.id);
+    const ranked = team[kind.id];
     return { kind, ...ranked, first: ranked.models[0] };
   });
   const winners = settings.models.filter((model) =>
